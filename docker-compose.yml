@@ -9,5 +9,26 @@ services:
       - qdrant_storage:/qdrant/storage
     restart: unless-stopped
 
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: fashion-retail-backend
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    environment:
+      - QDRANT_HOST=qdrant
+      - QDRANT_PORT=6333
+      - APP_HOST=0.0.0.0
+      - APP_PORT=8000
+    volumes:
+      - ./backend:/app/backend
+      - ./database:/app/database
+      - ./configs:/app/configs
+      - ./scripts:/app/scripts
+    depends_on:
+      - qdrant
+    restart: unless-stopped
+
 volumes:
   qdrant_storage:
