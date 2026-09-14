@@ -1,0 +1,9 @@
+[tool.poetry]
+name = "fashion-retail-ai"
+version = "0.1.0"
+description = "Multimodal AI System Assistant for Retail Fashion Stores"
+authors = []
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
