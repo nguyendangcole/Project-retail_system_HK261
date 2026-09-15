@@ -70,11 +70,36 @@ Kiểm tra xem Qdrant có đang phản hồi và liệt kê các collection hi�
 python scripts/check_qdrant.py
 ```
 
+### 🔹 Index sản phẩm vào Qdrant (cần embedding model của Person 1):
+```bash
+python scripts/index_products.py --csv <đường dẫn catalog_final.csv> --images-root <thư mục chứa anh_san_pham/>
+```
+
 ### 🔹 Chạy Unit Tests:
-Chạy toàn bộ bài test kiểm tra API Health và Qdrant Schema:
+Chạy toàn bộ bài test (Health, Qdrant schema, và 3 endpoint search/query với fake model — không cần Docker):
 ```bash
 pytest
 ```
+
+---
+
+## 🔎 6. Các API Tìm Kiếm (AI-16 → AI-18)
+
+| Endpoint | Mô tả | Trạng thái |
+| :--- | :--- | :--- |
+| `POST /api/v1/query/understand` | Tách query thành `semantic_query / category / color / gender` | Chạy ngay (rule-based; tự chuyển sang LLM khi Person 1 cắm vào) |
+| `POST /api/v1/search/text` | Text → hiểu query → filter + embedding → Qdrant `text_vector` | Cần embedding model + đã index |
+| `POST /api/v1/search/image` | Upload ảnh (JPEG/PNG/WebP ≤ 5MB) → embedding → Qdrant `image_vector` | Cần embedding model + đã index |
+
+Ví dụ:
+```bash
+curl -X POST http://localhost:8000/api/v1/query/understand -H "content-type: application/json" -d '{"query":"red dress for women"}'
+curl -X POST http://localhost:8000/api/v1/search/text -H "content-type: application/json" -d '{"query":"red dress for women","top_k":5}'
+curl -X POST http://localhost:8000/api/v1/search/image -F "file=@anh_san_pham/SP00048.jpg" -F "top_k=5"
+```
+
+Mọi lỗi đều trả về cùng một khuôn dạng `{"error": {"code", "message", "details"}}`.
+Chi tiết schema, mã lỗi và cách Person 1 cắm model: xem `AI14-AI22-SETUP.md` và `docs/api/api_spec.md`.
 
 ---
 

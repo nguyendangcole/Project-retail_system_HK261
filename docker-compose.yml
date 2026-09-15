@@ -1,7 +1,6 @@
 services:
   qdrant:
     image: qdrant/qdrant:latest
-    container_name: fashion-retail-qdrant
     ports:
       - "${QDRANT_PORT:-6333}:6333"
       - "${QDRANT_GRPC_PORT:-6334}:6334"
@@ -13,7 +12,6 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
-    container_name: fashion-retail-backend
     ports:
       - "${APP_PORT:-8000}:8000"
     environment:

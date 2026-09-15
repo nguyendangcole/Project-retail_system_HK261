@@ -1,4 +1,4 @@
-.PHONY: setup run test qdrant-up qdrant-down qdrant-logs qdrant-check
+.PHONY: setup run test qdrant-up qdrant-down qdrant-logs qdrant-check qdrant-init index
 
 setup:
 	python -m pip install -r requirements.txt
@@ -20,3 +20,10 @@ qdrant-logs:
 
 qdrant-check:
 	python scripts/check_qdrant.py
+
+qdrant-init:
+	python scripts/init_qdrant.py
+
+# usage: make index CSV=path/to/catalog_final.csv IMAGES=path/to/folder_with_anh_san_pham
+index:
+	python scripts/index_products.py --csv $(CSV) --images-root $(IMAGES)
