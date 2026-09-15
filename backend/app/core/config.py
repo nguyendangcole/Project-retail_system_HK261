@@ -19,11 +19,22 @@ class Settings(BaseSettings):
     app_host: str = "0.0.0.0"
     app_port: int = 8000
     api_v1_prefix: str = "/api/v1"
+
     # Embedding model (AI-01 / AI-05)
     embedding_model_name: str = "Marqo/marqo-fashionSigLIP"
     embedding_device: str = "auto"
     embedding_dimension: int = 768
     hf_home: str | None = None
+
+    # Pluggable AI implementations (Person 1 -> Person 2 contract)
+    embedding_service_impl: str = "ai.multimodal.encoders.multimodal_encoder:MultimodalEncoder"
+    query_understanding_impl: str = "ai.rag.generation.llm_client:LLMService"
+
+    # Search / upload limits (AI-19)
+    search_default_top_k: int = 10
+    search_max_top_k: int = 50
+    upload_max_image_bytes: int = 5 * 1024 * 1024
+    upload_allowed_image_types: tuple[str, ...] = ("image/jpeg", "image/png", "image/webp")
 
     # Qdrant
     qdrant_host: str = "localhost"

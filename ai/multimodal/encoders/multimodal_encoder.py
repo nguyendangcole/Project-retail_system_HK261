@@ -185,3 +185,8 @@ def get_embedding_service(
 ) -> MultimodalEmbeddingService:
     """Return a cached singleton instance of MultimodalEmbeddingService."""
     return MultimodalEmbeddingService(model_name=model_name, device=device)
+
+
+# Alias to fulfill Person 2 contract (EMBEDDING_SERVICE_IMPL="ai.multimodal.encoders.multimodal_encoder:MultimodalEncoder")
+MultimodalEncoder = MultimodalEmbeddingService
+

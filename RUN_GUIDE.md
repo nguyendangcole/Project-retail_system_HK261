@@ -54,14 +54,31 @@ Sau khi khởi động hệ thống, mở trình duyệt để truy cập:
 
 | Trang / Giao diện | Địa chỉ URL | Chức năng |
 | :--- | :--- | :--- |
-| **Swagger UI** | [http://localhost:8000/docs](http://localhost:8000/docs) | Thử nghiệm các API Health và Debug Embedding (Text & Image) |
+| **Swagger UI** | [http://localhost:8000/docs](http://localhost:8000/docs) | Thử nghiệm các API Health, Search và Debug Embedding (Text & Image) |
 | **ReDoc** | [http://localhost:8000/redoc](http://localhost:8000/redoc) | Xem tài liệu API chuẩn ReDoc |
 | **Health Check API** | [http://localhost:8000/health](http://localhost:8000/health) | Kiểm tra nhanh trạng thái server (`{"status":"ok"}`) |
 | **Qdrant Dashboard** | [http://localhost:6333/dashboard](http://localhost:6333/dashboard) | Giao diện quản lý Vector Collections của Qdrant |
 
 ---
 
-## 🧠 4. Thử Nghiệm Multimodal Embedding Service
+## 🔎 4. Các API Tìm Kiếm (AI-16 → AI-18)
+
+| Endpoint | Mô tả | Trạng thái |
+| :--- | :--- | :--- |
+| `POST /api/v1/query/understand` | Tách query thành `semantic_query / category / color / gender` | Hoạt động ngay (rule-based; tự chuyển sang LLM khi Person 1 cắm vào) |
+| `POST /api/v1/search/text` | Text → hiểu query → filter + embedding → Qdrant `text_vector` | Đã kết nối với `MultimodalEmbeddingService` |
+| `POST /api/v1/search/image` | Upload ảnh (JPEG/PNG/WebP ≤ 5MB) → embedding → Qdrant `image_vector` | Đã kết nối với `MultimodalEmbeddingService` |
+
+Ví dụ gọi API bằng curl:
+```bash
+curl -X POST http://localhost:8000/api/v1/query/understand -H "content-type: application/json" -d '{"query":"red dress for women"}'
+curl -X POST http://localhost:8000/api/v1/search/text -H "content-type: application/json" -d '{"query":"red dress for women","top_k":5}'
+curl -X POST http://localhost:8000/api/v1/search/image -F "file=@sample.jpg" -F "top_k=5"
+```
+
+---
+
+## 🧠 5. Thử Nghiệm Multimodal Embedding Service (AI Diagnostics)
 
 ### 🔹 Cách 1: Test qua Swagger UI
 1. Mở [http://localhost:8000/docs](http://localhost:8000/docs).
@@ -92,7 +109,7 @@ print(f"Cosine Similarity: {similarity:.4f}")
 
 ---
 
-## 🛠️ 5. Các Script Tiện Ích Đã Thiết Lập Sẵn
+## 🛠️ 6. Các Script Tiện Ích Đã Thiết Lập Sẵn
 
 ### 🔹 Khởi tạo Collection trên Qdrant:
 Tự động tạo collection `product_embeddings` với 2 named vectors (`image_vector`, `text_vector` - 768 chiều, Cosine distance):
@@ -105,6 +122,11 @@ python scripts/init_qdrant.py
 python scripts/check_qdrant.py
 ```
 
+### 🔹 Index sản phẩm vào Qdrant:
+```bash
+python scripts/index_products.py --csv <đường dẫn catalog_final.csv> --images-root <thư mục chứa anh_san_pham/>
+```
+
 ### 🔹 Chạy toàn bộ Unit Tests & Smoke Tests:
 ```bash
 pytest -v
@@ -112,7 +134,7 @@ pytest -v
 
 ---
 
-## 💻 6. Cách Chạy Thủ Công Trên Máy (Native Local Development)
+## 💻 7. Cách Chạy Thủ Công Trên Máy (Native Local Development)
 
 1. **Bật riêng Qdrant qua Docker:**
    ```bash
@@ -134,4 +156,3 @@ pytest -v
 > - **Apple Silicon (Mac M1/M2/M3/M4)**: Khi chạy Native, hệ thống tự động tận dụng **MPS** GPU backend để tăng tốc độ inference.
 > - **Windows/Linux NVIDIA GPU**: Tự động nhận diện và chạy bằng **CUDA**.
 > - **Docker Environment**: Tự động fallback an toàn về **CPU**.
-
