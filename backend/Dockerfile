@@ -6,7 +6,11 @@ ENV PYTHONPATH=/app \
     HF_HOME=/app/.cache/huggingface
 
 COPY requirements.txt ./requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt
+
+# Install lightweight PyTorch CPU build first (~150MB instead of 3GB CUDA)
+RUN pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu && \
+    pip install --no-cache-dir -r requirements.txt
+
 
 COPY backend ./backend
 COPY ai ./ai
