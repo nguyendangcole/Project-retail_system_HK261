@@ -11,6 +11,10 @@ settings = get_settings()
 TAGS_METADATA = [
     {"name": "Health", "description": "Liveness probe."},
     {
+        "name": "Debug / AI Diagnostics",
+        "description": "Direct vector embedding inspection for text and image models (Marqo/marqo-fashionSigLIP).",
+    },
+    {
         "name": "Search",
         "description": "Multimodal product retrieval over Qdrant (text → product, image → product).",
     },
@@ -18,11 +22,8 @@ TAGS_METADATA = [
         "name": "Query understanding",
         "description": "Free text → structured search intent (LLM with rule-based fallback).",
     },
-    {
-        "name": "Debug / AI Diagnostics",
-        "description": "Direct vector embedding inspection for text and image models.",
-    },
 ]
+
 
 app = FastAPI(
     title=settings.app_name,
