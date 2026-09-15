@@ -19,9 +19,12 @@ class Settings(BaseSettings):
     app_host: str = "0.0.0.0"
     app_port: int = 8000
     api_v1_prefix: str = "/api/v1"
-# Embedding model selected by Person 1 (AI-05)
+    # Embedding model (AI-01 / AI-05)
     embedding_model_name: str = "Marqo/marqo-fashionSigLIP"
+    embedding_device: str = "auto"
     embedding_dimension: int = 768
+    hf_home: str | None = None
+
     # Qdrant
     qdrant_host: str = "localhost"
     qdrant_port: int = 6333

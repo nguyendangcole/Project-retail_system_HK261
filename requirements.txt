@@ -3,6 +3,16 @@ fastapi>=0.100.0,<1.0.0
 uvicorn[standard]>=0.22.0,<1.0.0
 pydantic>=2.0.0,<3.0.0
 pydantic-settings>=2.0.0,<3.0.0
+python-multipart>=0.0.9
+
+# AI & Multimodal Embeddings (AI-01 / AI-05)
+torch>=2.0.0
+transformers>=4.40.0
+Pillow>=9.0.0
+accelerate>=0.28.0
+open_clip_torch>=2.20.0
+ftfy>=6.0.0
+
 
 # Qdrant integration (AI-03 foundation, used by later retrieval tasks)
 qdrant-client>=1.10.0,<2.0.0
@@ -10,3 +20,4 @@ qdrant-client>=1.10.0,<2.0.0
 # Development / tests
 httpx>=0.24.0,<1.0.0
 pytest>=7.0.0,<9.0.0
+
