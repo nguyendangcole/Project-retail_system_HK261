@@ -14,30 +14,41 @@ from pydantic import BaseModel, ConfigDict, Field
 class ProductPayload(BaseModel):
     """Metadata stored in the Qdrant payload for one catalog product."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
 
-    # Stable identifiers
+    # Identifiers
     sku: str
     article_id: str
-    product_code: str
 
-    # Human-readable/search metadata
-    prod_name: str
+    # Product taxonomy & metadata
     product_type: str
-    product_group: str
-    garment_group: str
-    pattern: str
-    color: str
-    color_master: str
-    department: str
-    index_name: str
-    target_group: str
-    section: str
+    category: str
+    gender: str | None = None
+    color_family: str | None = None
+    pattern: str | None = None
+    material: str | None = None
+    fit: str | None = None
+    season: str | None = None
 
-    # Text/image data useful for API responses and debugging
-    caption: str = ""
-    description: str = ""
-    image_path: str
+    # Media
+    image_path: str | None = None
+
+    # Backwards compatibility / alias properties
+    @property
+    def prod_name(self) -> str:
+        return self.product_type
+
+    @property
+    def color(self) -> str | None:
+        return self.color_family
+
+    @property
+    def color_master(self) -> str | None:
+        return self.color_family
+
+    @property
+    def target_group(self) -> str | None:
+        return self.gender
 
     @classmethod
     def from_catalog_row(cls, row: Mapping[str, Any]) -> "ProductPayload":
@@ -45,54 +56,45 @@ class ProductPayload(BaseModel):
         return cls(
             sku=str(row["sku"]),
             article_id=str(row["article_id"]),
-            product_code=str(row["product_code"]),
-            prod_name=str(row["prod_name"]),
-            product_type=str(row["product_type_name"]),
-            product_group=str(row["product_group_name"]),
-            garment_group=str(row["garment_group_name"]),
-            pattern=str(row["graphical_appearance_name"]),
-            color=str(row["colour_group_name"]),
-            color_master=str(row["perceived_colour_master_name"]),
-            department=str(row["department_name"]),
-            index_name=str(row["index_name"]),
-            target_group=str(row["index_group_name"]),
-            section=str(row["section_name"]),
-            caption=str(row.get("caption_en", "") or ""),
-            description=str(row.get("detail_desc", "") or ""),
-            image_path=str(row["duong_dan_anh"]),
+            product_type=str(row.get("product_type_name") or row.get("product_type", "")),
+            category=str(row.get("product_group_name") or row.get("category", "")),
+            gender=str(row.get("index_group_name") or row.get("gender", "") or ""),
+            color_family=str(row.get("perceived_colour_master_name") or row.get("colour_group_name") or row.get("color_family", "") or ""),
+            pattern=str(row.get("graphical_appearance_name") or row.get("pattern", "") or ""),
+            material=str(row.get("material", "") or "Jersey"),
+            fit=row.get("fit"),
+            season=str(row.get("season", "") or "All season"),
+            image_path=str(row.get("duong_dan_anh") or row.get("image_path", "") or ""),
         )
 
     @property
     def qdrant_point_id(self) -> int:
-        """Use numeric article_id as a deterministic Qdrant point id.
-
-        The original article_id string is still kept in the payload, so leading zeroes
-        are not lost from business metadata.
-        """
-        return int(self.article_id)
+        """Use numeric article_id as a deterministic Qdrant point id."""
+        try:
+            return int(self.article_id)
+        except ValueError:
+            return abs(hash(self.sku)) % 2147483647
 
 
 class ProductVectorPoint(BaseModel):
-    """In-memory contract used by the future indexing/upsert pipeline."""
+    """In-memory contract used by the indexing/upsert pipeline."""
 
     point_id: int
-    image_vector: list[float] = Field(min_length=1)
-    text_vector: list[float] = Field(min_length=1)
+    image_vector: list[float] = Field(default_factory=list, description="768-d image embedding")
+    text_vector: list[float] = Field(default_factory=list, description="768-d fashion_text embedding")
     payload: ProductPayload
 
 
-# Fields worth indexing as Qdrant keyword payload indexes because they will be used
-# for exact lookup or structured filters. Long text fields are intentionally omitted.
+# Fields worth indexing as Qdrant keyword payload indexes for exact filtering
 KEYWORD_PAYLOAD_FIELDS: tuple[str, ...] = (
     "sku",
     "article_id",
-    "product_code",
     "product_type",
-    "product_group",
-    "garment_group",
+    "category",
+    "gender",
+    "color_family",
     "pattern",
-    "color",
-    "color_master",
-    "target_group",
-    "section",
+    "material",
+    "season",
 )
+

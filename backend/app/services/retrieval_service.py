@@ -34,13 +34,13 @@ def hit_to_result(hit: ProductHit) -> ProductResult:
     return ProductResult(
         product_id=str(p.get("sku", hit.point_id)),
         article_id=str(p.get("article_id", "")),
-        name=str(p.get("prod_name", "")),
+        name=str(p.get("product_name") or p.get("prod_name") or ""),
         product_type=str(p.get("product_type", "")),
-        color=str(p.get("color", "")),
-        target_group=str(p.get("target_group", "")),
+        color=str(p.get("color") or p.get("color_family", "")),
+        target_group=str(p.get("gender") or p.get("target_group", "")),
         image_path=str(p.get("image_path", "")),
         score=round(hit.score, 4),
-        description=str(p.get("description", "")),
+        description=str(p.get("description") or p.get("caption", "")),
     )
 
 
@@ -92,43 +92,25 @@ class SearchService:
         self,
         repository: ProductVectorRepository,
         embedder: EmbeddingService,
-        query_understanding: QueryUnderstandingService,
         settings: Settings | None = None,
     ) -> None:
         self._repo = repository
         self._embedder = embedder
-        self._qu = query_understanding
         self._settings = settings or get_settings()
 
-    # --- AI-18 -------------------------------------------------------------------
+    # --- Pure Direct Semantic Search ---
 
-    def understand(self, query: str) -> InterpretedQuery:
-        return self._qu.understand_query(query)
+    def search_text(self, query: str, *, top_k: int) -> TextSearchResponse:
+        """Direct text-to-vector semantic retrieval.
 
-    # --- AI-16 -------------------------------------------------------------------
-
-    def search_text(self, query: str, *, top_k: int, use_filters: bool = True) -> TextSearchResponse:
-        intent = self.understand(query)
-        product_filter = intent_to_filter(intent) if use_filters else ProductFilter()
-
-        vector = self._embedder.encode_text(intent.semantic_query)
-        hits = self._repo.search_text_vector(vector, top_k=top_k, product_filter=product_filter)
-
-        # Filters can be too strict for a small catalog (e.g. "Red" + "Dress" + Menswear).
-        # Fall back to pure semantic search rather than returning nothing.
-        if not hits and not product_filter.is_empty():
-            logger.info("No hits with filters %s; retrying without filters", product_filter)
-            hits = self._repo.search_text_vector(vector, top_k=top_k, product_filter=None)
-            product_filter = ProductFilter()
+        Pipeline:
+            User query -> FashionSigLIP Text Encoder -> 768-d embedding -> Qdrant Cosine search -> Top-K
+        """
+        vector = self._embedder.encode_text(query)
+        hits = self._repo.search_text_vector(vector, top_k=top_k, product_filter=None)
 
         return TextSearchResponse(
             query=query,
-            interpreted_query=intent,
-            applied_filters=AppliedFilters(
-                product_type=product_filter.product_type,
-                color_master=product_filter.color,
-                target_group=list(product_filter.target_groups),
-            ),
             results=[hit_to_result(h) for h in hits],
             total=len(hits),
         )

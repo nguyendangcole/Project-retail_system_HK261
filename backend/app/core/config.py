@@ -41,8 +41,8 @@ class Settings(BaseSettings):
     qdrant_port: int = 6333
     qdrant_grpc_port: int = 6334
     qdrant_collection_name: str = "product_embeddings"
-    qdrant_image_vector_name: str = "image_vector"
-    qdrant_text_vector_name: str = "text_vector"
+    qdrant_image_vector_name: str = "image"
+    qdrant_text_vector_name: str = "fashion_text"
 
     model_config = SettingsConfigDict(
         env_file=ENV_FILE,

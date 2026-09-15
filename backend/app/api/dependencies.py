@@ -38,6 +38,5 @@ def get_query_understanding_service() -> QueryUnderstandingService:
 def get_search_service(
     repository: ProductVectorRepository = Depends(get_product_repository),
     embedder: EmbeddingService = Depends(get_embedding_service),
-    query_understanding: QueryUnderstandingService = Depends(get_query_understanding_service),
 ) -> SearchService:
-    return SearchService(repository, embedder, query_understanding)
+    return SearchService(repository, embedder)

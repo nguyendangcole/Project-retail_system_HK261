@@ -15,12 +15,12 @@ TAGS_METADATA = [
         "description": "Direct vector embedding inspection for text and image models (Marqo/marqo-fashionSigLIP).",
     },
     {
-        "name": "Search",
-        "description": "Multimodal product retrieval over Qdrant (text → product, image → product).",
+        "name": "Products & Catalog Ingestion",
+        "description": "Interactive ingestion of product images and fashion descriptions directly into Qdrant vector database.",
     },
     {
-        "name": "Query understanding",
-        "description": "Free text → structured search intent (LLM with rule-based fallback).",
+        "name": "Search",
+        "description": "Direct multimodal product retrieval over Qdrant (text → product, image → product).",
     },
 ]
 

@@ -1,8 +1,7 @@
-"""Unit tests for AI-16/17/18/19/20 using fake AI + Qdrant dependencies."""
+"""Unit tests for direct multimodal search (AI-16/AI-17)."""
 from __future__ import annotations
 
 import io
-
 import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
@@ -10,30 +9,23 @@ from PIL import Image
 from backend.app.api import dependencies
 from backend.app.main import app
 from backend.app.services.embedding_service import UnavailableEmbeddingService
-from backend.app.services.query_understanding_service import RuleBasedQueryUnderstanding
-from database.vector.product_repository import ProductFilter, ProductHit
+from database.vector.product_repository import ProductHit
 
 DIM = 768
 
 
-def _payload(sku: str, product_type: str, color_master: str, target_group: str) -> dict:
+def _payload(sku: str, product_type: str, color_family: str, gender: str) -> dict:
     return {
         "sku": sku,
         "article_id": "0000000001",
-        "product_code": "0000000",
-        "prod_name": f"{color_master} {product_type}",
         "product_type": product_type,
-        "product_group": "Garment Full body",
-        "garment_group": "Dresses Ladies",
+        "category": "Full body",
+        "gender": gender,
+        "color_family": color_family,
         "pattern": "Solid",
-        "color": color_master,
-        "color_master": color_master,
-        "department": "Dress",
-        "index_name": target_group,
-        "target_group": target_group,
-        "section": "Womens Casual",
-        "caption": "",
-        "description": "desc",
+        "material": "Jersey",
+        "fit": None,
+        "season": "All season",
         "image_path": f"anh_san_pham/{sku}.jpg",
     }
 
@@ -53,46 +45,27 @@ class FakeEmbedder:
 
 
 class FakeRepository:
-    """In-memory stand-in that honours ProductFilter the way Qdrant would."""
-
     def __init__(self, hits: list[ProductHit]) -> None:
         self._hits = hits
-        self.last_filter: ProductFilter | None = None
         self.calls: list[str] = []
-
-    def _apply(self, product_filter: ProductFilter | None) -> list[ProductHit]:
-        self.last_filter = product_filter
-        if product_filter is None or product_filter.is_empty():
-            return list(self._hits)
-        out = []
-        for h in self._hits:
-            p = h.payload
-            if product_filter.product_type and p["product_type"] != product_filter.product_type:
-                continue
-            if product_filter.color and p["color_master"] != product_filter.color:
-                continue
-            if product_filter.target_groups and p["target_group"] not in product_filter.target_groups:
-                continue
-            out.append(h)
-        return out
 
     def search_text_vector(self, vector, *, top_k=10, product_filter=None):
         self.calls.append("text")
         assert len(vector) == DIM
-        return self._apply(product_filter)[:top_k]
+        return list(self._hits)[:top_k]
 
     def search_image_vector(self, vector, *, top_k=10, product_filter=None):
         self.calls.append("image")
         assert len(vector) == DIM
-        return self._apply(product_filter)[:top_k]
+        return list(self._hits)[:top_k]
 
 
 @pytest.fixture
 def hits() -> list[ProductHit]:
     return [
-        ProductHit(1, 0.91, _payload("SP00001", "Dress", "Red", "Ladieswear")),
-        ProductHit(2, 0.85, _payload("SP00002", "Dress", "Black", "Divided")),
-        ProductHit(3, 0.80, _payload("SP00003", "Shirt", "Blue", "Menswear")),
+        ProductHit(1, 0.91, _payload("SP00001", "Dress", "Red", "Women")),
+        ProductHit(2, 0.85, _payload("SP00002", "Dress", "Black", "Women")),
+        ProductHit(3, 0.80, _payload("SP00003", "Shirt", "Blue", "Men")),
     ]
 
 
@@ -102,9 +75,6 @@ def client(hits):
     repo = FakeRepository(hits)
     app.dependency_overrides[dependencies.get_embedding_service] = lambda: embedder
     app.dependency_overrides[dependencies.get_product_repository] = lambda: repo
-    app.dependency_overrides[dependencies.get_query_understanding_service] = (
-        lambda: RuleBasedQueryUnderstanding()
-    )
     test_client = TestClient(app)
     test_client.embedder = embedder  # type: ignore[attr-defined]
     test_client.repo = repo  # type: ignore[attr-defined]
@@ -118,63 +88,21 @@ def _png_bytes(size=(64, 64), fmt="PNG") -> bytes:
     return buf.getvalue()
 
 
-# --- AI-18 -----------------------------------------------------------------------
+# --- AI-16 Direct Text Search ---
 
 
-def test_understand_extracts_color_category_gender(client):
-    r = client.post("/api/v1/query/understand", json={"query": "find me a red dress for women"})
-    assert r.status_code == 200
-    body = r.json()
-    assert body["color"] == "Red"
-    assert body["category"] == "Dress"
-    assert body["gender"] == "women"
-    assert body["brand"] is None
-    assert body["source"] == "rule_based"
-    assert "women" not in body["semantic_query"]
-    assert "dress" in body["semantic_query"]
-
-
-def test_understand_handles_query_without_entities(client):
-    r = client.post("/api/v1/query/understand", json={"query": "something cosy for winter"})
-    assert r.status_code == 200
-    body = r.json()
-    assert body["color"] is None and body["category"] is None and body["gender"] is None
-    assert body["semantic_query"] == "cosy winter"
-
-
-# --- AI-16 -----------------------------------------------------------------------
-
-
-def test_text_search_applies_filters_and_returns_products(client):
-    r = client.post("/api/v1/search/text", json={"query": "red dress for women", "top_k": 5})
-    assert r.status_code == 200
-    body = r.json()
-    assert body["applied_filters"] == {
-        "product_type": "Dress",
-        "color_master": "Red",
-        "target_group": ["Ladieswear", "Divided"],
-    }
-    assert body["total"] == 1
-    assert body["results"][0]["product_id"] == "SP00001"
-    assert body["results"][0]["score"] == 0.91
-    assert client.embedder.text_calls == ["red dress"]
-
-
-def test_text_search_falls_back_when_filters_too_strict(client):
-    # "red shirt for men": filter matches nothing -> retry unfiltered, filters reported empty
-    r = client.post("/api/v1/search/text", json={"query": "red shirt for men", "top_k": 10})
+def test_text_search_direct_returns_products(client):
+    r = client.post(
+        "/api/v1/search/text",
+        json={"query": "I’m looking for a short black leather dress with a belt for women", "top_k": 5},
+    )
     assert r.status_code == 200
     body = r.json()
     assert body["total"] == 3
-    assert body["applied_filters"] == {"product_type": None, "color_master": None, "target_group": []}
-    assert client.repo.calls == ["text", "text"]
-
-
-def test_text_search_use_filters_false_skips_filtering(client):
-    r = client.post("/api/v1/search/text", json={"query": "red dress", "use_filters": False})
-    assert r.status_code == 200
-    assert r.json()["total"] == 3
-    assert client.repo.last_filter.is_empty()
+    assert body["results"][0]["product_id"] == "SP00001"
+    assert body["results"][0]["score"] == 0.91
+    # Full exact query passed directly into Text Encoder
+    assert client.embedder.text_calls == ["I’m looking for a short black leather dress with a belt for women"]
 
 
 def test_text_search_respects_top_k(client):
@@ -182,7 +110,7 @@ def test_text_search_respects_top_k(client):
     assert r.json()["total"] == 2
 
 
-# --- AI-19 validation ------------------------------------------------------------
+# --- AI-19 validation ---
 
 
 @pytest.mark.parametrize(
@@ -206,13 +134,7 @@ def test_text_search_rejects_invalid_body(client, payload):
     assert "field" in body["error"]["details"][0]
 
 
-def test_query_is_whitespace_normalised(client):
-    r = client.post("/api/v1/query/understand", json={"query": "  red   dress  "})
-    assert r.status_code == 200
-    assert r.json()["semantic_query"] == "red dress"
-
-
-# --- AI-17 -----------------------------------------------------------------------
+# --- AI-17 Direct Image Search ---
 
 
 def test_image_search_returns_products(client):
@@ -244,8 +166,6 @@ def test_image_search_rejects_corrupt_image(client):
 
 
 def test_image_search_trusts_real_format_over_declared_type(client):
-    # Browsers sometimes send a wrong MIME type: declared JPEG but bytes are PNG.
-    # We accept it and report the detected format.
     r = client.post("/api/v1/search/image", files={"file": ("q.jpg", _png_bytes(), "image/jpeg")})
     assert r.status_code == 200
     assert r.json()["content_type"] == "image/png"
@@ -270,7 +190,7 @@ def test_image_search_rejects_bad_top_k(client):
     assert r.status_code == 422
 
 
-# --- Embedding service missing -> 503 --------------------------------------------
+# --- Embedding service missing -> 503 ---
 
 
 def test_returns_503_when_embedding_service_unavailable(client):
@@ -284,19 +204,18 @@ def test_returns_503_when_embedding_service_unavailable(client):
     assert body["details"]["reason"] == "model not installed"
 
 
-# --- AI-20 Swagger ---------------------------------------------------------------
+# --- AI-20 Swagger ---
 
 
-def test_openapi_documents_new_endpoints_with_examples(client):
+def test_openapi_documents_endpoints_with_examples(client):
     spec = client.get("/openapi.json").json()
-    for path in ("/api/v1/search/text", "/api/v1/search/image", "/api/v1/query/understand"):
+    for path in ("/api/v1/search/text", "/api/v1/search/image"):
         assert path in spec["paths"]
         assert "post" in spec["paths"][path]
 
     schemas = spec["components"]["schemas"]
     assert "examples" in schemas["TextSearchRequest"]
     assert "examples" in schemas["TextSearchResponse"]
-    assert "examples" in schemas["InterpretedQuery"]
     assert "examples" in schemas["ErrorResponse"]
     text_op = spec["paths"]["/api/v1/search/text"]["post"]
     assert "422" in text_op["responses"] and "503" in text_op["responses"]

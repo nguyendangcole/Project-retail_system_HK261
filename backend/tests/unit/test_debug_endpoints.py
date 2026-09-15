@@ -15,7 +15,7 @@ def client():
 def test_debug_text_embedding_endpoint(client):
     response = client.post(
         "/api/v1/debug/embedding/text",
-        json={"text": "elegant evening red dress"},
+        json={"text": "elegant evening red dress", "upsert_to_qdrant": False},
     )
     assert response.status_code == 200
     data = response.json()
@@ -25,6 +25,8 @@ def test_debug_text_embedding_endpoint(client):
     assert data["vector_length"] == 768
     assert abs(data["l2_norm"] - 1.0) < 1e-4
     assert len(data["sample_vector_head"]) == 5
+    assert "qdrant" in data
+    assert data["qdrant"]["collection_name"] == "product_embeddings"
 
 
 def test_debug_text_embedding_empty_text(client):
@@ -44,6 +46,7 @@ def test_debug_image_embedding_endpoint(client):
     response = client.post(
         "/api/v1/debug/embedding/image",
         files={"file": ("red_square.jpg", buf, "image/jpeg")},
+        data={"upsert_to_qdrant": "false"},
     )
     assert response.status_code == 200
     data = response.json()
@@ -53,3 +56,5 @@ def test_debug_image_embedding_endpoint(client):
     assert data["vector_length"] == 768
     assert abs(data["l2_norm"] - 1.0) < 1e-4
     assert len(data["sample_vector_head"]) == 5
+    assert "qdrant" in data
+

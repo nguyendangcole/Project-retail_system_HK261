@@ -1,1 +1,184 @@
-# Products API route
+"""Product ingestion & catalog management endpoints."""
+from __future__ import annotations
+
+import io
+import json
+import logging
+from typing import Any
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
+from pydantic import BaseModel, Field
+from qdrant_client import models
+
+from ai.multimodal.encoders import get_embedding_service
+from backend.app.core.config import get_settings
+from database.vector.collections import create_product_collection
+from database.vector.qdrant_client import get_qdrant_client
+from database.vector.schemas import ProductPayload
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter(prefix="/products", tags=["Products & Catalog Ingestion"])
+
+
+class ProductVectorResponse(BaseModel):
+    image: list[float] = Field(description="768-d image embedding vector")
+    fashion_text: list[float] = Field(description="768-d text embedding vector")
+
+
+class ProductIngestResponse(BaseModel):
+    id: int | str = Field(description="Qdrant point ID")
+    vector: ProductVectorResponse
+    payload: ProductPayload
+    qdrant_status: str = Field(description="Confirmation status from Qdrant")
+
+
+DEFAULT_JSON_TEMPLATE = """{
+  "sku": "SP00001",
+  "article_id": "189616001",
+  "product_type": "Leggings/Tights",
+  "category": "Bottoms",
+  "gender": "Women",
+  "color_family": "Black",
+  "pattern": "Solid",
+  "material": "Jersey",
+  "fit": null,
+  "season": "All season",
+  "image_path": "anh_san_pham/SP00001.jpg"
+}"""
+
+
+@router.post(
+    "/ingest",
+    response_model=ProductIngestResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Upload image, description, & product JSON metadata into Qdrant",
+    description=(
+        "Upload a product image file, enter the fashion description, and paste the product JSON metadata.\n\n"
+        "1. **`image` (File)**: Encoded with Marqo/marqo-fashionSigLIP into the `image` vector (768-d).\n"
+        "2. **`description` (Form Text)**: Encoded with Marqo/marqo-fashionSigLIP into the `fashion_text` vector (768-d).\n"
+        "3. **`payload` (JSON)**: Saved into Qdrant `product_embeddings` collection payload."
+    ),
+)
+async def ingest_product(
+    image: UploadFile = File(..., description="Select product image file (JPEG, PNG, WebP)"),
+    description: str = Form(
+        default="Tina leggings in soft jersey with an elasticated waist.",
+        description="Fashion description text to encode into 'fashion_text' vector (768-d)",
+        examples=["Tina leggings in soft jersey with an elasticated waist."],
+    ),
+    payload: str = Form(
+        default=DEFAULT_JSON_TEMPLATE,
+        description="Paste product JSON metadata (11 fields)",
+        examples=[DEFAULT_JSON_TEMPLATE],
+    ),
+    id: int | None = Form(
+        default=None,
+        description="Optional custom Qdrant point ID (defaults to integer article_id if null)",
+    ),
+) -> ProductIngestResponse:
+    # 1. Read & Validate uploaded image
+    image_bytes = await image.read()
+    if not image_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Uploaded image file is empty.",
+        )
+
+    # 2. Validate description
+    actual_desc = description.strip()
+    if not actual_desc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Description text is required to generate 'fashion_text' embedding vector.",
+        )
+
+    # 3. Parse JSON metadata payload
+    try:
+        data = json.loads(payload) if isinstance(payload, str) else dict(payload)
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid JSON format for payload: {e}",
+        )
+
+    # 4. Generate embeddings (Image + Text)
+    try:
+        service = get_embedding_service()
+        img_vector = list(service.encode_image(image_bytes))
+        txt_vector = list(service.encode_text(actual_desc))
+    except Exception as e:
+        logger.exception("Failed to encode image or text during product ingestion")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"AI Embedding generation failed: {e}",
+        )
+
+    # 5. Build Product Payload
+    try:
+        product_payload = ProductPayload(
+            sku=str(data.get("sku", "")),
+            article_id=str(data.get("article_id", "")),
+            product_type=str(data.get("product_type", "")),
+            category=str(data.get("category", "")),
+            gender=data.get("gender") or None,
+            color_family=data.get("color_family") or None,
+            pattern=data.get("pattern") or None,
+            material=data.get("material") or None,
+            fit=data.get("fit") or None,
+            season=data.get("season") or None,
+            image_path=data.get("image_path") or None,
+        )
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Error parsing product payload fields: {e}",
+        )
+
+    # Determine Point ID
+    if id is not None:
+        point_id = id
+    elif "id" in data and data["id"] is not None:
+        try:
+            point_id = int(data["id"])
+        except ValueError:
+            point_id = product_payload.qdrant_point_id
+    else:
+        point_id = product_payload.qdrant_point_id
+
+    # 6. Upsert into Qdrant
+    settings = get_settings()
+    try:
+        client = get_qdrant_client()
+        create_product_collection(client, settings=settings)
+
+        client.upsert(
+            collection_name=settings.qdrant_collection_name,
+            points=[
+                models.PointStruct(
+                    id=point_id,
+                    vector={
+                        settings.qdrant_image_vector_name: img_vector,
+                        settings.qdrant_text_vector_name: txt_vector,
+                    },
+                    payload=product_payload.model_dump(),
+                )
+            ],
+            wait=True,
+        )
+        status_msg = f"Successfully upserted point {point_id} into Qdrant collection '{settings.qdrant_collection_name}'."
+    except Exception as e:
+        logger.exception("Failed to upsert product point into Qdrant")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"Qdrant vector database upsert failed: {e}",
+        )
+
+    return ProductIngestResponse(
+        id=point_id,
+        vector=ProductVectorResponse(
+            image=img_vector,
+            fashion_text=txt_vector,
+        ),
+        payload=product_payload,
+        qdrant_status=status_msg,
+    )

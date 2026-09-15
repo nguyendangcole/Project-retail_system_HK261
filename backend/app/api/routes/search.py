@@ -24,14 +24,12 @@ _ERROR_RESPONSES = {
 @router.post(
     "/text",
     response_model=TextSearchResponse,
-    summary="Text-to-product search",
+    summary="Direct text-to-product semantic search",
     description=(
-        "Search the catalog with a natural-language query.\n\n"
-        "Pipeline: query → **query understanding** (colour / category / gender) → "
-        "**text embedding** → Qdrant `text_vector` search with payload filters → top-K products.\n\n"
-        "The `interpreted_query` and `applied_filters` fields are returned to make demos and "
-        "debugging transparent. If the extracted filters yield no results, the search is "
-        "retried without filters."
+        "Search the catalog with direct natural-language query embedding.\n\n"
+        "Pipeline: **User Query** → **FashionSigLIP Text Encoder** → **Query Embedding (768-d)** → "
+        "**Qdrant Cosine Similarity (`fashion_text`)** → **Top-K Products**.\n\n"
+        "Pure direct multimodal semantic search without filter extraction or query rewriting."
     ),
     responses=_ERROR_RESPONSES,
 )
@@ -39,7 +37,7 @@ def search_text(
     body: TextSearchRequest,
     service: SearchService = Depends(get_search_service),
 ) -> TextSearchResponse:
-    return service.search_text(body.query, top_k=body.top_k, use_filters=body.use_filters)
+    return service.search_text(body.query, top_k=body.top_k)
 
 
 @router.post(

@@ -13,20 +13,20 @@ def test_named_vectors_are_768_cosine() -> None:
     config = product_vectors_config(settings)
 
     assert set(config) == {
-        "image_vector",
-        "text_vector",
+        "image",
+        "fashion_text",
     }
 
-    assert config["image_vector"].size == 768
-    assert config["text_vector"].size == 768
+    assert config["image"].size == 768
+    assert config["fashion_text"].size == 768
 
     assert (
-        config["image_vector"].distance
+        config["image"].distance
         == models.Distance.COSINE
     )
 
     assert (
-        config["text_vector"].distance
+        config["fashion_text"].distance
         == models.Distance.COSINE
     )
 
@@ -84,11 +84,9 @@ def test_catalog_row_maps_to_product_payload() -> None:
 
     assert payload.product_type == "Dress"
 
-    assert payload.color == "Dark Grey"
+    assert payload.color_family == "Grey"
 
-    assert payload.color_master == "Grey"
-
-    assert payload.target_group == "Divided"
+    assert payload.gender == "Divided"
 
     assert (
         payload.image_path

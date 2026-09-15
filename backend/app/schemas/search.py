@@ -137,17 +137,12 @@ class AppliedFilters(BaseModel):
 class TextSearchRequest(_QueryMixin):
     query: QueryText
     top_k: TopK = 10
-    use_filters: bool = Field(
-        default=True,
-        description="Apply structured filters (colour/category/gender) extracted from the query. "
-        "Set false to run pure semantic search.",
-    )
 
     model_config = ConfigDict(
         json_schema_extra={
             "examples": [
-                {"query": "red dress for women", "top_k": 10, "use_filters": True},
-                {"query": "blue shirt for men", "top_k": 5, "use_filters": False},
+                {"query": "I’m looking for a short black leather dress with a belt for women", "top_k": 10},
+                {"query": "black oversized cotton t-shirt", "top_k": 5},
             ]
         }
     )
@@ -155,8 +150,6 @@ class TextSearchRequest(_QueryMixin):
 
 class TextSearchResponse(BaseModel):
     query: str
-    interpreted_query: InterpretedQuery
-    applied_filters: AppliedFilters
     results: list[ProductResult]
     total: int = Field(description="Number of results returned (<= top_k).")
 
@@ -164,31 +157,18 @@ class TextSearchResponse(BaseModel):
         json_schema_extra={
             "examples": [
                 {
-                    "query": "red dress for women",
-                    "interpreted_query": {
-                        "semantic_query": "dress",
-                        "category": "Dress",
-                        "color": "Red",
-                        "gender": "women",
-                        "brand": None,
-                        "source": "rule_based",
-                    },
-                    "applied_filters": {
-                        "product_type": "Dress",
-                        "color_master": "Red",
-                        "target_group": ["Ladieswear", "Divided"],
-                    },
+                    "query": "I’m looking for a short black leather dress with a belt for women",
                     "results": [
                         {
-                            "product_id": "SP00374",
-                            "article_id": "0558622001",
-                            "name": "Worthing dress",
+                            "product_id": "SP00048",
+                            "article_id": "0481148015",
+                            "name": "Shania dress",
                             "product_type": "Dress",
-                            "color": "Red",
-                            "target_group": "Ladieswear",
-                            "image_path": "anh_san_pham/SP00374.jpg",
+                            "color": "Black",
+                            "target_group": "Women",
+                            "image_path": "anh_san_pham/SP00048.jpg",
                             "score": 0.89,
-                            "description": "Short V-neck dress in a cotton weave with short puff sleeves.",
+                            "description": "Short, off-the-shoulder dress in a crinkled viscose weave.",
                         }
                     ],
                     "total": 1,
