@@ -1,8 +1,8 @@
 """Search orchestration for AI-16 (/search/text) and AI-17 (/search/image).
 
-Flow (text):  query -> QueryUnderstanding -> filters + EmbeddingService.encode_text
-              -> ProductVectorRepository.search_text_vector -> ProductResult[]
-Flow (image): bytes -> validate -> EmbeddingService.encode_image
+Flow (text):  query -> FashionSigLIP.encode_text -> 768-d vector
+              -> ProductVectorRepository.search_text_vector (unfiltered) -> ProductResult[]
+Flow (image): bytes -> validate -> FashionSigLIP.encode_image
               -> ProductVectorRepository.search_image_vector -> ProductResult[]
 """
 from __future__ import annotations
@@ -12,19 +12,12 @@ import logging
 
 from PIL import Image, UnidentifiedImageError
 
-from database.vector.product_repository import ProductFilter, ProductHit, ProductVectorRepository
+from database.vector.product_repository import ProductHit, ProductVectorRepository
 
 from ..core.config import Settings, get_settings
 from ..core.exceptions import InvalidImageError
-from ..schemas.search import (
-    AppliedFilters,
-    ImageSearchResponse,
-    InterpretedQuery,
-    ProductResult,
-    TextSearchResponse,
-)
+from ..schemas.search import ImageSearchResponse, ProductResult, TextSearchResponse
 from .embedding_service import EmbeddingService
-from .query_understanding_service import QueryUnderstandingService, intent_to_filter
 
 logger = logging.getLogger(__name__)
 
