@@ -42,3 +42,9 @@ dist/
 # Secrets
 *.pem
 *.key
+
+# Caches & Test
+.cache/
+.pytest_cache/
+huggingface/
+

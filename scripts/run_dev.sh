@@ -1,2 +1,4 @@
 #!/usr/bin/env bash
-# Script to run development environment
+set -euo pipefail
+
+python -m uvicorn backend.app.main:app --reload --host 0.0.0.0 --port "${APP_PORT:-8000}"

@@ -1,4 +1,38 @@
-version: "3.8"
-
 services:
-  # Services configuration placeholder
+  qdrant:
+    image: qdrant/qdrant:latest
+    ports:
+      - "${QDRANT_PORT:-6333}:6333"
+      - "${QDRANT_GRPC_PORT:-6334}:6334"
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    environment:
+      - QDRANT_HOST=qdrant
+      - QDRANT_PORT=6333
+      - APP_HOST=0.0.0.0
+      - APP_PORT=8000
+      - EMBEDDING_DEVICE=cpu
+      - HF_HOME=/app/.cache/huggingface
+    volumes:
+      - ./backend:/app/backend
+      - ./ai:/app/ai
+      - ./database:/app/database
+      - ./configs:/app/configs
+      - ./scripts:/app/scripts
+      - hf_cache:/app/.cache/huggingface
+    depends_on:
+      - qdrant
+    restart: unless-stopped
+
+volumes:
+  qdrant_storage:
+  hf_cache:
+
