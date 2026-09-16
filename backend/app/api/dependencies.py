@@ -13,10 +13,7 @@ from database.vector.product_repository import ProductVectorRepository
 from database.vector.qdrant_client import get_qdrant_client
 
 from ..services.embedding_service import EmbeddingService, build_embedding_service
-from ..services.query_understanding_service import (
-    QueryUnderstandingService,
-    build_query_understanding_service,
-)
+from ..services.llm_service import LLMService, build_llm_service
 from ..services.retrieval_service import SearchService
 
 
@@ -31,8 +28,8 @@ def get_embedding_service() -> EmbeddingService:
 
 
 @lru_cache
-def get_query_understanding_service() -> QueryUnderstandingService:
-    return build_query_understanding_service()
+def get_llm_service() -> LLMService:
+    return build_llm_service()
 
 
 def get_search_service(
@@ -40,3 +37,4 @@ def get_search_service(
     embedder: EmbeddingService = Depends(get_embedding_service),
 ) -> SearchService:
     return SearchService(repository, embedder)
+

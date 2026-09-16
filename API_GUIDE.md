@@ -1,6 +1,6 @@
 # 📖 HƯỚNG DẪN SỬ DỤNG VÀ TEST API RETAIL SYSTEM
 
-Tài liệu này hướng dẫn chi tiết cách khởi chạy, nhập dữ liệu sản phẩm (Ingestion) và thực hiện tìm kiếm đa phương thức (Multimodal Vector Search) thông qua giao diện **Swagger UI**, **cURL** hoặc **Postman**.
+Tài liệu này hướng dẫn chi tiết cách khởi chạy, nhập dữ liệu sản phẩm (Ingestion), tìm kiếm đa phương thức (Multimodal Vector Search) và tư vấn mua sắm với AI Assistant (Qwen LLM) thông qua giao diện **Swagger UI**, **cURL** hoặc **Postman**.
 
 ---
 
@@ -28,7 +28,7 @@ Endpoint này dùng để nhập từng sản phẩm vào cơ sở dữ liệu v
 Hệ thống sử dụng model **`Marqo/marqo-fashionSigLIP`** để:
 - Mã hoá mô tả (`description`) thành vector `fashion_text` (768 chiều).
 - Mã hoá file ảnh (`image`) thành vector `image` (768 chiều).
-- Lưu trữ 11 trường thông tin metadata (`payload`) vào Qdrant.
+- Lưu trữ toàn bộ metadata sản phẩm (`payload` bao gồm cả `description` và `product_name` làm ngữ cảnh cho LLM) vào Qdrant.
 
 ### Thông tin Endpoint:
 - **Method:** `POST`
@@ -40,31 +40,31 @@ Hệ thống sử dụng model **`Marqo/marqo-fashionSigLIP`** để:
 | Tham số | Kiểu | Bắt buộc | Mô tả |
 | :--- | :--- | :--- | :--- |
 | `image` | File (`.jpg`, `.png`, `.webp`) | **Có** | File hình ảnh thực tế của sản phẩm. |
-| `description` | Text | **Có** | Đoạn văn bản mô tả thời trang chi tiết (dùng để tạo text embedding). |
-| `payload` | Text (JSON String) | **Có** | Chuỗi JSON chứa 11 trường thông tin metadata sản phẩm. |
-| `id` | Integer / UUID | Không | ID tuỳ chọn cho điểm vector trong Qdrant (mặc định tự sinh ngẫu nhiên). |
+| `description` | Text | Không | Mô tả thời trang để mã hoá text vector (nếu để trống, hệ thống tự lấy `description` trong JSON payload). |
+| `payload` | Text (JSON String) | **Có** | Chuỗi JSON chứa đầy đủ các trường thông tin metadata sản phẩm. |
+| `id` | Integer / UUID | Không | ID tuỳ chọn cho điểm vector trong Qdrant (mặc định tự sinh ngẫu nhiên theo article_id). |
 
 ---
 
-### 📝 Cấu trúc chuẩn của JSON `payload` (11 trường):
+### 📝 Cấu trúc chuẩn của JSON `payload`:
 
 ```json
 {
-  "sku": "SP00001",
-  "article_id": "189616001",
-  "product_type": "Leggings/Tights",
-  "category": "Bottoms",
+  "sku": "SP02999",
+  "article_id": "942506001",
+  "product_name": "Honey PU dress",
+  "product_type": "Dress",
+  "category": "Full body",
   "gender": "Women",
   "color_family": "Black",
   "pattern": "Solid",
-  "material": "Jersey",
-  "fit": "Skinny fit",
+  "material": "Faux leather",
+  "fit": null,
   "season": "All season",
-  "image_path": "anh_san_pham/SP00001.jpg"
+  "description": "Short dress in imitation leather with a round neckline, concealed press-studs down the front, short, wide sleeves and a seam with a detachable tie belt under the bust. Unlined.",
+  "image_path": "anh_san_pham/SP02999.jpg"
 }
 ```
-
-> 💡 **Lưu ý:** Trường `description` được nhập ở ô riêng bên ngoài và được mã hoá thành vector ngữ nghĩa `fashion_text`, không cần lặp lại trong `payload` để tối ưu dung lượng lưu trữ.
 
 ---
 
@@ -73,31 +73,8 @@ Hệ thống sử dụng model **`Marqo/marqo-fashionSigLIP`** để:
 2. Tìm mục **`Products & Catalog Ingestion`** -> chọn `POST /api/v1/products/ingest`.
 3. Bấm **"Try it out"**.
 4. Chọn file ảnh ở ô **`image`**.
-5. Nhập mô tả vào ô **`description`** (Ví dụ: `Tina leggings in soft jersey with an elasticated waist.`).
-6. Dán đoạn JSON metadata vào ô **`payload`**.
-7. Bấm **"Execute"**.
-
-### 💻 Cách test bằng cURL:
-```bash
-curl -X POST "http://localhost:8000/api/v1/products/ingest" \
-  -F "image=@/path/to/your/image.jpg;type=image/jpeg" \
-  -F "description=Tina leggings in soft jersey with an elasticated waist." \
-  -F 'payload={"sku":"SP00001","article_id":"189616001","product_type":"Leggings/Tights","category":"Bottoms","gender":"Women","color_family":"Black","pattern":"Solid","material":"Jersey","fit":"Skinny fit","season":"All season","image_path":"anh_san_pham/SP00001.jpg"}'
-```
-
-### Response mẫu thành công (`200 OK`):
-```json
-{
-  "success": true,
-  "point_id": 1,
-  "sku": "SP00001",
-  "vectors_encoded": [
-    "fashion_text",
-    "image"
-  ],
-  "message": "Product SP00001 successfully ingested into Qdrant collection 'product_embeddings'"
-}
-```
+5. Nhập mô tả vào ô **`description`** hoặc dán JSON vào ô **`payload`**.
+6. Bấm **"Execute"**.
 
 ---
 
@@ -136,63 +113,13 @@ curl -X POST "http://localhost:8000/api/v1/search/text" \
     {
       "product_id": "SP02999",
       "article_id": "942506001",
-      "name": "",
+      "name": "Honey PU dress",
       "product_type": "Dress",
       "color": "Black",
       "target_group": "Women",
       "image_path": "anh_san_pham/SP02999.jpg",
       "score": 0.6302,
-      "description": ""
-    },
-    {
-      "product_id": "SP00001",
-      "article_id": "189616001",
-      "name": "",
-      "product_type": "Leggings/Tights",
-      "color": "Black",
-      "target_group": "Women",
-      "image_path": "anh_san_pham/SP00001.jpg",
-      "score": 0.5158,
-      "description": ""
-    }
-  ],
-  "total": 2
-}
-```
-
----
-
-## 🖼️ 4. API Tìm Kiếm Bằng Hình Ảnh (Image Search)
-
-Cho phép người dùng tải lên 1 tấm ảnh trang phục bất kỳ để tìm các sản phẩm thời trang tương đồng về kiểu dáng, màu sắc, hoa văn trong database.
-
-### Thông tin Endpoint:
-- **Method:** `POST`
-- **Path:** `/api/v1/search/image`
-- **Content-Type:** `multipart/form-data`
-
-### Các tham số:
-- `image` (File, bắt buộc): Ảnh cần tìm kiếm.
-- `top_k` (Query Param / Form, mặc định là `10`): Số lượng kết quả trả về.
-
-### 💻 Cách test bằng cURL:
-```bash
-curl -X POST "http://localhost:8000/api/v1/search/image?top_k=5" \
-  -F "image=@/path/to/query_image.jpg;type=image/jpeg"
-```
-
-### Response mẫu (`200 OK`):
-```json
-{
-  "results": [
-    {
-      "product_id": "SP00001",
-      "article_id": "189616001",
-      "product_type": "Leggings/Tights",
-      "color": "Black",
-      "target_group": "Women",
-      "image_path": "anh_san_pham/SP00001.jpg",
-      "score": 0.8921
+      "description": "Short dress in imitation leather with a round neckline, concealed press-studs down the front, short, wide sleeves and a seam with a detachable tie belt under the bust. Unlined."
     }
   ],
   "total": 1
@@ -201,31 +128,92 @@ curl -X POST "http://localhost:8000/api/v1/search/image?top_k=5" \
 
 ---
 
-## 🔬 5. API Kiểm Tra Vector AI (Diagnostics & Debug)
+## 🤖 4. API Tư Vấn Mua Sắm & Chat AI (End-to-End Chat Assistant)
 
-Dành cho nhà phát triển kiểm tra vector embedding 768 chiều trả về từ model:
+Tích hợp luồng khép kín: Nhận câu hỏi tự nhiên $\rightarrow$ Tự động tìm Top-K sản phẩm bằng `FashionSigLIP` & `Qdrant` $\rightarrow$ Đưa ngữ cảnh sản phẩm vào `Qwen` để sinh câu trả lời tư vấn mua sắm grounded (không bịa đặt thông tin) và trả về kèm thẻ sản phẩm.
 
-### 1. Vector Text:
-- **Endpoint:** `POST /api/v1/debug/embeddings/text`
-- **Body:** `{"text": "black dress with a belt"}`
+### Thông tin Endpoint:
+- **Method:** `POST`
+- **Path:** `/api/v1/chat`
+- **Content-Type:** `application/json`
 
-### 2. Vector Ảnh:
-- **Endpoint:** `POST /api/v1/debug/embeddings/image`
-- **Form-data:** `image=@sample.jpg`
+### Request Body:
+```json
+{
+  "query": "I want a short black leather dress with a belt",
+  "top_k": 3
+}
+```
+
+### Response mẫu (`200 OK`):
+```json
+{
+  "query": "I want a short black leather dress with a belt",
+  "answer": "I found a matching option for your request. The Honey PU dress (SP02999) is a short dress in black faux leather featuring a round neckline and a detachable tie belt under the bust.",
+  "products": [
+    {
+      "product_id": "SP02999",
+      "name": "Honey PU dress",
+      "product_type": "Dress",
+      "color": "Black",
+      "material": "Faux leather",
+      "image_path": "anh_san_pham/SP02999.jpg",
+      "score": 0.6302
+    }
+  ]
+}
+```
 
 ---
 
-## 🛠️ 6. Dữ Liệu Mẫu Để Test Nhanh
+## 🧪 5. API Sinh Câu Trả Lời LLM Độc Lập (Standalone LLM Generation)
 
-Trong thư mục gốc của dự án có sẵn file CSV mẫu chứa 10 sản phẩm để tham khảo dữ liệu:
+Dành cho việc test/debug prompt và năng lực sinh câu trả lời của Qwen độc lập mà không bắt buộc phải gọi database vector Qdrant.
+
+### Thông tin Endpoint:
+- **Method:** `POST`
+- **Path:** `/api/v1/chat/generate`
+- **Content-Type:** `application/json`
+
+### Request Body:
+```json
+{
+  "query": "I want a warm winter coat",
+  "products": [
+    {
+      "sku": "SP00100",
+      "name": "Puffer Winter Jacket",
+      "product_type": "Jacket",
+      "color": "Navy",
+      "material": "Down & Polyester",
+      "season": "Winter",
+      "description": "Thick warm water-repellent winter jacket."
+    }
+  ]
+}
+```
+
+---
+
+## 🖼️ 6. API Tìm Kiếm Bằng Hình Ảnh (Image Search)
+
+Cho phép người dùng tải lên 1 tấm ảnh trang phục bất kỳ để tìm các sản phẩm thời trang tương đồng về kiểu dáng, màu sắc, hoa văn trong database.
+
+### Thông tin Endpoint:
+- **Method:** `POST`
+- **Path:** `/api/v1/search/image`
+- **Content-Type:** `multipart/form-data`
+
+---
+
+## 🔬 7. API Kiểm Tra Vector AI (Diagnostics & Debug)
+
+- **Vector Text:** `POST /api/v1/debug/embeddings/text`
+- **Vector Ảnh:** `POST /api/v1/debug/embeddings/image`
+
+---
+
+## 🛠️ 8. Dữ Liệu Mẫu Để Test Nhanh
+
+Trong thư mục gốc có sẵn file:
 - `catalog_sample_10.csv`
-
----
-
-## ⚠️ 7. Các Mã Lỗi Thường Gặp (Troubleshooting)
-
-| Mã lỗi | Nguyên nhân | Cách khắc phục |
-| :--- | :--- | :--- |
-| `400 Bad Request` | Định dạng file ảnh không đúng (chỉ nhận JPG, PNG, WEBP) hoặc file rỗng / bị lỗi. | Kiểm tra lại định dạng ảnh thực tế. |
-| `422 Unprocessable Entity` | Chuỗi `payload` không phải là định dạng JSON hợp lệ hoặc thiếu trường bắt buộc. | Kiểm tra cú pháp dấu ngoặc kép `"`, dấu phẩy `,` của JSON payload. |
-| `503 Service Unavailable` | Qdrant chưa sẵn sàng hoặc model embedding chưa tải xong. | Kiểm tra trạng thái container bằng `docker compose ps`. |

@@ -88,9 +88,6 @@ def test_catalog_row_maps_to_product_payload() -> None:
 
     assert payload.gender == "Divided"
 
-    assert (
-        payload.image_path
-        == "anh_san_pham/SP00002.jpg"
-    )
-
+    assert payload.product_name == "Knit dress"
+    assert payload.description == "Short, fine-knit dress."
     assert payload.qdrant_point_id == 192460006

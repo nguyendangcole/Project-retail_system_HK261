@@ -22,6 +22,10 @@ TAGS_METADATA = [
         "name": "Search",
         "description": "Direct multimodal product retrieval over Qdrant (text → product, image → product).",
     },
+    {
+        "name": "AI Assistant & Chat",
+        "description": "End-to-End Chatbot and standalone Qwen LLM answer generation for retail shopping assistance.",
+    },
 ]
 
 

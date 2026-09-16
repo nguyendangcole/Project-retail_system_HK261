@@ -21,6 +21,7 @@ class ProductPayload(BaseModel):
     article_id: str
 
     # Product taxonomy & metadata
+    product_name: str | None = None
     product_type: str
     category: str
     gender: str | None = None
@@ -29,6 +30,7 @@ class ProductPayload(BaseModel):
     material: str | None = None
     fit: str | None = None
     season: str | None = None
+    description: str | None = None
 
     # Media
     image_path: str | None = None
@@ -36,7 +38,7 @@ class ProductPayload(BaseModel):
     # Backwards compatibility / alias properties
     @property
     def prod_name(self) -> str:
-        return self.product_type
+        return self.product_name or self.product_type
 
     @property
     def color(self) -> str | None:
@@ -56,6 +58,7 @@ class ProductPayload(BaseModel):
         return cls(
             sku=str(row["sku"]),
             article_id=str(row["article_id"]),
+            product_name=str(row.get("prod_name") or row.get("product_name") or row.get("name") or ""),
             product_type=str(row.get("product_type_name") or row.get("product_type", "")),
             category=str(row.get("product_group_name") or row.get("category", "")),
             gender=str(row.get("index_group_name") or row.get("gender", "") or ""),
@@ -64,6 +67,7 @@ class ProductPayload(BaseModel):
             material=str(row.get("material", "") or "Jersey"),
             fit=row.get("fit"),
             season=str(row.get("season", "") or "All season"),
+            description=str(row.get("detail_desc") or row.get("description") or row.get("caption") or ""),
             image_path=str(row.get("duong_dan_anh") or row.get("image_path", "") or ""),
         )
 

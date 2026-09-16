@@ -33,17 +33,19 @@ class ProductIngestResponse(BaseModel):
 
 
 DEFAULT_JSON_TEMPLATE = """{
-  "sku": "SP00001",
-  "article_id": "189616001",
-  "product_type": "Leggings/Tights",
-  "category": "Bottoms",
+  "sku": "SP02999",
+  "article_id": "942506001",
+  "product_name": "Honey PU dress",
+  "product_type": "Dress",
+  "category": "Full body",
   "gender": "Women",
   "color_family": "Black",
   "pattern": "Solid",
-  "material": "Jersey",
+  "material": "Faux leather",
   "fit": null,
   "season": "All season",
-  "image_path": "anh_san_pham/SP00001.jpg"
+  "description": "Short dress in imitation leather with a round neckline, concealed press-studs down the front, short, wide sleeves and a seam with a detachable tie belt under the bust. Unlined.",
+  "image_path": "anh_san_pham/SP02999.jpg"
 }"""
 
 
@@ -56,19 +58,19 @@ DEFAULT_JSON_TEMPLATE = """{
         "Upload a product image file, enter the fashion description, and paste the product JSON metadata.\n\n"
         "1. **`image` (File)**: Encoded with Marqo/marqo-fashionSigLIP into the `image` vector (768-d).\n"
         "2. **`description` (Form Text)**: Encoded with Marqo/marqo-fashionSigLIP into the `fashion_text` vector (768-d).\n"
-        "3. **`payload` (JSON)**: Saved into Qdrant `product_embeddings` collection payload."
+        "3. **`payload` (JSON)**: Saved into Qdrant `product_embeddings` collection payload (including `description` and `product_name` for LLM context)."
     ),
 )
 async def ingest_product(
     image: UploadFile = File(..., description="Select product image file (JPEG, PNG, WebP)"),
     description: str = Form(
-        default="Tina leggings in soft jersey with an elasticated waist.",
+        default="Short dress in imitation leather with a round neckline, concealed press-studs down the front, short, wide sleeves and a seam with a detachable tie belt under the bust. Unlined.",
         description="Fashion description text to encode into 'fashion_text' vector (768-d)",
-        examples=["Tina leggings in soft jersey with an elasticated waist."],
+        examples=["Short dress in imitation leather with a round neckline, concealed press-studs down the front, short, wide sleeves and a seam with a detachable tie belt under the bust. Unlined."],
     ),
     payload: str = Form(
         default=DEFAULT_JSON_TEMPLATE,
-        description="Paste product JSON metadata (11 fields)",
+        description="Paste product JSON metadata (including description & product_name)",
         examples=[DEFAULT_JSON_TEMPLATE],
     ),
     id: int | None = Form(
@@ -84,21 +86,21 @@ async def ingest_product(
             detail="Uploaded image file is empty.",
         )
 
-    # 2. Validate description
-    actual_desc = description.strip()
-    if not actual_desc:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Description text is required to generate 'fashion_text' embedding vector.",
-        )
-
-    # 3. Parse JSON metadata payload
+    # 2. Parse JSON metadata payload
     try:
         data = json.loads(payload) if isinstance(payload, str) else dict(payload)
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid JSON format for payload: {e}",
+        )
+
+    # 3. Validate description text for embedding
+    actual_desc = description.strip() if description and description.strip() else str(data.get("description", "")).strip()
+    if not actual_desc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Description text is required to generate 'fashion_text' embedding vector.",
         )
 
     # 4. Generate embeddings (Image + Text)
@@ -118,6 +120,7 @@ async def ingest_product(
         product_payload = ProductPayload(
             sku=str(data.get("sku", "")),
             article_id=str(data.get("article_id", "")),
+            product_name=data.get("product_name") or data.get("name") or None,
             product_type=str(data.get("product_type", "")),
             category=str(data.get("category", "")),
             gender=data.get("gender") or None,
@@ -126,6 +129,7 @@ async def ingest_product(
             material=data.get("material") or None,
             fit=data.get("fit") or None,
             season=data.get("season") or None,
+            description=data.get("description") or actual_desc,
             image_path=data.get("image_path") or None,
         )
     except Exception as e:

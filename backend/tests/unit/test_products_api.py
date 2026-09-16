@@ -57,6 +57,7 @@ def test_product_ingest_endpoint(client):
     expected_payload = {
         "sku": "SP00001",
         "article_id": "189616001",
+        "product_name": None,
         "product_type": "Leggings/Tights",
         "category": "Bottoms",
         "gender": "Women",
@@ -65,6 +66,7 @@ def test_product_ingest_endpoint(client):
         "material": "Jersey",
         "fit": None,
         "season": "All season",
+        "description": "Tina leggings in soft jersey with an elasticated waist.",
         "image_path": "anh_san_pham/SP00001.jpg",
     }
     assert payload == expected_payload

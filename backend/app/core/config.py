@@ -28,7 +28,14 @@ class Settings(BaseSettings):
 
     # Pluggable AI implementations (Person 1 -> Person 2 contract)
     embedding_service_impl: str = "ai.multimodal.encoders.multimodal_encoder:MultimodalEncoder"
-    query_understanding_impl: str = "ai.rag.generation.llm_client:LLMService"
+    llm_service_impl: str = "ai.rag.generation.response_generator:QwenResponseGenerator"
+
+    # LLM Answer Generation (Qwen)
+    llm_model_name: str = "Qwen/Qwen2.5-0.5B-Instruct"
+    llm_device: str = "auto"
+    llm_max_new_tokens: int = 120
+    llm_temperature: float = 0.2
+    llm_mock_mode: bool = False
 
     # Search / upload limits (AI-19)
     search_default_top_k: int = 10
