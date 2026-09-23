@@ -9,10 +9,12 @@ from functools import lru_cache
 
 from fastapi import Depends
 
+from database.vector.knowledge_repository import KnowledgeVectorRepository
 from database.vector.product_repository import ProductVectorRepository
 from database.vector.qdrant_client import get_qdrant_client
 
 from ..services.embedding_service import EmbeddingService, build_embedding_service
+from ..services.knowledge_service import KnowledgeSearchService, build_knowledge_embedder
 from ..services.llm_service import LLMService, build_llm_service
 from ..services.retrieval_service import SearchService
 
@@ -38,3 +40,21 @@ def get_search_service(
 ) -> SearchService:
     return SearchService(repository, embedder)
 
+
+
+@lru_cache
+def get_knowledge_repository() -> KnowledgeVectorRepository:
+    return KnowledgeVectorRepository(get_qdrant_client())
+
+
+@lru_cache
+def get_knowledge_embedder():
+    """Text encoder used by the knowledge base (AI-17); separate from the product one."""
+    return build_knowledge_embedder()
+
+
+def get_knowledge_service(
+    repository: KnowledgeVectorRepository = Depends(get_knowledge_repository),
+    embedder=Depends(get_knowledge_embedder),
+) -> KnowledgeSearchService:
+    return KnowledgeSearchService(repository, embedder)

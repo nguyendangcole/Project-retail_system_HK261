@@ -1,25 +1,63 @@
-"""Search orchestration for AI-16 (/search/text) and AI-17 (/search/image).
+"""Search orchestration for AI-16 (/search/text), AI-17 (/search/image) and the hybrid
+image+text endpoint (/search/multimodal).
 
 Flow (text):  query -> FashionSigLIP.encode_text -> 768-d vector
-              -> ProductVectorRepository.search_text_vector (unfiltered) -> ProductResult[]
+              -> branch(es) over the product collection -> ProductResult[]
 Flow (image): bytes -> validate -> FashionSigLIP.encode_image
               -> ProductVectorRepository.search_image_vector -> ProductResult[]
+Flow (hybrid): image and/or text -> one or more branches -> fusion (RRF | weighted | blend)
+              -> ProductResult[] with per-branch evidence
+
+Which vector a TEXT query is matched against
+--------------------------------------------
+FashionSigLIP is trained to align *text with images*. Comparing a query embedding with the
+product **description** embedding (text-to-text) is off-distribution for a CLIP-family dual
+encoder: the text cone is narrow and scores bunch up, which is what makes such a search feel
+"random". The default strategy is therefore `image` (text -> product image). `text` keeps
+the previous behaviour and `rrf` runs both branches and fuses them by rank. The setting is
+`SEARCH_TEXT_STRATEGY`, so the three can be compared with
+`evaluation/multimodal/run_eval.py --compare` instead of argued about.
 """
 from __future__ import annotations
 
 import io
 import logging
+from collections.abc import Sequence
 
 from PIL import Image, UnidentifiedImageError
 
-from database.vector.product_repository import ProductHit, ProductVectorRepository
+from ai.multimodal.retrieval.multimodal_search import (
+    FusedItem,
+    blend_query_vectors,
+    reciprocal_rank_fusion,
+    weighted_score_fusion,
+)
+from database.vector.product_repository import ProductFilter, ProductHit, ProductVectorRepository
 
 from ..core.config import Settings, get_settings
-from ..core.exceptions import InvalidImageError
-from ..schemas.search import ImageSearchResponse, ProductResult, TextSearchResponse
+from ..core.exceptions import AppError, InvalidImageError
+from ..schemas.search import (
+    BranchEvidence,
+    ImageSearchResponse,
+    MultimodalSearchResponse,
+    ProductResult,
+    TextSearchResponse,
+)
 from .embedding_service import EmbeddingService
 
 logger = logging.getLogger(__name__)
+
+IMAGE_BRANCH = "image"
+TEXT_BRANCH = "text"
+VALID_STRATEGIES = ("image", "text", "rrf")
+VALID_FUSION_MODES = ("rrf", "weighted", "blend")
+
+
+class EmptyQueryError(AppError):
+    """Neither an image nor a text query was supplied to /search/multimodal."""
+
+    status_code = 400
+    code = "empty_query"
 
 
 def hit_to_result(hit: ProductHit) -> ProductResult:
@@ -91,16 +129,39 @@ class SearchService:
         self._embedder = embedder
         self._settings = settings or get_settings()
 
-    # --- Pure Direct Semantic Search ---
+    # --- AI-16: text -> products -------------------------------------------------
 
-    def search_text(self, query: str, *, top_k: int) -> TextSearchResponse:
-        """Direct text-to-vector semantic retrieval.
+    def search_text(
+        self, query: str, *, top_k: int, strategy: str | None = None
+    ) -> TextSearchResponse:
+        """Text-to-product semantic retrieval.
 
-        Pipeline:
-            User query -> FashionSigLIP Text Encoder -> 768-d embedding -> Qdrant Cosine search -> Top-K
+        strategy="image" (default): query embedding vs product image vectors.
+        strategy="text": query embedding vs product description vectors (legacy).
+        strategy="rrf": both, fused by Reciprocal Rank Fusion.
         """
+        strategy = (strategy or self._settings.search_text_strategy).lower()
+        if strategy not in VALID_STRATEGIES:
+            raise ValueError(f"Unknown strategy {strategy!r}; expected one of {VALID_STRATEGIES}")
+
         vector = self._embedder.encode_text(query)
-        hits = self._repo.search_text_vector(vector, top_k=top_k, product_filter=None)
+        settings = self._settings
+
+        if strategy == "text":
+            hits = self._repo.search_text_vector(vector, top_k=top_k, product_filter=None)
+        elif strategy == "image":
+            hits = self._repo.search_image_vector(vector, top_k=top_k, product_filter=None)
+        else:
+            branches = {
+                IMAGE_BRANCH: self._repo.search_image_vector(
+                    vector, top_k=settings.search_prefetch_limit
+                ),
+                TEXT_BRANCH: self._repo.search_text_vector(
+                    vector, top_k=settings.search_prefetch_limit
+                ),
+            }
+            fused = self._fuse(branches, mode="rrf", limit=top_k)
+            hits = [item.payload for item in fused]
 
         return TextSearchResponse(
             query=query,
@@ -108,7 +169,7 @@ class SearchService:
             total=len(hits),
         )
 
-    # --- AI-17 -------------------------------------------------------------------
+    # --- AI-17: image -> products ------------------------------------------------
 
     def search_image(
         self, data: bytes, *, filename: str, content_type: str | None, top_k: int
@@ -122,3 +183,185 @@ class SearchService:
             results=[hit_to_result(h) for h in hits],
             total=len(hits),
         )
+
+    # --- hybrid: image + text ----------------------------------------------------
+
+    def search_multimodal(
+        self,
+        *,
+        query: str | None = None,
+        image_bytes: bytes | None = None,
+        content_type: str | None = None,
+        top_k: int = 10,
+        mode: str = "rrf",
+        alpha: float | None = None,
+        product_filter: ProductFilter | None = None,
+        relax_filter_if_empty: bool | None = None,
+        text_strategy: str | None = None,
+    ) -> MultimodalSearchResponse:
+        """Hybrid retrieval from an image, a text query, or both.
+
+        `mode` selects how the two signals are combined:
+
+        * ``rrf``      - run each branch separately, fuse by rank. Scale-invariant, so the
+                         modality gap between text->image and image->image scores cannot
+                         let one branch dominate. Safe default.
+        * ``weighted`` - min-max normalise each branch, then weighted sum. Keeps the margin
+                         information; tune with SEARCH_*_BRANCH_WEIGHT.
+        * ``blend``    - fuse on the query side: one vector
+                         ``normalize(alpha*v_img + (1-alpha)*v_txt)``, one search against
+                         the image vectors. The composed-image-retrieval trick, for
+                         "this photo, but <modification>" queries.
+
+        Hard constraints (colour, product type, gender) belong in `product_filter`, not in
+        the text: a payload filter is exact, a text nudge is not.
+        """
+        settings = self._settings
+        query = (query or "").strip() or None
+        if not query and not image_bytes:
+            raise EmptyQueryError(
+                "Provide an image, a text query, or both",
+                details={"fields": ["image", "query"]},
+            )
+
+        mode = (mode or "rrf").lower()
+        if mode not in VALID_FUSION_MODES:
+            raise ValueError(f"Unknown fusion mode {mode!r}; expected one of {VALID_FUSION_MODES}")
+
+        text_vector = self._embedder.encode_text(query) if query else None
+        image_vector = None
+        if image_bytes:
+            validate_image(image_bytes, content_type, settings=settings)
+            image_vector = self._embedder.encode_image(image_bytes)
+
+        prefetch = max(top_k, settings.search_prefetch_limit)
+        relax = settings.search_relax_filter_if_empty if relax_filter_if_empty is None else relax_filter_if_empty
+        applied_filter = product_filter if product_filter and not product_filter.is_empty() else None
+
+        def run(active_filter: ProductFilter | None) -> tuple[list[FusedItem], str]:
+            # Single-signal shortcut: no fusion needed, keep the native similarity score.
+            if image_vector is not None and text_vector is None:
+                hits = self._repo.search_image_vector(
+                    image_vector, top_k=top_k, product_filter=active_filter
+                )
+                return self._as_items(hits, IMAGE_BRANCH), "image_only"
+            if text_vector is not None and image_vector is None:
+                return self._text_only(text_vector, top_k, active_filter, prefetch, text_strategy)
+
+            if mode == "blend":
+                blended = blend_query_vectors(
+                    image_vector,
+                    text_vector,
+                    alpha=settings.search_blend_alpha if alpha is None else alpha,
+                )
+                hits = self._repo.search_image_vector(
+                    blended, top_k=top_k, product_filter=active_filter
+                )
+                return self._as_items(hits, "blend"), "blend"
+
+            branches = {
+                IMAGE_BRANCH: self._repo.search_image_vector(
+                    image_vector, top_k=prefetch, product_filter=active_filter
+                ),
+                TEXT_BRANCH: self._repo.search_image_vector(
+                    text_vector, top_k=prefetch, product_filter=active_filter
+                ),
+            }
+            return self._fuse(branches, mode=mode, limit=top_k), mode
+
+        items, used_mode = run(applied_filter)
+        filter_relaxed = False
+        if not items and applied_filter is not None and relax:
+            logger.info("Filter produced no hits; retrying unfiltered")
+            items, used_mode = run(None)
+            filter_relaxed = True
+
+        results: list[ProductResult] = []
+        evidence: list[BranchEvidence] = []
+        for item in items:
+            hit = item.payload if isinstance(item.payload, ProductHit) else None
+            if hit is None:
+                continue
+            result = hit_to_result(hit)
+            result.score = round(item.score, 6)
+            results.append(result)
+            evidence.append(
+                BranchEvidence(
+                    product_id=result.product_id,
+                    fused_score=round(item.score, 6),
+                    ranks={name: rank for name, (rank, _) in item.contributions.items()},
+                    scores={name: round(raw, 4) for name, (_, raw) in item.contributions.items()},
+                )
+            )
+
+        return MultimodalSearchResponse(
+            query=query,
+            has_image=image_bytes is not None,
+            mode=used_mode,
+            alpha=(settings.search_blend_alpha if alpha is None else alpha) if used_mode == "blend" else None,
+            filter_relaxed=filter_relaxed,
+            results=results,
+            evidence=evidence,
+            total=len(results),
+        )
+
+    # --- helpers -----------------------------------------------------------------
+
+    def _text_only(
+        self,
+        text_vector: Sequence[float],
+        top_k: int,
+        active_filter: ProductFilter | None,
+        prefetch: int,
+        strategy: str | None = None,
+    ) -> tuple[list[FusedItem], str]:
+        strategy = (strategy or self._settings.search_text_strategy).lower()
+        if strategy not in VALID_STRATEGIES:
+            raise ValueError(f"Unknown strategy {strategy!r}; expected one of {VALID_STRATEGIES}")
+        if strategy == "rrf":
+            branches = {
+                IMAGE_BRANCH: self._repo.search_image_vector(
+                    text_vector, top_k=prefetch, product_filter=active_filter
+                ),
+                TEXT_BRANCH: self._repo.search_text_vector(
+                    text_vector, top_k=prefetch, product_filter=active_filter
+                ),
+            }
+            return self._fuse(branches, mode="rrf", limit=top_k), "text_only_rrf"
+
+        vector_search = (
+            self._repo.search_text_vector if strategy == "text" else self._repo.search_image_vector
+        )
+        hits = vector_search(text_vector, top_k=top_k, product_filter=active_filter)
+        return self._as_items(hits, TEXT_BRANCH), f"text_only_{strategy}"
+
+    def _fuse(
+        self, branches: dict[str, list[ProductHit]], *, mode: str, limit: int
+    ) -> list[FusedItem]:
+        settings = self._settings
+        weights = {
+            IMAGE_BRANCH: settings.search_image_branch_weight,
+            TEXT_BRANCH: settings.search_text_branch_weight,
+        }
+        key = lambda hit: str(hit.payload.get("sku") or hit.point_id)  # noqa: E731
+        score = lambda hit: hit.score  # noqa: E731
+
+        if mode == "weighted":
+            return weighted_score_fusion(
+                branches, key=key, score=score, weights=weights, limit=limit
+            )
+        return reciprocal_rank_fusion(
+            branches, key=key, score=score, weights=weights, k=settings.search_rrf_k, limit=limit
+        )
+
+    @staticmethod
+    def _as_items(hits: Sequence[ProductHit], branch: str) -> list[FusedItem]:
+        return [
+            FusedItem(
+                key=str(hit.payload.get("sku") or hit.point_id),
+                score=hit.score,
+                contributions={branch: (rank, hit.score)},
+                payload=hit,
+            )
+            for rank, hit in enumerate(hits, start=1)
+        ]

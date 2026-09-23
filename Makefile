@@ -1,4 +1,4 @@
-.PHONY: setup run test qdrant-up qdrant-down qdrant-logs qdrant-check qdrant-init index
+.PHONY: setup run test qdrant-up qdrant-down qdrant-logs qdrant-check qdrant-init index \n        knowledge-init knowledge-index knowledge-preview knowledge-eval
 
 setup:
 	python -m pip install -r requirements.txt
@@ -27,3 +27,19 @@ qdrant-init:
 # usage: make index CSV=path/to/catalog_final.csv IMAGES=path/to/folder_with_anh_san_pham
 index:
 	python scripts/index_products.py --csv $(CSV) --images-root $(IMAGES)
+
+# --- Knowledge base (AI-14 ... AI-21) -------------------------------------
+knowledge-init:
+	python scripts/init_qdrant.py --knowledge
+
+# chunk the documents and print stats without embedding or writing anything
+knowledge-preview:
+	python scripts/index_knowledge.py --dry-run --preview 5
+
+# usage: make knowledge-index [SOURCE=data/knowledge]
+knowledge-index:
+	python scripts/index_knowledge.py --source $(or $(SOURCE),data/knowledge)
+
+# retrieval quality report -> evaluation/reports/
+knowledge-eval:
+	python evaluation/rag/run_eval.py --top-k 5 --report

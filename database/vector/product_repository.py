@@ -20,8 +20,12 @@ from database.vector.schemas import ProductVectorPoint
 class ProductFilter:
     """Structured constraints applied as a Qdrant payload filter.
 
-    Every field maps to a keyword payload index defined in AI-04. A list value means
-    "match any of these" (used for gender -> target_group expansion).
+    Every field maps to a keyword payload index defined in AI-04
+    (`database/vector/schemas.py::KEYWORD_PAYLOAD_FIELDS`). The keys used here MUST be the
+    payload keys written at ingestion time - `color_family` and `gender`, not the legacy
+    aliases `color_master` / `target_group`, which exist only as read-only properties on
+    ProductPayload and are never stored in Qdrant. Filtering on the alias silently returns
+    zero hits.
     """
 
     product_type: str | None = None
@@ -44,7 +48,7 @@ class ProductFilter:
         if self.color:
             must.append(
                 models.FieldCondition(
-                    key="color_master", match=models.MatchValue(value=self.color)
+                    key="color_family", match=models.MatchValue(value=self.color)
                 )
             )
         if self.pattern:
@@ -54,7 +58,7 @@ class ProductFilter:
         if self.target_groups:
             must.append(
                 models.FieldCondition(
-                    key="target_group", match=models.MatchAny(any=list(self.target_groups))
+                    key="gender", match=models.MatchAny(any=list(self.target_groups))
                 )
             )
         return models.Filter(must=must) if must else None
@@ -143,6 +147,66 @@ class ProductVectorRepository:
     ) -> list[ProductHit]:
         """Nearest neighbours in the image_vector space (image -> product)."""
         return self._search(self._settings.qdrant_image_vector_name, vector, top_k, product_filter)
+
+    def search_named_vector(
+        self,
+        vector_name: str,
+        vector: Sequence[float],
+        *,
+        top_k: int = 10,
+        product_filter: ProductFilter | None = None,
+    ) -> list[ProductHit]:
+        """Search an arbitrary named vector - used by the hybrid fusion service."""
+        return self._search(vector_name, vector, top_k, product_filter)
+
+    def search_fused(
+        self,
+        branches: Sequence[tuple[str, Sequence[float]]],
+        *,
+        top_k: int = 10,
+        prefetch_limit: int = 50,
+        product_filter: ProductFilter | None = None,
+    ) -> list[ProductHit]:
+        """Server-side Reciprocal Rank Fusion over several (vector_name, vector) branches.
+
+        One round trip: Qdrant runs every prefetch and fuses the ranked lists itself
+        (Query API, Qdrant >= 1.10). Cheaper than fusing client-side, but the response only
+        carries the fused score - no per-branch ranks. Use this when latency matters and
+        `MultimodalSearchService` (client-side fusion) when explainability matters.
+        """
+        if not branches:
+            return []
+
+        expected = self._settings.embedding_dimension
+        for name, vector in branches:
+            if len(vector) != expected:
+                raise ValueError(
+                    f"Branch {name!r} vector has {len(vector)} dimensions, "
+                    f"collection expects {expected}"
+                )
+
+        qdrant_filter = product_filter.to_qdrant() if product_filter else None
+        prefetch = [
+            models.Prefetch(
+                query=list(vector),
+                using=name,
+                limit=prefetch_limit,
+                filter=qdrant_filter,
+            )
+            for name, vector in branches
+        ]
+
+        response = self._client.query_points(
+            collection_name=self.collection_name,
+            prefetch=prefetch,
+            query=models.FusionQuery(fusion=models.Fusion.RRF),
+            limit=top_k,
+            with_payload=True,
+        )
+        return [
+            ProductHit(point_id=int(point.id), score=float(point.score), payload=point.payload or {})
+            for point in response.points
+        ]
 
     def count(self) -> int:
         return self._client.count(collection_name=self.collection_name, exact=True).count

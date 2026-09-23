@@ -8,12 +8,23 @@ from fastapi import APIRouter, File, Form, HTTPException, Query, UploadFile, sta
 from pydantic import BaseModel, Field
 from qdrant_client import models
 
-from ai.multimodal.encoders import get_embedding_service
 from backend.app.core.config import get_settings
 from database.vector.collections import create_product_collection
 from database.vector.qdrant_client import get_qdrant_client
 
 router = APIRouter(prefix="/debug", tags=["Debug / AI Diagnostics"])
+
+
+def get_embedding_service():
+    """Import the FashionSigLIP encoder lazily.
+
+    Keeping torch/open_clip out of import time lets the API (and the test-suite) start
+    on a machine without the ML stack; the endpoint then fails with a clear 500/503
+    instead of the whole app failing to import.
+    """
+    from ai.multimodal.encoders import get_embedding_service as _factory
+
+    return _factory()
 
 
 class TextEmbeddingDebugRequest(BaseModel):

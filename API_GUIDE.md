@@ -206,14 +206,115 @@ Cho phép người dùng tải lên 1 tấm ảnh trang phục bất kỳ để 
 
 ---
 
-## 🔬 7. API Kiểm Tra Vector AI (Diagnostics & Debug)
+## 🔀 7. API Tìm Kiếm Kết Hợp Ảnh + Văn Bản (Hybrid Search)
+
+Cho phép truy vấn bằng **ảnh, văn bản, hoặc cả hai** — ví dụ "giống chiếc này nhưng màu đen".
+
+### Thông tin Endpoint:
+- **Method:** `POST`
+- **Path:** `/api/v1/search/multimodal`
+- **Content-Type:** `multipart/form-data`
+
+### Các tham số:
+
+| Tham số | Kiểu | Mô tả |
+| :--- | :--- | :--- |
+| `file` | File | Ảnh truy vấn (tuỳ chọn) |
+| `query` | Text | Câu truy vấn hoặc mệnh đề chỉnh sửa (tuỳ chọn) |
+| `mode` | Text | `rrf` (mặc định) / `weighted` / `blend` |
+| `alpha` | Float | Trọng số ảnh khi `mode=blend` (0..1, mặc định 0.6) |
+| `color`, `product_type`, `gender` | Text | Bộ lọc payload chính xác |
+| `top_k` | Int | 1..50 |
+
+Phải có ít nhất một trong `file` hoặc `query`, nếu không trả `400 empty_query`.
+
+### 💻 Cách test bằng cURL:
+```bash
+curl -X POST "http://localhost:8000/api/v1/search/multimodal"   -F "file=@anh_san_pham/SP00009.jpg"   -F "query=but in black"   -F "mode=rrf" -F "top_k=5"
+```
+
+### Response mẫu (`200 OK`):
+```json
+{
+  "query": "but in black",
+  "has_image": true,
+  "mode": "rrf",
+  "filter_relaxed": false,
+  "results": [ { "product_id": "SP00004", "name": "Spearmint shorts", "score": 0.0325 } ],
+  "evidence": [
+    { "product_id": "SP00004", "fused_score": 0.0325,
+      "ranks": { "image": 2, "text": 7 }, "scores": { "image": 0.81, "text": 0.24 } }
+  ],
+  "total": 1
+}
+```
+
+`evidence[]` cho biết mỗi sản phẩm đứng hạng mấy ở từng nhánh. **Không so sánh** `scores.image`
+với `scores.text` — hai modality khác thang đo (chi tiết: `docs/architecture/multimodal_retrieval.md`).
+
+---
+
+## 📚 8. API Tra Cứu Chính Sách Cửa Hàng (Knowledge Base / RAG)
+
+Tìm kiếm ngữ nghĩa trên **sổ tay chính sách & dịch vụ khách hàng** (đổi trả, bảo hành, giặt ủi, sửa đồ, bảo quản, chọn size, giao hàng, thành viên, FAQ) đã được chunk và index vào collection `knowledge_chunks`.
+
+Khác với `/search/text` (dùng `FashionSigLIP` cho sản phẩm), endpoint này dùng text encoder đa ngữ `intfloat/multilingual-e5-base` vì nội dung là văn bản tiếng Việt dài và bảng biểu.
+
+### Thông tin Endpoint:
+- **Method:** `POST`
+- **Path:** `/api/v1/search/knowledge`
+- **Content-Type:** `application/json`
+
+### Request Body:
+```json
+{
+  "query": "Hàng giảm giá có được đổi trả không?",
+  "top_k": 5
+}
+```
+
+Tham số lọc tuỳ chọn: `doc_id`, `doc_type`, `section_id`, `content_types` (`text` | `table` | `list` | `faq`), `score_threshold`.
+
+### Response mẫu (`200 OK`):
+```json
+{
+  "query": "Hàng giảm giá có được đổi trả không?",
+  "results": [
+    {
+      "chunk_id": "moda-policy-v1::2.1#0",
+      "doc_id": "moda-policy-v1",
+      "section_id": "2.1",
+      "section_title": "Thời hạn đổi trả",
+      "breadcrumb": "Sổ tay chính sách > 2. Chính sách đổi trả và hoàn tiền > 2.1 Thời hạn đổi trả",
+      "content_type": "table",
+      "content": "| Hàng giảm giá dưới 50% | 14 ngày | Chỉ đổi (size / màu / sản phẩm khác), không hoàn tiền |",
+      "score": 0.8612,
+      "char_count": 732
+    }
+  ],
+  "total": 1,
+  "collection": "knowledge_chunks"
+}
+```
+
+### Nạp dữ liệu trước khi tra cứu:
+```bash
+python scripts/init_qdrant.py --knowledge
+python scripts/index_knowledge.py
+```
+
+Chi tiết chiến lược chunking: `docs/architecture/rag_pipeline.md`.
+
+---
+
+## 🔬 9. API Kiểm Tra Vector AI (Diagnostics & Debug)
 
 - **Vector Text:** `POST /api/v1/debug/embeddings/text`
 - **Vector Ảnh:** `POST /api/v1/debug/embeddings/image`
 
 ---
 
-## 🛠️ 8. Dữ Liệu Mẫu Để Test Nhanh
+## 🛠️ 10. Dữ Liệu Mẫu Để Test Nhanh
 
 Trong thư mục gốc có sẵn file:
 - `catalog_sample_10.csv`

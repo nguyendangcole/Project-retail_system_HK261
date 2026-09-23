@@ -26,6 +26,9 @@ class Settings(BaseSettings):
     embedding_dimension: int = 768
     hf_home: str | None = None
 
+    # Refuse to serve a randomly-initialised encoder (see MultimodalEmbeddingService).
+    embedding_require_pretrained: bool = True
+
     # Pluggable AI implementations (Person 1 -> Person 2 contract)
     embedding_service_impl: str = "ai.multimodal.encoders.multimodal_encoder:MultimodalEncoder"
     llm_service_impl: str = "ai.rag.generation.response_generator:QwenResponseGenerator"
@@ -36,6 +39,39 @@ class Settings(BaseSettings):
     llm_max_new_tokens: int = 120
     llm_temperature: float = 0.2
     llm_mock_mode: bool = False
+
+    # Knowledge base / RAG over documents (AI-14 ... AI-21)
+    knowledge_collection_name: str = "knowledge_chunks"
+    knowledge_vector_name: str = "text"
+    knowledge_embedding_model: str = "intfloat/multilingual-e5-base"
+    knowledge_embedding_device: str = "auto"
+    knowledge_embedding_dimension: int = 768
+    knowledge_embedding_batch_size: int = 16
+    knowledge_embedding_impl: str = "ai.rag.embeddings.text_embedder:KnowledgeTextEmbedder"
+    # Deterministic offline embedder: no model download, for CI / demos without weights.
+    knowledge_embedding_mock_mode: bool = False
+    knowledge_docs_dir: str = "data/knowledge"
+    knowledge_search_default_top_k: int = 5
+    knowledge_search_max_top_k: int = 20
+    knowledge_score_threshold: float = 0.0
+
+    # Chunking strategy (AI-16) - see docs/architecture/rag_pipeline.md
+    knowledge_chunk_max_chars: int = 900
+    knowledge_chunk_min_chars: int = 200
+    knowledge_chunk_overlap_chars: int = 120
+
+    # Multimodal retrieval strategy (hybrid search)
+    # How a TEXT query is matched against the product collection:
+    #   "image"  -> query text vs product IMAGE vector  (what SigLIP is trained for)
+    #   "text"   -> query text vs product DESCRIPTION vector (text-to-text; legacy)
+    #   "rrf"    -> both branches, fused by Reciprocal Rank Fusion
+    search_text_strategy: str = "image"
+    search_prefetch_limit: int = 50
+    search_rrf_k: int = 60
+    search_image_branch_weight: float = 1.0
+    search_text_branch_weight: float = 1.0
+    search_blend_alpha: float = 0.6  # image weight in query-side vector blending
+    search_relax_filter_if_empty: bool = True
 
     # Search / upload limits (AI-19)
     search_default_top_k: int = 10
