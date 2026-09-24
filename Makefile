@@ -1,7 +1,11 @@
-.PHONY: setup run test qdrant-up qdrant-down qdrant-logs qdrant-check qdrant-init index \n        knowledge-init knowledge-index knowledge-preview knowledge-eval
+.PHONY: setup run test qdrant-up qdrant-down qdrant-logs qdrant-check qdrant-init index \n        knowledge-init knowledge-index knowledge-preview knowledge-eval models
 
 setup:
 	python -m pip install -r requirements.txt
+
+# download + verify all models once (shared with the Docker container via HF cache)
+models:
+	python scripts/download_models.py
 
 run:
 	python -m uvicorn backend.app.main:app --reload --host 0.0.0.0 --port 8000

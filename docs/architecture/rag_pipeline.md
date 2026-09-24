@@ -15,14 +15,18 @@ data/knowledge/*.md|txt|pdf
         ├─ AI-17  text embedding          ai/rag/embeddings/text_embedder.py
         │           multilingual-e5-base, mean pooling, L2 normalize
         │
+        ├─ BM25   sparse term weights     ai/rag/retrieval/sparse_retriever.py
+        │           tokenizer tiếng Việt (số, %, bigram, bỏ dấu)
+        │
         ├─ AI-18  Qdrant collection       database/vector/collections.py
-        │           knowledge_chunks · vector "text" 768-d Cosine
+        │           knowledge_chunks · dense "text" 768-d Cosine + sparse "bm25" (IDF)
         │
         ├─ AI-19  indexing pipeline       ingestion/pipelines/rag_pipeline.py
         │           scripts/index_knowledge.py
         │
         ├─ AI-20  retrieval API           POST /api/v1/search/knowledge
         │           backend/app/services/knowledge_service.py
+        │           hybrid = dense + BM25 → RRF   (ai/rag/retrieval/hybrid_retriever.py)
         │
         └─ AI-21  evaluation              evaluation/rag/run_eval.py
                     hit_rate@k · recall@k · precision@k · MRR@k
@@ -133,6 +137,57 @@ dài và bảng biểu.
 - `KnowledgeSearchService.build_context()` ghép các chunk thành context block có trích dẫn
   section — điểm nối sang tầng sinh câu trả lời (Qwen) ở tuần sau.
 
+### Hybrid retrieval: dense + BM25
+
+```
+câu hỏi ─┬─ e5 "query: …"   → dense search  (vector "text")  ─┐
+         └─ BM25 query terms → sparse search (vector "bm25")  ─┴─ RRF (k=10) → Top-K
+```
+
+**Vì sao cần.** e5 hiểu diễn đạt khác nhau ("bao lâu tiền về thẻ" ≈ "thời gian hoàn
+tiền") nhưng làm mờ **token chính xác**: số tiền, phần trăm, mã ("trả góp 0%",
+"30.000 đ", "RFID"). Với câu Q20 "trả góp 0%", dense xếp mục 8.2 ở hạng 6, còn BM25 xếp
+hạng 1. Ngoài ra khách hay **gõ không dấu**, và e5 đọc kiểu câu này rất kém.
+
+**Lưu trữ.** BM25 là sparse vector `bm25` trong cùng collection, khai báo
+`Modifier.IDF`: Qdrant tự tính IDF (`ln(1 + (N − n + 0.5)/(n + 0.5))`) và cập nhật khi
+thêm/xoá chunk. Phía Python chỉ tính trọng số term
+`tf·(k1+1) / (tf + k1·(1 − b + b·|d|/avgdl))`, với k1 = 1.2, b = 0.75 và `avgdl` = 103
+**cố định**, để vector của một chunk không phụ thuộc vào tài liệu khác (re-index vẫn
+idempotent). Filter payload áp dụng cho cả hai nhánh ngay trong Qdrant.
+
+**Tokenizer tiếng Việt** (`sparse_retriever.py`):
+- NFC, chữ thường; bỏ dấu phân cách hàng nghìn (`30.000` = `30000`), `2.1` giữ nguyên.
+- `0%`, `30%` là một token.
+- Thêm bigram âm tiết (`đổi_trả`), vì từ tiếng Việt phần lớn gồm 2 âm tiết.
+- Bỏ dấu **bất đối xứng**: tài liệu được index cả `đổi` lẫn `doi`. Query có dấu chỉ khớp
+  dạng có dấu (`đổi` ≠ `đội`); query không dấu khớp mọi dạng bỏ dấu về nó.
+
+**Fusion.** RRF theo thứ hạng, vì cosine và BM25 khác thang đo. Hai lựa chọn được đo trên
+bộ eval:
+- `k = 10` thay vì 60 mặc định: với ~50 chunk, k = 60 phẳng đến mức hai thứ hạng trung
+  bình thắng một hạng 1 rõ ràng.
+- Câu hỏi **không dấu** hạ trọng số dense xuống 0.3
+  (`KNOWLEDGE_UNACCENTED_DENSE_WEIGHT`). Không hạ về 0, để câu ASCII mà BM25 không khớp
+  được (ví dụ tiếng Anh) vẫn có kết quả từ dense.
+
+**Chế độ.** `mode` trong request: `hybrid` (mặc định, `KNOWLEDGE_SEARCH_MODE`), `dense`,
+`sparse`. `sparse` không cần model embedding. Mỗi kết quả có `dense_rank/dense_score` và
+`sparse_rank/sparse_score` để giải thích vì sao chunk lên top. Collection index trước khi
+có hybrid không có vector `bm25`: API tự chạy dense (`mode: "dense"` trong response).
+Pipeline index sẽ dừng và yêu cầu `python scripts/index_knowledge.py --recreate`.
+
+**Kết quả** (22 câu, top-5, `multilingual-e5-base`, Qdrant thật = offline):
+
+| Retrieval | Có dấu: hit@5 | Có dấu: MRR@5 | Không dấu: hit@5 | Không dấu: MRR@5 |
+| --- | --- | --- | --- | --- |
+| dense (cũ) | 0.955 | 0.909 | 0.591 | 0.511 |
+| sparse (BM25) | 1.000 | 0.917 | 1.000 | 0.913 |
+| **hybrid** | **1.000** | **0.977** | **1.000** | 0.818 |
+
+Hybrid tốt nhất với câu có dấu. Với câu không dấu, BM25 đứng riêng vẫn nhỉnh hơn. Nếu
+kênh chat chủ yếu nhận câu không dấu, có thể hạ tiếp `KNOWLEDGE_UNACCENTED_DENSE_WEIGHT`.
+
 ## 6. Đánh giá (AI-21)
 
 `evaluation/rag/run_eval.py` với 22 câu hỏi tiếng Việt trong
@@ -144,3 +199,5 @@ dài và bảng biểu.
 - Chế độ **`--qdrant`**: gọi đúng service mà API dùng → đo cái endpoint thực sự trả về.
 - Chỉ số: `hit_rate@k`, `recall@k`, `precision@k`, `mrr@k`, thứ hạng trung bình của hit
   đầu tiên; `--report` ghi JSON + Markdown vào `evaluation/reports/`.
+- `--mode hybrid|dense|sparse` chọn cách retrieval; `--compare-modes` in bảng so sánh cả
+  ba. Offline dùng cùng công thức BM25 + RRF với API, nên số liệu hai chế độ trùng nhau.

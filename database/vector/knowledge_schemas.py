@@ -100,11 +100,25 @@ class KnowledgeChunkPoint(BaseModel):
 
     point_id: str
     vector: list[float] = Field(default_factory=list, description="Text embedding of the chunk.")
+    sparse_indices: list[int] = Field(default_factory=list, description="BM25 term ids.")
+    sparse_values: list[float] = Field(default_factory=list, description="BM25 term weights.")
     payload: KnowledgeChunkPayload
 
     @classmethod
-    def from_payload(cls, payload: KnowledgeChunkPayload, vector: list[float]) -> "KnowledgeChunkPoint":
-        return cls(point_id=payload.point_id, vector=vector, payload=payload)
+    def from_payload(
+        cls,
+        payload: KnowledgeChunkPayload,
+        vector: list[float],
+        sparse_indices: list[int] | None = None,
+        sparse_values: list[float] | None = None,
+    ) -> "KnowledgeChunkPoint":
+        return cls(
+            point_id=payload.point_id,
+            vector=vector,
+            sparse_indices=sparse_indices or [],
+            sparse_values=sparse_values or [],
+            payload=payload,
+        )
 
 
 # Keyword payload indexes created on the knowledge_chunks collection (AI-18).

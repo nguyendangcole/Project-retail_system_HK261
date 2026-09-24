@@ -47,6 +47,7 @@ vector_store:
   collection: knowledge_chunks
   vector_name: text
   distance: Cosine
+  sparse_vector_name: bm25    # BM25 term weights; Qdrant applies IDF (Modifier.IDF)
   payload_indexes: [chunk_id, doc_id, doc_type, language, section_id, content_type, version]
   point_id: uuid5(chunk_id)   # deterministic -> re-indexing is idempotent
 
@@ -54,11 +55,26 @@ retrieval:
   endpoint: POST /api/v1/search/knowledge
   default_top_k: 5
   max_top_k: 20
-  score_threshold: 0.0        # 0 = disabled; raise to suppress weak matches
-  filters: [doc_id, doc_type, section_id, content_types]
+  score_threshold: 0.0        # 0 = disabled; applies to the dense branch
+  filters: [doc_id, doc_type, section_id, content_types]   # applied to both branches
+  mode: hybrid                # hybrid | dense | sparse (request field `mode`)
+  hybrid:
+    fusion: rrf
+    rrf_k: 10                 # not 60: ~50 chunks, a flat k lets weak ranks beat a clear #1
+    prefetch: 20              # candidates per branch before fusion
+    dense_weight: 1.0
+    sparse_weight: 1.0
+    unaccented_dense_weight: 0.3   # query typed without diacritics: e5 is unreliable
+  bm25:
+    k1: 1.2
+    b: 0.75
+    avg_doc_len: 103          # fixed -> a chunk's vector never depends on other docs
+    tokenizer: [nfc, lowercase, drop_thousand_separators, keep_percent, syllable_bigrams,
+                asymmetric_accent_folding]
 
 evaluation:
   questions: data/evaluation/rag/knowledge_questions.json
   reports_dir: evaluation/reports
   metrics: [hit_rate@k, recall@k, precision@k, mrr@k]
+  compare: python evaluation/rag/run_eval.py --compare-modes   # hybrid vs dense vs sparse
   relevance: "a chunk is relevant when its section_id is in the question's expected_sections"

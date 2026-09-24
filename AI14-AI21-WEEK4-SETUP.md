@@ -14,6 +14,7 @@ chính sách của cửa hàng vào Qdrant và cho phép tra cứu ngữ nghĩa 
 | AI-18 | Collection + payload index | [database/vector/collections.py](database/vector/collections.py), [database/vector/knowledge_repository.py](database/vector/knowledge_repository.py) |
 | AI-19 | Pipeline ingestion | [ingestion/pipelines/rag_pipeline.py](ingestion/pipelines/rag_pipeline.py), [scripts/index_knowledge.py](scripts/index_knowledge.py) |
 | AI-20 | `POST /api/v1/search/knowledge` | [backend/app/api/routes/knowledge.py](backend/app/api/routes/knowledge.py), [backend/app/services/knowledge_service.py](backend/app/services/knowledge_service.py) |
+| Hybrid | BM25 + dense, gộp bằng RRF | [ai/rag/retrieval/sparse_retriever.py](ai/rag/retrieval/sparse_retriever.py), [ai/rag/retrieval/hybrid_retriever.py](ai/rag/retrieval/hybrid_retriever.py) |
 | AI-21 | 22 câu hỏi test + báo cáo | [data/evaluation/rag/knowledge_questions.json](data/evaluation/rag/knowledge_questions.json), [evaluation/rag/run_eval.py](evaluation/rag/run_eval.py) |
 | Tài liệu | Giải thích chiến lược chunking | [docs/architecture/rag_pipeline.md](docs/architecture/rag_pipeline.md), [configs/rag.yaml](configs/rag.yaml) |
 
@@ -25,6 +26,7 @@ Muốn nạp thẳng file PDF thì `pip install pypdf` rồi trỏ `--source` v�
 
 ```powershell
 pip install -r requirements.txt          # thêm pypdf; torch/transformers đã có sẵn
+python scripts/download_models.py        # = make models: tải + kiểm tra model 1 lần (~3 GB)
 docker compose up -d qdrant
 
 # 1. Xem chunking trước khi index (không cần model, không cần Qdrant)
@@ -40,6 +42,20 @@ python -m uvicorn backend.app.main:app --reload
 
 Swagger: http://localhost:8000/docs → nhóm **Knowledge Base (RAG)**.
 
+### Hybrid search (BM25 + dense)
+
+`/search/knowledge` mặc định chạy **hybrid**: e5 (dense) và BM25 (sparse vector `bm25`
+trong cùng collection) được gộp bằng RRF. Chọn chế độ khác bằng `"mode": "dense"` hoặc
+`"mode": "sparse"` (sparse không cần model). Mỗi kết quả có `dense_rank` và `sparse_rank`.
+Chi tiết và lý do chọn tham số: [docs/architecture/rag_pipeline.md](docs/architecture/rag_pipeline.md#hybrid-retrieval-dense--bm25).
+
+**Máy đã index trước khi có hybrid** phải tạo lại collection một lần, vì collection cũ
+chưa có vector `bm25` (API vẫn chạy nhưng tự lùi về dense):
+
+```powershell
+python scripts/index_knowledge.py --recreate
+```
+
 ```bash
 curl -X POST localhost:8000/api/v1/search/knowledge \
      -H "content-type: application/json" \
@@ -51,6 +67,16 @@ sinh câu trả lời trích dẫn đúng mục trong sổ tay.
 
 Makefile: `make knowledge-preview`, `make knowledge-init`, `make knowledge-index`,
 `make knowledge-eval`.
+
+### Build Docker nhanh
+
+- Chỉ cần `docker compose build` khi `requirements.txt` hoặc `backend/Dockerfile` đổi; code
+  trong `backend/`, `ai/`, `database/`… đã được mount nên sửa code không cần build lại.
+- Không dùng `--no-cache`: torch nằm ở layer riêng (đã ghim version), thêm thư viện nhỏ
+  vào `requirements.txt` không làm tải lại torch.
+- Container dùng chung HF cache với máy (`HF_CACHE_DIR`, mặc định `~/.cache/huggingface`),
+  nên chạy `make models` một lần là cả `.venv` lẫn Docker đều có model. Đặt `HF_TOKEN`
+  nếu tải bị giới hạn tốc độ.
 
 ## Chiến lược chunking (tóm tắt AI-16)
 
@@ -93,22 +119,34 @@ python evaluation/rag/run_eval.py --max-chars 600 --overlap 80   # thử tham s�
 
 Báo cáo JSON + Markdown ghi vào `evaluation/reports/`.
 
-**Baseline hiện có** (`evaluation/reports/knowledge_retrieval_20260922-080310.md`) chạy
-bằng embedder hashing offline vì máy build chưa cài torch:
-`hit_rate@5 = 0.77 · recall@5 = 0.68 · MRR@5 = 0.69`, trượt 5/22 câu (Q09, Q17, Q18, Q20,
-Q22 — đều là những câu cần hiểu ngữ nghĩa: “trả góp 0%”, chọn size theo số đo). **Cần chạy
-lại bằng `multilingual-e5-base` trên máy có torch để lấy số liệu thật**; các câu trượt này
-là dạng model ngữ nghĩa xử lý tốt.
+```powershell
+python evaluation/rag/run_eval.py --compare-modes                # hybrid vs dense vs sparse
+python evaluation/rag/run_eval.py --qdrant --compare-modes       # cùng bảng, trên Qdrant thật
+```
+
+**Kết quả với `multilingual-e5-base`** (top-5; Qdrant thật cho số liệu trùng với offline):
+
+| Retrieval | Có dấu: hit@5 | Có dấu: MRR@5 | Không dấu: hit@5 | Không dấu: MRR@5 |
+| --- | --- | --- | --- | --- |
+| dense | 0.955 | 0.909 | 0.591 | 0.511 |
+| sparse (BM25) | 1.000 | 0.917 | 1.000 | 0.913 |
+| **hybrid (mặc định)** | **1.000** | **0.977** | **1.000** | 0.818 |
+
+Dense trượt Q20 "trả góp 0%" (mục 8.2 chỉ đứng hạng 6), hybrid đưa mục này lên hạng 1.
+"Không dấu" là cùng 22 câu hỏi nhưng gõ không dấu, dạng khách hay nhắn trong chat. Baseline
+cũ (`knowledge_retrieval_20260922-080310.md`) chạy bằng embedder hashing giả nên không so
+sánh được với bảng trên.
 
 ## Test
 
 ```powershell
-python -m pytest backend/tests/unit/test_document_chunking.py backend/tests/unit/test_knowledge_api.py -q
+python -m pytest backend/tests/unit/test_document_chunking.py backend/tests/unit/test_knowledge_api.py backend/tests/unit/test_knowledge_bm25.py -q
 ```
 
-33 test: làm sạch văn bản, phân tích heading, ràng buộc kích thước chunk, lặp tiêu đề
-bảng, FAQ nguyên tử, overlap, id ổn định, và toàn bộ endpoint (200 / 422 / 503, filter,
-Swagger).
+58 test: làm sạch văn bản, phân tích heading, ràng buộc kích thước chunk, lặp tiêu đề
+bảng, FAQ nguyên tử, overlap, id ổn định; tokenizer BM25 (số, %, bỏ dấu), công thức IDF
+khớp Qdrant, RRF; và toàn bộ endpoint (200 / 422 / 503, filter cho cả hai nhánh, 3 chế độ,
+fallback khi collection cũ chưa có `bm25`, Swagger).
 
 ## Ghi chú kỹ thuật
 
@@ -125,4 +163,6 @@ Swagger).
 
 - Nối `KnowledgeSearchService.build_context()` vào Qwen để trả lời có trích dẫn section.
 - Router phân loại câu hỏi: hỏi sản phẩm → `/search/text`, hỏi chính sách → `/search/knowledge`.
-- Hybrid retrieval (BM25 + dense) cho các truy vấn nặng con số như “30.000 đ”.
+- Mở rộng bộ eval: thêm câu gõ không dấu và câu nặng con số / mã vào
+  `knowledge_questions.json`. Hiện chỉ có 22 câu, nên tham số `rrf_k` / trọng số mới được
+  tinh chỉnh trên một tập nhỏ.

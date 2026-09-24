@@ -55,6 +55,23 @@ class Settings(BaseSettings):
     knowledge_search_max_top_k: int = 20
     knowledge_score_threshold: float = 0.0
 
+    # Hybrid retrieval: dense (e5) + BM25 sparse, fused by RRF - see sparse_retriever.py
+    #   "hybrid" -> both branches, RRF   "dense" -> e5 only   "sparse" -> BM25 only
+    knowledge_search_mode: str = "hybrid"
+    knowledge_sparse_vector_name: str = "bm25"
+    knowledge_bm25_k1: float = 1.2
+    knowledge_bm25_b: float = 0.75
+    # Fixed so a chunk's vector does not depend on what else is indexed (idempotent).
+    knowledge_bm25_avg_doc_len: float = 103.0
+    knowledge_hybrid_prefetch: int = 20  # candidates taken from each branch before fusion
+    # Smaller than the usual 60: with ~50 chunks a flat k=60 lets two weak ranks beat a
+    # clear BM25 #1. k=10 won on the handbook eval (unaccented MRR@5 0.77 -> 0.82).
+    knowledge_rrf_k: int = 10
+    knowledge_dense_weight: float = 1.0
+    knowledge_sparse_weight: float = 1.0
+    # e5 reads Vietnamese typed without diacritics poorly; BM25 folds accents and does not.
+    knowledge_unaccented_dense_weight: float = 0.3
+
     # Chunking strategy (AI-16) - see docs/architecture/rag_pipeline.md
     knowledge_chunk_max_chars: int = 900
     knowledge_chunk_min_chars: int = 200

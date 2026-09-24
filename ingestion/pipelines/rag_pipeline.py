@@ -4,6 +4,7 @@
       -> load + clean            (AI-15, ingestion.documents.load_documents)
       -> structure-aware chunks  (AI-16, ingestion.documents.chunk_documents)
       -> text embeddings         (AI-17, ai.rag.embeddings.text_embedder)
+         + BM25 sparse vectors   (hybrid search, ai.rag.retrieval.sparse_retriever)
       -> upsert knowledge_chunks (AI-18, database.vector.knowledge_repository)
 
 The pipeline is idempotent: chunk ids are derived from ``doc_id + section + index``, so
@@ -20,6 +21,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from ai.rag.embeddings.text_embedder import TextEmbedder, build_text_embedder
+from ai.rag.retrieval.sparse_retriever import BM25Encoder
 from backend.app.core.config import Settings, get_settings
 from database.vector.knowledge_repository import KnowledgeVectorRepository
 from database.vector.knowledge_schemas import KnowledgeChunkPayload
@@ -126,12 +128,20 @@ def index_knowledge(
         settings.knowledge_collection_name,
         "created" if created else "already existed",
     )
+    if not repository.has_sparse_vector():
+        raise RuntimeError(
+            f"Collection {settings.knowledge_collection_name} was created before hybrid search "
+            f"and has no '{settings.knowledge_sparse_vector_name}' sparse vector. Re-create it "
+            "(the documents are re-indexed from source): "
+            "python scripts/index_knowledge.py --recreate"
+        )
 
     points = embed_chunks(
         chunks,
         embedder,
         batch_size=settings.knowledge_embedding_batch_size,
         expected_dimension=settings.knowledge_embedding_dimension,
+        sparse_encoder=BM25Encoder.from_settings(settings),
         progress=True,
     )
 

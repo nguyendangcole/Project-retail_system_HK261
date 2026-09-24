@@ -24,8 +24,12 @@ _ERROR_RESPONSES = {
 
 _DESCRIPTION = (
     "Retrieve the passages of the store handbook that answer a customer question.\n\n"
-    "Pipeline: **question** → **multilingual text encoder** (`intfloat/multilingual-e5-base`) → "
-    "**query embedding** → **Qdrant cosine search over `knowledge_chunks`** → **Top-K chunks**.\n\n"
+    "Pipeline (`mode=hybrid`, default): **question** → **e5 query embedding** "
+    "(`intfloat/multilingual-e5-base`) → dense search, and **question** → **BM25 terms** → "
+    "sparse search, both over `knowledge_chunks` → **Reciprocal Rank Fusion** → **Top-K chunks**. "
+    "BM25 catches exact tokens the embedding blurs (`trả góp 0%`, `30.000 đ`) and accepts "
+    "questions typed without diacritics. `mode=dense` / `mode=sparse` run one branch; each "
+    "result reports its rank in both branches (`dense_rank`, `sparse_rank`).\n\n"
     "Each chunk carries its heading breadcrumb (`section_id`, `breadcrumb`), so the answer layer "
     "can ground and cite the policy it used. Optional payload filters: `doc_id`, `doc_type`, "
     "`section_id`, `content_types` (`text` | `table` | `list` | `faq`)."
@@ -35,7 +39,7 @@ _DESCRIPTION = (
 @router.post(
     "/search/knowledge",
     response_model=KnowledgeSearchResponse,
-    summary="Semantic search over store policy / FAQ documents",
+    summary="Hybrid (dense + BM25) search over store policy / FAQ documents",
     description=_DESCRIPTION,
     responses=_ERROR_RESPONSES,
 )
@@ -51,6 +55,7 @@ def search_knowledge(
         section_id=body.section_id,
         content_types=body.content_types,
         score_threshold=body.score_threshold,
+        mode=body.mode,
     )
 
 

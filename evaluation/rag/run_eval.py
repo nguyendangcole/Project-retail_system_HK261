@@ -32,6 +32,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from ai.rag.retrieval.hybrid_retriever import SEARCH_MODES  # noqa: E402
 from backend.app.core.config import Settings, get_settings  # noqa: E402
 from database.vector.knowledge_schemas import KnowledgeChunkPayload  # noqa: E402
 from ingestion.documents.chunk_documents import ChunkingConfig  # noqa: E402
@@ -102,42 +103,82 @@ def _cosine(a: list[float], b: list[float]) -> float:
 
 
 class OfflineRetriever:
-    """In-memory cosine ranking over freshly chunked + embedded documents."""
+    """In-memory dense / BM25 / hybrid ranking over freshly chunked documents.
 
-    def __init__(self, chunks: list[KnowledgeChunkPayload], embedder, batch_size: int = 16) -> None:
+    Mirrors the API: the BM25 index uses the same encoder + IDF formula as the Qdrant sparse
+    vector, and hybrid uses the same RRF fusion and candidate pool as the service.
+    """
+
+    def __init__(
+        self,
+        chunks: list[KnowledgeChunkPayload],
+        embedder,
+        settings: Settings,
+        *,
+        mode: str = "hybrid",
+        batch_size: int = 16,
+    ) -> None:
+        from ai.rag.retrieval.sparse_retriever import BM25Encoder, BM25Index
+
         self.chunks = chunks
         self.embedder = embedder
+        self.settings = settings
+        self.mode = mode
         self.vectors: list[list[float]] = []
-        for start in range(0, len(chunks), batch_size):
-            batch = chunks[start : start + batch_size]
-            self.vectors.extend(embedder.encode_passages([c.embedding_text for c in batch]))
+        if embedder is not None:
+            for start in range(0, len(chunks), batch_size):
+                batch = chunks[start : start + batch_size]
+                self.vectors.extend(embedder.encode_passages([c.embedding_text for c in batch]))
+        self.bm25 = BM25Index(
+            [c.embedding_text for c in chunks], BM25Encoder.from_settings(settings)
+        )
 
-    def search(self, query: str, top_k: int) -> list[RetrievedChunk]:
+    def _dense(self, query: str, top_k: int) -> list[tuple[int, float]]:
         query_vector = self.embedder.encode_query(query)
         scored = sorted(
-            (
-                (_cosine(query_vector, vector), chunk)
-                for vector, chunk in zip(self.vectors, self.chunks)
-            ),
-            key=lambda pair: pair[0],
+            ((i, _cosine(query_vector, vector)) for i, vector in enumerate(self.vectors)),
+            key=lambda pair: pair[1],
             reverse=True,
         )
+        return scored[:top_k]
+
+    def search(self, query: str, top_k: int) -> list[RetrievedChunk]:
+        from ai.rag.retrieval.hybrid_retriever import dense_weight_for, fuse_dense_sparse
+
+        if self.mode == "dense":
+            ranked = self._dense(query, top_k)
+        elif self.mode == "sparse":
+            ranked = self.bm25.search(query, top_k)
+        else:
+            pool = max(top_k, self.settings.knowledge_hybrid_prefetch)
+            fused = fuse_dense_sparse(
+                self._dense(query, pool),
+                self.bm25.search(query, pool),
+                key=lambda pair: str(pair[0]),
+                score=lambda pair: pair[1],
+                k=self.settings.knowledge_rrf_k,
+                dense_weight=dense_weight_for(query, self.settings),
+                sparse_weight=self.settings.knowledge_sparse_weight,
+                limit=top_k,
+            )
+            ranked = [(hit.item[0], hit.score) for hit in fused]
         return [
             RetrievedChunk(
-                chunk_id=chunk.chunk_id,
-                section_id=chunk.section_id,
-                section_title=chunk.section_title,
+                chunk_id=self.chunks[i].chunk_id,
+                section_id=self.chunks[i].section_id,
+                section_title=self.chunks[i].section_title,
                 score=round(score, 4),
-                content=chunk.content,
+                content=self.chunks[i].content,
             )
-            for score, chunk in scored[:top_k]
+            for i, score in ranked
         ]
 
 
 class QdrantRetriever:
     """Queries the live knowledge_chunks collection through the API's own service."""
 
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: Settings, *, mode: str = "hybrid") -> None:
+        self.mode = mode
         from backend.app.services.knowledge_service import (
             KnowledgeSearchService,
             build_knowledge_embedder,
@@ -152,7 +193,7 @@ class QdrantRetriever:
         )
 
     def search(self, query: str, top_k: int) -> list[RetrievedChunk]:
-        response = self.service.search(query, top_k=top_k)
+        response = self.service.search(query, top_k=top_k, mode=self.mode)
         return [
             RetrievedChunk(
                 chunk_id=r.chunk_id,
@@ -207,6 +248,7 @@ def to_markdown(summary: dict, results: list[QuestionResult], context: dict) -> 
         "",
         f"- Run at: {context['run_at']}",
         f"- Mode: {context['mode']}",
+        f"- Retrieval: {context['retrieval']}",
         f"- Embedding model: {context['model']}",
         f"- Chunking: max_chars={context['max_chars']}, min_chars={context['min_chars']}, "
         f"overlap={context['overlap']} -> {context['chunks']} chunks",
@@ -253,6 +295,14 @@ def main() -> None:
     parser.add_argument("--overlap", type=int, default=None)
     parser.add_argument("--report", action="store_true", help="Write JSON + Markdown to evaluation/reports/.")
     parser.add_argument("--show", type=int, default=0, help="Print the top-N chunks of each question.")
+    parser.add_argument(
+        "--mode", choices=SEARCH_MODES, default=None,
+        help="Retrieval: hybrid (dense + BM25), dense or sparse. Default: KNOWLEDGE_SEARCH_MODE.",
+    )
+    parser.add_argument(
+        "--compare-modes", action="store_true",
+        help="Print hybrid / dense / sparse side by side before the detailed run.",
+    )
     args = parser.parse_args()
 
     settings = get_settings()
@@ -268,8 +318,12 @@ def main() -> None:
         overlap_chars=settings.knowledge_chunk_overlap_chars if args.overlap is None else args.overlap,
     )
 
+    retrieval = args.mode or settings.knowledge_search_mode
+    # BM25 alone needs no embedding model: skip loading it (offline) for sparse-only runs.
+    needs_embedder = args.compare_modes or retrieval != "sparse"
+
     if args.qdrant:
-        retriever = QdrantRetriever(settings)
+        retriever = QdrantRetriever(settings, mode=retrieval)
         chunk_count = 0
         mode = f"qdrant:{settings.knowledge_collection_name}"
     else:
@@ -277,9 +331,24 @@ def main() -> None:
 
         source = args.source or settings.knowledge_docs_dir
         _, chunks = build_chunks(source, settings=settings, config=config)
-        retriever = OfflineRetriever(chunks, build_text_embedder(settings))
+        embedder = build_text_embedder(settings) if needs_embedder else None
+        retriever = OfflineRetriever(chunks, embedder, settings, mode=retrieval)
         chunk_count = len(chunks)
         mode = f"offline:{source}"
+
+    if args.compare_modes:
+        print(f"| retrieval | hit_rate@{args.top_k} | recall@{args.top_k} | mrr@{args.top_k} | misses |")
+        print("| --- | --- | --- | --- | --- |")
+        for candidate in SEARCH_MODES:
+            retriever.mode = candidate
+            summary = summarize(evaluate(retriever, questions, args.top_k), args.top_k)
+            print(
+                f"| {candidate} | {summary[f'hit_rate@{args.top_k}']} | "
+                f"{summary[f'recall@{args.top_k}']} | {summary[f'mrr@{args.top_k}']} | "
+                f"{summary['misses']} |"
+            )
+        retriever.mode = retrieval
+        print()
 
     results = evaluate(retriever, questions, args.top_k)
     summary = summarize(results, args.top_k)
@@ -287,6 +356,7 @@ def main() -> None:
     context = {
         "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "mode": mode,
+        "retrieval": retrieval,
         "model": "hashing-mock" if settings.knowledge_embedding_mock_mode else settings.knowledge_embedding_model,
         "max_chars": config.max_chars,
         "min_chars": config.min_chars,

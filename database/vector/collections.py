@@ -83,6 +83,22 @@ def knowledge_vectors_config(settings: Settings | None = None) -> dict[str, mode
     }
 
 
+def knowledge_sparse_vectors_config(
+    settings: Settings | None = None,
+) -> dict[str, models.SparseVectorParams]:
+    """BM25 sparse vector of knowledge_chunks (hybrid retrieval).
+
+    ``Modifier.IDF`` makes Qdrant maintain the inverse document frequency itself, so the
+    stored values are only the BM25 term weights (see ai/rag/retrieval/sparse_retriever.py).
+    """
+    settings = settings or get_settings()
+    return {
+        settings.knowledge_sparse_vector_name: models.SparseVectorParams(
+            modifier=models.Modifier.IDF
+        )
+    }
+
+
 def create_knowledge_collection(
     client: QdrantClient,
     *,
@@ -106,6 +122,7 @@ def create_knowledge_collection(
     client.create_collection(
         collection_name=collection_name,
         vectors_config=knowledge_vectors_config(settings),
+        sparse_vectors_config=knowledge_sparse_vectors_config(settings),
     )
 
     for field_name in KNOWLEDGE_KEYWORD_FIELDS:

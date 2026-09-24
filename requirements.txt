@@ -6,6 +6,9 @@ pydantic-settings>=2.0.0,<3.0.0
 python-multipart>=0.0.9
 
 # AI & Multimodal Embeddings (AI-01 / AI-05 / AI-06 / AI-07)
+# Linux/WSL without a GPU: install the CPU build FIRST, otherwise pip pulls the CUDA build
+# plus several GB of nvidia-* packages (same versions as backend/Dockerfile):
+#   pip install torch==2.14.0 torchvision==0.29.0 --index-url https://download.pytorch.org/whl/cpu
 torch>=2.0.0
 transformers>=4.40.0
 Pillow>=9.0.0,<12.0.0

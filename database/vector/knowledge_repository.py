@@ -73,6 +73,7 @@ class KnowledgeVectorRepository:
     def __init__(self, client: QdrantClient, settings: Settings | None = None) -> None:
         self._client = client
         self._settings = settings or get_settings()
+        self._has_sparse = False
 
     @property
     def collection_name(self) -> str:
@@ -89,8 +90,29 @@ class KnowledgeVectorRepository:
             self._client, settings=self._settings, recreate=recreate
         )
 
+    @property
+    def sparse_vector_name(self) -> str:
+        return self._settings.knowledge_sparse_vector_name
+
     def collection_exists(self) -> bool:
         return self._client.collection_exists(self.collection_name)
+
+    def has_sparse_vector(self) -> bool:
+        """True when the collection has the BM25 sparse vector (created after hybrid search).
+
+        Collections indexed before hybrid search only hold the dense vector; the service
+        then falls back to dense retrieval. A positive answer is cached, a negative one is
+        re-checked so a re-index with ``--recreate`` is picked up without a restart.
+        """
+        if self._has_sparse:
+            return True
+        try:
+            info = self._client.get_collection(self.collection_name)
+        except Exception:  # missing collection: let the search itself report it
+            return False
+        sparse = info.config.params.sparse_vectors or {}
+        self._has_sparse = self.sparse_vector_name in sparse
+        return self._has_sparse
 
     # --- write ------------------------------------------------------------------
 
@@ -108,10 +130,15 @@ class KnowledgeVectorRepository:
             batch.clear()
 
         for point in points:
+            vectors: dict[str, Any] = {self.vector_name: point.vector}
+            if point.sparse_indices:
+                vectors[self.sparse_vector_name] = models.SparseVector(
+                    indices=point.sparse_indices, values=point.sparse_values
+                )
             batch.append(
                 models.PointStruct(
                     id=point.point_id,
-                    vector={self.vector_name: point.vector},
+                    vector=vectors,
                     payload=point.payload.model_dump(),
                 )
             )
@@ -156,6 +183,32 @@ class KnowledgeVectorRepository:
             query_filter=knowledge_filter.to_qdrant() if knowledge_filter else None,
             limit=top_k,
             score_threshold=score_threshold,
+            with_payload=True,
+        )
+        return [
+            KnowledgeHit(
+                point_id=str(point.id), score=float(point.score), payload=point.payload or {}
+            )
+            for point in response.points
+        ]
+
+    def search_sparse(
+        self,
+        indices: Sequence[int],
+        values: Sequence[float],
+        *,
+        top_k: int = 5,
+        knowledge_filter: KnowledgeFilter | None = None,
+    ) -> list[KnowledgeHit]:
+        """Top-K chunks by BM25 (Qdrant applies the IDF modifier at query time)."""
+        if not indices:
+            return []
+        response = self._client.query_points(
+            collection_name=self.collection_name,
+            query=models.SparseVector(indices=list(indices), values=list(values)),
+            using=self.sparse_vector_name,
+            query_filter=knowledge_filter.to_qdrant() if knowledge_filter else None,
+            limit=top_k,
             with_payload=True,
         )
         return [

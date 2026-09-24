@@ -202,7 +202,7 @@ def parse_front_matter(text: str) -> tuple[dict[str, str], str]:
 def read_pdf(path: Path) -> str:
     """Extract text from a PDF, page by page, with repeated furniture removed."""
     try:
-        from pypdf import PdfReader
+        from pypdf import PdfReader 
     except ImportError as exc:  # pragma: no cover - depends on the environment
         raise RuntimeError(
             "Reading .pdf requires the 'pypdf' package. Install it with "
