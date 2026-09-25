@@ -5,8 +5,6 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Form, UploadFile
 
-from database.vector.product_repository import ProductFilter
-
 from ...core.config import get_settings
 from ...schemas.search import (
     ErrorResponse,
@@ -15,7 +13,6 @@ from ...schemas.search import (
     TextSearchRequest,
     TextSearchResponse,
 )
-from ...services.query_understanding_service import GENDER_TO_TARGET_GROUPS
 from ...services.retrieval_service import SearchService
 from ..dependencies import get_search_service
 
@@ -101,10 +98,6 @@ async def search_image(
         "* `blend` - fuse on the query side: one vector "
         "`normalize(alpha*v_image + (1-alpha)*v_text)`, one search. Use it for "
         "'this photo, but in black'; `alpha` is the weight of the image (0..1).\n\n"
-        "Hard constraints belong in the filter fields (`color`, `product_type`, `gender`), "
-        "not in the text - a payload filter is exact while a text nudge is not. If the "
-        "filter matches nothing the search is retried without it and `filter_relaxed` "
-        "becomes true.\n\n"
         "`evidence[]` reports the rank and the raw score of every product in each branch, "
         "so a hybrid result can be explained rather than trusted blindly."
     ),
@@ -128,15 +121,6 @@ async def search_multimodal(
     alpha: Annotated[
         float | None, Form(ge=0.0, le=1.0, description="Image weight for mode=blend (default 0.6).")
     ] = None,
-    color: Annotated[
-        str | None, Form(description="Exact payload filter on color_family, e.g. 'Black'.")
-    ] = None,
-    product_type: Annotated[
-        str | None, Form(description="Exact payload filter on product_type, e.g. 'Dress'.")
-    ] = None,
-    gender: Annotated[
-        str | None, Form(description="'women' | 'men', expanded to the catalog values.")
-    ] = None,
     service: SearchService = Depends(get_search_service),
 ) -> MultimodalSearchResponse:
     settings = get_settings()
@@ -147,12 +131,6 @@ async def search_multimodal(
         image_bytes = await file.read(settings.upload_max_image_bytes + 1)
         content_type = file.content_type
 
-    product_filter = ProductFilter(
-        product_type=product_type or None,
-        color=color or None,
-        target_groups=GENDER_TO_TARGET_GROUPS.get((gender or "").lower(), ()),
-    )
-
     return service.search_multimodal(
         query=query,
         image_bytes=image_bytes,
@@ -160,5 +138,4 @@ async def search_multimodal(
         top_k=top_k,
         mode=mode,
         alpha=alpha,
-        product_filter=product_filter,
     )

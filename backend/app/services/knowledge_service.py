@@ -29,7 +29,12 @@ from database.vector.knowledge_repository import (
 
 from ..core.config import Settings, get_settings
 from ..core.exceptions import CollectionNotReadyError, ServiceUnavailableError
-from ..schemas.knowledge import KnowledgeChunkResult, KnowledgeSearchResponse
+from ..schemas.knowledge import (
+    KnowledgeChunkResult,
+    KnowledgeIngestResponse,
+    KnowledgeSearchResponse,
+    KnowledgeStatsResponse,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -93,10 +98,6 @@ def hit_to_result(
     hit: KnowledgeHit,
     *,
     score: float | None = None,
-    dense_rank: int | None = None,
-    dense_score: float | None = None,
-    sparse_rank: int | None = None,
-    sparse_score: float | None = None,
 ) -> KnowledgeChunkResult:
     payload = hit.payload
     heading_path = payload.get("heading_path") or []
@@ -114,10 +115,6 @@ def hit_to_result(
         content=str(payload.get("content", "")),
         score=round(hit.score if score is None else score, 4),
         char_count=int(payload.get("char_count", 0) or 0),
-        dense_rank=dense_rank,
-        dense_score=None if dense_score is None else round(dense_score, 4),
-        sparse_rank=sparse_rank,
-        sparse_score=None if sparse_score is None else round(sparse_score, 4),
     )
 
 
@@ -208,13 +205,13 @@ class KnowledgeSearchService:
 
         if mode == "dense":
             results = [
-                hit_to_result(hit, dense_rank=rank, dense_score=hit.score)
-                for rank, hit in enumerate(dense_hits, start=1)
+                hit_to_result(hit, score=hit.score)
+                for hit in dense_hits
             ]
         elif mode == "sparse":
             results = [
-                hit_to_result(hit, sparse_rank=rank, sparse_score=hit.score)
-                for rank, hit in enumerate(sparse_hits, start=1)
+                hit_to_result(hit, score=hit.score)
+                for hit in sparse_hits
             ]
         else:
             fused = fuse_dense_sparse(
@@ -231,10 +228,6 @@ class KnowledgeSearchService:
                 hit_to_result(
                     entry.item,
                     score=entry.score,
-                    dense_rank=entry.dense_rank,
-                    dense_score=entry.dense_score,
-                    sparse_rank=entry.sparse_rank,
-                    sparse_score=entry.sparse_score,
                 )
                 for entry in fused
             ]
@@ -281,3 +274,155 @@ class KnowledgeSearchService:
             parts.append(block)
             used += len(block)
         return "\n\n---\n\n".join(parts)
+
+    def ingest_raw_text(
+        self,
+        *,
+        text: str,
+        doc_id: str,
+        title: str,
+        doc_type: str = "policy",
+        source: str = "direct_input",
+        replace: bool = True,
+    ) -> KnowledgeIngestResponse:
+        """Chunk, embed and index raw text/markdown into Qdrant."""
+        import time
+        from ingestion.documents.chunk_documents import chunk_document
+        from ingestion.documents.embed_documents import embed_chunks
+        from ingestion.documents.load_documents import RawDocument, clean_text
+        from ingestion.pipelines.rag_pipeline import chunking_config_from_settings
+
+        started = time.perf_counter()
+        cleaned_text = clean_text(text)
+        document = RawDocument(
+            doc_id=doc_id,
+            title=title,
+            text=cleaned_text,
+            doc_type=doc_type,
+            source=source,
+        )
+
+        config = chunking_config_from_settings(self._settings)
+        chunks = chunk_document(document, config)
+        if not chunks:
+            raise ValueError("Document produced 0 chunks after text cleaning.")
+
+        self._repo.create_collection(recreate=False)
+
+        sparse_enc = (
+            BM25Encoder.from_settings(self._settings)
+            if self._repo.has_sparse_vector()
+            else None
+        )
+
+        points = embed_chunks(
+            chunks,
+            self._embedder,
+            batch_size=self._settings.knowledge_embedding_batch_size,
+            expected_dimension=self._settings.knowledge_embedding_dimension,
+            sparse_encoder=sparse_enc,
+            progress=False,
+        )
+
+        if replace:
+            self._repo.delete_document(doc_id)
+
+        written = self._repo.upsert_chunks(points)
+        duration = time.perf_counter() - started
+
+        preview = [
+            KnowledgeChunkResult(
+                chunk_id=c.chunk_id,
+                doc_id=c.doc_id,
+                doc_title=c.doc_title,
+                source=c.source,
+                section_id=c.section_id,
+                section_title=c.section_title,
+                breadcrumb=c.breadcrumb,
+                content_type=c.content_type,
+                content=c.content,
+                score=1.0,
+                char_count=c.char_count,
+            )
+            for c in chunks[:5]
+        ]
+
+        return KnowledgeIngestResponse(
+            message=f"Successfully indexed document '{doc_id}' into Knowledge Base.",
+            doc_id=doc_id,
+            doc_title=title,
+            doc_type=doc_type,
+            chunks_created=len(chunks),
+            points_written=written,
+            duration_seconds=round(duration, 2),
+            preview_chunks=preview,
+        )
+
+    def ingest_file(
+        self,
+        data: bytes,
+        filename: str,
+        *,
+        doc_id: str | None = None,
+        title: str | None = None,
+        doc_type: str = "policy",
+        replace: bool = True,
+    ) -> KnowledgeIngestResponse:
+        """Load an uploaded file (.txt/.md/.pdf), clean, chunk, embed and index into Qdrant."""
+        import os
+        import tempfile
+        from pathlib import Path
+        from ingestion.documents.load_documents import load_documents
+
+        if not data:
+            raise ValueError("Uploaded file is empty.")
+
+        ext = Path(filename).suffix.lower()
+        if ext not in (".txt", ".md", ".markdown", ".pdf"):
+            raise ValueError(
+                f"Unsupported file format '{ext}'. Supported formats: .txt, .md, .pdf"
+            )
+
+        # Write to temporary file to use robust file loaders
+        with tempfile.NamedTemporaryFile(suffix=ext, delete=False) as tmp:
+            tmp_path = Path(tmp.name)
+            tmp.write(data)
+
+        try:
+            documents = load_documents(tmp_path)
+            if not documents:
+                raise ValueError("Could not extract text from the uploaded file.")
+
+            doc = documents[0]
+            final_doc_id = doc_id or Path(filename).stem.replace(" ", "-").lower()
+            final_title = title or doc.title or Path(filename).stem
+
+            return self.ingest_raw_text(
+                text=doc.text,
+                doc_id=final_doc_id,
+                title=final_title,
+                doc_type=doc_type,
+                source=filename,
+                replace=replace,
+            )
+        finally:
+            if tmp_path.exists():
+                os.unlink(tmp_path)
+
+    def get_stats(self) -> KnowledgeStatsResponse:
+        """Return current status and metrics of the knowledge collection in Qdrant."""
+        from ..schemas.knowledge import KnowledgeStatsResponse
+
+        try:
+            total_chunks = self._repo.count() if self._repo.collection_exists() else 0
+        except Exception:
+            total_chunks = 0
+
+        return KnowledgeStatsResponse(
+            collection_name=self._settings.knowledge_collection_name,
+            total_chunks=total_chunks,
+            embedding_model=self._settings.knowledge_embedding_model,
+            embedding_dimension=self._settings.knowledge_embedding_dimension,
+            status="ready" if total_chunks > 0 else "empty",
+        )
+

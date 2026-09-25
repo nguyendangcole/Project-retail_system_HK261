@@ -359,18 +359,6 @@ def test_endpoint_rejects_an_empty_request(client):
     assert response.json()["error"]["code"] == "empty_query"
 
 
-def test_endpoint_forwards_filters(client):
-    client.post(
-        "/api/v1/search/multimodal",
-        data={"query": "dress", "color": "Black", "product_type": "Dress", "gender": "women"},
-    )
-    applied = client.repository.filters[0]
-    assert applied is not None
-    assert applied.color == "Black"
-    assert applied.product_type == "Dress"
-    assert "Women" in applied.target_groups
-
-
 def test_endpoint_is_documented(client):
     operation = app.openapi()["paths"]["/api/v1/search/multimodal"]["post"]
     assert operation["tags"] == ["Search"]

@@ -55,9 +55,8 @@ class Settings(BaseSettings):
     knowledge_search_max_top_k: int = 20
     knowledge_score_threshold: float = 0.0
 
-    # Hybrid retrieval: dense (e5) + BM25 sparse, fused by RRF - see sparse_retriever.py
-    #   "hybrid" -> both branches, RRF   "dense" -> e5 only   "sparse" -> BM25 only
-    knowledge_search_mode: str = "hybrid"
+    # Default retrieval mode: "dense" (pure semantic cosine similarity with multilingual-e5)
+    knowledge_search_mode: str = "dense"
     knowledge_sparse_vector_name: str = "bm25"
     knowledge_bm25_k1: float = 1.2
     knowledge_bm25_b: float = 0.75

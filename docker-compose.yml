@@ -28,6 +28,8 @@ services:
       - ./database:/app/database
       - ./configs:/app/configs
       - ./scripts:/app/scripts
+      - ./ingestion:/app/ingestion
+      - ./data:/app/data
       # Share the host's HuggingFace cache: models downloaded once (by `make models`,
       # a script, or the container) are reused everywhere instead of stored twice.
       - ${HF_CACHE_DIR:-~/.cache/huggingface}:/app/.cache/huggingface

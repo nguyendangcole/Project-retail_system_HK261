@@ -81,6 +81,22 @@ class FakeRepository:
         self.sparse_calls.append({"top_k": top_k, "filter": knowledge_filter})
         return list(self._sparse_hits)[:top_k]
 
+    def create_collection(self, *, recreate: bool = False) -> bool:
+        return True
+
+    def collection_exists(self) -> bool:
+        return True
+
+    def upsert_chunks(self, points, *, batch_size: int = 64) -> int:
+        return len(list(points))
+
+    def delete_document(self, doc_id: str) -> None:
+        pass
+
+    def count(self) -> int:
+        return len(self._hits)
+
+
 
 class ExplodingRepository:
     def has_sparse_vector(self) -> bool:
@@ -130,7 +146,6 @@ def test_returns_top_k_chunks_with_context(client):
     assert first["section_id"] == "2.1"
     assert first["content_type"] == "table"
     assert first["score"] == 0.9123  # cosine in dense mode, rounded to 4 decimals
-    assert first["dense_rank"] == 1 and first["sparse_rank"] is None
     assert body["mode"] == "dense"
     assert first["breadcrumb"].endswith("2.1 Thoi han doi tra")
     assert client.embedder.queries == ["Hang giam gia co duoc doi tra khong?"]
@@ -187,11 +202,11 @@ def override():
     app.dependency_overrides.clear()
 
 
-def test_hybrid_is_the_default_and_fuses_both_branches(override):
+def test_hybrid_mode_fuses_both_branches(override):
     dense = [_hit("a", "10", 0.88), _hit("b", "2.1", 0.85), _hit("c", "4.5", 0.80)]
     sparse = [_hit("d", "8.2", 21.0), _hit("b", "2.1", 12.0)]
     repository = FakeRepository(dense, sparse)
-    body = override(repository).post(PATH, json={"query": "trả góp 0%", "top_k": 3}).json()
+    body = override(repository).post(PATH, json={"query": "trả góp 0%", "top_k": 3, "mode": "hybrid"}).json()
 
     assert body["mode"] == "hybrid"
     sections = [r["section_id"] for r in body["results"]]
@@ -199,11 +214,7 @@ def test_hybrid_is_the_default_and_fuses_both_branches(override):
     assert sections[0] == "2.1"
     assert "8.2" in sections
     first = body["results"][0]
-    assert (first["dense_rank"], first["sparse_rank"]) == (2, 2)
-    assert (first["dense_score"], first["sparse_score"]) == (0.85, 12.0)
     assert first["score"] == round(2 / 12, 4)  # RRF with KNOWLEDGE_RRF_K = 10
-    bm25_only = next(r for r in body["results"] if r["section_id"] == "8.2")
-    assert bm25_only["dense_rank"] is None and bm25_only["sparse_rank"] == 1
     # both branches get a wider candidate pool than top_k (KNOWLEDGE_HYBRID_PREFETCH)
     assert repository.last_top_k == 20
     assert repository.sparse_calls[0]["top_k"] == 20
@@ -211,7 +222,7 @@ def test_hybrid_is_the_default_and_fuses_both_branches(override):
 
 def test_hybrid_forwards_filters_to_both_branches(override):
     repository = FakeRepository([_hit("a", "4.1", 0.9)], [_hit("a", "4.1", 9.0)])
-    override(repository).post(PATH, json={"query": "giat ao so mi", "section_id": "4.1"})
+    override(repository).post(PATH, json={"query": "giat ao so mi", "section_id": "4.1", "mode": "hybrid"})
     assert repository.last_filter.section_id == "4.1"
     assert repository.sparse_calls[0]["filter"].section_id == "4.1"
 
@@ -296,8 +307,55 @@ def test_missing_embedding_model_returns_503():
 def test_endpoint_is_documented_in_swagger():
     schema = app.openapi()
     assert PATH in schema["paths"]
+    assert "/api/v1/knowledge/upload" in schema["paths"]
+    assert "/api/v1/knowledge/ingest-text" in schema["paths"]
+    assert "/api/v1/knowledge/stats" in schema["paths"]
     operation = schema["paths"][PATH]["post"]
     assert operation["tags"] == ["Knowledge Base (RAG)"]
     assert "503" in operation["responses"]
     request_schema = schema["components"]["schemas"]["KnowledgeSearchRequest"]
     assert request_schema["examples"]
+
+
+def test_ingest_text_endpoint(override):
+    repo = FakeRepository([])
+    client = override(repo)
+    payload = {
+        "doc_id": "test-policy",
+        "title": "Chính sách thử nghiệm",
+        "content": "## 1. Điều khoản\nĐây là nội dung thử nghiệm để kiểm tra tính năng chunking và index tự động.",
+        "doc_type": "policy",
+    }
+    response = client.post("/api/v1/knowledge/ingest-text", json=payload)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["doc_id"] == "test-policy"
+    assert data["chunks_created"] >= 1
+    assert len(data["preview_chunks"]) >= 1
+
+
+def test_upload_document_endpoint(override):
+    repo = FakeRepository([])
+    client = override(repo)
+    sample_md = b"# So tay\n## 1. Huong dan\nNoi dung huong dan su dung he thong."
+    files = {"file": ("test_handbook.md", sample_md, "text/markdown")}
+    response = client.post(
+        "/api/v1/knowledge/upload",
+        files=files,
+        data={"doc_id": "uploaded-doc", "title": "Uploaded Handbook"},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["doc_id"] == "uploaded-doc"
+    assert data["chunks_created"] >= 1
+
+
+def test_knowledge_stats_endpoint(override):
+    repo = FakeRepository([_hit("1", "1.1", 0.9)])
+    client = override(repo)
+    response = client.get("/api/v1/knowledge/stats")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["collection_name"] == "knowledge_chunks"
+    assert data["embedding_dimension"] == 768
+
