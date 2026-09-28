@@ -1,0 +1,187 @@
+# Aura Fashion Storefront
+
+A standalone Next.js port of the **Aura Fashion** Haravan theme: the same UI,
+running on its own database instead of Haravan.
+
+- **Same look.** The CSS (`app/theme.css`) and JavaScript (`public/theme.js`)
+  are the theme's own files, unchanged. Every Liquid snippet was rewritten as a
+  React server component that outputs the same HTML. The original Liquid is kept
+  in `theme-source/` for reference. See [PORTING.md](PORTING.md).
+- **Own backend.** Catalogue, menus, pages, blog, carts, customer accounts,
+  checkout and orders are all served by this app. Data lives in **Supabase**
+  (PostgreSQL). Until Supabase is connected, the app runs on the bundled demo
+  data.
+
+## Run it locally to preview the UI
+
+You do not need a database, an account or any keys. The app runs on the
+bundled demo data out of the box.
+
+### 1. Prerequisites
+
+- **Node.js 18.18 or newer** (20 LTS or 22 LTS recommended). Check with
+  `node -v`; download it from <https://nodejs.org> if needed.
+- **Git**, to clone the repository.
+
+### 2. Get the code
+
+```bash
+git clone https://github.com/nguyendangcole/Project-retail_system_HK261.git
+cd Project-retail_system_HK261
+git checkout UI-creation        # or main, once the storefront has been merged
+cd apps/storefront
+```
+
+### 3. Install and start
+
+```bash
+npm install                     # first time only, takes about a minute
+cp .env.example .env.local      # first time only; leave every value empty
+npm run dev
+```
+
+When the terminal prints `Ready`, open **<http://localhost:3000>**. Press
+`Ctrl+C` in the terminal to stop the server.
+
+On Windows (Command Prompt), use `copy .env.example .env.local` instead of `cp`.
+
+### 4. What to look at
+
+| Page | URL |
+| --- | --- |
+| Home | <http://localhost:3000/> |
+| All products (filters, sort, "Xem thêm") | <http://localhost:3000/collections/all> |
+| A product: pick a size and click "Thêm vào giỏ" to open the side cart | <http://localhost:3000/products/ao-so-mi-lua-tay-dai> |
+| Cart, then checkout | <http://localhost:3000/cart> |
+| Blog | <http://localhost:3000/blogs/news> |
+| Contact page | <http://localhost:3000/pages/lien-he> |
+| Create an account | <http://localhost:3000/account/register> |
+
+To try it on a phone, connect the phone to the same Wi-Fi and open the
+`Network:` address that `npm run dev` prints (e.g. `http://192.168.1.10:3000`).
+
+Things that are expected, not bugs:
+
+- Homepage sections fade in as you scroll: that is the theme's own animation.
+- The round **N** button in the bottom-left corner is the Next.js development
+  indicator. It does not appear in a production build.
+- The homepage banner shows a placeholder: no hero image is set in the demo
+  settings.
+- Accounts and orders you create are saved to `.data/store.json` on your
+  machine only. Delete that folder to start fresh.
+
+### 5. Production preview (optional)
+
+To see the site as it would run when deployed (faster, without the dev
+indicator):
+
+```bash
+npm run build
+AUTH_SECRET=any-long-random-string npm start    # http://localhost:3000
+```
+
+`AUTH_SECRET` is required in production mode: without it, signing in and
+checkout fail with a server error.
+
+### Troubleshooting
+
+- **`Port 3000 is in use`**: another app is using the port. Run
+  `npm run dev -- -p 3001` and open <http://localhost:3001>.
+- **`npm install` fails or the Node version is too old**: upgrade Node.js
+  (step 1), then delete `node_modules` and run `npm install` again.
+- **The page looks unstyled or stale after pulling new changes**: stop the
+  server, delete the `.next` folder, run `npm install`, then `npm run dev`.
+
+### Demo data
+
+With no database configured:
+
+- the catalogue comes from `data/seed/tables.json`: 23 products, 9 collections,
+  menus, 6 pages and 3 blog posts;
+- customers, orders and form submissions are written to `.data/store.json`
+  (git-ignored), so the whole flow works locally: register → cart → checkout →
+  order history.
+
+## Connecting Supabase
+
+1. In the Supabase SQL editor, run [`supabase/schema.sql`](supabase/schema.sql).
+2. Set the variables in `.env.local` (Project Settings → API):
+   ```
+   SUPABASE_URL=https://<project>.supabase.co
+   SUPABASE_SERVICE_ROLE_KEY=<service role key>
+   AUTH_SECRET=<openssl rand -base64 32>
+   ```
+3. Load the demo catalogue: `npm run seed:supabase` (`-- --reset` wipes the
+   catalogue tables first; customers and orders are never touched).
+4. Restart `npm run dev`. The app switches to the database automatically once
+   both Supabase variables are set.
+
+The service-role key is only used on the server (`lib/data/supabase.ts` imports
+`server-only`). RLS is enabled on every table with no public policies, so the
+anon key cannot read anything.
+
+**Money:** the database stores plain VND (`199000`). The app multiplies by 100
+when it reads, because the theme's JavaScript expects Haravan subunits.
+
+**Caching:** the catalogue is loaded as a snapshot and cached for `CATALOG_TTL`
+seconds (default 60). An edit in Supabase shows up within that window. Placing
+an order clears the cache at once, so stock is always current.
+
+## Editing the demo data
+
+The seed is generated from the theme's own Haravan import file:
+
+```bash
+npm run seed:build   # data/products_import.csv + scripts/content-seed.mjs → data/seed/tables.json
+```
+
+- Products, variants and images: `data/products_import.csv` (Haravan import
+  format).
+- Menus, pages, blog posts, collection copy and the Theme Customizer wiring
+  (which collection feeds each homepage block): `scripts/content-seed.mjs`.
+- Theme settings: `data/settings_schema.json` defaults, overridden by
+  `data/settings_data.json`, then by `settingsOverrides` in
+  `scripts/content-seed.mjs`. In Supabase they live in
+  `store_settings` (key `theme`).
+
+## How it fits together
+
+```
+middleware.ts            Haravan URL contract: /cart.js, /cart/add.js, /products/<h>.js,
+                         form POSTs to page URLs → route handlers; sets the template name
+app/layout.tsx           layout/theme.liquid (document shell, tokens, theme.js)
+app/(store)/…            storefront pages (index, collections, products, cart, search,
+                         blogs, pages, account) inside header/footer/drawers
+app/(checkout)/…         checkout + order confirmation (new; Haravan hosts its own)
+app/api/ajax/…           Ajax cart + product JSON, same shape as Haravan
+app/api/form/…           form POST dispatcher → lib/handlers/*
+components/              one component per Liquid snippet
+lib/data/catalog.ts      catalogue snapshot (Supabase or seed) → lib/data/queries.ts
+lib/data/store.ts        writes: customers, addresses, orders, newsletter, contact, comments
+lib/cart.ts              cookie cart priced against the catalogue
+lib/auth.ts              scrypt passwords + signed session cookie
+supabase/schema.sql      database schema
+theme-source/            the original Liquid theme, for reference and Tailwind scanning
+```
+
+## Scripts
+
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Development server on port 3000 |
+| `npm run build` / `npm start` | Production build / serve |
+| `npm run lint` | Type-check (`tsc --noEmit`) |
+| `npm run seed:build` | Rebuild `data/seed/tables.json` from the CSV and content seed |
+| `npm run seed:supabase` | Upsert the seed into Supabase |
+
+## Not implemented yet
+
+- **Email.** Password-reset links are printed to the server log. No mail
+  provider is connected.
+- **Online payment.** Checkout supports cash on delivery and bank transfer.
+  Orders are created with `financial_status = pending`.
+- **Admin UI.** Manage data directly in Supabase for now; `apps/admin-ui` is
+  the planned home for this.
+- **Image resizing.** `imgUrl()` in `lib/liquid.ts` returns the original URL.
+  Point it at a resizing CDN (for example Supabase image transforms) to restore
+  responsive `srcset` ladders.
