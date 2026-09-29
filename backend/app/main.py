@@ -23,6 +23,13 @@ TAGS_METADATA = [
         "description": "Direct multimodal product retrieval over Qdrant (text → product, image → product).",
     },
     {
+        "name": "Knowledge Base (RAG)",
+        "description": (
+            "Semantic retrieval over the store policy handbook, service price lists and FAQ "
+            "(Qdrant collection `knowledge_chunks`, multilingual text embeddings)."
+        ),
+    },
+    {
         "name": "AI Assistant & Chat",
         "description": "End-to-End Chatbot and standalone Qwen LLM answer generation for retail shopping assistance.",
     },

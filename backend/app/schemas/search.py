@@ -210,6 +210,85 @@ class ImageSearchResponse(BaseModel):
     )
 
 
+class BranchEvidence(BaseModel):
+    """Why a product ended up where it did, per retrieval branch.
+
+    Makes a hybrid result explainable: "SP00006 was #2 in the image branch and #7 in the
+    text branch". `scores` holds the raw cosine of each branch - do NOT compare a value
+    from the image branch with one from the text branch, the two modalities live on
+    different scales (that is precisely why fusion works on ranks).
+    """
+
+    product_id: str
+    fused_score: float = Field(description="Score after fusion (RRF scores are small, ~0.03).")
+    ranks: dict[str, int] = Field(default_factory=dict, description="Branch name -> rank (1 = best).")
+    scores: dict[str, float] = Field(default_factory=dict, description="Branch name -> raw cosine.")
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "product_id": "SP00006",
+                    "fused_score": 0.0325,
+                    "ranks": {"image": 2, "text": 7},
+                    "scores": {"image": 0.81, "text": 0.24},
+                }
+            ]
+        }
+    )
+
+
+class MultimodalSearchResponse(BaseModel):
+    """Result of a hybrid (image + text) search."""
+
+    query: str | None = None
+    has_image: bool = False
+    mode: str = Field(description="Fusion actually used: rrf | weighted | blend | *_only*.")
+    alpha: float | None = Field(default=None, description="Image weight, only for mode=blend.")
+    filter_relaxed: bool = Field(
+        default=False, description="True when the payload filter matched nothing and was dropped."
+    )
+    results: list[ProductResult]
+    evidence: list[BranchEvidence] = Field(default_factory=list)
+    total: int
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "query": "but in black",
+                    "has_image": True,
+                    "mode": "rrf",
+                    "alpha": None,
+                    "filter_relaxed": False,
+                    "results": [
+                        {
+                            "product_id": "SP00006",
+                            "article_id": "0481148015",
+                            "name": "Peggy Padded jacket",
+                            "product_type": "Jacket",
+                            "color": "Black",
+                            "target_group": "Women",
+                            "image_path": "anh_san_pham/SP00006.jpg",
+                            "score": 0.0325,
+                            "description": "Padded jacket in woven fabric.",
+                        }
+                    ],
+                    "evidence": [
+                        {
+                            "product_id": "SP00006",
+                            "fused_score": 0.0325,
+                            "ranks": {"image": 2, "text": 7},
+                            "scores": {"image": 0.81, "text": 0.24},
+                        }
+                    ],
+                    "total": 1,
+                }
+            ]
+        }
+    )
+
+
 class ErrorDetail(BaseModel):
     code: str
     message: str
