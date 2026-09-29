@@ -79,10 +79,16 @@ class KnowledgeChunkResult(BaseModel):
     content_type: str = "text"
     content: str
     score: float = Field(
-        description="Cosine similarity score (0.0 to 1.0) between query and chunk embedding."
+        description=(
+            "Ranking score (higher is better): cosine similarity in dense mode, BM25 in "
+            "sparse mode, Reciprocal Rank Fusion score in hybrid mode."
+        )
     )
     char_count: int = 0
-
+    dense_rank: int | None = Field(default=None, description="Rank in the dense branch (hybrid).")
+    dense_score: float | None = Field(default=None, description="Cosine similarity, if retrieved.")
+    sparse_rank: int | None = Field(default=None, description="Rank in the BM25 branch (hybrid).")
+    sparse_score: float | None = Field(default=None, description="BM25 score, if retrieved.")
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -97,8 +103,12 @@ class KnowledgeChunkResult(BaseModel):
                     "breadcrumb": "Sổ tay chính sách > 2. Chính sách đổi trả và hoàn tiền > 2.1 Thời hạn đổi trả",
                     "content_type": "table",
                     "content": "| Hàng nguyên giá | 30 ngày | Đổi size / màu, đổi sản phẩm khác hoặc hoàn tiền |",
-                    "score": 0.865,
+                    "score": 0.0325,
                     "char_count": 732,
+                    "dense_rank": 1,
+                    "dense_score": 0.86,
+                    "sparse_rank": 2,
+                    "sparse_score": 14.2,
                 }
             ]
         }
@@ -112,7 +122,7 @@ class KnowledgeSearchResponse(BaseModel):
     collection: str = Field(default="", description="Qdrant collection that was searched.")
     mode: str = Field(
         default="dense",
-        description="Retrieval mode: 'dense' (pure semantic cosine similarity search).",
+        description="Retrieval mode actually used (hybrid, dense, or sparse).",
     )
 
     model_config = ConfigDict(
@@ -131,13 +141,17 @@ class KnowledgeSearchResponse(BaseModel):
                             "breadcrumb": "Sổ tay chính sách > 10. Câu hỏi thường gặp",
                             "content_type": "faq",
                             "content": "**3. Hàng giảm giá có được đổi trả không?** Hàng giảm dưới 50% được đổi (không hoàn tiền) trong 14 ngày.",
-                            "score": 0.912,
+                            "score": 0.0328,
                             "char_count": 171,
+                            "dense_rank": 1,
+                            "dense_score": 0.912,
+                            "sparse_rank": 1,
+                            "sparse_score": 18.7,
                         }
                     ],
                     "total": 1,
                     "collection": "knowledge_chunks",
-                    "mode": "dense",
+                    "mode": "hybrid",
                 }
             ]
         }

@@ -98,6 +98,10 @@ def hit_to_result(
     hit: KnowledgeHit,
     *,
     score: float | None = None,
+    dense_rank: int | None = None,
+    dense_score: float | None = None,
+    sparse_rank: int | None = None,
+    sparse_score: float | None = None,
 ) -> KnowledgeChunkResult:
     payload = hit.payload
     heading_path = payload.get("heading_path") or []
@@ -115,6 +119,10 @@ def hit_to_result(
         content=str(payload.get("content", "")),
         score=round(hit.score if score is None else score, 4),
         char_count=int(payload.get("char_count", 0) or 0),
+        dense_rank=dense_rank,
+        dense_score=None if dense_score is None else round(dense_score, 4),
+        sparse_rank=sparse_rank,
+        sparse_score=None if sparse_score is None else round(sparse_score, 4),
     )
 
 
@@ -205,13 +213,13 @@ class KnowledgeSearchService:
 
         if mode == "dense":
             results = [
-                hit_to_result(hit, score=hit.score)
-                for hit in dense_hits
+                hit_to_result(hit, dense_rank=rank, dense_score=hit.score)
+                for rank, hit in enumerate(dense_hits, start=1)
             ]
         elif mode == "sparse":
             results = [
-                hit_to_result(hit, score=hit.score)
-                for hit in sparse_hits
+                hit_to_result(hit, sparse_rank=rank, sparse_score=hit.score)
+                for rank, hit in enumerate(sparse_hits, start=1)
             ]
         else:
             fused = fuse_dense_sparse(
@@ -228,6 +236,10 @@ class KnowledgeSearchService:
                 hit_to_result(
                     entry.item,
                     score=entry.score,
+                    dense_rank=entry.dense_rank,
+                    dense_score=entry.dense_score,
+                    sparse_rank=entry.sparse_rank,
+                    sparse_score=entry.sparse_score,
                 )
                 for entry in fused
             ]

@@ -30,7 +30,6 @@ COPY database ./database
 COPY configs ./configs
 COPY scripts ./scripts
 COPY ingestion ./ingestion
-COPY data ./data
 
 EXPOSE 8000
 
