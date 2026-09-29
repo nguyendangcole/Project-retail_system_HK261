@@ -1,0 +1,359 @@
+/*
+ * MODA shopping assistant — the chat panel opened by the floating bubble
+ * (components/ContactBubble.tsx). Built only from the theme's tokens
+ * (--color-bg / -text / -border / -surface / -accent, --font-heading / -body)
+ * so it follows the Theme settings like every other part of the store.
+ * The bubble itself keeps the theme's .contact-fab__toggle styles.
+ */
+
+.assistant__panel {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 12px);
+  display: flex;
+  flex-direction: column;
+  width: 380px;
+  height: min(600px, calc(100vh - 110px));
+  height: min(600px, calc(100dvh - 110px));
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  box-shadow: 0 18px 48px rgba(17, 17, 17, 0.16), 0 2px 8px rgba(17, 17, 17, 0.06);
+  transform-origin: bottom left;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(10px) scale(0.98);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+}
+.assistant.is-open .assistant__panel {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+.assistant.is-open .contact-fab__toggle::after { animation: none; opacity: 0; }
+.assistant.is-open .contact-fab__icon-chat { display: none; }
+.assistant.is-open .contact-fab__icon-close { display: block; }
+
+/* ---- Header ---- */
+.assistant__head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.85rem 0.6rem 0.85rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.assistant__avatar,
+.assistant-msg__avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+.assistant__avatar { width: 36px; height: 36px; }
+.assistant__heading { flex: 1; min-width: 0; }
+.assistant__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.assistant__status {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.1rem 0 0;
+  font-size: 0.75rem;
+  opacity: 0.65;
+}
+.assistant__status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #16A34A;
+}
+.assistant__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.assistant__icon-btn:hover { background: rgba(17, 17, 17, 0.06); }
+.assistant__icon-btn:focus-visible,
+.assistant__chip:focus-visible,
+.assistant__send:focus-visible,
+.assistant-link:focus-visible,
+.assistant-card__action:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+/* ---- Conversation ---- */
+.assistant__log {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem 1rem 0.5rem;
+  scroll-behavior: smooth;
+}
+.assistant-msg {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+.assistant-msg__avatar { width: 26px; height: 26px; margin-bottom: 2px; }
+.assistant-msg__content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+  max-width: 86%;
+}
+.assistant-msg__bubble {
+  padding: 0.6rem 0.85rem;
+  border-radius: 16px 16px 16px 4px;
+  background: var(--color-surface);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.assistant-msg__bubble.is-error {
+  border: 1px solid rgba(225, 29, 72, 0.25);
+  background: rgba(225, 29, 72, 0.06);
+}
+.assistant-msg--user { justify-content: flex-end; }
+.assistant-msg--user .assistant-msg__content { align-items: flex-end; }
+.assistant-msg--user .assistant-msg__bubble {
+  border-radius: 16px 16px 4px 16px;
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
+/* Typing indicator */
+.assistant-msg--typing .assistant-msg__bubble {
+  display: inline-flex;
+  gap: 4px;
+  padding: 0.8rem 0.9rem;
+}
+.assistant-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.35;
+  animation: assistant-dot 1.1s ease-in-out infinite;
+}
+.assistant-dot:nth-child(2) { animation-delay: 0.15s; }
+.assistant-dot:nth-child(3) { animation-delay: 0.3s; }
+@keyframes assistant-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.35; }
+  30% { transform: translateY(-3px); opacity: 0.8; }
+}
+
+/* Suggestion chips */
+.assistant__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.25rem 0 0.75rem 34px;
+}
+.assistant__chips[hidden] { display: none; }
+.assistant__chip,
+.assistant-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.assistant__chip:hover,
+.assistant-link:hover { border-color: var(--color-text); }
+.assistant-links { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+/* Product suggestions */
+.assistant-cards {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.assistant-card {
+  display: flex;
+  gap: 0.7rem;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-bg);
+}
+.assistant-card__media {
+  flex-shrink: 0;
+  width: 64px;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+.assistant-card__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.assistant-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.assistant-card__vendor {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+.assistant-card__title {
+  color: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-decoration: none;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.assistant-card__title:hover { text-decoration: underline; }
+.assistant-card__prices { display: flex; align-items: baseline; gap: 0.4rem; font-size: 0.8rem; }
+.assistant-card__price { font-weight: 600; }
+.assistant-card__price.is-sale { color: var(--color-accent); }
+.assistant-card__compare { opacity: 0.5; font-size: 0.75rem; }
+.assistant-card__action {
+  margin-top: auto;
+  padding: 0.3rem 0;
+  border: 0;
+  border-bottom: 1.5px solid currentColor;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+.assistant-card__action.is-loading { opacity: 0.5; pointer-events: none; }
+
+/* ---- Composer ---- */
+.assistant__form {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin: 0 0.75rem;
+  padding: 0.35rem 0.35rem 0.35rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 22px;
+  background: var(--color-bg);
+  transition: border-color 0.15s ease;
+}
+.assistant__form:focus-within { border-color: var(--color-text); }
+.assistant__input {
+  flex: 1;
+  max-height: 120px;
+  min-height: 34px;
+  padding: 0.45rem 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 16px; /* below 16px, iOS zooms the page on focus */
+  line-height: 1.4;
+}
+.assistant__input::placeholder { color: inherit; opacity: 0.45; }
+.assistant__send {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-text);
+  color: var(--color-bg);
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.assistant__send:disabled { opacity: 0.25; cursor: default; }
+
+/* ---- Footer ---- */
+.assistant__foot { padding: 0.6rem 1rem 0.75rem; }
+.assistant__channels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  font-size: 0.75rem;
+}
+.assistant__channels > span { opacity: 0.6; }
+.assistant__channel {
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.assistant__disclaimer {
+  margin: 0.35rem 0 0;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  opacity: 0.5;
+}
+
+/* ---- Phones: a full-screen sheet ---- */
+@media (max-width: 640px) {
+  .assistant__panel {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    transform: translateY(16px);
+  }
+  .assistant.is-open .contact-fab__toggle { visibility: hidden; }
+  .assistant-msg__content { max-width: 90%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assistant__panel { transition: none; }
+  .assistant__log { scroll-behavior: auto; }
+  .assistant-dot { animation: none; opacity: 0.6; }
+}

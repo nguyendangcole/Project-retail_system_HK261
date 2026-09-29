@@ -134,16 +134,16 @@ export async function getCart(): Promise<Cart> {
 /** Largest quantity a variant can be carted at, or Infinity when untracked. */
 async function stockLimit(variantId: number): Promise<number> {
   const found = await getVariant(variantId);
-  if (!found) throw new CartError('Sản phẩm không tồn tại.', 404);
+  if (!found) throw new CartError('This product no longer exists.', 404);
   const v = found.variant;
-  if (!v.available) throw new CartError(`Sản phẩm "${found.product.title}" đã hết hàng.`);
+  if (!v.available) throw new CartError(`${found.product.title} is sold out.`);
   if (!v.inventory_management || v.inventory_policy === 'continue') return Infinity;
   return v.inventory_quantity;
 }
 
 /** /cart/add.js */
 export async function addToCart(variantId: number, quantity: number, properties?: Record<string, string> | null) {
-  if (!variantId) throw new CartError('Vui lòng chọn phân loại sản phẩm.', 422);
+  if (!variantId) throw new CartError('Please choose your options.', 422);
   const qty = Math.max(1, Math.floor(quantity) || 1);
   const cart = await readRawCart();
   const limit = await stockLimit(variantId);
@@ -151,7 +151,7 @@ export async function addToCart(variantId: number, quantity: number, properties?
   const already = existing?.quantity ?? 0;
   if (already + qty > limit) {
     const found = await getVariant(variantId);
-    throw new CartError(`Chỉ còn ${limit} sản phẩm "${found?.product.title}" trong kho.`);
+    throw new CartError(`Only ${limit} of ${found?.product.title} left in stock.`);
   }
   if (existing) existing.quantity += qty;
   else cart.items.push({ id: variantId, quantity: qty, properties: properties ?? null });
@@ -169,7 +169,7 @@ export async function changeLine(opts: { id?: string | number | null; line?: num
     const variantId = Number(key.split(':')[0]);
     index = cart.items.findIndex((l) => l.id === variantId);
   }
-  if (index < 0 || index >= cart.items.length) throw new CartError('Không tìm thấy sản phẩm trong giỏ hàng.', 400);
+  if (index < 0 || index >= cart.items.length) throw new CartError('That item is not in your cart.', 400);
   const qty = Math.max(0, Math.floor(opts.quantity));
   if (qty === 0) cart.items.splice(index, 1);
   else {

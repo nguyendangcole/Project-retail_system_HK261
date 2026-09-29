@@ -11,12 +11,14 @@ import DefaultPagination from './DefaultPagination';
  * category rail, toolbar with sort, active-filter chips, the filter sidebar
  * (drawer on mobile) and the product grid.
  *
- * sortBy is `collection.sort_by`: the ?sort_by= the shopper chose, not the
- * collection's default order. The inline script is the theme's filter engine;
+ * The current sort is `view.sort_by`: the ?sort_by= the shopper chose, else the
+ * collection's own default order (e.g. /collections/all is newest first), so
+ * the dropdown shows the order the grid is actually in. The inline script is
+ * the theme's filter engine;
  * it re-fetches this same page at tag-path URLs and lifts [data-collection-grid]
  * cards, [data-count], [data-paging-slot] and [data-load-more] out of the HTML.
  */
-export default async function MainCollection({ view, sortBy }: { view: CollectionView; sortBy?: string | null }) {
+export default async function MainCollection({ view }: { view: CollectionView; sortBy?: string | null }) {
   const [settings, shop] = await Promise.all([getSettings(), getShop()]);
   const { collection, current_tags: currentTags, products, paginate } = view;
 
@@ -27,10 +29,10 @@ export default async function MainCollection({ view, sortBy }: { view: Collectio
   const baseUrl = collection.url || '/collections/all';
   const curTagPath = currentTags.map((t) => handleize(t)).join('+');
   const sortBase = curTagPath ? `${baseUrl}/${curTagPath}` : baseUrl;
-  const sortNow = sortBy || 'manual';
+  const sortNow = view.sort_by || 'manual';
   const sortNowLabel = SORT_OPTIONS.find(([v]) => v === sortNow)?.[1] ?? '';
 
-  const collTitle = collection.handle === 'all' ? 'Tất cả sản phẩm' : collection.title;
+  const collTitle = collection.handle === 'all' ? 'All products' : collection.title;
   const showDesc = !isBlank(collection.description) && !hasTags;
   const banner = settings.coll_show_banner !== false && !!collection.image;
 
@@ -78,11 +80,11 @@ export default async function MainCollection({ view, sortBy }: { view: Collectio
         )}
 
         {catLinks.length > 0 ? (
-          <nav className="coll__cats" aria-label="Danh mục sản phẩm">
+          <nav className="coll__cats" aria-label="Product categories">
             <div className="coll__cats-track">
               {!railHasAll ? (
                 <a className={`coll__cat${collection.handle === 'all' ? ' is-current' : ''}`} href="/collections/all" aria-current={collection.handle === 'all' ? 'page' : undefined}>
-                  Tất cả
+                  All
                 </a>
               ) : null}
               {catLinks.map((l, i) => (
@@ -99,22 +101,22 @@ export default async function MainCollection({ view, sortBy }: { view: Collectio
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
               <path d="M4 6h16M7 12h10M10 18h4" />
             </svg>
-            {' Bộ lọc '}
+            {' Filter '}
             <span className="coll__filter-count" data-filter-count="" hidden={!hasTags}>
               {currentTags.length}
             </span>
           </button>
-          <span className="coll__count" data-count="">{`${collection.products_count} sản phẩm`}</span>
+          <span className="coll__count" data-count="">{`${collection.products_count} ${collection.products_count === 1 ? 'product' : 'products'}`}</span>
           <div className="coll__sort" hidden={settings.coll_show_sort === false}>
-            <span className="coll__sort-label">Sắp xếp</span>
+            <span className="coll__sort-label">Sort by</span>
             <details className="csort" data-sort="">
-              <summary className="csort__toggle" aria-label="Sắp xếp sản phẩm">
+              <summary className="csort__toggle" aria-label="Sort products">
                 <span className="csort__value">{sortNowLabel}</span>
                 <svg className="csort__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="m6 9 6 6 6-6" />
                 </svg>
               </summary>
-              <div className="csort__panel" role="listbox" aria-label="Sắp xếp sản phẩm">
+              <div className="csort__panel" role="listbox" aria-label="Sort products">
                 {SORT_OPTIONS.map(([value, label]) => (
                   <a
                     key={value}
@@ -148,7 +150,7 @@ export default async function MainCollection({ view, sortBy }: { view: Collectio
             );
           })}
           <a className="coll__clear" href={baseUrl} data-clear-all="" hidden={!hasTags}>
-            Xóa tất cả
+            Clear all
           </a>
         </div>
 
@@ -156,10 +158,10 @@ export default async function MainCollection({ view, sortBy }: { view: Collectio
           {hasFilters ? (
             <>
               <div className="coll__filters-overlay" data-filters-overlay="" />
-              <aside className="coll__filters" data-filters="" aria-label="Bộ lọc">
+              <aside className="coll__filters" data-filters="" aria-label="Filter">
                 <div className="coll__filters-head">
-                  <strong>Bộ lọc</strong>
-                  <button type="button" className="tap-target" data-filters-close="" aria-label="Đóng bộ lọc">
+                  <strong>Filter</strong>
+                  <button type="button" className="tap-target" data-filters-close="" aria-label="Close filters">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
                       <path d="M6 18 18 6M6 6l12 12" />
                     </svg>
@@ -168,7 +170,7 @@ export default async function MainCollection({ view, sortBy }: { view: Collectio
 
                 {settings.coll_show_price_filter !== false ? (
                   <details className="cgroup" open>
-                    <summary>Giá</summary>
+                    <summary>Price</summary>
                     <div className="cgroup__body">
                       <div className="cprice" data-price-range="">
                         <p className="cprice__readout">
@@ -179,22 +181,22 @@ export default async function MainCollection({ view, sortBy }: { view: Collectio
                         <div className="cprice__slider">
                           <span className="cprice__rail" aria-hidden="true" />
                           <span className="cprice__fill" data-price-fill="" aria-hidden="true" />
-                          <input className="cprice__input" type="range" defaultValue="0" min="0" max="100" step="1" data-price-min="" aria-label="Giá tối thiểu" />
-                          <input className="cprice__input" type="range" defaultValue="100" min="0" max="100" step="1" data-price-max="" aria-label="Giá tối đa" />
+                          <input className="cprice__input" type="range" defaultValue="0" min="0" max="100" step="1" data-price-min="" aria-label="Minimum price" />
+                          <input className="cprice__input" type="range" defaultValue="100" min="0" max="100" step="1" data-price-max="" aria-label="Maximum price" />
                         </div>
                       </div>
                       <div className="cprice__actions">
-                        <button type="button" className="btn btn--primary" data-price-apply="">Áp dụng</button>
-                        <button type="button" className="btn btn--secondary" data-price-reset="">Đặt lại</button>
+                        <button type="button" className="btn btn--primary" data-price-apply="">Apply</button>
+                        <button type="button" className="btn btn--secondary" data-price-reset="">Reset</button>
                       </div>
-                      <p className="cprice__hint" data-price-hint="" hidden>Lọc sản phẩm trên trang này.</p>
+                      <p className="cprice__hint" data-price-hint="" hidden>Filters products on this page only.</p>
                     </div>
                   </details>
                 ) : null}
 
                 {groups.size.length > 0 ? (
                   <details className="cgroup" open>
-                    <summary>Kích cỡ</summary>
+                    <summary>Size</summary>
                     <div className="cgroup__body">
                       {groups.size.map((tag) => (
                         <FilterTag key={tag} tag={tag} label={removeFirst(tag.toLowerCase(), 'size-').toUpperCase()} display="check" group="size" />
@@ -205,7 +207,7 @@ export default async function MainCollection({ view, sortBy }: { view: Collectio
 
                 {groups.color.length > 0 ? (
                   <details className="cgroup" open>
-                    <summary>Màu sắc</summary>
+                    <summary>Color</summary>
                     <div className="cgroup__body">
                       {groups.color.map((tag) => (
                         <FilterTag key={tag} tag={tag} label={capitalize(removeFirst(removeFirst(tag.toLowerCase(), 'color-'), 'mau-'))} display="swatch" group="color" />
@@ -216,7 +218,7 @@ export default async function MainCollection({ view, sortBy }: { view: Collectio
 
                 {groups.brand.length > 0 ? (
                   <details className="cgroup" open>
-                    <summary>Thương hiệu</summary>
+                    <summary>Brand</summary>
                     <div className="cgroup__body">
                       {groups.brand.map((tag) => (
                         <FilterTag key={tag} tag={tag} label={capitalize(removeFirst(tag.toLowerCase(), 'brand-'))} display="check" group="brand" />
@@ -227,7 +229,7 @@ export default async function MainCollection({ view, sortBy }: { view: Collectio
 
                 {groups.other.length > 0 ? (
                   <details className="cgroup">
-                    <summary>Khác</summary>
+                    <summary>Other</summary>
                     <div className="cgroup__body">
                       {groups.other.slice(0, 20).map((tag) => (
                         <FilterTag key={tag} tag={tag} label={tag} display="check" group="other" />
@@ -240,20 +242,20 @@ export default async function MainCollection({ view, sortBy }: { view: Collectio
           ) : null}
 
           <div className="coll__main" data-coll-main="">
-            <h2 className="visually-hidden">Sản phẩm</h2>
+            <h2 className="visually-hidden">Products</h2>
             <div className="product-grid" data-collection-grid="">
               {products.map((product, i) => (
                 <ProductCard key={product.id} product={product} eager={i < 2} />
               ))}
             </div>
-            <p className="coll__no-match" data-no-match="" hidden>Không có sản phẩm nào trong khoảng giá này trên trang.</p>
-            <p className="coll__no-match" data-filter-empty="" hidden>Không có sản phẩm nào khớp với bộ lọc đã chọn.</p>
+            <p className="coll__no-match" data-no-match="" hidden>No products on this page in this price range.</p>
+            <p className="coll__no-match" data-filter-empty="" hidden>No products match the selected filters.</p>
 
             <div className="coll__empty" data-empty-msg="" hidden={products.length > 0}>
-              <p>{`Không tìm thấy sản phẩm nào${hasTags ? ' với bộ lọc đã chọn' : ''}.`}</p>
+              <p>{`No products found${hasTags ? ' with the selected filters' : ''}.`}</p>
               {hasTags ? (
                 <a className="btn btn--secondary" href={baseUrl}>
-                  Xóa bộ lọc
+                  Clear filters
                 </a>
               ) : null}
             </div>
@@ -264,7 +266,7 @@ export default async function MainCollection({ view, sortBy }: { view: Collectio
                   <div className="coll__more">
                     {paginate.next ? (
                       <button type="button" className="btn btn--secondary" data-load-more="" data-next-url={paginate.next.url}>
-                        Xem thêm
+                        Load more
                       </button>
                     ) : null}
                   </div>
@@ -405,7 +407,7 @@ const SCRIPT = String.raw`
     var outMax = root.querySelector('[data-price-out-max]');
     var noMatch = root.querySelector('[data-no-match]');
     var hint = root.querySelector('[data-price-hint]');
-    /* Everything below is in đồng; data-price is in subunits like every other
+    /* Everything below is in VND (dong); data-price is in subunits like every other
        Haravan price (see DIVISOR in assets/theme.js), so it is scaled on read
        and scaled back when comparing. */
     var bounds = { min: 0, max: 0, step: 1000 };
@@ -416,7 +418,7 @@ const SCRIPT = String.raw`
     }
 
     /* The bounds come from the cards on the page, which is precisely the set
-       this filter can reach - and they widen again when "Xem thêm" adds more. */
+       this filter can reach - and they widen again when "Load more" adds more. */
     function readBounds() {
       if (!grid) return false;
       var lo = null;
@@ -655,7 +657,7 @@ const SCRIPT = String.raw`
     }
     /* Round-robin, so the first value of the expanded group does not own the
        whole first row. A price sort can be redone across the merged set;
-       "Nổi bật", "Bán chạy" and "Mới nhất" are the server's own order, so
+       "Featured", "Best selling" and "Newest" are the server's own order, so
        those keep the interleave. A single request is already in order. */
     function mergeCards(groups) {
       var out = [];
@@ -699,7 +701,7 @@ const SCRIPT = String.raw`
       });
     }
     /* The selection, mirrored into the boxes, the chip row above the grid and
-       the count on the mobile "Bộ lọc" button. */
+       the count on the mobile "Filter" button. */
     function markSelection(list) {
       filterInputs.forEach(function (input) {
         var on = list.indexOf(input.getAttribute('data-filter')) !== -1;
@@ -788,7 +790,7 @@ const SCRIPT = String.raw`
             pagingSlot.hidden = false;
           }
         } else {
-          if (countEl) countEl.textContent = cards.length + ' sản phẩm';
+          if (countEl) countEl.textContent = cards.length + (cards.length === 1 ? ' product' : ' products');
           if (pagingSlot) {
             pagingSlot.innerHTML = '';
             pagingSlot.hidden = true;
@@ -851,7 +853,7 @@ const SCRIPT = String.raw`
       else showSelection(start);
     }
 
-    /* ---- Ajax "Xem thêm" ----
+    /* ---- Ajax "Load more" ----
        Delegated: a filter request that comes back with the server's own
        pagination replaces this button. */
     root.addEventListener('click', function (event) {

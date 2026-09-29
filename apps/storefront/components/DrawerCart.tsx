@@ -82,14 +82,14 @@ const SCRIPT = `
             (showVariant ? '<p class="cart-item__variant">' + escapeHtml(item.variant_title) + '</p>' : '') +
             '<div class="cart-item__controls">' +
               '<div class="qty">' +
-                '<button type="button" class="qty__btn" data-qty-minus data-id="' + variantId + '" data-qty="' + item.quantity + '" aria-label="Giảm số lượng">&minus;</button>' +
+                '<button type="button" class="qty__btn" data-qty-minus data-id="' + variantId + '" data-qty="' + item.quantity + '" aria-label="Decrease quantity">&minus;</button>' +
                 '<span class="qty__value">' + item.quantity + '</span>' +
-                '<button type="button" class="qty__btn" data-qty-plus data-id="' + variantId + '" data-qty="' + item.quantity + '" aria-label="Tăng số lượng">+</button>' +
+                '<button type="button" class="qty__btn" data-qty-plus data-id="' + variantId + '" data-qty="' + item.quantity + '" aria-label="Increase quantity">+</button>' +
               '</div>' +
               '<span class="cart-item__price">' + theme.formatMoney(item.line_price) + '</span>' +
             '</div>' +
           '</div>' +
-          '<button type="button" class="cart-item__remove" data-remove data-id="' + variantId + '" aria-label="Xóa ' + escapeHtml(item.product_title) + '">' +
+          '<button type="button" class="cart-item__remove" data-remove data-id="' + variantId + '" aria-label="Remove ' + escapeHtml(item.product_title) + '">' +
             '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 18 18 6M6 6l12 12"/></svg>' +
           '</button>' +
         '</div>'
@@ -111,8 +111,8 @@ const SCRIPT = `
         if (fill) fill.style.width = pct + '%';
         if (msg) {
           msg.innerHTML = cart.total_price >= threshold
-            ? '🎉 Bạn đã được <strong>Miễn phí vận chuyển</strong>'
-            : 'Mua thêm <strong>' + theme.formatMoney(threshold - cart.total_price) + '</strong> để được <strong>Miễn phí vận chuyển</strong>';
+            ? '🎉 You’ve unlocked <strong>free shipping</strong>!'
+            : 'Spend <strong>' + theme.formatMoney(threshold - cart.total_price) + '</strong> more for <strong>free shipping</strong>';
         }
       }
     }
@@ -136,7 +136,7 @@ const SCRIPT = `
       });
     });
 
-    /* ---- Ghi chú đơn hàng (saved on change) ---- */
+    /* ---- Order note (saved on change) ---- */
     if (noteEl) {
       noteEl.addEventListener('change', function () {
         theme.cart.update({ note: noteEl.value });
@@ -154,7 +154,7 @@ const CLOSE_ICON = <path d="M6 18 18 6M6 6l12 12" />;
  */
 export default async function DrawerCart({ cart }: { cart: Cart }) {
   const settings = await getSettings();
-  // The setting is in đồng, cart totals in subunits.
+  // The setting is in whole VND, cart totals in subunits.
   const fsThreshold = (parseInt(String(settings.free_shipping_threshold ?? '0'), 10) || 0) * 100;
   const fsRemaining = fsThreshold - cart.total_price;
   const fsPct = fsThreshold > 0 ? Math.min(100, Math.floor((cart.total_price * 100) / fsThreshold)) : 0;
@@ -163,12 +163,12 @@ export default async function DrawerCart({ cart }: { cart: Cart }) {
     <>
       <div className="cart-drawer-overlay" data-cart-overlay=""></div>
 
-      <div className="cart-drawer" data-cart-drawer="" role="dialog" aria-modal="true" aria-label="Giỏ hàng" tabIndex={-1}>
+      <div className="cart-drawer" data-cart-drawer="" role="dialog" aria-modal="true" aria-label="Cart" tabIndex={-1}>
         <header className="cart-drawer__head">
           <span className="cart-drawer__title">
-            Giỏ hàng (<span data-cart-drawer-count="">{cart.item_count}</span>)
+            Your cart (<span data-cart-drawer-count="">{cart.item_count}</span>)
           </span>
-          <button type="button" className="tap-target" data-cart-close="" aria-label="Đóng giỏ hàng">
+          <button type="button" className="tap-target" data-cart-close="" aria-label="Close cart">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
               {CLOSE_ICON}
             </svg>
@@ -180,11 +180,11 @@ export default async function DrawerCart({ cart }: { cart: Cart }) {
             <p className="cart-drawer__shipping-msg" data-shipping-msg="">
               {fsRemaining > 0 ? (
                 <>
-                  Mua thêm <strong>{money(fsRemaining)}</strong> để được <strong>Miễn phí vận chuyển</strong>
+                  Spend <strong>{money(fsRemaining)}</strong> more for <strong>free shipping</strong>
                 </>
               ) : (
                 <>
-                  🎉 Bạn đã được <strong>Miễn phí vận chuyển</strong>
+                  🎉 You’ve unlocked <strong>free shipping</strong>!
                 </>
               )}
             </p>
@@ -210,18 +210,18 @@ export default async function DrawerCart({ cart }: { cart: Cart }) {
                   {item.variant_title && !item.variant_title.includes('Default') ? <p className="cart-item__variant">{item.variant_title}</p> : null}
                   <div className="cart-item__controls">
                     <div className="qty">
-                      <button type="button" className="qty__btn" data-qty-minus="" data-id={id} data-qty={item.quantity} aria-label="Giảm số lượng">
+                      <button type="button" className="qty__btn" data-qty-minus="" data-id={id} data-qty={item.quantity} aria-label="Decrease quantity">
                         &minus;
                       </button>
                       <span className="qty__value">{item.quantity}</span>
-                      <button type="button" className="qty__btn" data-qty-plus="" data-id={id} data-qty={item.quantity} aria-label="Tăng số lượng">
+                      <button type="button" className="qty__btn" data-qty-plus="" data-id={id} data-qty={item.quantity} aria-label="Increase quantity">
                         +
                       </button>
                     </div>
                     <span className="cart-item__price">{money(item.line_price)}</span>
                   </div>
                 </div>
-                <button type="button" className="cart-item__remove" data-remove="" data-id={id} aria-label={`Xóa ${item.product_title}`}>
+                <button type="button" className="cart-item__remove" data-remove="" data-id={id} aria-label={`Remove ${item.product_title}`}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
                     {CLOSE_ICON}
                   </svg>
@@ -235,9 +235,9 @@ export default async function DrawerCart({ cart }: { cart: Cart }) {
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ opacity: 0.25 }}>
             <path d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z" />
           </svg>
-          <p>Giỏ hàng của bạn đang trống.</p>
+          <p>Your cart is empty.</p>
           <a className="btn btn--secondary" href="/collections/all" data-cart-close="">
-            Tiếp tục mua sắm
+            Continue shopping
           </a>
         </div>
 
@@ -246,18 +246,18 @@ export default async function DrawerCart({ cart }: { cart: Cart }) {
             <summary>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
                 <path d="M16.86 4.49a1.88 1.88 0 1 1 2.65 2.65L7.5 19.14 4 20l.86-3.5L16.86 4.49Z" />
-              </svg> Thêm ghi chú cho đơn hàng
+              </svg> Add an order note
             </summary>
-            <textarea data-cart-note="" rows={3} placeholder="Lời nhắn cho cửa hàng…" aria-label="Ghi chú đơn hàng" defaultValue={cart.note ?? ''} />
+            <textarea data-cart-note="" rows={3} placeholder="A note for the store…" aria-label="Order note" defaultValue={cart.note ?? ''} />
           </details>
 
           <div className="cart-drawer__subtotal">
-            <span>Tạm tính</span>
+            <span>Subtotal</span>
             <strong data-cart-subtotal="">{money(cart.total_price)}</strong>
           </div>
-          <p className="cart-drawer__hint">Phí vận chuyển &amp; thuế được tính khi thanh toán.</p>
+          <p className="cart-drawer__hint">Shipping &amp; taxes calculated at checkout.</p>
           <a href="/checkout" className="btn btn--accent btn--full cart-drawer__checkout">
-            Thanh toán
+            Checkout
           </a>
         </footer>
       </div>

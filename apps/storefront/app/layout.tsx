@@ -46,7 +46,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     };`;
 
   return (
-    <html lang="vi" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         {settings.favicon ? <link rel="shortcut icon" href={settings.favicon} type="image/png" /> : null}
@@ -59,7 +59,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {settings.enable_scroll_animation !== false ? <script dangerouslySetInnerHTML={{ __html: reveal }} /> : null}
       </head>
       <StaticBody className={`template-${template.replace(/\./g, '-')}`}>
-        <a className="skip-link" href="#MainContent">Chuyển đến nội dung chính</a>
+        <a className="skip-link" href="#MainContent">Skip to content</a>
         {children}
         <script dangerouslySetInnerHTML={{ __html: themeSettings }} />
         {/* Deferred: still runs before DOMContentLoaded, so snippet scripts that wait for it find theme.* ready. */}

@@ -140,12 +140,12 @@ export default async function ProductTabs() {
                   {rail ? (
                     <div className="rail" data-rail="">
                       {grid}
-                      <button type="button" className="rail__arrow rail__arrow--prev" data-rail-prev="" aria-label="Sản phẩm trước">
+                      <button type="button" className="rail__arrow rail__arrow--prev" data-rail-prev="" aria-label="Previous products">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                           <path d="M15.75 19.5 8.25 12l7.5-7.5" />
                         </svg>
                       </button>
-                      <button type="button" className="rail__arrow rail__arrow--next" data-rail-next="" aria-label="Sản phẩm tiếp theo">
+                      <button type="button" className="rail__arrow rail__arrow--next" data-rail-next="" aria-label="Next products">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                           <path d="m8.25 4.5 7.5 7.5-7.5 7.5" />
                         </svg>
@@ -156,7 +156,7 @@ export default async function ProductTabs() {
                   )}
                   <div className="ptabs__more">
                     <a className="section-link" href={t.collection!.url}>
-                      Xem tất cả
+                      View all
                     </a>
                   </div>
                 </div>

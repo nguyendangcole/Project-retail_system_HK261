@@ -44,7 +44,7 @@ export async function getCollection(handle: string | null | undefined): Promise<
     return {
       id: 0,
       handle: 'all',
-      title: 'Tất cả sản phẩm',
+      title: 'All products',
       url: '/collections/all',
       description: '',
       image: null,
@@ -70,11 +70,11 @@ export async function getCollectionProducts(handle: string | null | undefined, l
 }
 
 export const SORT_OPTIONS = [
-  ['manual', 'Nổi bật'],
-  ['best-selling', 'Bán chạy'],
-  ['price-ascending', 'Giá: Thấp đến Cao'],
-  ['price-descending', 'Giá: Cao đến Thấp'],
-  ['created-descending', 'Mới nhất'],
+  ['manual', 'Featured'],
+  ['best-selling', 'Best selling'],
+  ['price-ascending', 'Price: low to high'],
+  ['price-descending', 'Price: high to low'],
+  ['created-descending', 'Newest'],
   ['title-ascending', 'A–Z'],
 ] as const;
 
@@ -211,27 +211,36 @@ export async function getCollectionView(
 
 export type SearchResult = (Product & { object_type: 'product' }) | (Article & { object_type: 'article' }) | (Page & { object_type: 'page' });
 
-/** /search?q=&type= — accent-insensitive match on title, vendor, type, tags, SKU and body text. */
+/**
+ * /search?q=&type= — accent-insensitive, every word must match. Like the
+ * original Haravan store, the default is products matched on title, vendor,
+ * type, tags and SKU (not description text, which made almost any short
+ * query match everything). Articles and pages are searched only when asked
+ * for with type=article / type=page.
+ */
 export async function search(query: string, type?: string | null) {
   const { products, articles, pages } = await getCatalog();
   const terms = handleize(query).split('-').filter(Boolean);
   if (!terms.length) return { performed: false, terms: query, results: [] as SearchResult[] };
 
   const matches = (haystack: string) => {
-    const h = handleize(haystack);
-    return terms.every((t) => h.includes(t));
+    const words = new Set(handleize(haystack).split('-'));
+    const joined = handleize(haystack);
+    // Whole words, or a prefix of the last word typed ("shi" → "shirt").
+    return terms.every((t, i) => words.has(t) || (i === terms.length - 1 && joined.split('-').some((w) => w.startsWith(t))));
   };
   const results: SearchResult[] = [];
-  if (!type || type === 'product') {
+  const kind = type || 'product';
+  if (kind === 'product') {
     for (const p of products) {
-      const text = [p.title, p.vendor, p.type, p.tags.join(' '), p.variants.map((v) => v.sku).join(' '), stripHtml(p.description)].join(' ');
+      const text = [p.title, p.vendor, p.type, p.tags.join(' '), p.variants.map((v) => v.sku).join(' ')].join(' ');
       if (matches(text)) results.push({ ...p, object_type: 'product' });
     }
   }
-  if (!type || type === 'article') {
+  if (kind === 'article') {
     for (const a of articles) if (matches(`${a.title} ${a.tags.join(' ')} ${stripHtml(a.content)}`)) results.push({ ...a, object_type: 'article' });
   }
-  if (!type || type === 'page') {
+  if (kind === 'page') {
     for (const p of pages) if (matches(`${p.title} ${stripHtml(p.content)}`)) results.push({ ...p, object_type: 'page' });
   }
   // Title hits first.

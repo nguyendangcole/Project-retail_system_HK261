@@ -8,7 +8,7 @@ A comprehensive, production-ready AI assistant tailored for fashion retail envir
 
 ## 🛍️ Preview the storefront UI
 
-The customer-facing storefront (a Next.js port of the Aura Fashion theme) lives
+The customer-facing **MODA** storefront (a Next.js port of the Aura Fashion theme) lives
 in [`apps/storefront/`](apps/storefront/). It runs on bundled demo data, so you
 need no database or keys to try it:
 
@@ -69,7 +69,7 @@ fashion-retail-ai/
 │   │   ├── tests/                      # Frontend unit & integration tests
 │   │   ├── package.json                # Frontend package dependencies
 │   │   └── README.md                   # Web UI documentation
-│   ├── storefront/                     # Aura Fashion storefront (Next.js) — see its README
+│   ├── storefront/                     # MODA storefront (Next.js) — see its README
 │   └── admin-ui/                       # Store manager / admin dashboard
 │       ├── src/                        # Admin dashboard source code
 │       │   ├── products/               # Product catalog management

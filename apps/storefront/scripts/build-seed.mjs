@@ -139,7 +139,8 @@ for (const p of products) {
   }
 }
 
-// DEMO-STORE.md: set one variant's stock to 0 so "Hết hàng" is visible somewhere.
+// DEMO-STORE.md: set one variant's stock to 0 so "Sold out" is visible somewhere
+// (Women's Cotton Basic Tee, Black / L).
 const soldOut = variants.find((v) => v.sku === 'ATN01-DEN-L');
 if (soldOut) soldOut.inventory_quantity = 0;
 
@@ -194,6 +195,24 @@ const tables = {
 
 fs.mkdirSync(path.join(root, 'data/seed'), { recursive: true });
 fs.writeFileSync(path.join(root, 'data/seed/tables.json'), JSON.stringify(tables, null, 2) + '\n');
+// The store is in English: flag any theme setting, shop field or content row
+// that still carries Vietnamese text (docs/GLOSSARY.md).
+const VI = /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹĂÂĐÊÔƠƯ]/;
+const leftovers = [];
+const scan = (where, obj) => {
+  for (const [k, v] of Object.entries(obj)) {
+    if (typeof v === 'string' && VI.test(v)) leftovers.push(`${where}.${k}: ${v.slice(0, 80)}`);
+    else if (Array.isArray(v)) v.forEach((x, i) => typeof x === 'string' && VI.test(x) && leftovers.push(`${where}.${k}[${i}]: ${x}`));
+  }
+};
+scan('shop', shop);
+scan('theme', themeSettings);
+for (const [name, rows] of Object.entries(tables)) {
+  if (name === 'store_settings') continue;
+  rows.forEach((r) => scan(`${name}#${r.handle ?? r.id ?? ''}`, r));
+}
+if (leftovers.length) console.warn(`Vietnamese text left in the seed:\n  ${leftovers.join('\n  ')}`);
+
 console.log(
   `data/seed/tables.json: ${products.length} products, ${variants.length} variants, ${productImages.length} images, ` +
     `${collections.length} collections, ${menuRows.length} menus, ${pageRows.length} pages, ${articleRows.length} articles, ` +

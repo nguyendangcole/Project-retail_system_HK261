@@ -7,7 +7,7 @@ import OrderStatus from '@/components/OrderStatus';
 
 /** templates/customers[account].liquid — dashboard with order history. */
 export async function generateMetadata() {
-  return pageMetadata('Tài khoản của tôi');
+  return pageMetadata('My account');
 }
 
 export default async function AccountPage() {
@@ -20,35 +20,35 @@ export default async function AccountPage() {
     <section className="page-container section-pad">
       <div className="account-head">
         <div>
-          <h1 className="section-title">Tài khoản của tôi</h1>
+          <h1 className="section-title">My account</h1>
           <p className="account-sub">
             {`${customer.name} — ${customer.email}`}
           </p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-          <a className="btn btn--secondary" href="/account/addresses">Sổ địa chỉ</a>
-          <a className="btn btn--secondary" href="/account/logout">Đăng xuất</a>
+          <a className="btn btn--secondary" href="/account/addresses">Addresses</a>
+          <a className="btn btn--secondary" href="/account/logout">Sign out</a>
         </div>
       </div>
 
-      <h2 className="account-h2">Lịch sử đơn hàng</h2>
+      <h2 className="account-h2">Order history</h2>
       {orders.length > 0 ? (
         <div className="account-table-wrap">
           <table className="account-table">
             <thead>
               <tr>
-                <th>Đơn hàng</th>
-                <th>Ngày</th>
-                <th>Thanh toán</th>
-                <th>Giao hàng</th>
-                <th>Tổng</th>
+                <th>Order</th>
+                <th>Date</th>
+                <th>Payment</th>
+                <th>Fulfillment</th>
+                <th>Total</th>
               </tr>
             </thead>
             <tbody>
               {orders.map((order) => (
                 <tr key={order.id}>
                   <td><a href={order.url}>{order.name}</a></td>
-                  <td>{date(order.created_at, '%d/%m/%Y')}</td>
+                  <td>{date(order.created_at, '%b %e, %Y')}</td>
                   <td><OrderStatus kind="financial" value={order.financial_status} /></td>
                   <td><OrderStatus kind="fulfillment" value={order.fulfillment_status} /></td>
                   <td>{money(order.total_price)}</td>
@@ -59,14 +59,14 @@ export default async function AccountPage() {
         </div>
       ) : (
         <>
-          <p className="account-empty">Bạn chưa có đơn hàng nào.</p>
-          <a className="btn btn--primary" href="/collections/all">Bắt đầu mua sắm</a>
+          <p className="account-empty">You haven’t placed any orders yet.</p>
+          <a className="btn btn--primary" href="/collections/all">Start shopping</a>
         </>
       )}
 
       {addr ? (
         <>
-          <h2 className="account-h2">Địa chỉ mặc định</h2>
+          <h2 className="account-h2">Default address</h2>
           <p className="account-address">
             {`${addr.address1}${!isBlank(addr.address2) ? `, ${addr.address2}` : ''}`}
             <br />

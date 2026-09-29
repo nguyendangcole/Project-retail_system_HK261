@@ -5,10 +5,10 @@ import { pageMetadata } from '@/lib/seo';
 /**
  * templates/customers[activate_account].liquid. Activation uses the same
  * token as a password reset (issued for a customer with no password yet);
- * "Từ chối lời mời" posts `decline`, which voids the token.
+ * "Decline invitation" posts `decline`, which voids the token.
  */
 export async function generateMetadata() {
-  return pageMetadata('Kích hoạt tài khoản');
+  return pageMetadata('Activate account');
 }
 
 export default async function ActivateAccountPage({ params }: { params: Promise<{ token: string }> }) {
@@ -18,14 +18,14 @@ export default async function ActivateAccountPage({ params }: { params: Promise<
 
   return (
     <section className="page-container section-pad account-narrow">
-      <h1 className="section-title">Kích hoạt tài khoản</h1>
-      <p className="account-note">Tạo mật khẩu để kích hoạt tài khoản của bạn.</p>
+      <h1 className="section-title">Activate account</h1>
+      <p className="account-note">Create a password to activate your account.</p>
 
       <LiquidForm type="activate_customer_password" id="activate_customer_password">
         <input type="hidden" name="token" value={token} />
         {errors.length ? (
           <div className="form-errors">
-            Vui lòng kiểm tra các trường bên dưới.
+            Please check the fields below.
             <ul>
               {errors.map(([field, message]) => (
                 <li key={field}>{`${field}: ${message}`}</li>
@@ -35,17 +35,17 @@ export default async function ActivateAccountPage({ params }: { params: Promise<
         ) : null}
 
         <div className="field">
-          <label htmlFor="ActivatePassword">Mật khẩu</label>
+          <label htmlFor="ActivatePassword">Password</label>
           <input className="input" type="password" name="customer[password]" id="ActivatePassword" autoComplete="new-password" required />
         </div>
         <div className="field">
-          <label htmlFor="ActivatePasswordConfirm">Xác nhận mật khẩu</label>
+          <label htmlFor="ActivatePasswordConfirm">Confirm password</label>
           <input className="input" type="password" name="customer[password_confirmation]" id="ActivatePasswordConfirm" autoComplete="new-password" required />
         </div>
 
-        <button type="submit" className="btn btn--primary btn--full">Kích hoạt tài khoản</button>
+        <button type="submit" className="btn btn--primary btn--full">Activate account</button>
         <div className="account-links">
-          <button type="submit" name="decline" className="account-link">Từ chối lời mời</button>
+          <button type="submit" name="decline" className="account-link">Decline invitation</button>
         </div>
       </LiquidForm>
     </section>

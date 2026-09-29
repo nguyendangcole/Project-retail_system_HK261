@@ -19,7 +19,7 @@ async function viewableOrder(id: string): Promise<Order | null> {
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const order = await viewableOrder((await params).id);
-  return pageMetadata(order ? `Đặt hàng thành công ${order.name}` : 'Đặt hàng thành công');
+  return pageMetadata(order ? `Thank you for your order ${order.name}` : 'Thank you for your order');
 }
 
 export default async function ThankYouPage({ params }: { params: Promise<{ id: string }> }) {
@@ -34,38 +34,38 @@ export default async function ThankYouPage({ params }: { params: Promise<{ id: s
     <section className="page-container section-pad checkout checkout__done">
       <div className="account-head">
         <div>
-          <h1 className="section-title">Cảm ơn bạn đã đặt hàng!</h1>
+          <h1 className="section-title">Thank you for your order!</h1>
           <p className="account-sub">
-            Mã đơn hàng <strong>{order.name}</strong>{` · Xác nhận đã được ghi nhận cho ${order.email}`}
+            Order <strong>{order.name}</strong>{` · A confirmation has been recorded for ${order.email}`}
           </p>
         </div>
       </div>
 
       {order.payment_method === 'bank_transfer' ? (
         <div className="checkout__panel">
-          <h2 className="account-h2">Hướng dẫn chuyển khoản</h2>
+          <h2 className="account-h2">Bank transfer instructions</h2>
           <p>
-            Vui lòng chuyển khoản <strong>{money(order.total_price)}</strong> với nội dung <strong>{order.name}</strong>. Đơn hàng sẽ được xử lý ngay khi
-            chúng tôi nhận được thanh toán.
+            Please transfer <strong>{money(order.total_price)}</strong> with <strong>{order.name}</strong> as the payment reference. We’ll process your
+            order as soon as we receive payment.
           </p>
           {!isBlank(settings.checkout_bank_details) ? (
             <p dangerouslySetInnerHTML={{ __html: newlineToBr(settings.checkout_bank_details) }} />
           ) : (
             <p>
-              {`Thông tin tài khoản ngân hàng sẽ được gửi tới bạn qua email. Cần hỗ trợ? Liên hệ ${shop.phone}${!isBlank(shop.email) ? ` hoặc ${shop.email}` : ''}.`}
+              {`We’ll email you our bank account details. Need help? Contact ${shop.phone}${!isBlank(shop.email) ? ` or ${shop.email}` : ''}.`}
             </p>
           )}
         </div>
       ) : null}
 
       <div className="checkout__panel">
-        <h2 className="account-h2">Chi tiết đơn hàng</h2>
+        <h2 className="account-h2">Order details</h2>
         <ul className="checkout__items">
           {order.line_items.map((li, i) => (
             <li className="cart-page__row" key={i}>
               <div className="cart-page__media checkout__media">
                 {li.image ? <img src={imgUrl(li.image, 'small')} alt={li.title} width={72} height={96} loading="lazy" decoding="async" /> : null}
-                <span className="checkout__qty" aria-label={`Số lượng: ${li.quantity}`}>{li.quantity}</span>
+                <span className="checkout__qty" aria-label={`Quantity: ${li.quantity}`}>{li.quantity}</span>
               </div>
               <div className="cart-page__info">
                 <a className="cart-page__name" href={li.url}>{li.title}</a>
@@ -78,22 +78,22 @@ export default async function ThankYouPage({ params }: { params: Promise<{ id: s
         </ul>
         <dl className="checkout__totals">
           <div>
-            <dt>Tạm tính</dt>
+            <dt>Subtotal</dt>
             <dd>{money(order.subtotal_price)}</dd>
           </div>
           <div>
-            <dt>{`Vận chuyển (${SHIPPING_METHODS[order.shipping_method] ?? order.shipping_method})`}</dt>
-            <dd>{order.shipping_price === 0 ? 'Miễn phí' : money(order.shipping_price)}</dd>
+            <dt>{`Shipping (${SHIPPING_METHODS[order.shipping_method] ?? order.shipping_method})`}</dt>
+            <dd>{order.shipping_price === 0 ? 'Free' : money(order.shipping_price)}</dd>
           </div>
           <div className="checkout__grand">
-            <dt>Tổng cộng</dt>
+            <dt>Total</dt>
             <dd>{money(order.total_price)}</dd>
           </div>
         </dl>
       </div>
 
       <div className="checkout__panel">
-        <h2 className="account-h2">Giao hàng &amp; thanh toán</h2>
+        <h2 className="account-h2">Shipping &amp; payment</h2>
         <p className="account-address">
           {addr.name}
           <br />
@@ -103,14 +103,14 @@ export default async function ThankYouPage({ params }: { params: Promise<{ id: s
           <br />
           {addr.phone}
         </p>
-        <p className="account-address">{`Thanh toán: ${PAYMENT_METHODS[order.payment_method] ?? order.payment_method}`}</p>
-        {!isBlank(order.note) ? <p className="account-address">{`Ghi chú: ${order.note}`}</p> : null}
+        <p className="account-address">{`Payment: ${PAYMENT_METHODS[order.payment_method] ?? order.payment_method}`}</p>
+        {!isBlank(order.note) ? <p className="account-address">{`Note: ${order.note}`}</p> : null}
       </div>
 
       <div className="checkout__actions">
-        <a className="btn btn--primary" href="/collections/all">Tiếp tục mua sắm</a>
+        <a className="btn btn--primary" href="/collections/all">Continue shopping</a>
         <a className="btn btn--secondary" href={mine ? order.url : '/account'}>
-          {mine ? 'Xem đơn hàng trong tài khoản' : 'Tài khoản của tôi'}
+          {mine ? 'View order in your account' : 'My account'}
         </a>
       </div>
     </section>

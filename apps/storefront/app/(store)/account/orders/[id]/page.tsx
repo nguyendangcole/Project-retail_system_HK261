@@ -17,7 +17,7 @@ async function ownOrder(id: string): Promise<Order | null> {
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const order = await ownOrder((await params).id);
-  return pageMetadata(order ? `Đơn hàng ${order.name}` : 'Đơn hàng');
+  return pageMetadata(order ? `Order ${order.name}` : 'Order');
 }
 
 export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
@@ -33,22 +33,22 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
     <section className="page-container section-pad">
       <div className="account-head">
         <div>
-          <h1 className="section-title">{`Đơn hàng ${order.name}`}</h1>
+          <h1 className="section-title">{`Order ${order.name}`}</h1>
           <p className="account-sub">
-            {`Đặt ngày ${date(order.created_at, '%d/%m/%Y')} · ${orderStatusLabel('financial', order.financial_status)}`}
+            {`Placed on ${date(order.created_at, '%b %e, %Y')} · ${orderStatusLabel('financial', order.financial_status)}`}
           </p>
         </div>
-        <a className="btn btn--secondary" href="/account">Về trang tài khoản</a>
+        <a className="btn btn--secondary" href="/account">Back to account</a>
       </div>
 
       <div className="account-table-wrap">
         <table className="account-table">
           <thead>
             <tr>
-              <th>Sản phẩm</th>
-              <th>Giá</th>
-              <th>SL</th>
-              <th>Tổng</th>
+              <th>Product</th>
+              <th>Price</th>
+              <th>Qty</th>
+              <th>Total</th>
             </tr>
           </thead>
           <tbody>
@@ -70,18 +70,18 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             ))}
           </tbody>
           <tfoot>
-            <tr><td colSpan={3}>Tạm tính</td><td>{money(order.subtotal_price)}</td></tr>
+            <tr><td colSpan={3}>Subtotal</td><td>{money(order.subtotal_price)}</td></tr>
             {shippingMethods.map((m, i) => (
-              <tr key={i}><td colSpan={3}>{`Vận chuyển (${m.title})`}</td><td>{money(m.price)}</td></tr>
+              <tr key={i}><td colSpan={3}>{`Shipping (${m.title})`}</td><td>{money(m.price)}</td></tr>
             ))}
-            <tr className="account-order-total"><td colSpan={3}><strong>Tổng</strong></td><td><strong>{money(order.total_price)}</strong></td></tr>
+            <tr className="account-order-total"><td colSpan={3}><strong>Total</strong></td><td><strong>{money(order.total_price)}</strong></td></tr>
           </tfoot>
         </table>
       </div>
 
       {addr ? (
         <>
-          <h2 className="account-h2">Địa chỉ giao hàng</h2>
+          <h2 className="account-h2">Shipping address</h2>
           <p className="account-address">
             {addr.name}
             <br />

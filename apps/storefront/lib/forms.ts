@@ -15,28 +15,28 @@ export type SearchParams = Record<string, string | string[] | undefined>;
 
 export interface FormState {
   posted_successfully: boolean;
-  /** Human-readable messages (Vietnamese), empty when there were none. */
+  /** Human-readable messages (English), empty when there were none. */
   errors: string[];
   /** Field values echoed back after a failed post (never passwords). */
   values: Record<string, string>;
 }
 
 const MESSAGES: Record<string, string> = {
-  invalid_login: 'Email hoặc mật khẩu không đúng.',
-  email_taken: 'Email này đã được đăng ký. Vui lòng đăng nhập.',
-  email_invalid: 'Email không hợp lệ.',
-  email_not_found: 'Không tìm thấy tài khoản với email này.',
-  password_short: 'Mật khẩu phải có ít nhất 6 ký tự.',
-  password_mismatch: 'Mật khẩu xác nhận không khớp.',
-  token_invalid: 'Liên kết đã hết hạn hoặc không hợp lệ.',
-  required: 'Vui lòng điền đầy đủ các trường bắt buộc.',
-  body_required: 'Vui lòng nhập nội dung.',
-  out_of_stock: 'Một số sản phẩm đã hết hàng hoặc không đủ số lượng. Vui lòng kiểm tra lại giỏ hàng.',
-  cart_empty: 'Giỏ hàng của bạn đang trống.',
-  phone_invalid: 'Số điện thoại không hợp lệ.',
-  missing_payment_method: 'Vui lòng chọn phương thức thanh toán.',
-  missing_shipping_method: 'Vui lòng chọn phương thức vận chuyển.',
-  server: 'Đã có lỗi xảy ra. Vui lòng thử lại sau.',
+  invalid_login: 'Incorrect email or password.',
+  email_taken: 'This email is already registered. Please sign in.',
+  email_invalid: 'Please enter a valid email address.',
+  email_not_found: 'No account found with this email.',
+  password_short: 'Password must be at least 6 characters.',
+  password_mismatch: 'Passwords do not match.',
+  token_invalid: 'This link is invalid or has expired.',
+  required: 'Please fill in all required fields.',
+  body_required: 'Please enter a message.',
+  out_of_stock: 'Some items are sold out or not available in the requested quantity. Please review your cart.',
+  cart_empty: 'Your cart is empty.',
+  phone_invalid: 'Please enter a valid phone number.',
+  missing_payment_method: 'Please choose a payment method.',
+  missing_shipping_method: 'Please choose a shipping method.',
+  server: 'Something went wrong. Please try again later.',
 };
 
 export function errorMessage(code: string): string {

@@ -22,7 +22,7 @@ window.theme = window.theme || {};
   var DIVISOR = 100;
 
   theme.formatMoney = function (amount, format) {
-    format = format || settings.moneyFormat || '{{amount_no_decimals_with_comma_separator}}₫';
+    format = format || settings.moneyFormat || '{{amount}}₫';
     var value = (typeof amount === 'string' ? parseFloat(amount) : amount) / DIVISOR;
     if (isNaN(value)) value = 0;
 
@@ -123,7 +123,7 @@ window.theme = window.theme || {};
         document.dispatchEvent(new CustomEvent('cart:open'));
       })
       .catch(function (err) {
-        window.alert((err && (err.description || err.message)) || 'Không thể thêm vào giỏ hàng.');
+        window.alert((err && (err.description || err.message)) || 'Could not add to cart.');
       })
       .then(function () {
         btn.disabled = false;
@@ -317,7 +317,7 @@ window.theme = window.theme || {};
 
       searchHits.textContent = '';
       if (!cards.length) {
-        searchStatus.textContent = 'Không tìm thấy sản phẩm nào cho “' + query + '”.';
+        searchStatus.textContent = 'No products found for “' + query + '”.';
         searchAll.hidden = true;
         showResults();
         return;
@@ -364,10 +364,10 @@ window.theme = window.theme || {};
         searchHits.appendChild(li);
       }
 
-      searchStatus.textContent = total + ' kết quả';
+      searchStatus.textContent = total + (total === 1 ? ' result' : ' results');
       searchAll.hidden = false;
       searchAll.href = searchUrl(query);
-      searchAll.textContent = total > SEARCH_LIMIT ? 'Xem tất cả ' + total + ' kết quả' : 'Xem trang kết quả';
+      searchAll.textContent = total > SEARCH_LIMIT ? 'View all ' + total + ' results' : 'View results page';
       showResults();
     }
 
@@ -376,7 +376,7 @@ window.theme = window.theme || {};
         renderResults(query, searchCache[query]);
         return;
       }
-      searchStatus.textContent = 'Đang tìm…';
+      searchStatus.textContent = 'Searching…';
       searchHits.textContent = '';
       searchAll.hidden = true;
       showResults();
@@ -462,7 +462,7 @@ window.theme = window.theme || {};
         document.execCommand('copy');
         copied();
       } catch (e) {
-        window.prompt('Sao chép liên kết:', url);
+        window.prompt('Copy link:', url);
       }
       document.body.removeChild(field);
     }
@@ -505,7 +505,7 @@ window.theme = window.theme || {};
 
     if (policyList && policyHeadings.length >= 3) {
       policyHeadings.forEach(function (heading, index) {
-        if (!heading.el.id) heading.el.id = 'muc-' + (index + 1);
+        if (!heading.el.id) heading.el.id = 'section-' + (index + 1);
         var link = document.createElement('a');
         link.href = '#' + heading.el.id;
         link.textContent = heading.el.textContent.trim();

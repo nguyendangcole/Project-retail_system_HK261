@@ -42,7 +42,7 @@ export interface NewOrder {
 
 export class OutOfStockError extends Error {
   constructor(public variantId: number) {
-    super('Sản phẩm đã hết hàng hoặc không đủ số lượng.');
+    super('An item is sold out or not available in that quantity.');
   }
 }
 

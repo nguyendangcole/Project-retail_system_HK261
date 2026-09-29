@@ -6,12 +6,12 @@ import { pageMetadata } from '@/lib/seo';
 
 /**
  * templates/customers[addresses].liquid. New → POST /account/addresses, edit →
- * POST /account/addresses/<id>. The Xóa link keeps the Haravan href
+ * POST /account/addresses/<id>. The Delete link keeps the Haravan href
  * (?_method=delete); the script turns the click into a POST to that URL, as
  * Haravan's own customer-address JS did, since a GET must not delete.
  */
 export async function generateMetadata() {
-  return pageMetadata('Sổ địa chỉ');
+  return pageMetadata('Addresses');
 }
 
 const SCRIPT = `
@@ -44,7 +44,7 @@ const SCRIPT = `
     root.querySelectorAll('[data-confirm-delete]').forEach(function (link) {
       link.addEventListener('click', function (event) {
         event.preventDefault();
-        if (!window.confirm('Xóa địa chỉ này?')) return;
+        if (!window.confirm('Delete this address?')) return;
         var form = document.createElement('form');
         form.method = 'post';
         form.action = link.getAttribute('href');
@@ -69,73 +69,73 @@ export default async function AddressesPage() {
       <section className="page-container section-pad" data-addresses="">
         <div className="account-head">
           <div>
-            <h1 className="section-title">Sổ địa chỉ</h1>
+            <h1 className="section-title">Addresses</h1>
             <p className="account-sub">{customer.name}</p>
           </div>
-          <a className="btn btn--secondary" href="/account">Về trang tài khoản</a>
+          <a className="btn btn--secondary" href="/account">Back to account</a>
         </div>
 
-        <button type="button" className="btn btn--primary" data-address-new="">Thêm địa chỉ mới</button>
+        <button type="button" className="btn btn--primary" data-address-new="">Add a new address</button>
 
         <div className="account-card" data-address-form-new="" hidden style={{ marginTop: '1.25rem' }}>
-          <h2 className="account-h2" style={{ marginTop: 0 }}>Địa chỉ mới</h2>
+          <h2 className="account-h2" style={{ marginTop: 0 }}>New address</h2>
           <LiquidForm type="customer_address" id="address_form_new">
             <div className="field-row">
               <div className="field">
-                <label htmlFor="NewFirstName">Tên</label>
+                <label htmlFor="NewFirstName">First name</label>
                 <input className="input" type="text" name="address[first_name]" id="NewFirstName" autoComplete="given-name" />
               </div>
               <div className="field">
-                <label htmlFor="NewLastName">Họ</label>
+                <label htmlFor="NewLastName">Last name</label>
                 <input className="input" type="text" name="address[last_name]" id="NewLastName" autoComplete="family-name" />
               </div>
             </div>
             <div className="field">
-              <label htmlFor="NewAddress1">Địa chỉ</label>
+              <label htmlFor="NewAddress1">Address</label>
               <input className="input" type="text" name="address[address1]" id="NewAddress1" autoComplete="address-line1" />
             </div>
             <div className="field">
-              <label htmlFor="NewAddress2">Căn hộ, tòa nhà, v.v.</label>
+              <label htmlFor="NewAddress2">Apartment, building, etc.</label>
               <input className="input" type="text" name="address[address2]" id="NewAddress2" autoComplete="address-line2" />
             </div>
             <div className="field-row">
               <div className="field">
-                <label htmlFor="NewCity">Thành phố</label>
+                <label htmlFor="NewCity">City</label>
                 <input className="input" type="text" name="address[city]" id="NewCity" autoComplete="address-level2" />
               </div>
               <div className="field">
-                <label htmlFor="NewProvince">Tỉnh/Thành</label>
+                <label htmlFor="NewProvince">Province</label>
                 <input className="input" type="text" name="address[province]" id="NewProvince" autoComplete="address-level1" />
               </div>
             </div>
             <div className="field-row">
               <div className="field">
-                <label htmlFor="NewZip">Mã bưu điện</label>
+                <label htmlFor="NewZip">Postal code</label>
                 <input className="input" type="text" name="address[zip]" id="NewZip" autoComplete="postal-code" />
               </div>
               <div className="field">
-                <label htmlFor="NewPhone">Số điện thoại</label>
+                <label htmlFor="NewPhone">Phone</label>
                 <input className="input" type="tel" name="address[phone]" id="NewPhone" autoComplete="tel" />
               </div>
             </div>
             <div className="field">
-              <label htmlFor="NewCountry">Quốc gia</label>
+              <label htmlFor="NewCountry">Country</label>
               <input className="input" type="text" name="address[country]" id="NewCountry" defaultValue="Vietnam" autoComplete="country-name" />
             </div>
             <div className="account-card__actions">
-              <button type="submit" className="btn btn--primary">Lưu địa chỉ</button>
-              <button type="button" className="btn btn--secondary" data-address-cancel="">Hủy</button>
+              <button type="submit" className="btn btn--primary">Save address</button>
+              <button type="button" className="btn btn--secondary" data-address-cancel="">Cancel</button>
             </div>
           </LiquidForm>
         </div>
 
-        <h2 className="account-h2">Địa chỉ đã lưu</h2>
+        <h2 className="account-h2">Saved addresses</h2>
         {customer.addresses.length > 0 ? (
           customer.addresses.map((address) => {
             const id = address.id;
             return (
               <div className="account-card" key={id}>
-                {id === customer.default_address?.id ? <span className="badge badge--new">Mặc định</span> : null}
+                {id === customer.default_address?.id ? <span className="badge badge--new">Default</span> : null}
                 <p className="account-address" style={{ marginTop: '.5rem' }}>
                   {`${address.first_name ?? ''} ${address.last_name ?? ''}`}
                   <br />
@@ -152,57 +152,57 @@ export default async function AddressesPage() {
                   ) : null}
                 </p>
                 <div className="account-card__actions">
-                  <button type="button" className="btn btn--secondary" data-address-edit={id}>Sửa</button>
-                  <a className="btn btn--secondary" href={`/account/addresses/${id}?_method=delete`} data-confirm-delete="">Xóa</a>
+                  <button type="button" className="btn btn--secondary" data-address-edit={id}>Edit</button>
+                  <a className="btn btn--secondary" href={`/account/addresses/${id}?_method=delete`} data-confirm-delete="">Delete</a>
                 </div>
 
                 <div data-address-form={id} hidden style={{ marginTop: '1rem' }}>
                   <LiquidForm type="customer_address" action={`/account/addresses/${id}`} id={`address_form_${id}`}>
                     <div className="field-row">
                       <div className="field">
-                        <label htmlFor={`FirstName-${id}`}>Tên</label>
+                        <label htmlFor={`FirstName-${id}`}>First name</label>
                         <input className="input" type="text" name="address[first_name]" id={`FirstName-${id}`} defaultValue={address.first_name ?? ''} />
                       </div>
                       <div className="field">
-                        <label htmlFor={`LastName-${id}`}>Họ</label>
+                        <label htmlFor={`LastName-${id}`}>Last name</label>
                         <input className="input" type="text" name="address[last_name]" id={`LastName-${id}`} defaultValue={address.last_name ?? ''} />
                       </div>
                     </div>
                     <div className="field">
-                      <label htmlFor={`Address1-${id}`}>Địa chỉ</label>
+                      <label htmlFor={`Address1-${id}`}>Address</label>
                       <input className="input" type="text" name="address[address1]" id={`Address1-${id}`} defaultValue={address.address1 ?? ''} />
                     </div>
                     <div className="field">
-                      <label htmlFor={`Address2-${id}`}>Căn hộ, tòa nhà, v.v.</label>
+                      <label htmlFor={`Address2-${id}`}>Apartment, building, etc.</label>
                       <input className="input" type="text" name="address[address2]" id={`Address2-${id}`} defaultValue={address.address2 ?? ''} />
                     </div>
                     <div className="field-row">
                       <div className="field">
-                        <label htmlFor={`City-${id}`}>Thành phố</label>
+                        <label htmlFor={`City-${id}`}>City</label>
                         <input className="input" type="text" name="address[city]" id={`City-${id}`} defaultValue={address.city ?? ''} />
                       </div>
                       <div className="field">
-                        <label htmlFor={`Province-${id}`}>Tỉnh/Thành</label>
+                        <label htmlFor={`Province-${id}`}>Province</label>
                         <input className="input" type="text" name="address[province]" id={`Province-${id}`} defaultValue={address.province ?? ''} />
                       </div>
                     </div>
                     <div className="field-row">
                       <div className="field">
-                        <label htmlFor={`Zip-${id}`}>Mã bưu điện</label>
+                        <label htmlFor={`Zip-${id}`}>Postal code</label>
                         <input className="input" type="text" name="address[zip]" id={`Zip-${id}`} defaultValue={address.zip ?? ''} />
                       </div>
                       <div className="field">
-                        <label htmlFor={`Phone-${id}`}>Số điện thoại</label>
+                        <label htmlFor={`Phone-${id}`}>Phone</label>
                         <input className="input" type="tel" name="address[phone]" id={`Phone-${id}`} defaultValue={address.phone ?? ''} />
                       </div>
                     </div>
                     <div className="field">
-                      <label htmlFor={`Country-${id}`}>Quốc gia</label>
+                      <label htmlFor={`Country-${id}`}>Country</label>
                       <input className="input" type="text" name="address[country]" id={`Country-${id}`} defaultValue={address.country ?? ''} />
                     </div>
                     <div className="account-card__actions">
-                      <button type="submit" className="btn btn--primary">Cập nhật địa chỉ</button>
-                      <button type="button" className="btn btn--secondary" data-address-cancel="">Hủy</button>
+                      <button type="submit" className="btn btn--primary">Update address</button>
+                      <button type="button" className="btn btn--secondary" data-address-cancel="">Cancel</button>
                     </div>
                   </LiquidForm>
                 </div>
@@ -210,7 +210,7 @@ export default async function AddressesPage() {
             );
           })
         ) : (
-          <p className="account-empty">Bạn chưa lưu địa chỉ nào.</p>
+          <p className="account-empty">You haven’t saved any addresses yet.</p>
         )}
       </section>
 

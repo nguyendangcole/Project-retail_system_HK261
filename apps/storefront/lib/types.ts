@@ -53,7 +53,7 @@ export interface Product {
   vendor: string;
   type: string;
   tags: string[];
-  /** Option names, e.g. ['Màu sắc', 'Kích cỡ']. */
+  /** Option names, e.g. ['Color', 'Size']. */
   options: string[];
   variants: Variant[];
   images: Image[];

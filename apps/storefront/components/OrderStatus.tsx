@@ -1,24 +1,24 @@
 /**
- * snippets/order-status.liquid — Haravan's raw order statuses in Vietnamese.
+ * snippets/order-status.liquid — Haravan's raw order statuses as English labels.
  * An unknown value prints as-is rather than hiding information.
  */
 const FINANCIAL: Record<string, string> = {
-  pending: 'Chờ thanh toán',
-  authorized: 'Đã ủy quyền',
-  paid: 'Đã thanh toán',
-  partially_paid: 'Thanh toán một phần',
-  refunded: 'Đã hoàn tiền',
-  partially_refunded: 'Hoàn tiền một phần',
-  voided: 'Đã hủy',
+  pending: 'Pending',
+  authorized: 'Authorized',
+  paid: 'Paid',
+  partially_paid: 'Partially paid',
+  refunded: 'Refunded',
+  partially_refunded: 'Partially refunded',
+  voided: 'Voided',
   '': '—',
 };
 
 const FULFILLMENT: Record<string, string> = {
-  fulfilled: 'Đã giao hàng',
-  partial: 'Giao một phần',
-  restocked: 'Đã hoàn kho',
-  unfulfilled: 'Chưa giao hàng',
-  '': 'Chưa giao hàng',
+  fulfilled: 'Fulfilled',
+  partial: 'Partially fulfilled',
+  restocked: 'Restocked',
+  unfulfilled: 'Unfulfilled',
+  '': 'Unfulfilled',
 };
 
 export function orderStatusLabel(kind: 'financial' | 'fulfillment', value: string | null | undefined): string {

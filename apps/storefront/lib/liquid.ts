@@ -5,7 +5,7 @@
  */
 import type { Image } from './types';
 
-export const DEFAULT_MONEY_FORMAT = '{{amount_no_decimals_with_comma_separator}}₫';
+export const DEFAULT_MONEY_FORMAT = '{{amount}}₫';
 
 function delimit(n: number, precision: number, thousands: string, decimal: string) {
   const fixed = Math.abs(n).toFixed(precision);
@@ -136,15 +136,15 @@ export function json(value: unknown): string {
 }
 
 /** `| date: format` — the strftime subset the theme uses (%d %m %Y %H %M %b %B). */
-export function date(input: string | Date | null | undefined, format = '%d/%m/%Y'): string {
+export function date(input: string | Date | null | undefined, format = '%b %d, %Y'): string {
   if (!input) return '';
   const d = typeof input === 'string' ? new Date(input) : input;
   if (Number.isNaN(d.getTime())) return '';
   // Store time is Vietnam (UTC+7) regardless of where the server runs.
   const local = new Date(d.getTime() + 7 * 3600 * 1000);
   const pad = (n: number) => String(n).padStart(2, '0');
-  const monthsShort = ['Th1', 'Th2', 'Th3', 'Th4', 'Th5', 'Th6', 'Th7', 'Th8', 'Th9', 'Th10', 'Th11', 'Th12'];
-  const months = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
+  const monthsShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   return format.replace(/%([a-zA-Z%])/g, (_, code: string) => {
     switch (code) {
       case 'd': return pad(local.getUTCDate());

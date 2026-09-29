@@ -17,10 +17,10 @@ import type { FormBody } from './types';
  * shopper to /checkout/thank-you/<id>, which a short-lived signed cookie
  * unlocks for guests.
  */
-export const SHIPPING_METHODS: Record<string, string> = { standard: 'Giao hàng tiêu chuẩn' };
+export const SHIPPING_METHODS: Record<string, string> = { standard: 'Standard shipping' };
 export const PAYMENT_METHODS: Record<string, string> = {
-  cod: 'Thanh toán khi nhận hàng',
-  bank_transfer: 'Chuyển khoản ngân hàng',
+  cod: 'Cash on delivery (COD)',
+  bank_transfer: 'Bank transfer',
 };
 
 /** 30.000₫ in subunits. */
@@ -105,7 +105,7 @@ export async function handleCheckoutForm(req: NextRequest, path: string[], body:
       shipping_address: {
         name: v.name,
         address1: v.address1,
-        // Phường/xã and quận/huyện print where the account templates print address2 and city.
+        // Ward and district print where the account templates print address2 and city.
         address2: v.ward,
         city: v.district,
         province: v.province,

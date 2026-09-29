@@ -31,7 +31,7 @@ export default async function MainProduct({ product, variant }: { product: Produ
 
   const hasOnlyDefault = product.variants.length === 1 && current.title.includes('Default');
   const onSale = current.compare_at_price > current.price;
-  // Unset outside a sale, so the hidden badge reads "Giảm %" as in the Liquid.
+  // Unset outside a sale, so the hidden badge reads "% off" as in the Liquid.
   const savePct = onSale ? String(Math.round(((current.compare_at_price - current.price) * 100) / current.compare_at_price)) : '';
 
   const zoom = settings.pdp_zoom_enable !== false;
@@ -58,9 +58,9 @@ export default async function MainProduct({ product, variant }: { product: Produ
   }));
 
   const accordions: [string, unknown][] = [
-    ['Chất liệu & Form dáng', settings.pdp_material_text],
-    ['Hướng dẫn bảo quản', settings.pdp_care_text],
-    ['Vận chuyển & Đổi trả', settings.pdp_shipping_text],
+    ['Materials & fit', settings.pdp_material_text],
+    ['Care', settings.pdp_care_text],
+    ['Shipping & returns', settings.pdp_shipping_text],
   ];
 
   return (
@@ -80,7 +80,7 @@ export default async function MainProduct({ product, variant }: { product: Produ
                 </span>
               ) : null}
               <span className={`pdp__stock${current.available ? '' : ' is-soldout'}`} data-availability="">
-                {current.available ? 'Còn hàng' : 'Hết hàng'}
+                {current.available ? 'In stock' : 'Sold out'}
               </span>
             </div>
 
@@ -92,7 +92,7 @@ export default async function MainProduct({ product, variant }: { product: Produ
                 {money(current.compare_at_price)}
               </s>
               <span className="badge badge--sale" data-save="" hidden={!onSale}>
-                {`Giảm ${savePct}%`}
+                {`${savePct}% off`}
               </span>
             </div>
 
@@ -101,7 +101,7 @@ export default async function MainProduct({ product, variant }: { product: Produ
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M13.5 1.5s.75 2.25.75 4.5c0 2.16-1.35 3.75-3.53 3.75-2.19 0-3.72-1.59-3.72-3.75l.03-.36C4.9 8.16 3.75 10.84 3.75 13.5A8.25 8.25 0 0 0 12 21.75a8.25 8.25 0 0 0 8.25-8.25c0-6.51-6.75-12-6.75-12Z" />
                 </svg>
-                {' '}Chỉ còn <strong data-scarcity-count="">{scarQty}</strong> sản phẩm — đặt hàng sớm kẻo hết!
+                {' '}Only <strong data-scarcity-count="">{scarQty}</strong> left — order soon!
               </p>
             ) : null}
 
@@ -135,7 +135,7 @@ export default async function MainProduct({ product, variant }: { product: Produ
                                 <rect x="2.5" y="8.5" width="19" height="7" rx="1.5" />
                                 <path d="M6.5 8.5v3M10.25 8.5v2M14 8.5v3M17.75 8.5v2" />
                               </svg>
-                              {' '}Hướng dẫn chọn size
+                              {' '}Size guide
                             </button>
                           ) : null}
                         </legend>
@@ -175,25 +175,25 @@ export default async function MainProduct({ product, variant }: { product: Produ
 
               <div className="pdp__buy-row">
                 <div className="qty qty--lg">
-                  <button type="button" className="qty__btn" data-qty-minus="" aria-label="Giảm số lượng">
+                  <button type="button" className="qty__btn" data-qty-minus="" aria-label="Decrease quantity">
                     −
                   </button>
-                  <input className="qty__input" type="number" name="quantity" defaultValue="1" min="1" inputMode="numeric" data-qty-input="" aria-label="Số lượng" />
-                  <button type="button" className="qty__btn" data-qty-plus="" aria-label="Tăng số lượng">
+                  <input className="qty__input" type="number" name="quantity" defaultValue="1" min="1" inputMode="numeric" data-qty-input="" aria-label="Quantity" />
+                  <button type="button" className="qty__btn" data-qty-plus="" aria-label="Increase quantity">
                     +
                   </button>
                 </div>
                 <button type="submit" className="btn btn--secondary pdp__atc" data-atc="" disabled={!current.available}>
-                  {current.available ? 'Thêm vào giỏ' : 'Hết hàng'}
+                  {current.available ? 'Add to cart' : 'Sold out'}
                 </button>
-                <button type="button" className="pdp__wishlist" data-wishlist-toggle={product.handle} aria-label={`Yêu thích ${product.title}`} aria-pressed="false">
+                <button type="button" className="pdp__wishlist" data-wishlist-toggle={product.handle} aria-label={`Add ${product.title} to wishlist`} aria-pressed="false">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
                   </svg>
                 </button>
               </div>
               <button type="button" className="btn btn--accent btn--full pdp__buy-now" data-buy-now="" disabled={!current.available}>
-                Mua ngay
+                Buy now
               </button>
             </form>
 
@@ -204,7 +204,7 @@ export default async function MainProduct({ product, variant }: { product: Produ
             <div className="pdp__accordions">
               {!isBlank(product.description) ? (
                 <details className="pdp__acc" open>
-                  <summary>Mô tả</summary>
+                  <summary>Description</summary>
                   <div className="rte" dangerouslySetInnerHTML={{ __html: product.description }} />
                 </details>
               ) : null}
@@ -238,7 +238,7 @@ export default async function MainProduct({ product, variant }: { product: Produ
             </span>
           </div>
           <button type="button" className="btn btn--accent pdp-sticky__btn" data-sticky-add="" disabled={!current.available}>
-            Thêm vào giỏ
+            Add to cart
           </button>
         </div>
       ) : null}
@@ -248,13 +248,13 @@ export default async function MainProduct({ product, variant }: { product: Produ
 
       {settings.pdp_fb_comments ? (
         <section className="page-container section-pad pdp__fb-comments">
-          <h2 className="section-title pdp__section-title">Bình luận</h2>
+          <h2 className="section-title pdp__section-title">Comments</h2>
           <div id="fb-root"></div>
           <script
             async
             defer
             crossOrigin="anonymous"
-            src={`https://connect.facebook.net/vi_VN/sdk.js#xfbml=1&version=v19.0${!isBlank(settings.fb_app_id) ? `&appId=${settings.fb_app_id}` : ''}`}
+            src={`https://connect.facebook.net/en_US/sdk.js#xfbml=1&version=v19.0${!isBlank(settings.fb_app_id) ? `&appId=${settings.fb_app_id}` : ''}`}
           />
           <div className="fb-comments" data-href={`${shop.url}${product.url}`} data-width="100%" data-numposts={settings.pdp_fb_comments_count || '5'} data-lazy="true"></div>
         </section>
@@ -455,7 +455,7 @@ const SCRIPT = `
       return null;
     }
     /* Grey out option values that lead to no purchasable variant given the
-       other current selections, so a shopper sees "het hang" before the
+       other current selections, so a shopper sees "sold out" before the
        click - the same treatment the quick-view modal already has. */
     function optionValueAvailable(optIndex, value) {
       var selected = selectedOptions();
@@ -495,18 +495,18 @@ const SCRIPT = `
       if (saveEl) {
         saveEl.hidden = !onSale;
         if (onSale) {
-          saveEl.textContent = 'Giảm ' + Math.round(((variant.compare_at_price - variant.price) / variant.compare_at_price) * 100) + '%';
+          saveEl.textContent = Math.round(((variant.compare_at_price - variant.price) / variant.compare_at_price) * 100) + '% off';
         }
       }
       if (skuEl) skuEl.textContent = (variant && typeof variant.sku === 'string' && variant.sku) || '—';
       if (availEl) {
-        availEl.textContent = variant ? (available ? 'Còn hàng' : 'Hết hàng') : 'Không có sẵn';
+        availEl.textContent = variant ? (available ? 'In stock' : 'Sold out') : 'Unavailable';
         availEl.classList.toggle('is-soldout', !available);
       }
       [atcBtn, buyNowBtn, stickyAdd].forEach(function (btn) {
         if (btn) btn.disabled = !available;
       });
-      if (atcBtn) atcBtn.textContent = variant ? (available ? 'Thêm vào giỏ' : 'Hết hàng') : 'Không có sẵn';
+      if (atcBtn) atcBtn.textContent = variant ? (available ? 'Add to cart' : 'Sold out') : 'Unavailable';
       if (variant && variant.image) goToImage(variant.image);
       if (variant && window.history.replaceState) {
         var url = new URL(window.location.href);
@@ -552,7 +552,7 @@ const SCRIPT = `
       btn.addEventListener('click', function () { stepQty(1); });
     });
 
-    /* ---- Thêm vào giỏ / Buy now ---- */
+    /* ---- Add to cart / Buy now ---- */
     function currentQty() { return Math.max(1, parseInt(qtyInput && qtyInput.value, 10) || 1); }
     function addToCart(button) {
       var id = variantInput ? variantInput.value : null;
@@ -563,7 +563,7 @@ const SCRIPT = `
         return cart;
       }, function (err) {
         if (button) { button.disabled = false; button.classList.remove('is-loading'); }
-        window.alert((err && (err.description || err.message)) || 'Không thể thêm vào giỏ hàng.');
+        window.alert((err && (err.description || err.message)) || 'Couldn’t add this item to your cart.');
         return Promise.reject(err);
       });
     }
@@ -600,7 +600,7 @@ const SCRIPT = `
       observer.observe(form);
     }
 
-    /* ---- Hướng dẫn chọn size modal ---- */
+    /* ---- Size guide modal ---- */
     var modal = document.querySelector('[data-size-guide]');
     if (modal) {
       var sgOpener = null;
@@ -640,7 +640,7 @@ const SCRIPT = `
       });
     }
 
-    /* ---- Thường được mua cùng ---- */
+    /* ---- Frequently bought together ---- */
     var fbt = root.querySelector('[data-fbt]');
     if (fbt) {
       var fbtTotal = fbt.querySelector('[data-fbt-total]');
@@ -678,7 +678,7 @@ const SCRIPT = `
           chain.then(function () {
             document.dispatchEvent(new CustomEvent('cart:open'));
           }).catch(function (err) {
-            window.alert((err && (err.description || err.message)) || 'Không thể thêm vào giỏ hàng.');
+            window.alert((err && (err.description || err.message)) || 'Couldn’t add this item to your cart.');
           }).then(function () {
             fbtAdd.disabled = false;
             fbtAdd.classList.remove('is-loading');

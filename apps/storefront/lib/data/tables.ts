@@ -137,7 +137,7 @@ export function tablesToCatalog(t: Tables): Catalog {
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
 
   const shop: Shop = {
-    name: shopRow.name || 'Aura Fashion',
+    name: shopRow.name || 'MODA',
     description: shopRow.description || '',
     url: siteUrl,
     domain: siteUrl.replace(/^https?:\/\//, ''),

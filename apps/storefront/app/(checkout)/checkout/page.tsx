@@ -16,7 +16,7 @@ import { pageMetadata } from '@/lib/seo';
  * email_invalid, phone_invalid, out_of_stock …) in the query string.
  */
 export async function generateMetadata() {
-  return pageMetadata('Thanh toán');
+  return pageMetadata('Checkout');
 }
 
 const OWN_MESSAGES = new Set(['missing_payment_method', 'missing_shipping_method']);
@@ -85,7 +85,7 @@ export default async function CheckoutPage() {
 
   return (
     <section className="page-container section-pad checkout">
-      <h1 className="section-title">Thanh toán</h1>
+      <h1 className="section-title">Checkout</h1>
       <LiquidForm type="checkout" action="/checkout" id="checkout_form" className="checkout__grid" returnTo="/checkout">
         <div className="checkout__main">
           {messages.length ? (
@@ -99,67 +99,67 @@ export default async function CheckoutPage() {
           ) : null}
 
           <fieldset className="checkout__section">
-            <legend className="account-h2">Thông tin liên hệ</legend>
+            <legend className="account-h2">Contact information</legend>
             <div className="field-row">
               {input('email', 'Email', 'email', 'email')}
-              {input('phone', 'Số điện thoại', 'tel', 'tel')}
+              {input('phone', 'Phone', 'tel', 'tel')}
             </div>
           </fieldset>
 
           <fieldset className="checkout__section">
-            <legend className="account-h2">Địa chỉ giao hàng</legend>
-            {input('name', 'Họ và tên', 'text', 'name')}
-            {input('address1', 'Địa chỉ', 'text', 'street-address', 'Số nhà, tên đường')}
+            <legend className="account-h2">Shipping address</legend>
+            {input('name', 'Full name', 'text', 'name')}
+            {input('address1', 'Address', 'text', 'street-address', 'House number and street')}
             <div className="field-row">
-              {input('ward', 'Phường/Xã', 'text', 'address-level3')}
-              {input('district', 'Quận/Huyện', 'text', 'address-level2')}
+              {input('ward', 'Ward', 'text', 'address-level3')}
+              {input('district', 'District', 'text', 'address-level2')}
             </div>
-            {input('province', 'Tỉnh/Thành phố', 'text', 'address-level1')}
+            {input('province', 'City/Province', 'text', 'address-level1')}
             <div className="field">
-              <label htmlFor="CheckoutNote">Ghi chú đơn hàng</label>
-              <textarea className="input" name="note" id="CheckoutNote" rows={3} defaultValue={prefill.note ?? ''} placeholder="Ví dụ: giao giờ hành chính" />
+              <label htmlFor="CheckoutNote">Order note</label>
+              <textarea className="input" name="note" id="CheckoutNote" rows={3} defaultValue={prefill.note ?? ''} placeholder="E.g. deliver during business hours" />
             </div>
           </fieldset>
 
           <fieldset className="checkout__section">
-            <legend className="account-h2">Phương thức vận chuyển</legend>
+            <legend className="account-h2">Shipping method</legend>
             <div className="checkout__options">
               <label className="checkout__option">
                 <input type="radio" name="shipping_method" value="standard" defaultChecked />
                 <span className="checkout__option-body">
                   <span>{SHIPPING_METHODS.standard}</span>
-                  <span className="checkout__option-hint">Nhận hàng trong 2–5 ngày làm việc</span>
+                  <span className="checkout__option-hint">Delivered in 2–5 business days</span>
                 </span>
-                <span className="price">{shipping === 0 ? 'Miễn phí' : money(shipping)}</span>
+                <span className="price">{shipping === 0 ? 'Free' : money(shipping)}</span>
               </label>
             </div>
           </fieldset>
 
           <fieldset className="checkout__section">
-            <legend className="account-h2">Phương thức thanh toán</legend>
+            <legend className="account-h2">Payment method</legend>
             <div className="checkout__options">
               <label className="checkout__option">
                 <input type="radio" name="payment_method" value="cod" defaultChecked={payment === 'cod'} />
                 <span className="checkout__option-body">
                   <span>{PAYMENT_METHODS.cod}</span>
-                  <span className="checkout__option-hint">Thanh toán tiền mặt khi nhận hàng (COD)</span>
+                  <span className="checkout__option-hint">Pay in cash when your order arrives</span>
                 </span>
               </label>
               <label className="checkout__option">
                 <input type="radio" name="payment_method" value="bank_transfer" defaultChecked={payment === 'bank_transfer'} />
                 <span className="checkout__option-body">
                   <span>{PAYMENT_METHODS.bank_transfer}</span>
-                  <span className="checkout__option-hint">Thông tin chuyển khoản hiển thị sau khi đặt hàng</span>
+                  <span className="checkout__option-hint">Bank details are shown after you place your order</span>
                 </span>
               </label>
             </div>
           </fieldset>
 
-          <button type="submit" className="btn btn--primary btn--full checkout__submit">Hoàn tất đơn hàng</button>
+          <button type="submit" className="btn btn--primary btn--full checkout__submit">Complete order</button>
         </div>
 
-        <aside className="checkout__summary" aria-label="Tóm tắt đơn hàng">
-          <h2 className="account-h2">{`Đơn hàng (${cart.item_count} sản phẩm)`}</h2>
+        <aside className="checkout__summary" aria-label="Order summary">
+          <h2 className="account-h2">{`Order (${cart.item_count} ${cart.item_count === 1 ? 'item' : 'items'})`}</h2>
           <ul className="checkout__items">
             {cart.items.map((item) => {
               const short = item.inventory_management && item.quantity > item.inventory_quantity;
@@ -167,12 +167,12 @@ export default async function CheckoutPage() {
                 <li className="cart-page__row" key={item.key}>
                   <div className="cart-page__media checkout__media">
                     {item.image ? <img src={imgUrl(item.image, 'small')} alt={item.product_title} width={72} height={96} loading="lazy" decoding="async" /> : null}
-                    <span className="checkout__qty" aria-label={`Số lượng: ${item.quantity}`}>{item.quantity}</span>
+                    <span className="checkout__qty" aria-label={`Quantity: ${item.quantity}`}>{item.quantity}</span>
                   </div>
                   <div className="cart-page__info">
                     <a className="cart-page__name" href={item.url}>{item.product_title}</a>
                     {item.variant_title ? <p className="cart-page__variant">{item.variant_title}</p> : null}
-                    {short ? <p className="cart-page__unit checkout__stock">{`Chỉ còn ${Math.max(item.inventory_quantity, 0)} sản phẩm`}</p> : null}
+                    {short ? <p className="cart-page__unit checkout__stock">{`Only ${Math.max(item.inventory_quantity, 0)} left`}</p> : null}
                   </div>
                   <span className="cart-page__line">{money(item.line_price)}</span>
                 </li>
@@ -181,15 +181,15 @@ export default async function CheckoutPage() {
           </ul>
           <dl className="checkout__totals">
             <div>
-              <dt>Tạm tính</dt>
+              <dt>Subtotal</dt>
               <dd>{money(subtotal)}</dd>
             </div>
             <div>
-              <dt>Phí vận chuyển</dt>
-              <dd>{shipping === 0 ? 'Miễn phí' : money(shipping)}</dd>
+              <dt>Shipping</dt>
+              <dd>{shipping === 0 ? 'Free' : money(shipping)}</dd>
             </div>
             <div className="checkout__grand">
-              <dt>Tổng cộng</dt>
+              <dt>Total</dt>
               <dd>{money(subtotal + shipping)}</dd>
             </div>
           </dl>

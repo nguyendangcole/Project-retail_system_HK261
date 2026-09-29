@@ -1,7 +1,7 @@
-# Aura Fashion Storefront
+# MODA Storefront
 
-A standalone Next.js port of the **Aura Fashion** Haravan theme: the same UI,
-running on its own database instead of Haravan.
+The **MODA** online store: a standalone Next.js port of the **Aura Fashion**
+Haravan theme. The same UI, running on its own database instead of Haravan.
 
 - **Same look.** The CSS (`app/theme.css`) and JavaScript (`public/theme.js`)
   are the theme's own files, unchanged. Every Liquid snippet was rewritten as a
@@ -50,11 +50,11 @@ On Windows (Command Prompt), use `copy .env.example .env.local` instead of `cp`.
 | Page | URL |
 | --- | --- |
 | Home | <http://localhost:3000/> |
-| All products (filters, sort, "Xem thêm") | <http://localhost:3000/collections/all> |
-| A product: pick a size and click "Thêm vào giỏ" to open the side cart | <http://localhost:3000/products/ao-so-mi-lua-tay-dai> |
+| All products (filters, sort, "Load more") | <http://localhost:3000/collections/all> |
+| A product: pick a size and click "Add to cart" to open the side cart | <http://localhost:3000/products/silk-long-sleeve-shirt> |
 | Cart, then checkout | <http://localhost:3000/cart> |
-| Blog | <http://localhost:3000/blogs/news> |
-| Contact page | <http://localhost:3000/pages/lien-he> |
+| Journal (blog) | <http://localhost:3000/blogs/news> |
+| Contact page | <http://localhost:3000/pages/contact> |
 | Create an account | <http://localhost:3000/account/register> |
 
 To try it on a phone, connect the phone to the same Wi-Fi and open the
@@ -63,10 +63,9 @@ To try it on a phone, connect the phone to the same Wi-Fi and open the
 Things that are expected, not bugs:
 
 - Homepage sections fade in as you scroll: that is the theme's own animation.
-- The round **N** button in the bottom-left corner is the Next.js development
-  indicator. It does not appear in a production build.
-- The homepage banner shows a placeholder: no hero image is set in the demo
-  settings.
+- The red bubble in the bottom-left corner is the MODA shopping assistant (see
+  [AI shopping assistant](#ai-shopping-assistant-chat-bubble)). It works
+  without any setup.
 - Accounts and orders you create are saved to `.data/store.json` on your
   machine only. Delete that folder to start fresh.
 
@@ -97,10 +96,37 @@ checkout fail with a server error.
 With no database configured:
 
 - the catalogue comes from `data/seed/tables.json`: 23 products, 9 collections,
-  menus, 6 pages and 3 blog posts;
+  5 menus, 6 pages and 4 journal articles, all in English;
 - customers, orders and form submissions are written to `.data/store.json`
   (git-ignored), so the whole flow works locally: register → cart → checkout →
   order history.
+
+## AI shopping assistant (chat bubble)
+
+The red bubble in the bottom-left corner opens the **MODA Assistant** chat
+panel (`components/ContactBubble.tsx`, styles in `app/assistant.css`). It
+recommends products and answers store questions. It keeps the conversation
+for the visit (sessionStorage) and turns into a full-screen sheet on phones.
+Product suggestions are always real products from this store, with an
+**Add to cart** button, and Zalo / Messenger / hotline links stay in the panel
+footer.
+
+Behind it, `POST /api/assistant` (`lib/assistant.ts`) answers in one of two
+ways:
+
+- **With the team's AI backend.** Set `AI_BACKEND_URL` (e.g.
+  `http://localhost:8000`) in `.env.local`, and product questions go to the
+  FastAPI `POST /api/v1/chat` endpoint (retrieval + Qwen). Its answer is shown
+  with product cards from this store's catalogue.
+- **Built in (default).** With no backend configured, or when the backend is
+  down or slow (`AI_BACKEND_TIMEOUT_MS`, default 25 s), a built-in assistant
+  takes over. It understands category, colour, size, gender, occasion and
+  budget ("black dress for a party under 800k") and recommends from the
+  catalogue.
+
+Store questions (shipping, returns, sizing, orders, discount codes, payment,
+contact) are always answered by the built-in assistant, from the store's
+settings, so the answers stay exact.
 
 ## Connecting Supabase
 
@@ -154,6 +180,7 @@ app/(store)/…            storefront pages (index, collections, products, cart,
                          blogs, pages, account) inside header/footer/drawers
 app/(checkout)/…         checkout + order confirmation (new; Haravan hosts its own)
 app/api/ajax/…           Ajax cart + product JSON, same shape as Haravan
+app/api/assistant        chat bubble backend → lib/assistant.ts (AI backend or built-in)
 app/api/form/…           form POST dispatcher → lib/handlers/*
 components/              one component per Liquid snippet
 lib/data/catalog.ts      catalogue snapshot (Supabase or seed) → lib/data/queries.ts
