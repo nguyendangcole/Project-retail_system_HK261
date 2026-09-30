@@ -72,6 +72,27 @@ retrieval:
     tokenizer: [nfc, lowercase, drop_thousand_separators, keep_percent, syllable_bigrams,
                 asymmetric_accent_folding]
 
+chat:
+  # POST /api/v1/chat - backend/app/services/rag_service.py (RAG_* variables)
+  llm: Qwen/Qwen3-1.7B        # thinking disabled; bf16 on GPU, fp32 on AVX2 CPUs (~7 GB)
+  query_planner: llm          # hybrid | llm | semantic | rules
+  routes: [product, policy, mixed, chitchat]
+  semantic_routing:
+    examples: data/routing/route_exemplars.json   # + accent-free copies, added in code
+    score: mean of top-3 cosine similarities per route (multilingual-e5)
+    clauses: split on punctuation; a clause votes when it leads the runner-up by 0.02
+    evaluate: python evaluation/rag/run_routing_eval.py
+  multi_query:
+    count: 3                  # rewrites per branch; 0 = routing + translation only
+    product_queries: english  # FashionSigLIP's text tower only reads English
+    policy_queries: original + vietnamese rewrites
+  rag_fusion:
+    fusion: rrf
+    rrf_k: 60
+    prefetch: 10              # candidates per query variant before fusion
+    knowledge_top_k: 4        # policy chunks in the prompt, cited as [n]
+  fallback: keyword rules when the LLM is in mock mode or its JSON is invalid
+
 evaluation:
   questions: data/evaluation/rag/knowledge_questions.json
   reports_dir: evaluation/reports
