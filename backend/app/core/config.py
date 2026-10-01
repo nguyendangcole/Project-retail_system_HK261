@@ -31,10 +31,11 @@ class Settings(BaseSettings):
 
     # Pluggable AI implementations (Person 1 -> Person 2 contract)
     embedding_service_impl: str = "ai.multimodal.encoders.multimodal_encoder:MultimodalEncoder"
-    llm_service_impl: str = "ai.rag.generation.response_generator:QwenResponseGenerator"
+    llm_service_impl: str = "ai.rag.generation.ollama_generator:OllamaResponseGenerator"
 
     # LLM Answer Generation (Qwen)
-    llm_model_name: str = "Qwen/Qwen3-1.7B"
+    llm_model_name: str = "qwen3:1.7b"
+    ollama_base_url: str = "http://host.docker.internal:11434"
     llm_device: str = "auto"
     # "auto": bfloat16 on CUDA or a CPU with native bf16 (~3.4 GB); float32 on AVX2-only CPUs
     # (~7 GB), where bfloat16 matmuls are ~500x slower. See resolve_dtype().
@@ -48,7 +49,7 @@ class Settings(BaseSettings):
     # only (no LLM call for chitchat); "llm": one Qwen call returns the route and the query
     # variants (falls back to rules when the output is not valid JSON); "semantic": e5
     # similarity to example messages, no query variants; "rules": keywords, no variants.
-    rag_query_planner: str = "llm"
+    rag_query_planner: str = "hybrid"
     rag_route_exemplars_path: str = "data/routing/route_exemplars.json"
     rag_semantic_top_k: int = 3  # route score = mean of the top-k example similarities
     rag_semantic_margin: float = 0.02  # a clause votes only when this far ahead
