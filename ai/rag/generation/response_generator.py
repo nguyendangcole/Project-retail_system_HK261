@@ -12,7 +12,12 @@ import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from ai.common.device import get_optimal_device
-from .prompts import SYSTEM_PROMPT, build_product_context
+from .prompts import (
+    SYSTEM_PROMPT,
+    build_knowledge_qa_messages,
+    build_product_context,
+    template_knowledge_answer,
+)
 
 logger = logging.getLogger("retail_system.ai.rag.generation")
 
@@ -27,6 +32,7 @@ class QwenResponseGenerator:
         max_new_tokens: int = 300,
         temperature: float = 0.3,
         mock_mode: bool = False,
+        dtype: Any = torch.float16,
     ) -> None:
         self.model_name = model_name
         self.max_new_tokens = max_new_tokens
@@ -106,6 +112,44 @@ class QwenResponseGenerator:
             {"role": "user", "content": user_content},
         ]
 
+        return self.complete(messages)
+
+    def generate_knowledge_answer(
+        self,
+        query: str,
+        context_text: str,
+        citations: list[Any] | None = None,
+    ) -> str:
+        """Generate a grounded store policy response citing source indices [1], [2]...
+
+        Args:
+            query: The customer's policy or FAQ question.
+            context_text: Formatted context string with numbered citation headings [1], [2]...
+            citations: Provenance metadata for citations (used for mock fallback).
+
+        Returns:
+            Grounded answer string with inline citation numbers.
+        """
+        if self.mock_mode or self.model is None or self.tokenizer is None:
+            return template_knowledge_answer(query, context_text, citations)
+
+        messages = build_knowledge_qa_messages(query, context_text)
+        return self.complete(messages)
+
+    def complete(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        max_new_tokens: int | None = None,
+        temperature: float | None = None,
+    ) -> str:
+        """Complete raw chat messages with the loaded model."""
+        if self.mock_mode or self.model is None or self.tokenizer is None:
+            return ""
+
+        tokens_to_gen = max_new_tokens or self.max_new_tokens
+        temp = temperature if temperature is not None else self.temperature
+
         # Apply chat template with thinking disabled if supported
         try:
             text = self.tokenizer.apply_chat_template(
@@ -126,10 +170,10 @@ class QwenResponseGenerator:
         with torch.no_grad():
             generated_ids = self.model.generate(
                 **model_inputs,
-                max_new_tokens=self.max_new_tokens,
-                do_sample=self.temperature > 0,
-                temperature=self.temperature if self.temperature > 0 else None,
-                top_p=0.9 if self.temperature > 0 else None,
+                max_new_tokens=tokens_to_gen,
+                do_sample=temp > 0,
+                temperature=temp if temp > 0 else None,
+                top_p=0.9 if temp > 0 else None,
                 pad_token_id=self.tokenizer.eos_token_id,
             )
 

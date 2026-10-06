@@ -31,12 +31,12 @@ class Settings(BaseSettings):
 
     # Pluggable AI implementations (Person 1 -> Person 2 contract)
     embedding_service_impl: str = "ai.multimodal.encoders.multimodal_encoder:MultimodalEncoder"
-    llm_service_impl: str = "ai.rag.generation.response_generator:QwenResponseGenerator"
+    llm_service_impl: str = "ai.rag.generation.ollama_client:OllamaResponseGenerator"
 
     # LLM Answer Generation (Qwen)
-    llm_model_name: str = "Qwen/Qwen2.5-0.5B-Instruct"
+    llm_model_name: str = "qwen2.5:0.5b"
     llm_device: str = "auto"
-    llm_max_new_tokens: int = 120
+    llm_max_new_tokens: int = 350
     llm_temperature: float = 0.2
     llm_mock_mode: bool = False
 

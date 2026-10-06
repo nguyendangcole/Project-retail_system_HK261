@@ -5,6 +5,7 @@ repository, only this module talks to Qdrant.
 """
 from __future__ import annotations
 
+import logging
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
@@ -13,7 +14,9 @@ from qdrant_client import QdrantClient, models
 
 from backend.app.core.config import Settings, get_settings
 from database.vector.collections import create_knowledge_collection
-from database.vector.knowledge_schemas import KnowledgeChunkPoint
+from database.vector.knowledge_schemas import KnowledgeChunkPoint, make_point_id
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -237,6 +240,29 @@ class KnowledgeVectorRepository:
             return None
         point = points[0]
         return KnowledgeHit(point_id=str(point.id), score=0.0, payload=point.payload or {})
+
+    def get_chunks_by_ids(self, chunk_ids: Sequence[str]) -> list[KnowledgeHit]:
+        """Fetch multiple chunks by their chunk_id strings in batch (used for neighbor expansion)."""
+        if not chunk_ids:
+            return []
+        point_ids = [make_point_id(cid) for cid in chunk_ids]
+        try:
+            records = self._client.retrieve(
+                collection_name=self.collection_name,
+                ids=point_ids,
+                with_payload=True,
+            )
+            return [
+                KnowledgeHit(
+                    point_id=str(record.id),
+                    score=0.0,
+                    payload=record.payload or {},
+                )
+                for record in records
+            ]
+        except Exception as exc:
+            logger.warning("Batch retrieve failed for point_ids %s: %s", point_ids, exc)
+            return []
 
     def count(self) -> int:
         return self._client.count(collection_name=self.collection_name, exact=True).count

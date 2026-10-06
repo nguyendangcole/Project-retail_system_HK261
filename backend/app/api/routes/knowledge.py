@@ -57,6 +57,9 @@ def search_knowledge(
         content_types=body.content_types,
         score_threshold=body.score_threshold,
         mode=body.mode,
+        include_context=body.include_context,
+        max_context_tokens=body.max_context_tokens,
+        expand_neighbors=body.expand_neighbors,
     )
 
 

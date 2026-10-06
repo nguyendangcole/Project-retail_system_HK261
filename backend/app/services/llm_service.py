@@ -5,6 +5,8 @@ import importlib
 import logging
 from typing import Any, Protocol
 
+from ai.rag.generation.prompts import template_knowledge_answer
+
 from ..core.config import Settings, get_settings
 from ..core.exceptions import ServiceUnavailableError
 
@@ -15,6 +17,14 @@ class LLMService(Protocol):
     """Protocol for LLM answer generation."""
 
     def generate_answer(self, query: str, products: list[dict[str, Any]]) -> str:
+        ...
+
+    def generate_knowledge_answer(
+        self,
+        query: str,
+        context_text: str,
+        citations: list[Any] | None = None,
+    ) -> str:
         ...
 
 
@@ -33,6 +43,14 @@ class _FallbackMockLLMService:
             f"I found {len(products)} matching option(s) for your request. "
             f"You may like {name} ({ptype}{color_info})."
         )
+
+    def generate_knowledge_answer(
+        self,
+        query: str,
+        context_text: str,
+        citations: list[Any] | None = None,
+    ) -> str:
+        return template_knowledge_answer(query, context_text, citations)
 
 
 def build_llm_service(settings: Settings | None = None) -> LLMService:

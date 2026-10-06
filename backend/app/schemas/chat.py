@@ -5,6 +5,8 @@ from typing import Annotated, Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from .knowledge import KnowledgeChunkResult, KnowledgeCitation
+
 
 class _QueryMixin(BaseModel):
     @field_validator("query", check_fields=False)
@@ -163,6 +165,143 @@ class LLMGenerateResponse(BaseModel):
                 {
                     "query": "I want a warm winter coat",
                     "answer": "I recommend the Puffer Winter Jacket (SP00100) in Navy, made of Down & Polyester designed for cold winter weather.",
+                }
+            ]
+        }
+    )
+
+
+class KnowledgeChatRequest(_QueryMixin):
+    """Customer chat question for store policies, FAQs, or guidelines (Task 3)."""
+
+    query: Annotated[
+        str,
+        Field(
+            min_length=1,
+            max_length=500,
+            description="Customer natural-language policy/FAQ question in Vietnamese or English.",
+            examples=["Hàng giảm giá có được đổi trả trong 7 ngày không?"],
+        ),
+    ]
+    top_k: Annotated[
+        int,
+        Field(
+            default=5,
+            ge=1,
+            le=20,
+            description="Number of candidate knowledge chunks to retrieve.",
+            examples=[5],
+        ),
+    ]
+    doc_id: Annotated[
+        str | None,
+        Field(
+            default=None,
+            description="Optional filter by specific document ID.",
+            examples=["so-tay-chinh-sach-moda"],
+        ),
+    ]
+    doc_type: Annotated[
+        str | None,
+        Field(
+            default=None,
+            description="Optional filter by document type: 'policy' | 'faq' | 'guide'.",
+            examples=["policy"],
+        ),
+    ]
+    section_id: Annotated[
+        str | None,
+        Field(
+            default=None,
+            description="Optional filter by section ID.",
+        ),
+    ]
+    score_threshold: Annotated[
+        float | None,
+        Field(
+            default=None,
+            ge=0.0,
+            le=1.0,
+            description="Minimum retrieval score threshold.",
+        ),
+    ]
+    mode: Annotated[
+        str | None,
+        Field(
+            default=None,
+            description="Retrieval mode: 'hybrid' | 'dense' | 'sparse'. Defaults to system config.",
+        ),
+    ]
+    max_context_tokens: Annotated[
+        int,
+        Field(
+            default=1500,
+            ge=100,
+            le=4000,
+            description="Maximum context token budget passed to LLM.",
+        ),
+    ]
+    expand_neighbors: Annotated[
+        bool,
+        Field(
+            default=True,
+            description="Whether to expand ±1 neighboring chunks to prevent broken context.",
+        ),
+    ]
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "query": "Hàng giảm giá có được đổi trả trong 7 ngày không?",
+                    "top_k": 5,
+                    "expand_neighbors": True,
+                }
+            ]
+        }
+    )
+
+
+class KnowledgeChatResponse(BaseModel):
+    """Knowledge RAG QA response with grounded LLM answer and provenance citations."""
+
+    query: str = Field(description="Original user query.")
+    answer: str = Field(description="Grounded natural-language answer with citation brackets [1], [2]...")
+    citations: list[KnowledgeCitation] = Field(
+        default_factory=list,
+        description="Structured citation metadata for each [1], [2] block used by Web UI for linking.",
+    )
+    context_used: str | None = Field(
+        default=None,
+        description="Numbered Markdown context text passed to the LLM.",
+    )
+    chunks: list[KnowledgeChunkResult] = Field(
+        default_factory=list,
+        description="Raw retrieved knowledge chunks before deduplication/merging.",
+    )
+    total_chunks: int = Field(default=0, description="Number of retrieved chunks.")
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "query": "Hàng giảm giá có được đổi trả trong 7 ngày không?",
+                    "answer": "Theo chính sách của cửa hàng, sản phẩm khuyến mãi hoặc giảm giá trên 30% sẽ không được áp dụng đổi trả [1]. Quý khách được hỗ trợ đổi size trong vòng 7 ngày đối với sản phẩm nguyên giá [2].",
+                    "citations": [
+                        {
+                            "citation_id": 1,
+                            "doc_id": "so-tay-chinh-sach-moda",
+                            "doc_title": "Sổ tay chính sách MODA Store",
+                            "section_id": "chinh-sach-doi-tra",
+                            "section_title": "Chính sách đổi trả hàng",
+                            "breadcrumb": "Đổi trả > Hàng khuyến mãi",
+                            "source": "so_tay_chinh_sach_moda_store.md",
+                            "chunk_ids": ["chunk_01"],
+                            "merged_content": "Sản phẩm giảm giá từ 30% trở lên không áp dụng đổi trả.",
+                            "score": 0.85,
+                        }
+                    ],
+                    "total_chunks": 1,
                 }
             ]
         }

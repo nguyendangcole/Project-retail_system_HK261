@@ -19,6 +19,7 @@ import importlib
 import logging
 from collections.abc import Sequence
 
+from ai.rag.context.context_builder import ContextBuilder, ContextBuilderConfig
 from ai.rag.retrieval.hybrid_retriever import SEARCH_MODES, dense_weight_for, fuse_dense_sparse
 from ai.rag.retrieval.sparse_retriever import BM25Encoder
 from database.vector.knowledge_repository import (
@@ -30,6 +31,7 @@ from database.vector.knowledge_repository import (
 from ..core.config import Settings, get_settings
 from ..core.exceptions import CollectionNotReadyError, ServiceUnavailableError
 from ..schemas.knowledge import (
+    KnowledgeCitation,
     KnowledgeChunkResult,
     KnowledgeIngestResponse,
     KnowledgeSearchResponse,
@@ -119,6 +121,9 @@ def hit_to_result(
         content=str(payload.get("content", "")),
         score=round(hit.score if score is None else score, 4),
         char_count=int(payload.get("char_count", 0) or 0),
+        chunk_index=int(payload.get("chunk_index", 0) or 0),
+        prev_chunk_id=payload.get("prev_chunk_id"),
+        next_chunk_id=payload.get("next_chunk_id"),
         dense_rank=dense_rank,
         dense_score=None if dense_score is None else round(dense_score, 4),
         sparse_rank=sparse_rank,
@@ -134,11 +139,19 @@ class KnowledgeSearchService:
         repository: KnowledgeVectorRepository,
         embedder,
         settings: Settings | None = None,
+        context_builder: ContextBuilder | None = None,
     ) -> None:
         self._repo = repository
         self._embedder = embedder
         self._settings = settings or get_settings()
         self._bm25 = BM25Encoder.from_settings(self._settings)
+        self._context_builder = context_builder or ContextBuilder(
+            ContextBuilderConfig(
+                max_tokens=1500,
+                max_chars=4500,
+                expand_neighbors=True,
+            )
+        )
 
     def search(
         self,
@@ -151,6 +164,9 @@ class KnowledgeSearchService:
         content_types: Sequence[str] = (),
         score_threshold: float | None = None,
         mode: str | None = None,
+        include_context: bool = True,
+        max_context_tokens: int = 1500,
+        expand_neighbors: bool = True,
     ) -> KnowledgeSearchResponse:
         settings = self._settings
         top_k = top_k or settings.knowledge_search_default_top_k
@@ -244,12 +260,43 @@ class KnowledgeSearchService:
                 for entry in fused
             ]
 
+        # Context Builder: build deduplicated, merged, citation-tagged context
+        context_text: str | None = None
+        citations: list[KnowledgeCitation] = []
+        if include_context and results:
+            cfg = ContextBuilderConfig(
+                max_tokens=max_context_tokens or 1500,
+                max_chars=max_context_tokens * 3 if max_context_tokens else 4500,
+                expand_neighbors=expand_neighbors,
+            )
+            built = self._context_builder.build(
+                results, repository=self._repo if expand_neighbors else None, config=cfg
+            )
+            context_text = built.context_text
+            citations = [
+                KnowledgeCitation(
+                    citation_id=c.citation_id,
+                    doc_id=c.doc_id,
+                    doc_title=c.doc_title,
+                    section_id=c.section_id,
+                    section_title=c.section_title,
+                    breadcrumb=c.breadcrumb,
+                    source=c.source,
+                    chunk_ids=c.chunk_ids,
+                    merged_content=c.content,
+                    score=c.score,
+                )
+                for c in built.citations
+            ]
+
         return KnowledgeSearchResponse(
             query=query,
             results=results,
             total=len(results),
             collection=settings.knowledge_collection_name,
             mode=mode,
+            context=context_text,
+            citations=citations,
         )
 
     def _resolve_mode(self, mode: str) -> str:
@@ -272,20 +319,26 @@ class KnowledgeSearchService:
         )
         return "dense"
 
-    def build_context(self, hits: Sequence[KnowledgeChunkResult], *, max_chars: int = 3000) -> str:
-        """Concatenate retrieved chunks into a grounded context block for the LLM.
+    def build_context(
+        self,
+        hits: Sequence[KnowledgeChunkResult],
+        *,
+        max_chars: int = 3000,
+        max_tokens: int = 1500,
+        expand_neighbors: bool = False,
+    ) -> str:
+        """Concatenate retrieved chunks into a clean, deduplicated, grounded context block for the LLM.
 
-        Each chunk keeps its breadcrumb so the model can cite the section it used.
+        Each citation block keeps its breadcrumb and [1], [2] index so the LLM can cite the section it used.
         """
-        parts: list[str] = []
-        used = 0
-        for hit in hits:
-            block = f"[{hit.section_id or hit.chunk_id}] {hit.breadcrumb}\n{hit.content}"
-            if used + len(block) > max_chars:
-                break
-            parts.append(block)
-            used += len(block)
-        return "\n\n---\n\n".join(parts)
+        cfg = ContextBuilderConfig(
+            max_tokens=max_tokens,
+            max_chars=max_chars,
+            expand_neighbors=expand_neighbors,
+        )
+        repo = self._repo if expand_neighbors else None
+        built = self._context_builder.build(hits, repository=repo, config=cfg)
+        return built.context_text
 
     def ingest_raw_text(
         self,
