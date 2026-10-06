@@ -22,6 +22,7 @@ from ingestion.documents.embed_documents import embed_chunks
 from ingestion.documents.load_documents import (
     RawDocument,
     clean_text,
+    detect_document_language,
     is_noise_line,
     load_document,
     parse_front_matter,
@@ -82,6 +83,21 @@ def test_load_document_reads_metadata(policy_document: RawDocument):
     assert policy_document.language == "vi"
     assert policy_document.version == "1.0"
     assert "---" not in policy_document.text.split("\n")[0]
+
+
+def test_detect_document_language():
+    assert detect_document_language("store_policy_handbook_en.pdf", "Some text") == "en"
+    assert detect_document_language("policy-en.txt", "Some text") == "en"
+    assert detect_document_language("chinh_sach_vi.md", "Some text") == "vi"
+    assert detect_document_language("policy.md", "Chính sách đổi trả hàng cho khách") == "vi"
+    assert detect_document_language("handbook.txt", "Terms and conditions of the store") == "en"
+
+
+def test_load_document_detects_english(tmp_path: Path):
+    en_file = tmp_path / "store_policy_en.md"
+    en_file.write_text("# Store Policy\nDiscounted items can be returned within 14 days.", encoding="utf-8")
+    doc = load_document(en_file)
+    assert doc.language == "en"
 
 
 def test_load_document_rejects_unsupported_type(tmp_path: Path):
