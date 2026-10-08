@@ -9,8 +9,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from backend.app.api import dependencies
+from backend.app.core.config import Settings
 from backend.app.main import app
-from backend.app.services.knowledge_service import UnavailableTextEmbedder
+from backend.app.services.knowledge_service import KnowledgeSearchService, UnavailableTextEmbedder
 from database.vector.knowledge_repository import KnowledgeFilter, KnowledgeHit
 
 DIM = 768
@@ -225,6 +226,43 @@ def test_hybrid_forwards_filters_to_both_branches(override):
     override(repository).post(PATH, json={"query": "giat ao so mi", "section_id": "4.1", "mode": "hybrid"})
     assert repository.last_filter.section_id == "4.1"
     assert repository.sparse_calls[0]["filter"].section_id == "4.1"
+
+
+def test_hybrid_reranks_rrf_candidate_pool_before_returning_top_k():
+    """The cross-encoder can promote a semantically better RRF candidate."""
+
+    class FakeReranker:
+        def __init__(self):
+            self.query = ""
+            self.documents: list[str] = []
+
+        def rerank(self, query, documents):
+            self.query = query
+            self.documents = list(documents)
+            # Section 4.5 is low in RRF (dense-only rank 3), but is the best
+            # query/document pair according to the second-stage model.
+            return [10.0 if "4.5 Thoi han doi tra" in document else 1.0 for document in documents]
+
+    dense = [_hit("a", "10", 0.88), _hit("b", "2.1", 0.85), _hit("c", "4.5", 0.80)]
+    sparse = [_hit("d", "8.2", 21.0), _hit("b", "2.1", 12.0)]
+    reranker = FakeReranker()
+    settings = Settings(knowledge_reranker_prefetch=4)
+    service = KnowledgeSearchService(
+        FakeRepository(dense, sparse),
+        FakeEmbedder(),
+        settings=settings,
+        reranker=reranker,
+    )
+
+    response = service.search("chinh sach doi tra", top_k=2, mode="hybrid")
+
+    assert reranker.query == "chinh sach doi tra"
+    assert len(reranker.documents) == 4
+    assert response.results[0].section_id == "4.5"
+    assert response.results[0].score == 10.0
+    assert response.results[0].rerank_score == 10.0
+    assert response.results[0].retrieval_score is not None
+    assert response.results[0].dense_rank == 3
 
 
 def test_sparse_mode_does_not_need_the_embedding_model(override):

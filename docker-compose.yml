@@ -22,6 +22,19 @@ services:
       - EMBEDDING_DEVICE=cpu
       - HF_HOME=/app/.cache/huggingface
       - HF_TOKEN=${HF_TOKEN:-}
+      # The root .env is not mounted into the container; these pass its values through.
+      # Qwen3-1.7B needs ~7 GB in float32 on CPU: set LLM_MOCK_MODE=true when Docker has less.
+      - LLM_MOCK_MODE=${LLM_MOCK_MODE:-false}
+      - RAG_QUERY_PLANNER=${RAG_QUERY_PLANNER:-hybrid}
+      # The root .env is used only for Compose substitution; it is not mounted in
+      # the container. Keep retrieval settings explicit, with reranking opt-in.
+      - KNOWLEDGE_SEARCH_MODE=${KNOWLEDGE_SEARCH_MODE:-hybrid}
+      - KNOWLEDGE_RERANKER_ENABLED=${KNOWLEDGE_RERANKER_ENABLED:-false}
+      - KNOWLEDGE_RERANKER_MODEL=${KNOWLEDGE_RERANKER_MODEL:-BAAI/bge-reranker-v2-m3}
+      - KNOWLEDGE_RERANKER_DEVICE=${KNOWLEDGE_RERANKER_DEVICE:-auto}
+      - KNOWLEDGE_RERANKER_BATCH_SIZE=${KNOWLEDGE_RERANKER_BATCH_SIZE:-8}
+      - KNOWLEDGE_RERANKER_MAX_LENGTH=${KNOWLEDGE_RERANKER_MAX_LENGTH:-512}
+      - KNOWLEDGE_RERANKER_PREFETCH=${KNOWLEDGE_RERANKER_PREFETCH:-20}
     volumes:
       - ./backend:/app/backend
       - ./ai:/app/ai
