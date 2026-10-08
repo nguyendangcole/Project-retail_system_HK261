@@ -18,12 +18,14 @@ models/checkpoints/**
 *.safetensors
 *.gguf
 
-# Data
+# Data & Storage
 data/raw/**
 data/external/**
 data/interim/**
 data/processed/**
 data/enriched/**
+storage/products/**
+!storage/products/.gitkeep
 
 # Logs
 logs/**
