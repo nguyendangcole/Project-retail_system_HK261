@@ -59,13 +59,9 @@ class RAGChatService:
             return ChatResponse(query=query, answer=self._smalltalk(query), plan=_plan_info(plan))
 
         products = self._search_products(plan.product_queries, top_k) if plan.searches_products else []
-<<<<<<< HEAD
         chunks = (
             self._search_policy(query, plan.policy_queries) if plan.searches_policy else []
         )
-=======
-        chunks = self._search_policy(plan.policy_queries) if plan.searches_policy else []
->>>>>>> origin/Phat-Week-5
         retrieved = time.perf_counter()
 
         answer = self._llm.generate_answer(
@@ -199,11 +195,6 @@ def _source(chunk: KnowledgeChunkResult) -> ChatSource:
         breadcrumb=chunk.breadcrumb,
         content=chunk.content,
         score=chunk.score,
-<<<<<<< HEAD
         retrieval_score=chunk.retrieval_score,
         rerank_score=chunk.rerank_score,
     )
-
-=======
-    )
->>>>>>> origin/Phat-Week-5
