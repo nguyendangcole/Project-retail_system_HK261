@@ -1,6 +1,3 @@
-<<<<<<< Updated upstream
-# RAG Service
-=======
 """End-to-end chat: query planning -> RAG-Fusion retrieval -> grounded Qwen answer.
 
     message -> QueryPlanner         route + query variants (ai/rag/core/query_router.py)
@@ -201,4 +198,4 @@ def _source(chunk: KnowledgeChunkResult) -> ChatSource:
         retrieval_score=chunk.retrieval_score,
         rerank_score=chunk.rerank_score,
     )
->>>>>>> Stashed changes
+

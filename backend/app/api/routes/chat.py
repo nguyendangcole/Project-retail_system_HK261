@@ -12,7 +12,6 @@ from typing import Any
 from fastapi import APIRouter, Depends, status
 
 from ...schemas.chat import (
-    ChatProduct,
     ChatRequest,
     ChatResponse,
     LLMGenerateRequest,
@@ -20,8 +19,8 @@ from ...schemas.chat import (
 )
 from ...schemas.search import ErrorResponse
 from ...services.llm_service import LLMService
-from ...services.retrieval_service import SearchService
-from ..dependencies import get_llm_service, get_search_service
+from ...services.rag_service import RAGChatService
+from ..dependencies import get_llm_service, get_rag_chat_service
 
 logger = logging.getLogger(__name__)
 
@@ -38,60 +37,21 @@ router = APIRouter(
 @router.post(
     "",
     response_model=ChatResponse,
-    summary="End-to-End Chat & Shopping Assistant (Search + Qwen)",
+    summary="End-to-End Chat & Shopping Assistant (RAG-Fusion + Qwen)",
     description=(
         "Full retail assistant pipeline:\n"
         "1. Receives customer natural-language query.\n"
-        "2. Retrieves Top-K relevant products from Qdrant via FashionSigLIP.\n"
-        "3. Builds a clean, grounded context block from retrieved products.\n"
-        "4. Prompts Qwen LLM to generate an objective, helpful shopping answer.\n"
-        "5. Returns both the generated answer and retrieved product cards."
+        "2. Routes and rewrites queries for product catalog and/or policy handbook.\n"
+        "3. Retrieves relevant products/knowledge chunks from Qdrant.\n"
+        "4. Prompts Qwen LLM to generate an objective, grounded answer.\n"
+        "5. Returns the generated answer, plan, product cards, and policy citations."
     ),
 )
 def chat_with_assistant(
     request: ChatRequest,
-    search_service: SearchService = Depends(get_search_service),
-    llm_service: LLMService = Depends(get_llm_service),
+    rag_service: RAGChatService = Depends(get_rag_chat_service),
 ) -> ChatResponse:
-    # Step 1: Retrieve Top-K products from Qdrant
-    search_output = search_service.search_text(request.query, top_k=request.top_k)
-
-    # Step 2: Extract candidate product records for LLM context
-    candidate_products: list[dict[str, Any]] = []
-    chat_products: list[ChatProduct] = []
-
-    for item in search_output.results:
-        # Context dict for Qwen (only non-sensitive metadata)
-        candidate_products.append({
-            "sku": item.product_id,
-            "name": item.name,
-            "product_type": item.product_type,
-            "color": item.color,
-            "target_group": item.target_group,
-            "description": item.description,
-        })
-
-        # Product card for API response
-        chat_products.append(
-            ChatProduct(
-                product_id=item.product_id,
-                name=item.name,
-                product_type=item.product_type,
-                color=item.color,
-                material=None,
-                image_path=item.image_path,
-                score=item.score,
-            )
-        )
-
-    # Step 3: Generate grounded answer via Qwen
-    answer = llm_service.generate_answer(request.query, candidate_products)
-
-    return ChatResponse(
-        query=request.query,
-        answer=answer,
-        products=chat_products,
-    )
+    return rag_service.chat(request.query, top_k=request.top_k)
 
 
 @router.post(

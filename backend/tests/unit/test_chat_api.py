@@ -4,24 +4,30 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.app.api.dependencies import get_llm_service, get_search_service
+from ai.rag.core.query_router import QueryPlan
+from ai.rag.generation.prompts import build_knowledge_context, build_product_context
+from backend.app.api.dependencies import (
+    get_knowledge_service,
+    get_llm_service,
+    get_query_planner,
+    get_search_service,
+)
 from backend.app.main import app
+from backend.app.schemas.knowledge import KnowledgeChunkResult, KnowledgeSearchResponse
 from backend.app.schemas.search import ProductResult, TextSearchResponse
-from ai.rag.generation.prompts import build_product_context
 
 
 class DummySearchService:
-    def __init__(self, items: list[ProductResult] | None = None) -> None:
+    def __init__(
+        self,
+        items: list[ProductResult] | None = None,
+        by_query: dict[str, list[ProductResult]] | None = None,
+    ) -> None:
         self.items = items or []
+        self.by_query = by_query or {}
+        self.queries: list[str] = []
 
-    def search_text(self, query: str, *, top_k: int) -> TextSearchResponse:
-<<<<<<< Updated upstream
-        return TextSearchResponse(
-            query=query,
-            results=self.items[:top_k],
-            total=len(self.items[:top_k]),
-        )
-=======
+    def search_text(self, query: str, *, top_k: int = 10) -> TextSearchResponse:
         self.queries.append(query)
         results = self.by_query.get(query, self.items)[:top_k]
         return TextSearchResponse(query=query, results=results, total=len(results))
@@ -51,7 +57,6 @@ class DummyKnowledgeService:
         self.search_rerank_flags.append(rerank)
         results = self.by_query.get(query, [])[:top_k]
         return KnowledgeSearchResponse(query=query, results=results, total=len(results))
->>>>>>> Stashed changes
 
     def rerank_results(self, query, candidates, *, top_k=None):
         self.rerank_calls.append((query, [candidate.section_id for candidate in candidates]))
@@ -64,10 +69,57 @@ class DummyKnowledgeService:
 
 
 class DummyLLMService:
-    def generate_answer(self, query: str, products: list[dict]) -> str:
-        if not products:
+    def __init__(self, smalltalk: str | None = None) -> None:
+        self.smalltalk = smalltalk
+        self.knowledge: list[dict] = []
+
+    def complete(self, messages: list[dict], **kwargs) -> str:
+        return self.smalltalk if self.smalltalk is not None else ""
+
+    def generate_answer(
+        self,
+        query: str,
+        products: list[dict] | None = None,
+        knowledge_chunks: list[dict] | None = None,
+    ) -> str:
+        products = products or []
+        self.knowledge = knowledge_chunks or []
+        if not products and not knowledge_chunks:
             return "I couldn't find a matching product in the current catalog."
-        return f"Grounded recommendation for '{query}' with {len(products)} products."
+        return f"Grounded recommendation for '{query}' with {len(products)} products and {len(self.knowledge)} knowledge chunks."
+
+
+def _product(product_id: str, name: str = "Dress", score: float = 0.3) -> ProductResult:
+    return ProductResult(
+        product_id=product_id,
+        article_id="123456",
+        name=name,
+        product_type="Dress",
+        color="Black",
+        target_group="Women",
+        image_path=f"anh_san_pham/{product_id}.jpg",
+        score=score,
+        description="A great dress.",
+    )
+
+
+def _chunk(section_id: str, content: str = "Policy content", score: float = 0.5) -> KnowledgeChunkResult:
+    return KnowledgeChunkResult(
+        chunk_id=f"chunk_{section_id}",
+        section_id=section_id,
+        breadcrumb=f"Section {section_id}",
+        content=content,
+        score=score,
+    )
+
+
+def _plan(route: str, product: tuple[str, ...] = (), policy: tuple[str, ...] = ()) -> QueryPlan:
+    return QueryPlan(
+        route=route,
+        planner="llm",
+        product_queries=product,
+        policy_queries=policy,
+    )
 
 
 @pytest.fixture(autouse=True)
@@ -121,9 +173,6 @@ def test_chat_endpoint_success(sample_products: list[ProductResult]) -> None:
     assert len(data["products"]) == 2
     assert data["products"][0]["product_id"] == "SP02999"
     assert data["products"][0]["color"] == "Black"
-<<<<<<< Updated upstream
-=======
-    # In the hybrid planner, a missing rewrite response keeps the semantic route.
     assert data["plan"] == {
         "route": "product",
         "planner": "semantic",
@@ -131,7 +180,6 @@ def test_chat_endpoint_success(sample_products: list[ProductResult]) -> None:
         "policy_queries": [],
     }
     assert data["sources"] == []
->>>>>>> Stashed changes
 
 
 def test_chat_endpoint_empty_results() -> None:
@@ -210,8 +258,6 @@ def test_build_product_context_filters_empty_fields() -> None:
     assert "Material:" not in context
     assert "vector" not in context
     assert "score" not in context
-<<<<<<< Updated upstream
-=======
 
 
 def test_build_knowledge_context_numbers_excerpts() -> None:
@@ -223,9 +269,6 @@ def test_build_knowledge_context_numbers_excerpts() -> None:
     )
     assert context.startswith("[1] Sổ tay > 2.3\nKhông đổi hàng giảm trên 50%.")
     assert "[2] 8.2\nTrả góp 0%." in context
-
-
-# --- Routing + RAG-Fusion -------------------------------------------------------------
 
 
 def test_product_rag_fusion_rewards_agreement_between_queries() -> None:
@@ -246,11 +289,10 @@ def test_product_rag_fusion_rewards_agreement_between_queries() -> None:
 
     data = TestClient(app).post("/api/v1/chat", json={"query": "váy đen ngắn", "top_k": 2}).json()
 
-    # B is in all three lists, A in two, C in one: fusion ranks by agreement.
     assert [p["product_id"] for p in data["products"]] == ["SP_B", "SP_A"]
     assert search.queries == ["black mini dress", "short black dress", "little black dress"]
-    assert knowledge.queries == []  # a product route never searches the handbook
-    assert data["products"][0]["score"] < 0.1  # RRF score, not the 0.3 cosine
+    assert knowledge.queries == []
+    assert data["products"][0]["score"] < 0.1
     assert data["plan"]["planner"] == "llm"
 
 
@@ -274,9 +316,8 @@ def test_policy_route_searches_handbook_only_and_returns_sources() -> None:
 
     assert search.queries == []
     assert data["products"] == []
-    assert data["sources"][0]["section_id"] == "2.3"  # found by both queries
+    assert data["sources"][0]["section_id"] == "2.3"
     assert {s["section_id"] for s in data["sources"]} == {"2.1", "2.2", "2.3"}
-    # The LLM saw the excerpts in the same order as `sources`, so [n] == sources[n-1].
     assert [k["section_id"] for k in llm.knowledge] == [s["section_id"] for s in data["sources"]]
 
 
@@ -337,4 +378,3 @@ def test_chitchat_skips_retrieval(smalltalk: str, expected: str) -> None:
     assert expected in data["answer"]
     assert search.queries == [] and knowledge.queries == []
     assert data["products"] == [] and data["sources"] == []
->>>>>>> Stashed changes

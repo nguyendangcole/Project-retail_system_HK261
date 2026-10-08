@@ -6,11 +6,10 @@ cached. Tests override these with `app.dependency_overrides`.
 from __future__ import annotations
 
 from functools import lru_cache
+from pathlib import Path
 
 from fastapi import Depends
 
-<<<<<<< Updated upstream
-=======
 from ai.rag.core.query_router import (
     HybridQueryPlanner,
     LLMQueryPlanner,
@@ -19,14 +18,15 @@ from ai.rag.core.query_router import (
 )
 from ai.rag.core.semantic_router import SemanticRouter, load_route_exemplars
 from ai.rag.retrieval.reranker import build_reranker
->>>>>>> Stashed changes
 from database.vector.knowledge_repository import KnowledgeVectorRepository
 from database.vector.product_repository import ProductVectorRepository
 from database.vector.qdrant_client import get_qdrant_client
 
+from ..core.config import PROJECT_ROOT, get_settings
 from ..services.embedding_service import EmbeddingService, build_embedding_service
 from ..services.knowledge_service import KnowledgeSearchService, build_knowledge_embedder
 from ..services.llm_service import LLMService, build_llm_service
+from ..services.rag_service import RAGChatService
 from ..services.retrieval_service import SearchService
 
 
@@ -52,7 +52,6 @@ def get_search_service(
     return SearchService(repository, embedder)
 
 
-
 @lru_cache
 def get_knowledge_repository() -> KnowledgeVectorRepository:
     return KnowledgeVectorRepository(get_qdrant_client())
@@ -75,9 +74,6 @@ def get_knowledge_service(
     embedder=Depends(get_knowledge_embedder),
     reranker=Depends(get_knowledge_reranker),
 ) -> KnowledgeSearchService:
-<<<<<<< Updated upstream
-    return KnowledgeSearchService(repository, embedder)
-=======
     return KnowledgeSearchService(repository, embedder, reranker=reranker)
 
 
@@ -127,4 +123,3 @@ def get_rag_chat_service(
     llm: LLMService = Depends(get_llm_service),
 ) -> RAGChatService:
     return RAGChatService(planner, search_service, knowledge_service, llm)
->>>>>>> Stashed changes
