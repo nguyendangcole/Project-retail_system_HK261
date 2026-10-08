@@ -201,3 +201,93 @@ kênh chat chủ yếu nhận câu không dấu, có thể hạ tiếp `KNOWLEDG
   đầu tiên; `--report` ghi JSON + Markdown vào `evaluation/reports/`.
 - `--mode hybrid|dense|sparse` chọn cách retrieval; `--compare-modes` in bảng so sánh cả
   ba. Offline dùng cùng công thức BM25 + RRF với API, nên số liệu hai chế độ trùng nhau.
+
+## 7. Trả lời qua `/chat`: Routing + Multi-Query / RAG-Fusion
+
+`POST /api/v1/chat` ([rag_service.py](../../backend/app/services/rag_service.py)) dùng chung
+knowledge base với `/search/knowledge`, nhưng đặt thêm một bước lập kế hoạch trước khi tìm:
+
+```
+câu hỏi ─► planner (1 lần gọi Qwen3-1.7B, JSON) ─► route + câu truy vấn viết lại
+             │
+             ├─ product / mixed ─► mỗi câu tiếng Anh ─► search_text ─┐
+             │                                                      ├─ RRF ─► sản phẩm
+             ├─ policy / mixed  ─► câu gốc + câu viết lại tiếng Việt ─► knowledge search ─ RRF ─► chunk [1..n]
+             └─ chitchat        ─► không tìm, trả lời xã giao
+                                                     ─► Qwen trả lời, trích dẫn [n] = sources[n-1]
+```
+
+- **Routing** ([query_router.py](../../ai/rag/core/query_router.py)): `product` | `policy` |
+  `mixed` | `chitchat`. Chỉ nhánh được chọn mới chạy, nên câu hỏi chính sách không kéo sản
+  phẩm ngẫu nhiên vào prompt.
+- **Multi-Query**: routing và viết lại câu truy vấn nằm trong cùng một lần gọi LLM, vì trên
+  CPU mỗi lần gọi tốn nhiều giây. Câu cho catalog luôn là tiếng Anh (FashionSigLIP chỉ hiểu
+  tiếng Anh), nên đây cũng là bước dịch câu hỏi tiếng Việt.
+- **RAG-Fusion**: tìm với từng câu rồi gộp bằng RRF (`k = 60`). Kết quả mà nhiều cách diễn
+  đạt cùng tìm ra sẽ được đẩy lên. Nhánh chính sách luôn giữ câu gốc của khách trong phép
+  gộp, câu viết lại chỉ bổ sung chứ không thay thế.
+- **Dự phòng**: LLM ở mock mode, lỗi, hoặc trả JSON không hợp lệ thì chuyển sang routing
+  bằng từ khóa (không có câu viết lại). Nếu LLM kết luận `chitchat` nhưng câu có từ khóa sản
+  phẩm/chính sách thì dùng kết quả của từ khóa, vì bỏ sót một câu hỏi thật là lỗi đắt hơn.
+
+Cấu hình (`RAG_*` trong `.env.example`): `RAG_QUERY_PLANNER`,
+`RAG_MULTI_QUERY_COUNT` (0 = chỉ routing + dịch), `RAG_FUSION_RRF_K`,
+`RAG_FUSION_PREFETCH`, `RAG_KNOWLEDGE_TOP_K`.
+
+`RAG_QUERY_PLANNER` chọn ai quyết định route và ai viết câu truy vấn:
+
+| Giá trị | Routing | Multi-Query / RAG-Fusion | Gọi LLM trước khi tìm |
+| --- | --- | --- | --- |
+| `hybrid` | semantic (e5) | Qwen, chỉ cho nhánh mà route cần | có, trừ chitchat |
+| `llm` | Qwen | Qwen, trong cùng lần gọi | luôn luôn |
+| `semantic` | semantic (e5) | không | không |
+| `rules` | từ khóa | không | không |
+
+`hybrid` ([HybridQueryPlanner](../../ai/rag/core/query_router.py)) giữ route của semantic
+router (đo được ở mục dưới) và chỉ hỏi Qwen các câu viết lại của nhánh cần tìm, bằng prompt
+riêng ngắn hơn (một ví dụ cùng route). JSON của Qwen không đổi được route. Khi Qwen ở mock
+mode hoặc trả JSON hỏng, mỗi nhánh tìm bằng đúng câu khách gõ: routing vẫn chạy, chỉ mất
+RAG-Fusion.
+
+Chưa đo: tác động của Multi-Query lên hit@k. Chỗ dự kiến có lợi nhất là câu gõ **không
+dấu** ở chế độ `dense` (mặc định trong `config.py`; hit@5 = 0.591 ở bảng trên): câu viết
+lại có đủ dấu nên e5 đọc được. Ở chế độ `hybrid`, 22 câu hỏi hiện có đã đạt hit@5 = 1.0,
+nên cần bộ câu hỏi khó hơn (W5-30) mới thấy khác biệt.
+
+### Semantic routing và đánh giá routing
+
+`RAG_QUERY_PLANNER=semantic` dùng [semantic_router.py](../../ai/rag/core/semantic_router.py):
+so tin nhắn với các câu mẫu của từng route trong
+[route_exemplars.json](../../data/routing/route_exemplars.json) bằng multilingual-e5 (đã
+load sẵn cho knowledge base). Điểm của một route là trung bình 3 cosine cao nhất. Mỗi câu mẫu
+có thêm bản không dấu (sinh tự động). Tin nhắn có nhiều vế được chấm thêm từng vế, loại
+`mixed` khỏi phép so vì một vế chỉ có một ý. Vế nào dẫn trước route thứ hai ít nhất 0.02 thì
+được bỏ phiếu; hợp các nhánh được bỏ phiếu ra `mixed`. Router này không viết lại câu truy vấn.
+
+`evaluation/rag/run_routing_eval.py` so sánh các router trên 74 tin nhắn có nhãn: 22 câu hỏi
+sổ tay (policy), 14 truy vấn text sản phẩm, và 38 câu trong
+[routing_queries.json](../../data/evaluation/rag/routing_queries.json) gồm câu hỗn hợp,
+chitchat, câu sản phẩm tiếng Việt, câu chính sách có nhắc tên sản phẩm. `--unaccented` thêm
+bản không dấu (tổng 127). Script dừng lại nếu một câu đánh giá trùng với câu mẫu hoặc câu
+few-shot của LLM. Chỉ số: accuracy, macro-F1, F1 theo route, **coverage** (route dự đoán
+có tìm đủ các nguồn mà route đúng cần không), độ trễ.
+
+| Router | Tập | Accuracy | Macro-F1 | Coverage | Mixed recall | Độ trễ p50 |
+| --- | --- | --- | --- | --- | --- | --- |
+| rules | 74 câu có dấu | 0.703 | 0.673 | 0.919 | 0.833 | ~0 s |
+| **semantic** | 74 câu có dấu | **0.905** | **0.895** | **0.960** | 0.833 | 0.11 s |
+| rules | + bản không dấu (127) | 0.685 | 0.664 | 0.905 | 0.818 | ~0 s |
+| **semantic** | + bản không dấu (127) | **0.858** | **0.856** | **0.929** | 0.773 | 0.11 s |
+
+Đọc kết quả:
+
+- Rules sai nhiều nhất ở câu chính sách có tên sản phẩm ("Giặt ủi một chiếc áo sơ mi hết
+  bao nhiêu tiền?" → mixed): chỉ đúng 45% trên 22 câu hỏi sổ tay, semantic đúng 91%.
+- Điểm yếu còn lại của semantic là câu **không dấu**: cosine của e5 dồn sát nhau (~0.94) nên
+  các vế ít khi dẫn trước đủ 0.02 để bỏ phiếu, và câu hỏi dạng "Co ... khong?" về sản phẩm
+  bị kéo về policy.
+- Cách chấm vế loại `mixed` được sửa **sau khi** xem lỗi trên chính tập này (accuracy 0.850
+  → 0.858 trên 127 câu). Chưa có tập held-out: cần một bộ câu mới để xác nhận số liệu,
+  trước khi chỉnh thêm margin hay câu mẫu.
+- LLM planner chưa chạy trên tập này: trên máy dev (CPU AVX2, 8 GB) mỗi câu mất vài phút.
+  Chạy trên máy có GPU: `python evaluation/rag/run_routing_eval.py --routers semantic,llm`.

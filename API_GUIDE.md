@@ -130,7 +130,18 @@ curl -X POST "http://localhost:8000/api/v1/search/text" \
 
 ## 🤖 4. API Tư Vấn Mua Sắm & Chat AI (End-to-End Chat Assistant)
 
-Tích hợp luồng khép kín: Nhận câu hỏi tự nhiên $\rightarrow$ Tự động tìm Top-K sản phẩm bằng `FashionSigLIP` & `Qdrant` $\rightarrow$ Đưa ngữ cảnh sản phẩm vào `Qwen` để sinh câu trả lời tư vấn mua sắm grounded (không bịa đặt thông tin) và trả về kèm thẻ sản phẩm.
+Luồng xử lý một câu hỏi (LLM mặc định: `Qwen/Qwen3-1.7B`):
+
+1. **Routing + Multi-Query**: một lần gọi Qwen trả về JSON gồm `route` (`product` | `policy` | `mixed` | `chitchat`) và các câu truy vấn viết lại: tiếng Anh cho catalog (FashionSigLIP chỉ hiểu tiếng Anh), tiếng Việt cho sổ tay chính sách. Nếu JSON lỗi, hệ thống chuyển sang routing bằng từ khóa.
+2. **RAG-Fusion**: tìm kiếm với từng câu truy vấn (sản phẩm qua `FashionSigLIP`, chính sách qua knowledge base), rồi gộp các danh sách bằng RRF. Chỉ nhánh mà `route` yêu cầu mới chạy.
+3. Qwen sinh câu trả lời chỉ dựa trên sản phẩm và đoạn chính sách tìm được, trích dẫn đoạn chính sách dạng `[n]` (tương ứng `sources[n-1]`).
+
+Chọn cách lập plan bằng `RAG_QUERY_PLANNER`:
+- `hybrid`: semantic router chọn route, Qwen chỉ viết câu truy vấn (Multi-Query) cho nhánh cần tìm; chitchat không gọi LLM. `plan.planner` = `"semantic+llm"`.
+- `llm`: Qwen làm cả routing lẫn viết câu truy vấn (luồng mô tả ở trên).
+- `semantic` / `rules`: chỉ routing, tìm bằng đúng câu khách gõ, không gọi LLM.
+
+Giữ routing nhưng bỏ Multi-Query bằng `RAG_MULTI_QUERY_COUNT=0`.
 
 ### Thông tin Endpoint:
 - **Method:** `POST`
@@ -140,7 +151,7 @@ Tích hợp luồng khép kín: Nhận câu hỏi tự nhiên $\rightarrow$ Tự
 ### Request Body:
 ```json
 {
-  "query": "I want a short black leather dress with a belt",
+  "query": "Váy da đen ngắn có thắt lưng, mua online đổi trả được không?",
   "top_k": 3
 }
 ```
@@ -148,21 +159,38 @@ Tích hợp luồng khép kín: Nhận câu hỏi tự nhiên $\rightarrow$ Tự
 ### Response mẫu (`200 OK`):
 ```json
 {
-  "query": "I want a short black leather dress with a belt",
-  "answer": "I found a matching option for your request. The Honey PU dress (SP02999) is a short dress in black faux leather featuring a round neckline and a detachable tie belt under the bust.",
+  "query": "Váy da đen ngắn có thắt lưng, mua online đổi trả được không?",
+  "answer": "Honey PU dress (SP02999) là váy ngắn màu đen chất liệu da PU, có thắt lưng... Đơn mua online được đổi trả theo quy định ở mục 2.6 [1].",
+  "plan": {
+    "route": "mixed",
+    "planner": "llm",
+    "product_queries": ["short black leather dress with a belt", "black faux leather mini dress with belt"],
+    "policy_queries": ["Váy da đen ngắn có thắt lưng, mua online đổi trả được không?", "Chính sách đổi trả đơn hàng online"]
+  },
   "products": [
     {
       "product_id": "SP02999",
       "name": "Honey PU dress",
       "product_type": "Dress",
       "color": "Black",
-      "material": "Faux leather",
+      "material": null,
       "image_path": "anh_san_pham/SP02999.jpg",
-      "score": 0.6302
+      "score": 0.0325
+    }
+  ],
+  "sources": [
+    {
+      "chunk_id": "moda-policy::2.6#0",
+      "section_id": "2.6",
+      "breadcrumb": "Sổ tay chính sách > 2. Chính sách đổi trả và hoàn tiền > 2.6 Đổi trả đơn hàng mua online",
+      "content": "...",
+      "score": 0.0331
     }
   ]
 }
 ```
+
+`score` của sản phẩm và của `sources` là điểm RRF khi có nhiều câu truy vấn được gộp (khoảng 0.01–0.05), không phải cosine.
 
 ---
 

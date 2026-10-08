@@ -17,7 +17,10 @@ from ai.rag.core.query_router import (
     RuleBasedRouter,
 )
 from ai.rag.core.semantic_router import SemanticRouter, load_route_exemplars
+<<<<<<< HEAD
 from ai.rag.retrieval.reranker import build_reranker
+=======
+>>>>>>> origin/Phat-Week-5
 from database.vector.knowledge_repository import KnowledgeVectorRepository
 from database.vector.product_repository import ProductVectorRepository
 from database.vector.qdrant_client import get_qdrant_client

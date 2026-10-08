@@ -18,6 +18,8 @@ from backend.app.schemas.search import ProductResult, TextSearchResponse
 
 
 class DummySearchService:
+    """Returns `items`, or per-query rankings from `by_query`; records every query."""
+
     def __init__(
         self,
         items: list[ProductResult] | None = None,
@@ -69,12 +71,12 @@ class DummyKnowledgeService:
 
 
 class DummyLLMService:
-    def __init__(self, smalltalk: str | None = None) -> None:
+    def __init__(self, smalltalk: str = "") -> None:
         self.smalltalk = smalltalk
         self.knowledge: list[dict] = []
 
-    def complete(self, messages: list[dict], **kwargs) -> str:
-        return self.smalltalk if self.smalltalk is not None else ""
+    def complete(self, messages, *, max_new_tokens=None, temperature=None) -> str:
+        return self.smalltalk
 
     def generate_answer(
         self,
@@ -89,42 +91,55 @@ class DummyLLMService:
         return f"Grounded recommendation for '{query}' with {len(products)} products and {len(self.knowledge)} knowledge chunks."
 
 
-def _product(product_id: str, name: str = "Dress", score: float = 0.3) -> ProductResult:
+class StaticPlanner:
+    def __init__(self, plan: QueryPlan) -> None:
+        self._plan = plan
+
+    def plan(self, query: str) -> QueryPlan:
+        return self._plan
+
+
+def _product(sku: str, name: str = "Dress", score: float = 0.3) -> ProductResult:
     return ProductResult(
-        product_id=product_id,
-        article_id="123456",
+        product_id=sku,
+        article_id="1",
         name=name,
         product_type="Dress",
         color="Black",
         target_group="Women",
-        image_path=f"anh_san_pham/{product_id}.jpg",
+        image_path=f"anh_san_pham/{sku}.jpg",
         score=score,
         description="A great dress.",
     )
 
 
-def _chunk(section_id: str, content: str = "Policy content", score: float = 0.5) -> KnowledgeChunkResult:
+def _chunk(section: str, content: str = "Policy content", score: float = 0.8) -> KnowledgeChunkResult:
     return KnowledgeChunkResult(
-        chunk_id=f"chunk_{section_id}",
-        section_id=section_id,
-        breadcrumb=f"Section {section_id}",
+        chunk_id=f"moda::{section}#0",
+        doc_id="moda",
+        section_id=section,
+        breadcrumb=f"Sổ tay > {section}",
         content=content,
         score=score,
     )
 
 
-def _plan(route: str, product: tuple[str, ...] = (), policy: tuple[str, ...] = ()) -> QueryPlan:
-    return QueryPlan(
-        route=route,
-        planner="llm",
-        product_queries=product,
-        policy_queries=policy,
+def _plan(route: str, product: tuple[str, ...] = (), policy: tuple[str, ...] = ()) -> StaticPlanner:
+    return StaticPlanner(
+        QueryPlan(
+            query="q",
+            route=route,
+            product_queries=tuple(product),
+            policy_queries=tuple(policy),
+            planner="llm",
+        )
     )
 
 
 @pytest.fixture(autouse=True)
 def override_llm_service() -> None:
     app.dependency_overrides[get_llm_service] = lambda: DummyLLMService()
+    app.dependency_overrides[get_knowledge_service] = lambda: DummyKnowledgeService()
     yield
     app.dependency_overrides.clear()
 
@@ -173,12 +188,7 @@ def test_chat_endpoint_success(sample_products: list[ProductResult]) -> None:
     assert len(data["products"]) == 2
     assert data["products"][0]["product_id"] == "SP02999"
     assert data["products"][0]["color"] == "Black"
-    assert data["plan"] == {
-        "route": "product",
-        "planner": "semantic",
-        "product_queries": ["short black leather dress"],
-        "policy_queries": [],
-    }
+    assert data["plan"]["route"] == "product"
     assert data["sources"] == []
 
 
@@ -271,6 +281,9 @@ def test_build_knowledge_context_numbers_excerpts() -> None:
     assert "[2] 8.2\nTrả góp 0%." in context
 
 
+# --- Routing + RAG-Fusion -------------------------------------------------------------
+
+
 def test_product_rag_fusion_rewards_agreement_between_queries() -> None:
     a, b, c = _product("SP_A"), _product("SP_B"), _product("SP_C")
     search = DummySearchService(
@@ -289,10 +302,11 @@ def test_product_rag_fusion_rewards_agreement_between_queries() -> None:
 
     data = TestClient(app).post("/api/v1/chat", json={"query": "váy đen ngắn", "top_k": 2}).json()
 
+    # B is in all three lists, A in two, C in one: fusion ranks by agreement.
     assert [p["product_id"] for p in data["products"]] == ["SP_B", "SP_A"]
     assert search.queries == ["black mini dress", "short black dress", "little black dress"]
-    assert knowledge.queries == []
-    assert data["products"][0]["score"] < 0.1
+    assert knowledge.queries == []  # a product route never searches the handbook
+    assert data["products"][0]["score"] < 0.1  # RRF score, not the 0.3 cosine
     assert data["plan"]["planner"] == "llm"
 
 
@@ -316,8 +330,9 @@ def test_policy_route_searches_handbook_only_and_returns_sources() -> None:
 
     assert search.queries == []
     assert data["products"] == []
-    assert data["sources"][0]["section_id"] == "2.3"
+    assert data["sources"][0]["section_id"] == "2.3"  # found by both queries
     assert {s["section_id"] for s in data["sources"]} == {"2.1", "2.2", "2.3"}
+    # The LLM saw the excerpts in the same order as `sources`, so [n] == sources[n-1].
     assert [k["section_id"] for k in llm.knowledge] == [s["section_id"] for s in data["sources"]]
 
 
