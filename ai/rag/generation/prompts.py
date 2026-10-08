@@ -135,33 +135,114 @@ def _trim_example(payload: dict[str, Any], num_queries: int) -> dict[str, Any]:
     return trimmed
 
 
-def build_planner_messages(
-    query: str,
-    *,
-    num_queries: int = 3,
-    include_examples: bool = True,
-    product_count: int | None = None,
-) -> list[dict[str, str]]:
-    """Chat template messages for Qwen query planning.
+def planner_example_queries() -> list[str]:
+    """The few-shot messages in the planner prompt (evaluation must not reuse them)."""
+    return [query for query, _ in _PLANNER_EXAMPLES]
 
-    With `include_examples=True` (the default) four short few-shot turns precede the user
-    message: Qwen 1.7B consistently generates valid JSON and avoids spurious English in
-    the policy branch when shown examples of the exact target schema.
+
+def build_planner_messages(query: str, *, num_queries: int) -> list[dict[str, str]]:
+    """Chat messages asking the LLM for a route plus query variants, as JSON.
+
+    `num_queries` is the number of rewrites per branch. Product search always needs at
+    least one (the English translation); with 0 the policy branch gets no rewrites and
+    searches the customer's own words only.
     """
-    effective_product_count = num_queries if product_count is None else max(1, product_count)
-    system = _format_planner_system_prompt(effective_product_count, num_queries)
-    messages: list[dict[str, str]] = [{"role": "system", "content": system}]
-    if include_examples:
-        for ex_query, ex_plan in _PLANNER_EXAMPLES:
-            trimmed = _trim_example(ex_plan, num_queries)
-            if product_count is not None and "product_queries" in trimmed:
-                trimmed["product_queries"] = trimmed["product_queries"][:effective_product_count]
-            messages.append({"role": "user", "content": ex_query})
-            messages.append(
-                {"role": "assistant", "content": json.dumps(trimmed, ensure_ascii=False)}
-            )
+    product_count = max(num_queries, 1)
+    policy_count = max(num_queries, 0)
+    policy_rule = (
+        f"{policy_count} different VIETNAMESE questions with full diacritics that rephrase the "
+        'policy part of the message. Use [] unless the route is "policy" or "mixed".'
+        if policy_count
+        else "always []."
+    )
+    messages = [
+        {
+            "role": "system",
+            "content": PLANNER_SYSTEM_PROMPT.format(
+                product_count=product_count,
+                policy_rule=policy_rule,
+                colour_glossary=COLOUR_GLOSSARY,
+            ),
+        }
+    ]
+    for example_query, example_plan in _PLANNER_EXAMPLES:
+        trimmed = {
+            "route": example_plan["route"],
+            "product_queries": example_plan["product_queries"][:product_count],
+            "policy_queries": example_plan["policy_queries"][:policy_count],
+        }
+        messages.append({"role": "user", "content": example_query})
+        messages.append({"role": "assistant", "content": json.dumps(trimmed, ensure_ascii=False)})
     messages.append({"role": "user", "content": query})
     return messages
+
+
+# Qwen3-1.7B turned "váy midi màu be" into "be midi dress" and "white midi dress": the
+# Vietnamese colour words that are not English words need spelling out.
+COLOUR_GLOSSARY = (
+    "Vietnamese colours: đen=black, trắng=white, be=beige, kem=cream, xám=grey, nâu=brown, "
+    "đỏ=red, hồng=pink, cam=orange, vàng=yellow, tím=purple, xanh dương=blue, xanh navy=navy, "
+    "xanh lá=green, rêu=olive."
+)
+
+# Multi-Query only, for a message another router has already routed (HybridQueryPlanner).
+REWRITE_SYSTEM_PROMPT = """You rewrite a MODA Store customer message into search queries for a fashion shop. The message has already been classified; write only what is asked below.
+
+- "product_queries": {product_rule}
+- "policy_queries": {policy_rule}
+- Only use information from the message. Never add colours, sizes, prices or conditions it does not mention.
+
+Answer with one JSON object and nothing else:
+{{"product_queries": [...], "policy_queries": [...]}}"""
+
+
+def rewrite_counts(route: str, num_queries: int) -> tuple[int, int]:
+    """(product, policy) rewrites a route needs. Product search always needs the English
+    translation, so at least 1; the policy branch can search the original words alone."""
+    product = max(num_queries, 1) if route in ("product", "mixed") else 0
+    policy = max(num_queries, 0) if route in ("policy", "mixed") else 0
+    return product, policy
+
+
+def build_rewrite_messages(query: str, *, route: str, num_queries: int) -> list[dict[str, str]]:
+    """Chat messages asking only for the query variants the given route searches, as JSON."""
+    product_count, policy_count = rewrite_counts(route, num_queries)
+    product_rule = (
+        f"{product_count} different short ENGLISH descriptions of the item the customer wants, "
+        "because the product search engine only understands English. The first one is a "
+        "faithful translation; the others rephrase it with synonyms but keep the same colour. "
+        + COLOUR_GLOSSARY
+        if product_count
+        else "always []."
+    )
+    policy_rule = (
+        f"{policy_count} different VIETNAMESE questions with full diacritics that rephrase the "
+        "policy part of the message."
+        if policy_count
+        else "always []."
+    )
+    messages = [
+        {
+            "role": "system",
+            "content": REWRITE_SYSTEM_PROMPT.format(
+                product_rule=product_rule, policy_rule=policy_rule
+            ),
+        }
+    ]
+    # One example of the same route: it matches the rules above and keeps the prompt short,
+    # which matters on CPU where every prompt token costs prefill time.
+    for example_query, example_plan in _PLANNER_EXAMPLES:
+        if example_plan["route"] != route:
+            continue
+        shown = {
+            "product_queries": example_plan["product_queries"][:product_count],
+            "policy_queries": example_plan["policy_queries"][:policy_count],
+        }
+        messages.append({"role": "user", "content": example_query})
+        messages.append({"role": "assistant", "content": json.dumps(shown, ensure_ascii=False)})
+    messages.append({"role": "user", "content": query})
+    return messages
+
 
 
 # ---------------------------------------------------------------------------
