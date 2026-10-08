@@ -1,4 +1,5 @@
-.PHONY: setup run test qdrant-up qdrant-down qdrant-logs qdrant-check qdrant-init index \n        knowledge-init knowledge-index knowledge-preview knowledge-eval models
+.PHONY: setup run test qdrant-up qdrant-down qdrant-logs qdrant-check qdrant-init index \
+        knowledge-init knowledge-index knowledge-preview knowledge-eval knowledge-rerank-eval models
 
 setup:
 	python -m pip install -r requirements.txt
@@ -47,3 +48,7 @@ knowledge-index:
 # retrieval quality report -> evaluation/reports/
 knowledge-eval:
 	python evaluation/rag/run_eval.py --top-k 5 --report
+
+# A/B test: hybrid RRF baseline versus the same pool with the cross-encoder.
+knowledge-rerank-eval:
+	python evaluation/rag/run_eval.py --mode hybrid --compare-reranker --top-k 5 --report

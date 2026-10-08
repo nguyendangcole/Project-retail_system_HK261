@@ -15,11 +15,52 @@ class DummySearchService:
         self.items = items or []
 
     def search_text(self, query: str, *, top_k: int) -> TextSearchResponse:
+<<<<<<< Updated upstream
         return TextSearchResponse(
             query=query,
             results=self.items[:top_k],
             total=len(self.items[:top_k]),
         )
+=======
+        self.queries.append(query)
+        results = self.by_query.get(query, self.items)[:top_k]
+        return TextSearchResponse(query=query, results=results, total=len(results))
+
+
+class DummyKnowledgeService:
+    def __init__(
+        self,
+        by_query: dict[str, list[KnowledgeChunkResult]] | None = None,
+        *,
+        rerank_scores: dict[str, float] | None = None,
+    ) -> None:
+        self.by_query = by_query or {}
+        self.queries: list[str] = []
+        self.search_rerank_flags: list[bool] = []
+        self.rerank_calls: list[tuple[str, list[str]]] = []
+        self._rerank_scores = rerank_scores or {}
+
+    @property
+    def reranking_enabled(self) -> bool:
+        return bool(self._rerank_scores)
+
+    def search(
+        self, query: str, *, top_k: int | None = None, rerank: bool = True
+    ) -> KnowledgeSearchResponse:
+        self.queries.append(query)
+        self.search_rerank_flags.append(rerank)
+        results = self.by_query.get(query, [])[:top_k]
+        return KnowledgeSearchResponse(query=query, results=results, total=len(results))
+>>>>>>> Stashed changes
+
+    def rerank_results(self, query, candidates, *, top_k=None):
+        self.rerank_calls.append((query, [candidate.section_id for candidate in candidates]))
+        ranked = sorted(
+            candidates,
+            key=lambda candidate: self._rerank_scores.get(candidate.section_id, 0.0),
+            reverse=True,
+        )
+        return ranked[:top_k]
 
 
 class DummyLLMService:
@@ -80,6 +121,17 @@ def test_chat_endpoint_success(sample_products: list[ProductResult]) -> None:
     assert len(data["products"]) == 2
     assert data["products"][0]["product_id"] == "SP02999"
     assert data["products"][0]["color"] == "Black"
+<<<<<<< Updated upstream
+=======
+    # In the hybrid planner, a missing rewrite response keeps the semantic route.
+    assert data["plan"] == {
+        "route": "product",
+        "planner": "semantic",
+        "product_queries": ["short black leather dress"],
+        "policy_queries": [],
+    }
+    assert data["sources"] == []
+>>>>>>> Stashed changes
 
 
 def test_chat_endpoint_empty_results() -> None:
@@ -158,3 +210,131 @@ def test_build_product_context_filters_empty_fields() -> None:
     assert "Material:" not in context
     assert "vector" not in context
     assert "score" not in context
+<<<<<<< Updated upstream
+=======
+
+
+def test_build_knowledge_context_numbers_excerpts() -> None:
+    context = build_knowledge_context(
+        [
+            {"breadcrumb": "Sổ tay > 2.3", "content": "Không đổi hàng giảm trên 50%."},
+            {"section_id": "8.2", "content": "Trả góp 0%."},
+        ]
+    )
+    assert context.startswith("[1] Sổ tay > 2.3\nKhông đổi hàng giảm trên 50%.")
+    assert "[2] 8.2\nTrả góp 0%." in context
+
+
+# --- Routing + RAG-Fusion -------------------------------------------------------------
+
+
+def test_product_rag_fusion_rewards_agreement_between_queries() -> None:
+    a, b, c = _product("SP_A"), _product("SP_B"), _product("SP_C")
+    search = DummySearchService(
+        by_query={
+            "black mini dress": [a, b],
+            "short black dress": [c, b],
+            "little black dress": [b, a],
+        }
+    )
+    knowledge = DummyKnowledgeService()
+    app.dependency_overrides[get_search_service] = lambda: search
+    app.dependency_overrides[get_knowledge_service] = lambda: knowledge
+    app.dependency_overrides[get_query_planner] = lambda: _plan(
+        "product", product=("black mini dress", "short black dress", "little black dress")
+    )
+
+    data = TestClient(app).post("/api/v1/chat", json={"query": "váy đen ngắn", "top_k": 2}).json()
+
+    # B is in all three lists, A in two, C in one: fusion ranks by agreement.
+    assert [p["product_id"] for p in data["products"]] == ["SP_B", "SP_A"]
+    assert search.queries == ["black mini dress", "short black dress", "little black dress"]
+    assert knowledge.queries == []  # a product route never searches the handbook
+    assert data["products"][0]["score"] < 0.1  # RRF score, not the 0.3 cosine
+    assert data["plan"]["planner"] == "llm"
+
+
+def test_policy_route_searches_handbook_only_and_returns_sources() -> None:
+    search = DummySearchService([_product("SP_A")])
+    knowledge = DummyKnowledgeService(
+        by_query={
+            "hàng sale có đổi được không": [_chunk("2.3"), _chunk("2.1")],
+            "Chính sách đổi trả hàng giảm giá": [_chunk("2.3"), _chunk("2.2")],
+        }
+    )
+    llm = DummyLLMService()
+    app.dependency_overrides[get_search_service] = lambda: search
+    app.dependency_overrides[get_knowledge_service] = lambda: knowledge
+    app.dependency_overrides[get_llm_service] = lambda: llm
+    app.dependency_overrides[get_query_planner] = lambda: _plan(
+        "policy", policy=("hàng sale có đổi được không", "Chính sách đổi trả hàng giảm giá")
+    )
+
+    data = TestClient(app).post("/api/v1/chat", json={"query": "hàng sale có đổi được không"}).json()
+
+    assert search.queries == []
+    assert data["products"] == []
+    assert data["sources"][0]["section_id"] == "2.3"  # found by both queries
+    assert {s["section_id"] for s in data["sources"]} == {"2.1", "2.2", "2.3"}
+    # The LLM saw the excerpts in the same order as `sources`, so [n] == sources[n-1].
+    assert [k["section_id"] for k in llm.knowledge] == [s["section_id"] for s in data["sources"]]
+
+
+def test_policy_rag_fusion_is_reranked_once_against_the_original_question() -> None:
+    knowledge = DummyKnowledgeService(
+        by_query={
+            "rewrite one": [_chunk("2.1"), _chunk("2.2")],
+            "rewrite two": [_chunk("2.2"), _chunk("2.3")],
+        },
+        rerank_scores={"2.3": 10.0, "2.1": 1.0, "2.2": 1.0},
+    )
+    app.dependency_overrides[get_search_service] = lambda: DummySearchService()
+    app.dependency_overrides[get_knowledge_service] = lambda: knowledge
+    app.dependency_overrides[get_query_planner] = lambda: _plan(
+        "policy", policy=("rewrite one", "rewrite two")
+    )
+
+    data = TestClient(app).post("/api/v1/chat", json={"query": "original question"}).json()
+
+    assert knowledge.search_rerank_flags == [False, False]
+    assert knowledge.rerank_calls == [("original question", ["2.2", "2.1", "2.3"])]
+    assert data["sources"][0]["section_id"] == "2.3"
+
+
+def test_mixed_route_searches_both_sources() -> None:
+    search = DummySearchService([_product("SP_A")])
+    knowledge = DummyKnowledgeService(by_query={"trả góp": [_chunk("8.2")]})
+    app.dependency_overrides[get_search_service] = lambda: search
+    app.dependency_overrides[get_knowledge_service] = lambda: knowledge
+    app.dependency_overrides[get_query_planner] = lambda: _plan(
+        "mixed", product=("blue jeans",), policy=("trả góp",)
+    )
+
+    data = TestClient(app).post(
+        "/api/v1/chat", json={"query": "quần jean, trả góp được không"}
+    ).json()
+
+    assert search.queries == ["blue jeans"]
+    assert knowledge.queries == ["trả góp"]
+    assert [p["product_id"] for p in data["products"]] == ["SP_A"]
+    assert [s["section_id"] for s in data["sources"]] == ["8.2"]
+
+
+@pytest.mark.parametrize(
+    ("smalltalk", "expected"),
+    [("Chào bạn! Mình giúp gì được cho bạn?", "Chào bạn!"), ("", "MODA Store")],
+)
+def test_chitchat_skips_retrieval(smalltalk: str, expected: str) -> None:
+    search = DummySearchService([_product("SP_A")])
+    knowledge = DummyKnowledgeService()
+    app.dependency_overrides[get_search_service] = lambda: search
+    app.dependency_overrides[get_knowledge_service] = lambda: knowledge
+    app.dependency_overrides[get_llm_service] = lambda: DummyLLMService(smalltalk=smalltalk)
+    app.dependency_overrides[get_query_planner] = lambda: _plan("chitchat")
+
+    data = TestClient(app).post("/api/v1/chat", json={"query": "chào shop"}).json()
+
+    assert expected in data["answer"]
+    assert search.queries == [] and knowledge.queries == []
+    assert data["products"] == [] and data["sources"] == []
+>>>>>>> Stashed changes

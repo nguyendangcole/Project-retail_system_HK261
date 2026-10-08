@@ -79,6 +79,45 @@ class ChatRequest(_QueryMixin):
     )
 
 
+<<<<<<< Updated upstream
+=======
+class ChatPlan(BaseModel):
+    """How the query was routed and rewritten before retrieval (Routing + Multi-Query)."""
+
+    route: str = Field(description="product | policy | mixed | chitchat")
+    planner: str = Field(
+        description=(
+            "'llm' (Qwen JSON plan), 'semantic' (e5 example similarity), 'rules' (keywords), "
+            "or '<router>+llm' when Qwen wrote the query variants of a routed message (hybrid)."
+        )
+    )
+    product_queries: list[str] = Field(
+        default_factory=list, description="English queries searched in the product catalog."
+    )
+    policy_queries: list[str] = Field(
+        default_factory=list, description="Queries searched in the policy handbook."
+    )
+
+
+class ChatSource(BaseModel):
+    """Handbook chunk given to the LLM; sources[n-1] is the excerpt cited as [n]."""
+
+    chunk_id: str
+    section_id: str = ""
+    breadcrumb: str = ""
+    content: str = ""
+    score: float | None = Field(default=None, description="RAG-Fusion, search, or reranker score.")
+    retrieval_score: float | None = Field(
+        default=None,
+        description="RAG-Fusion score before final cross-encoder reranking.",
+    )
+    rerank_score: float | None = Field(
+        default=None,
+        description="Final cross-encoder score, when reranking is enabled.",
+    )
+
+
+>>>>>>> Stashed changes
 class ChatResponse(BaseModel):
     """End-to-End Chat response combining Qwen LLM answer and retrieved products."""
 

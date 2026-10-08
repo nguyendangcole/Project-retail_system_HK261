@@ -81,7 +81,8 @@ class KnowledgeChunkResult(BaseModel):
     score: float = Field(
         description=(
             "Ranking score (higher is better): cosine similarity in dense mode, BM25 in "
-            "sparse mode, Reciprocal Rank Fusion score in hybrid mode."
+            "sparse mode, Reciprocal Rank Fusion score in hybrid mode, or the cross-encoder "
+            "score when hybrid reranking is enabled."
         )
     )
     char_count: int = 0
@@ -89,6 +90,14 @@ class KnowledgeChunkResult(BaseModel):
     dense_score: float | None = Field(default=None, description="Cosine similarity, if retrieved.")
     sparse_rank: int | None = Field(default=None, description="Rank in the BM25 branch (hybrid).")
     sparse_score: float | None = Field(default=None, description="BM25 score, if retrieved.")
+    retrieval_score: float | None = Field(
+        default=None,
+        description="RRF score before cross-encoder reranking; present only when reranked.",
+    )
+    rerank_score: float | None = Field(
+        default=None,
+        description="Raw cross-encoder relevance score; present only when reranked.",
+    )
 
     model_config = ConfigDict(
         json_schema_extra={

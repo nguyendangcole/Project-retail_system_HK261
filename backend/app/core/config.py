@@ -70,6 +70,15 @@ class Settings(BaseSettings):
     knowledge_sparse_weight: float = 1.0
     # e5 reads Vietnamese typed without diacritics poorly; BM25 folds accents and does not.
     knowledge_unaccented_dense_weight: float = 0.3
+    # Optional second-stage ranking after dense + BM25 RRF.  It is opt-in because the
+    # cross-encoder is substantially slower than vector retrieval and downloads model
+    # weights on its first use.
+    knowledge_reranker_enabled: bool = False
+    knowledge_reranker_model: str = "BAAI/bge-reranker-v2-m3"
+    knowledge_reranker_device: str = "auto"
+    knowledge_reranker_batch_size: int = 8
+    knowledge_reranker_max_length: int = 512
+    knowledge_reranker_prefetch: int = 20
 
     # Chunking strategy (AI-16) - see docs/architecture/rag_pipeline.md
     knowledge_chunk_max_chars: int = 900

@@ -65,6 +65,11 @@ retrieval:
     dense_weight: 1.0
     sparse_weight: 1.0
     unaccented_dense_weight: 0.3   # query typed without diacritics: e5 is unreliable
+  reranker:
+    enabled: false                 # set KNOWLEDGE_RERANKER_ENABLED=true to activate
+    model: BAAI/bge-reranker-v2-m3
+    candidate_pool: 20             # RRF top-N scored as query/chunk pairs before top-k
+    max_length: 512
   bm25:
     k1: 1.2
     b: 0.75

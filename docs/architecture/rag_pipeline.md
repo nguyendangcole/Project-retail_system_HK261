@@ -141,7 +141,7 @@ dài và bảng biểu.
 
 ```
 câu hỏi ─┬─ e5 "query: …"   → dense search  (vector "text")  ─┐
-         └─ BM25 query terms → sparse search (vector "bm25")  ─┴─ RRF (k=10) → Top-K
+         └─ BM25 query terms → sparse search (vector "bm25")  ─┴─ RRF (k=10) → cross-encoder (optional) → Top-K
 ```
 
 **Vì sao cần.** e5 hiểu diễn đạt khác nhau ("bao lâu tiền về thẻ" ≈ "thời gian hoàn
