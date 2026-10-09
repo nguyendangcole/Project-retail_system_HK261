@@ -19,6 +19,9 @@ from ai.rag.core.query_router import (
 )
 from ai.rag.core.semantic_router import SemanticRouter, load_route_exemplars
 from ai.rag.retrieval.reranker import build_reranker
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
 from database.vector.knowledge_repository import KnowledgeVectorRepository
 from database.vector.product_repository import ProductVectorRepository
@@ -76,8 +79,11 @@ def get_knowledge_service(
     reranker=Depends(get_knowledge_reranker),
 ) -> KnowledgeSearchService:
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
     return KnowledgeSearchService(repository, embedder)
 =======
+=======
+>>>>>>> Stashed changes
     return KnowledgeSearchService(repository, embedder, reranker=reranker)
 
 

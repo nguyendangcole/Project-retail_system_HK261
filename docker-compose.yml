@@ -37,6 +37,9 @@ services:
       - KNOWLEDGE_RERANKER_BATCH_SIZE=${KNOWLEDGE_RERANKER_BATCH_SIZE:-8}
       - KNOWLEDGE_RERANKER_MAX_LENGTH=${KNOWLEDGE_RERANKER_MAX_LENGTH:-512}
       - KNOWLEDGE_RERANKER_PREFETCH=${KNOWLEDGE_RERANKER_PREFETCH:-20}
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
     volumes:
       - ./backend:/app/backend

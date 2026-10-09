@@ -62,6 +62,15 @@ class DummyKnowledgeService:
         )
         return ranked[:top_k]
 
+    def rerank_results(self, query, candidates, *, top_k=None):
+        self.rerank_calls.append((query, [candidate.section_id for candidate in candidates]))
+        ranked = sorted(
+            candidates,
+            key=lambda candidate: self._rerank_scores.get(candidate.section_id, 0.0),
+            reverse=True,
+        )
+        return ranked[:top_k]
+
 
 class DummyLLMService:
     def generate_answer(self, query: str, products: list[dict]) -> str:
@@ -122,7 +131,10 @@ def test_chat_endpoint_success(sample_products: list[ProductResult]) -> None:
     assert data["products"][0]["product_id"] == "SP02999"
     assert data["products"][0]["color"] == "Black"
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
 =======
+=======
+>>>>>>> Stashed changes
     # In the hybrid planner, a missing rewrite response keeps the semantic route.
     assert data["plan"] == {
         "route": "product",
