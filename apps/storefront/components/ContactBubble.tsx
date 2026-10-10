@@ -10,12 +10,19 @@ import { dflt, telDigits } from './chrome/liquid';
  * (lib/assistant.ts). The human channels stay in the panel footer.
  *
  * This component renders the markup only; public/assistant.js runs it (React
- * never hydrates the body — see components/StaticBody). The layout modes
- * (panel, expanded, docked, phone sheet), photo search and keyboard model are
- * specified in docs/ASSISTANT-UX.md.
+ * never hydrates the body — see components/StaticBody), and
+ * public/assistant-tools.js adds the tool cards. The layout modes (panel,
+ * expanded, docked, phone sheet), photo search and keyboard model are
+ * specified in docs/ASSISTANT-UX.md; the /assistant page (`embedded`), tools
+ * and style profile in docs/ASSISTANT-WORKSPACE.md.
  */
 
 const SUGGESTIONS = ['Outfit for the office', 'A dress for a party', 'Sneakers under 1.5m', 'Shipping & returns'];
+const TOOL_CHIPS: [string, string][] = [
+  ['size', 'Find my size'],
+  ['colour', 'Find my colours'],
+  ['order', 'Track my order'],
+];
 
 const Sparkle = ({ size }: { size: number }) => (
   <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden="true">
@@ -25,9 +32,10 @@ const Sparkle = ({ size }: { size: number }) => (
 
 const icon = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
 
-export default async function ContactBubble() {
+/** `embedded`: the /assistant page — the same chat, always open, in the page instead of over it. */
+export default async function ContactBubble({ embedded = false }: { embedded?: boolean }) {
   const [settings, shop] = await Promise.all([getSettings(), getShop()]);
-  if (settings.cb_enable === false) return null;
+  if (settings.cb_enable === false && !embedded) return null;
 
   const hotline = dflt(settings.cb_hotline, settings.footer_hotline) as string | null | undefined;
   const zalo = settings.cb_zalo as string | null | undefined;
@@ -38,8 +46,23 @@ export default async function ContactBubble() {
 
   return (
     <>
-      <div className="contact-fab assistant" data-assistant="" data-assistant-name={name} data-mode="panel">
-        <section className="assistant__panel" id="AssistantPanel" data-assistant-panel="" role="dialog" aria-modal="false" aria-labelledby="AssistantTitle" aria-hidden="true" lang="en">
+      <div
+        className={embedded ? 'assistant assistant--page is-open is-seen' : 'contact-fab assistant'}
+        data-assistant=""
+        data-assistant-name={name}
+        data-mode={embedded ? 'page' : 'panel'}
+        data-embedded={embedded ? '' : undefined}
+      >
+        <section
+          className="assistant__panel"
+          id="AssistantPanel"
+          data-assistant-panel=""
+          role={embedded ? 'region' : 'dialog'}
+          aria-modal={embedded ? undefined : 'false'}
+          aria-labelledby="AssistantTitle"
+          aria-hidden={embedded ? undefined : 'true'}
+          lang="en"
+        >
           <header className="assistant__head">
             <span className="assistant__avatar">
               <Sparkle size={18} />
@@ -60,27 +83,40 @@ export default async function ContactBubble() {
                   <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
                 </svg>
               </button>
-              <button type="button" className="assistant__icon-btn assistant__only-wide" data-assistant-expand="" aria-pressed="false" aria-label="Expand chat" title="Expand">
-                <svg {...icon} className="assistant__icon-expand">
-                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-                </svg>
-                <svg {...icon} className="assistant__icon-collapse">
-                  <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" />
-                </svg>
-              </button>
-              <button type="button" className="assistant__icon-btn assistant__only-dock" data-assistant-dock="" aria-pressed="false" aria-label="Dock chat to the side" title="Dock to the side">
-                <svg {...icon}>
-                  <rect x="3" y="4" width="18" height="16" rx="2" />
-                  <path d="M15 4v16" />
-                </svg>
-              </button>
-              <button type="button" className="assistant__icon-btn" data-assistant-close="" aria-label="Close chat" title="Close">
-                <svg {...icon}>
-                  <path d="M6 18 18 6M6 6l12 12" />
-                </svg>
-              </button>
+              {embedded ? null : (
+                <>
+                  <a className="assistant__icon-btn" href="/assistant" data-assistant-fullpage="" aria-label="Open the assistant in a full page" title="Open full page">
+                    <svg {...icon}>
+                      <path d="M14 4h6v6M20 4l-8 8" />
+                      <path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4" />
+                    </svg>
+                  </a>
+                  <button type="button" className="assistant__icon-btn assistant__only-wide" data-assistant-expand="" aria-pressed="false" aria-label="Expand chat" title="Expand">
+                    <svg {...icon} className="assistant__icon-expand">
+                      <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                    </svg>
+                    <svg {...icon} className="assistant__icon-collapse">
+                      <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" />
+                    </svg>
+                  </button>
+                  <button type="button" className="assistant__icon-btn assistant__only-dock" data-assistant-dock="" aria-pressed="false" aria-label="Dock chat to the side" title="Dock to the side">
+                    <svg {...icon}>
+                      <rect x="3" y="4" width="18" height="16" rx="2" />
+                      <path d="M15 4v16" />
+                    </svg>
+                  </button>
+                  <button type="button" className="assistant__icon-btn" data-assistant-close="" aria-label="Close chat" title="Close">
+                    <svg {...icon}>
+                      <path d="M6 18 18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </>
+              )}
             </div>
           </header>
+
+          {/* The saved style profile in one line (public/assistant-tools.js); the page shows it in its own column. */}
+          {embedded ? null : <p className="assistant__profile" data-assistant-profile-line="" hidden />}
 
           <div className="assistant__body" data-assistant-body="">
             <div className="assistant__log" data-assistant-log="" role="log" aria-label="Conversation">
@@ -90,7 +126,7 @@ export default async function ContactBubble() {
                 </span>
                 <div className="assistant-msg__content">
                   <div className="assistant-msg__bubble">
-                    Hi! I’m your {shop.name} shopping assistant. Tell me what you’re looking for — an occasion, a colour or a budget — or send a photo of something you like, and I’ll find pieces for you. I can also help with sizing, shipping and returns.
+                    Hi! I’m your {shop.name} shopping assistant. Tell me what you’re looking for — an occasion, a colour or a budget — or send a photo of something you like, and I’ll find pieces for you. I can also work out your size, find the colours that suit you, track an order or start a return.
                   </div>
                 </div>
               </div>
@@ -98,6 +134,11 @@ export default async function ContactBubble() {
                 {SUGGESTIONS.map((s) => (
                   <button key={s} type="button" className="assistant__chip" data-assistant-prompt={s}>
                     {s}
+                  </button>
+                ))}
+                {TOOL_CHIPS.map(([tool, label]) => (
+                  <button key={tool} type="button" className="assistant__chip assistant__chip--tool" data-assistant-tool={tool}>
+                    {label}
                   </button>
                 ))}
               </div>
@@ -183,25 +224,28 @@ export default async function ContactBubble() {
           <div className="visually-hidden" data-assistant-announce="" aria-live="polite" aria-atomic="true" />
         </section>
 
-        <button
-          type="button"
-          className="contact-fab__toggle"
-          data-assistant-toggle=""
-          aria-expanded="false"
-          aria-controls="AssistantPanel"
-          aria-label={`Chat with the ${name}`}
-          aria-keyshortcuts="Control+K Meta+K"
-        >
-          <svg className="contact-fab__icon-chat" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 8.5-8.5 8.38 8.38 0 0 1 8.5 8.5Z" />
-          </svg>
-          <svg className="contact-fab__icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-            <path d="M6 18 18 6M6 6l12 12" />
-          </svg>
-          <span className="assistant__unread" data-assistant-unread="" hidden />
-        </button>
+        {embedded ? null : (
+          <button
+            type="button"
+            className="contact-fab__toggle"
+            data-assistant-toggle=""
+            aria-expanded="false"
+            aria-controls="AssistantPanel"
+            aria-label={`Chat with the ${name}`}
+            aria-keyshortcuts="Control+K Meta+K"
+          >
+            <svg className="contact-fab__icon-chat" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 8.5-8.5 8.38 8.38 0 0 1 8.5 8.5Z" />
+            </svg>
+            <svg className="contact-fab__icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <path d="M6 18 18 6M6 6l12 12" />
+            </svg>
+            <span className="assistant__unread" data-assistant-unread="" hidden />
+          </button>
+        )}
       </div>
       <script src="/assistant.js" defer />
+      <script src="/assistant-tools.js" defer />
     </>
   );
 }

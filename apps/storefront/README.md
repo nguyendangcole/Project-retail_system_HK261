@@ -150,6 +150,33 @@ Store questions (shipping, returns, sizing, orders, discount codes, payment,
 contact) are always answered by the built-in assistant, from the store's
 settings, so the answers stay exact.
 
+### Assistant page and tools
+
+`/assistant` is the same chat as a full page, with the tools on the left and
+the shopper's style profile on the right (sparkle icon in the header, or
+*Open full page* in the chat). Spec, in English and Vietnamese:
+[docs/ASSISTANT-WORKSPACE.md](docs/ASSISTANT-WORKSPACE.md) ·
+[docs/ASSISTANT-WORKSPACE.vi.md](docs/ASSISTANT-WORKSPACE.vi.md).
+
+- **Find my size** works out a size from the shop's own size guide tables
+  (theme settings), for a product (*Find my size* next to *Size guide*) or for
+  tops, bottoms or shoes.
+- **Colour match** finds the shopper's colour season from a camera frame or a
+  selfie (MediaPipe Face Landmarker, in the browser; the photo is never
+  uploaded) and/or four questions, then shows products in those colours.
+- **Track my order**, **Returns & exchanges** and **Talk to a person** look an
+  order up by number + email (or the signed-in customer's orders), send
+  return / exchange / cancellation requests, and message the team with the
+  conversation attached. Requests arrive as contact messages.
+- The results are kept as a style profile on the device (`localStorage`,
+  *Clear profile*) and rank the chat's suggestions. "In my colours" filters
+  by the season's palette.
+- `/assistant?tool=size` (or `colour`, `order`, `contact`) opens the page with
+  that tool started, for emails and QR codes.
+
+The tools are served by `POST /api/assistant/tools/<tool>`
+(`lib/assistant-tools.ts`).
+
 ## Testing with the MODA catalogue and a local database
 
 The theme demo above has 23 sample products. To test the storefront against
@@ -242,6 +269,7 @@ app/(store)/…            storefront pages (index, collections, products, cart,
 app/(checkout)/…         checkout + order confirmation (new; Haravan hosts its own)
 app/api/ajax/…           Ajax cart + product JSON, same shape as Haravan
 app/api/assistant        chat bubble backend → lib/assistant.ts (AI backend or built-in)
+app/api/assistant/tools  assistant tools (size, colours, orders, requests) → lib/assistant-tools.ts
 app/api/form/…           form POST dispatcher → lib/handlers/*
 components/              one component per Liquid snippet
 lib/data/catalog.ts      catalogue snapshot (Supabase or seed) → lib/data/queries.ts

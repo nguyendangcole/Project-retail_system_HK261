@@ -38,8 +38,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     "(function(){if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){return;}var back=false;try{var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];back=n?n.type==='back_forward':!!(performance.navigation&&performance.navigation.type===2);}catch(e){}if(!back){document.documentElement.classList.add('reveal-ready');}})();";
 
   // The docked assistant (public/assistant.js) makes room before first paint, so pages don't shift.
+  // Not on /assistant, where the chat is part of the page.
   const assistantDock =
-    "try{var s=JSON.parse(localStorage.getItem('moda:assistant:ui'));if(s&&s.docked&&window.matchMedia('(min-width: 1280px)').matches){document.documentElement.classList.add('assistant-docked');}}catch(e){}";
+    "try{var s=JSON.parse(localStorage.getItem('moda:assistant:ui'));if(s&&s.docked&&location.pathname!=='/assistant'&&window.matchMedia('(min-width: 1280px)').matches){document.documentElement.classList.add('assistant-docked');}}catch(e){}";
 
   const themeSettings = `window.theme = window.theme || {};
     window.theme.settings = {

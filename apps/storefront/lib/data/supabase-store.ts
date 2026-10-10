@@ -189,6 +189,10 @@ export const supabaseStore: Store = {
     const row = must(await db().from('orders').select('*, order_line_items(*)').eq('id', id).maybeSingle(), 'orders');
     return row ? orderFromRow(row) : null;
   },
+  async findOrderByNumber(orderNumber) {
+    const row = must(await db().from('orders').select('*, order_line_items(*)').eq('order_number', orderNumber).maybeSingle(), 'orders');
+    return row ? orderFromRow(row) : null;
+  },
 
   async subscribeNewsletter(email, source) {
     must(await db().from('newsletter_subscribers').upsert({ email, source }, { onConflict: 'email', ignoreDuplicates: true }), 'newsletter');

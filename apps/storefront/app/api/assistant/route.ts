@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { answer, AssistantInputError, type HistoryItem } from '@/lib/assistant';
+import { answer, AssistantInputError, parseProfile, type HistoryItem, type Profile } from '@/lib/assistant';
+import { clientIp, rateLimited } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
@@ -7,8 +8,10 @@ export const dynamic = 'force-dynamic';
  * POST /api/assistant → AssistantReply (lib/assistant.ts; contract in
  * docs/ASSISTANT-UX.md § 7).
  *
- *   application/json     { message, history?, similar? }
- *   multipart/form-data  message, image (jpeg/png/webp ≤ 5 MB), image_color?, history? (JSON)
+ *   application/json     { message, history?, similar?, profile? }
+ *   multipart/form-data  message, image (jpeg/png/webp ≤ 5 MB), image_color?, history? (JSON), profile? (JSON)
+ *
+ * `profile` is the shopper's style profile (docs/ASSISTANT-WORKSPACE.md § 4.3).
  *
  * Errors: { error: { code, message } } with 400 empty | invalid_image,
  * 413 too_large, 429 rate_limited, 503 unavailable.
@@ -17,24 +20,9 @@ export const dynamic = 'force-dynamic';
 const MAX_BODY = 6 * 1024 * 1024;
 const RATE_LIMIT = 20;
 const RATE_WINDOW_MS = 60_000;
-const hits = new Map<string, number[]>();
 
 function fail(status: number, code: string, message: string, headers?: Record<string, string>) {
   return NextResponse.json({ error: { code, message } }, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
-}
-
-/** 20 requests a minute per IP, in memory (per server instance — enough to stop a runaway client). */
-function rateLimited(ip: string): number {
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
-  if (recent.length >= RATE_LIMIT) {
-    hits.set(ip, recent);
-    return Math.ceil((RATE_WINDOW_MS - (now - recent[0])) / 1000);
-  }
-  recent.push(now);
-  hits.set(ip, recent);
-  if (hits.size > 5000) for (const [key, times] of hits) if (now - times[times.length - 1] > RATE_WINDOW_MS) hits.delete(key);
-  return 0;
 }
 
 function parseHistory(value: unknown): HistoryItem[] {
@@ -58,8 +46,7 @@ const str = (v: unknown) => (typeof v === 'string' ? v : '');
 export async function POST(req: NextRequest) {
   if (Number(req.headers.get('content-length') || 0) > MAX_BODY) return fail(413, 'too_large', 'That photo is too large.');
 
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || req.headers.get('x-real-ip') || 'local';
-  const wait = rateLimited(ip);
+  const wait = rateLimited('assistant', clientIp(req), RATE_LIMIT, RATE_WINDOW_MS);
   if (wait) return fail(429, 'rate_limited', 'Too many messages — try again in a moment.', { 'Retry-After': String(wait) });
 
   let message = '';
@@ -68,6 +55,7 @@ export async function POST(req: NextRequest) {
   let imageName = '';
   let imageColor: string | null = null;
   let similar: string | null = null;
+  let profile: Profile | null = null;
 
   if ((req.headers.get('content-type') || '').includes('multipart/form-data')) {
     const form = await req.formData().catch(() => null);
@@ -80,18 +68,20 @@ export async function POST(req: NextRequest) {
       imageName = (file as File).name || 'photo.jpg';
     }
     imageColor = str(form.get('image_color')).toLowerCase().slice(0, 20) || null;
+    profile = parseProfile(form.get('profile'));
   } else {
     const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
     message = str(body?.message);
     history = parseHistory(body?.history);
     similar = str(body?.similar).slice(0, 300) || null;
+    profile = parseProfile(body?.profile);
   }
 
   message = message.trim().slice(0, 500);
   if (!message && !image && !similar) return fail(400, 'empty', 'Please type a message.');
 
   try {
-    const reply = await answer({ message, history, image, imageName, imageColor, similar });
+    const reply = await answer({ message, history, image, imageName, imageColor, similar, profile });
     return NextResponse.json(reply, { headers: { 'Cache-Control': 'no-store' } });
   } catch (err) {
     if (err instanceof AssistantInputError) return fail(err.status, err.code, err.message);

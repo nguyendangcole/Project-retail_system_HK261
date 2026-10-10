@@ -1,6 +1,12 @@
 /*
  * MODA shopping assistant — runs the chat rendered by components/ContactBubble.tsx
- * and talks to POST /api/assistant. Spec: docs/ASSISTANT-UX.md.
+ * and talks to POST /api/assistant. Spec: docs/ASSISTANT-UX.md, and
+ * docs/ASSISTANT-WORKSPACE.md for the /assistant page (page mode), tool cards
+ * and the style profile.
+ *
+ * Tools (size finder, colour match, order tracking …) are messages with
+ * role 'tool' whose cards are drawn by public/assistant-tools.js, through the
+ * small API published at the end of this file (window.modaAssistant).
  *
  * Plain JavaScript like public/theme.js: React never hydrates the page body
  * (components/StaticBody), and every navigation is a full page load, so the
@@ -20,6 +26,8 @@
 
   var STORE_KEY = 'moda:assistant';
   var UI_KEY = 'moda:assistant:ui';
+  var PROFILE_KEY = 'moda:profile';
+  var TOOLS = ['colour', 'size', 'order', 'request', 'contact'];
   var MAX_KEPT = 40;
   var HISTORY_SENT = 6;
   var MAX_CHARS = 500;
@@ -27,6 +35,8 @@
   var MAX_EDGE = 1280;
   var TYPES = ['image/jpeg', 'image/png', 'image/webp'];
   var NAME = root.getAttribute('data-assistant-name') || 'Assistant';
+  /* The /assistant page: the chat is part of the page, always open. */
+  var embedded = root.hasAttribute('data-embedded');
 
   function q(sel) { return root.querySelector(sel); }
   var html = document.documentElement;
@@ -91,6 +101,14 @@
   }
   function saveUi() { writeJSON('localStorage', UI_KEY, { docked: !!ui.docked, expanded: !!ui.expanded }); }
 
+  /* The style profile (season, sizes, fit), sent with every message; measurements stay on the device. */
+  function profileForServer() {
+    var p = readJSON('localStorage', PROFILE_KEY, null);
+    if (!p || typeof p !== 'object') return null;
+    var out = { season: p.season || null, sizes: p.sizes || {}, fit: p.fit || null };
+    return out.season || out.fit || Object.keys(out.sizes).length ? out : null;
+  }
+
   var seq = 0;
   function uid() { return Date.now().toString(36) + (seq++).toString(36); }
 
@@ -109,6 +127,11 @@
   var editing = null;      // { removed: [...messages], attachment }
   var inerted = [];
   var lastQuickAdd = null;
+  /* Tool cards by message id, kept across re-renders so a half-filled form or a running camera survives. */
+  var toolRenderers = {};
+  var toolNodes = {};
+  /* Rich parts of a reply (palette, order status …), drawn by assistant-tools.js: m.blocks = [{ type, data }]. */
+  var blockRenderers = {};
 
   /* ------------------------------------------------------------------ */
   /* DOM helpers                                                         */
@@ -216,6 +239,7 @@
     var title = el('a', 'assistant-card__title', p.title);
     title.href = url;
     cardBody.appendChild(title);
+    if (p.note) cardBody.appendChild(el('span', 'assistant-card__note', p.note));
     var prices = el('div', 'assistant-card__prices');
     prices.appendChild(el('span', 'assistant-card__price' + (p.compare_at_price ? ' is-sale' : ''), p.price));
     if (p.compare_at_price) {
@@ -254,13 +278,64 @@
     return item;
   }
 
+  var TOOL_LABELS = { colour: 'Find my colours', size: 'Find my size', order: 'Track my order', request: 'Start a return', contact: 'Message our team' };
+
   function isLastUser(m) {
     for (var i = history.length - 1; i >= 0; i--) if (history[i].role === 'user') return history[i] === m;
     return false;
   }
-  function isLastBot(m) { return history.length && history[history.length - 1] === m; }
+  /* The latest reply, ignoring tool cards and notes after it. */
+  function isLastBot(m) {
+    for (var i = history.length - 1; i >= 0; i--) {
+      if (history[i].role === 'user') return false;
+      if (history[i].role === 'bot') return history[i] === m;
+    }
+    return false;
+  }
+
+  function toolMessage(m) {
+    if (m.done) {
+      var note = el('p', 'assistant-system', m.summary || 'Done');
+      note.setAttribute('data-id', m.id);
+      return note;
+    }
+    var entry = toolNodes[m.id];
+    if (!entry) {
+      var render = toolRenderers[m.tool];
+      var node = el('div', 'assistant-tool');
+      node.setAttribute('role', 'group');
+      node.setAttribute('data-tool', m.tool);
+      entry = { node: node, destroy: null, pause: null };
+      if (render) {
+        var made = render(m, node, api);
+        entry.destroy = made && made.destroy ? made.destroy : null;
+        entry.pause = made && made.pause ? made.pause : null;
+      } else {
+        node.appendChild(el('p', 'assistant-tool__error', 'This tool isn’t available right now. Please reload the page.'));
+      }
+      toolNodes[m.id] = entry;
+    }
+    entry.node.setAttribute('data-id', m.id);
+    return entry.node;
+  }
+  /* The chat went out of view (closed, or the tab hidden): tools release the camera. */
+  function pauseTools() {
+    Object.keys(toolNodes).forEach(function (id) {
+      var entry = toolNodes[id];
+      if (entry.pause) { try { entry.pause(); } catch (e) {} }
+    });
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) pauseTools(); });
+
+  function dropToolNode(id) {
+    var entry = toolNodes[id];
+    if (!entry) return;
+    delete toolNodes[id];
+    if (entry.destroy) { try { entry.destroy(); } catch (e) {} }
+  }
 
   function message(m) {
+    if (m.role === 'tool') return toolMessage(m);
     if (m.role === 'system') {
       var sys = el('p', 'assistant-system', m.text);
       sys.setAttribute('data-id', m.id);
@@ -288,6 +363,15 @@
       bubble.appendChild(el('span', null, m.text));
       content.appendChild(bubble);
     }
+
+    (m.blocks || []).forEach(function (b) {
+      var render = b && blockRenderers[b.type];
+      if (!render) return;
+      try {
+        var node = render(b.data || {}, m, api);
+        if (node) content.appendChild(node);
+      } catch (e) {}
+    });
 
     if (m.products && m.products.length) {
       var list = el('ul', 'assistant-cards');
@@ -326,6 +410,18 @@
       });
       content.appendChild(fu);
     }
+    if (m.role === 'bot' && !m.error && isLastBot(m) && m.tools && m.tools.length) {
+      var offers = el('div', 'assistant-followups');
+      offers.setAttribute('aria-label', 'Tools');
+      m.tools.forEach(function (t) {
+        if (TOOLS.indexOf(t) < 0) return;
+        var chip = el('button', 'assistant__chip assistant__chip--tool', TOOL_LABELS[t]);
+        chip.type = 'button';
+        chip.setAttribute('data-assistant-tool', t);
+        offers.appendChild(chip);
+      });
+      content.appendChild(offers);
+    }
 
     var tools = el('div', 'assistant-msg__actions');
     if (m.role === 'user' && isLastUser(m)) {
@@ -343,7 +439,7 @@
         } else done(false);
       });
       tools.appendChild(copy);
-      if (isLastBot(m)) tools.appendChild(actionButton('Retry', ICON_RETRY, function () { retryFrom(m); }));
+      if (isLastBot(m) && !m.fromTool) tools.appendChild(actionButton('Retry', ICON_RETRY, function () { retryFrom(m); }));
     }
     if (tools.childNodes.length) content.appendChild(tools);
 
@@ -352,6 +448,9 @@
   }
 
   function renderHistory() {
+    Object.keys(toolNodes).forEach(function (id) {
+      if (!history.some(function (m) { return m.id === id && !m.done; })) dropToolNode(id);
+    });
     log.querySelectorAll('[data-id]').forEach(function (n) { n.parentNode.removeChild(n); });
     if (typingRow && typingRow.parentNode) typingRow.parentNode.removeChild(typingRow);
     history.forEach(function (m) { log.appendChild(message(m)); });
@@ -486,6 +585,7 @@
       bodyData.append('image', opts.photo.blob, opts.photo.name);
       if (opts.photo.color) bodyData.append('image_color', opts.photo.color);
       bodyData.append('history', JSON.stringify(payloadHistory));
+      if (profileForServer()) bodyData.append('profile', JSON.stringify(profileForServer()));
       if (attachment && attachment.state === 'uploading') {
         req.upload.onprogress = function (e) {
           if (e.lengthComputable && attachment) setChip('uploading', 'Uploading ' + Math.round((e.loaded / e.total) * 100) + ' %');
@@ -494,7 +594,7 @@
       }
     } else {
       req.setRequestHeader('Content-Type', 'application/json');
-      bodyData = JSON.stringify({ message: text, history: payloadHistory, similar: opts.similar || undefined });
+      bodyData = JSON.stringify({ message: text, history: payloadHistory, similar: opts.similar || undefined, profile: profileForServer() || undefined });
     }
 
     function finish() {
@@ -516,19 +616,7 @@
       try { data = JSON.parse(req.responseText); } catch (e) {}
       if (req.status === 200 && data && typeof data.reply === 'string') {
         if (attachment && attachment.state === 'uploading') clearAttachment(true);
-        if (data.notice) append({ id: uid(), role: 'system', text: String(data.notice) });
-        var reply = {
-          id: uid(),
-          role: 'bot',
-          text: data.reply,
-          products: Array.isArray(data.products) ? data.products : [],
-          links: Array.isArray(data.links) ? data.links : [],
-          followups: Array.isArray(data.followups) ? data.followups.slice(0, 4) : [],
-          turn: data.turn || null
-        };
-        append(reply);
-        var n = reply.products.length;
-        announce('Assistant: ' + reply.text + (n ? ' ' + n + (n === 1 ? ' product' : ' products') + ' listed.' : ''));
+        addReply(data);
         finish();
         markUnread();
         return;
@@ -559,6 +647,79 @@
       announce('Message cancelled');
     };
     req.send(bodyData);
+  }
+
+  /* A reply from /api/assistant (or a tool that answers with products) into the conversation. */
+  function addReply(data, fromTool) {
+    if (data.notice) append({ id: uid(), role: 'system', text: String(data.notice) });
+    var reply = {
+      id: uid(),
+      role: 'bot',
+      text: String(data.reply || ''),
+      products: Array.isArray(data.products) ? data.products : [],
+      links: Array.isArray(data.links) ? data.links : [],
+      followups: Array.isArray(data.followups) ? data.followups.slice(0, 4) : [],
+      tools: Array.isArray(data.tools) ? data.tools.slice(0, 3) : [],
+      blocks: Array.isArray(data.blocks) ? data.blocks : [],
+      turn: data.turn || null
+    };
+    // A tool's answer has no question of its own to resend.
+    if (fromTool) reply.fromTool = true;
+    append(reply);
+    var n = reply.products.length;
+    announce('Assistant: ' + reply.text + (n ? ' ' + n + (n === 1 ? ' product' : ' products') + ' listed.' : ''));
+    markUnread();
+    return reply;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Tools (cards drawn by public/assistant-tools.js)                    */
+  /* ------------------------------------------------------------------ */
+  function openTool() {
+    for (var i = history.length - 1; i >= 0; i--) if (history[i].role === 'tool' && !history[i].done) return history[i];
+    return null;
+  }
+  /* Starts a tool card at the end of the conversation; one open card at a time. */
+  function startTool(name, context) {
+    if (TOOLS.indexOf(name) < 0) return;
+    open({ focus: false });
+    var current = openTool();
+    if (current) removeTool(current.id, true);
+    var m = { id: uid(), role: 'tool', tool: name, context: context || {}, done: false, summary: null };
+    append(m);
+    scrollDown(true);
+    var node = toolNodes[m.id] && toolNodes[m.id].node;
+    if (node) {
+      window.setTimeout(function () {
+        var first = node.querySelector('input:not([type="hidden"]):not([disabled]), select, textarea, button:not([data-tool-close])');
+        if (first) first.focus({ preventScroll: true });
+        node.scrollIntoView({ block: 'nearest', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      }, 80);
+    }
+    return m;
+  }
+  function finishTool(id, summary) {
+    var m = history.filter(function (h) { return h.id === id; })[0];
+    if (!m) return;
+    m.done = true;
+    m.summary = summary || null;
+    m.context = {};
+    dropToolNode(id);
+    save();
+    renderHistory();
+  }
+  function removeTool(id, silent) {
+    var before = history.length;
+    history = history.filter(function (h) { return h.id !== id; });
+    if (history.length === before) return;
+    dropToolNode(id);
+    save();
+    renderHistory();
+    if (!history.length) chips.hidden = false;
+    if (!silent) {
+      announce('Tool closed');
+      input.focus({ preventScroll: true });
+    }
   }
 
   /* Retry: resend the user message before a reply, dropping that reply. */
@@ -690,6 +851,7 @@
     history = [];
     sentPhotos = {};
     editing = null;
+    Object.keys(toolNodes).forEach(dropToolNode);
     save();
     clearAttachment(true);
     renderHistory();
@@ -975,6 +1137,7 @@
   /* Modes: panel · expanded · docked · sheet                            */
   /* ------------------------------------------------------------------ */
   function mode() {
+    if (embedded) return 'page';
     if (mqSheet.matches) return 'sheet';
     if (ui.docked && mqDock.matches) return 'docked';
     if (ui.expanded && mqWide.matches) return 'expanded';
@@ -988,6 +1151,13 @@
     root.setAttribute('data-mode', m);
     html.classList.toggle('assistant-docked', m === 'docked');
 
+    if (m === 'page') {
+      panel.setAttribute('role', 'region');
+      panel.removeAttribute('aria-modal');
+      panel.removeAttribute('aria-hidden');
+      root.classList.add('is-open', 'is-seen');
+      return;
+    }
     if (m === 'docked') {
       panel.setAttribute('role', 'complementary');
       panel.removeAttribute('aria-modal');
@@ -1006,7 +1176,8 @@
         panel.setAttribute('aria-hidden', 'true');
       }
     }
-    toggle.setAttribute('aria-expanded', String(isOpen()));
+    if (toggle) toggle.setAttribute('aria-expanded', String(isOpen()));
+    if (!expandBtn || !dockBtn) return setModal(isOpen() && m === 'sheet');
     expandBtn.setAttribute('aria-pressed', String(m === 'expanded'));
     expandBtn.setAttribute('aria-label', m === 'expanded' ? 'Collapse chat' : 'Expand chat');
     expandBtn.title = m === 'expanded' ? 'Collapse' : 'Expand';
@@ -1041,7 +1212,7 @@
       opener = document.activeElement;
       root.classList.add('is-open', 'is-seen');
       panel.setAttribute('aria-hidden', 'false');
-      toggle.setAttribute('aria-expanded', 'true');
+      if (toggle) toggle.setAttribute('aria-expanded', 'true');
       renderHistory();
       clearUnread();
       setModal(mode() === 'sheet');
@@ -1049,33 +1220,35 @@
     if (opts.focus !== false) window.setTimeout(function () { input.focus({ preventScroll: true }); }, 60);
   }
   function close() {
-    if (!isOpen() || mode() === 'docked') return;
+    if (!isOpen() || mode() === 'docked' || mode() === 'page') return;
     root.classList.remove('is-open');
     panel.setAttribute('aria-hidden', 'true');
-    toggle.setAttribute('aria-expanded', 'false');
+    if (toggle) toggle.setAttribute('aria-expanded', 'false');
     setModal(false);
+    pauseTools();
     var back = opener && opener.focus && document.contains(opener) && !panel.contains(opener) ? opener : toggle;
-    back.focus({ preventScroll: true });
+    if (back) back.focus({ preventScroll: true });
   }
 
-  toggle.addEventListener('click', function () { isOpen() ? close() : open(); });
-  q('[data-assistant-close]').addEventListener('click', function () {
+  if (toggle) toggle.addEventListener('click', function () { isOpen() ? close() : open(); });
+  var closeBtn = q('[data-assistant-close]');
+  if (closeBtn) closeBtn.addEventListener('click', function () {
     if (mode() === 'docked') {
       ui.docked = false;
       saveUi();
       applyMode();
-      toggle.focus();
+      if (toggle) toggle.focus();
       return;
     }
     close();
   });
-  expandBtn.addEventListener('click', function () {
+  if (expandBtn) expandBtn.addEventListener('click', function () {
     ui.expanded = !ui.expanded;
     saveUi();
     applyMode();
     scrollDown(true);
   });
-  dockBtn.addEventListener('click', function () {
+  if (dockBtn) dockBtn.addEventListener('click', function () {
     var docking = mode() !== 'docked';
     ui.docked = docking;
     saveUi();
@@ -1099,11 +1272,12 @@
 
   /* Unread: a reply arrived while the panel was closed. */
   function markUnread() {
-    if (isOpen()) return;
+    if (isOpen() || !toggle) return;
     unread.hidden = false;
     toggle.setAttribute('aria-label', 'Chat with the ' + NAME + ', 1 new reply');
   }
   function clearUnread() {
+    if (!toggle) return;
     unread.hidden = true;
     toggle.setAttribute('aria-label', 'Chat with the ' + NAME);
   }
@@ -1131,6 +1305,8 @@
       if (!drop.hidden) { hideDrop(); return; }
       if (!panel.contains(document.activeElement) && !(isOpen() && mode() === 'sheet')) return;
       if (editing) { e.preventDefault(); cancelEdit(); return; }
+      var card = document.activeElement && document.activeElement.closest && document.activeElement.closest('.assistant-tool');
+      if (card && card.getAttribute('data-id')) { e.preventDefault(); removeTool(card.getAttribute('data-id')); return; }
       if (isOpen() && mode() !== 'docked') { e.preventDefault(); close(); }
       return;
     }
@@ -1148,15 +1324,106 @@
   });
 
   /* ------------------------------------------------------------------ */
-  /* Start                                                               */
+  /* Entry points anywhere on the page: tool buttons (product page "Find  */
+  /* my size", the /assistant sidebar, chips), questions, photo search    */
   /* ------------------------------------------------------------------ */
-  history.forEach(function (m) { if (!m.id) m.id = uid(); });
-  applyMode();
-  if (mode() === 'docked') renderHistory();
-  if (history.length) {
-    chips.hidden = true;
-    root.classList.add('is-seen');
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-assistant-tool], [data-assistant-ask], [data-assistant-photo]');
+    if (!t) return;
+    e.preventDefault();
+    if (t.hasAttribute('data-assistant-tool')) {
+      // Context for the tool: data-product (a product handle) and any data-ctx-<key> attributes.
+      var context = {};
+      if (t.getAttribute('data-product')) context.product = t.getAttribute('data-product');
+      Array.prototype.forEach.call(t.attributes, function (a) {
+        if (a.name.indexOf('data-ctx-') === 0) context[a.name.slice(9)] = a.value;
+      });
+      startTool(t.getAttribute('data-assistant-tool'), context);
+    } else if (t.hasAttribute('data-assistant-ask')) {
+      open();
+      ask(t.getAttribute('data-assistant-ask'));
+    } else {
+      open({ focus: false });
+      fileInput.click();
+    }
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* API for public/assistant-tools.js                                   */
+  /* ------------------------------------------------------------------ */
+  var api = {
+    root: root,
+    embedded: embedded,
+    profileKey: PROFILE_KEY,
+    /* registerTool(name, render): render(message, node, api) fills node and may return { destroy }. */
+    registerTool: function (name, render) { toolRenderers[name] = render; },
+    /* registerBlock(type, render): render(data, message, api) returns a node for a reply's block. */
+    registerBlock: function (type, render) { blockRenderers[type] = render; },
+    /* Re-draw the conversation, e.g. when a block depends on the page (a size that can be selected). */
+    refresh: function () { renderHistory(); },
+    startTool: startTool,
+    finishTool: finishTool,
+    removeTool: removeTool,
+    /* Adds a reply shaped like /api/assistant's (text, products, links, followups, tools, notice). */
+    addReply: function (data) { return addReply(data, true); },
+    /* A one-line note in the conversation. */
+    addNote: function (text) { append({ id: uid(), role: 'system', text: String(text) }); },
+    ask: function (text) { open(); ask(text); },
+    announce: announce,
+    open: open,
+    mode: mode,
+    /* The last few messages as plain text, for "Message our team". */
+    transcript: function (limit) {
+      return history
+        .filter(function (m) { return (m.role === 'user' || m.role === 'bot') && !m.error; })
+        .slice(-(limit || 10))
+        .map(function (m) {
+          var line = (m.role === 'user' ? 'Customer: ' : 'Assistant: ') + (m.text || (m.image ? '[photo]' : ''));
+          if (m.products && m.products.length) line += ' [' + m.products.map(function (p) { return p.title; }).join('; ') + ']';
+          return line;
+        })
+        .join('\n');
+    },
+    lastQuestion: function () {
+      for (var i = history.length - 1; i >= 0; i--) if (history[i].role === 'user' && history[i].text) return history[i].text;
+      return '';
+    }
+  };
+  window.modaAssistant = api;
+
+  /* ------------------------------------------------------------------ */
+  /* Start — after every deferred script, so assistant-tools.js has      */
+  /* registered its tools before the first render                        */
+  /* ------------------------------------------------------------------ */
+  var started = false;
+  function start() {
+    if (started) return;
+    started = true;
+    history.forEach(function (m) { if (!m.id) m.id = uid(); });
+    applyMode();
+    if (mode() === 'docked' || mode() === 'page') renderHistory();
+    if (history.length) {
+      chips.hidden = true;
+      root.classList.add('is-seen');
+    }
+    setStatus();
+    grow();
+    // /assistant?tool=size (links in emails, QR codes) starts the tool once per tab, so a reload
+    // doesn't start it again. (Next's router puts the URL back, so the parameter can't simply be removed.)
+    var tool = null;
+    try { tool = new URLSearchParams(window.location.search).get('tool'); } catch (e) {}
+    if (tool && TOOLS.indexOf(tool) >= 0) {
+      var mark = window.location.pathname + window.location.search;
+      if (readJSON('sessionStorage', STORE_KEY + ':tool-link', null) !== mark) {
+        writeJSON('sessionStorage', STORE_KEY + ':tool-link', mark);
+        startTool(tool, {});
+      }
+    }
   }
-  setStatus();
-  grow();
+  // Deferred scripts run while readyState is already 'interactive', before DOMContentLoaded.
+  if (document.readyState === 'complete') start();
+  else {
+    document.addEventListener('DOMContentLoaded', start);
+    window.addEventListener('load', start);
+  }
 })();

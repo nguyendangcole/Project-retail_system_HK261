@@ -61,6 +61,8 @@ export interface Store {
   createOrder(order: NewOrder): Promise<Order>;
   listOrders(customerId: number): Promise<Order[]>;
   getOrder(id: number): Promise<Order | null>;
+  /** By the number the shopper sees (#1003 → 1003), for the assistant's order lookup. */
+  findOrderByNumber(orderNumber: number): Promise<Order | null>;
 
   subscribeNewsletter(email: string, source: string): Promise<void>;
   createContactMessage(msg: { name: string | null; email: string; phone: string | null; body: string }): Promise<void>;

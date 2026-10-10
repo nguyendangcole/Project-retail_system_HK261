@@ -63,7 +63,7 @@ MODA bán quần áo, giày và túi, không bán mỹ phẩm. Vì vậy các ý
 | Đầu khung chat | Nút biểu tượng *Mở toàn trang*; bị ẩn khi đang ở chính trang đó. |
 | Trang sản phẩm | Nút *Tìm size của tôi* cạnh *Bảng size*; mở khung chat với công cụ tìm size cho đúng sản phẩm đó. |
 | Câu trả lời của trợ lý | Chip công cụ trong câu trả lời, ví dụ *Tra cứu đơn hàng* hoặc *Tìm size của tôi* (§ 4.2). |
-| Link trực tiếp | `/assistant?tool=colour \| size \| order \| contact` mở trang và khởi động sẵn công cụ đó. Dùng được trong email, mã QR tại cửa hàng và bài đăng mạng xã hội. |
+| Link trực tiếp | `/assistant?tool=colour \| size \| order \| contact` mở trang và khởi động sẵn công cụ đó, mỗi tab một lần, để tải lại trang không mở lại công cụ. Dùng được trong email, mã QR tại cửa hàng và bài đăng mạng xã hội. |
 
 ### 3.2 Bố cục
 
@@ -87,7 +87,7 @@ MODA bán quần áo, giày và túi, không bán mỹ phẩm. Vì vậy các ý
 1024–1279 px: hai cột. Phần hồ sơ và liên hệ chuyển xuống dưới danh sách
 công cụ ở cột trái.
 < 1024 px: một cột. Các công cụ thành một hàng chip cuộn ngang phía trên
-cuộc trò chuyện; hồ sơ là một dải thu gọn được, nằm ngay dưới hàng chip.
+cuộc trò chuyện; phần hồ sơ và liên hệ nằm bên dưới cuộc trò chuyện.
 ```
 
 - Cột hội thoại lấp đầy màn hình bên dưới header dính (`height: calc(100dvh - header)`, `min-height: 560px`). Khung tin nhắn cuộn bên trong cột, nên ô nhập luôn hiển thị.
@@ -148,6 +148,7 @@ Hồ sơ được lưu trong `localStorage` với khoá `moda:profile`:
 {
   "season": "summer",
   "undertone": "cool",
+  "swatches": ["#A9C6E8", "#B9A7D6", "…"],
   "sizes": { "tops": "M", "bottoms": "M", "shoes": "39" },
   "fit": "regular",
   "measurements": { "height": 168, "weight": 57 },
@@ -191,6 +192,8 @@ Hồ sơ được lưu trong `localStorage` với khoá `moda:profile`:
 | Quiz | Câu trả lời cộng vào `u` và `d` (xem bảng dưới). Kết quả ảnh và quiz được lấy trung bình; nếu chỉ làm quiz thì quiz quyết định. |
 | Mùa | Ấm + sáng → **Xuân**; ấm + đậm → **Thu**; lạnh + sáng → **Hạ**; lạnh + đậm → **Đông**. |
 | Độ tin cậy | `min(|u|, |d|)`: trên 0,5 là cao, trên 0,2 là trung bình, còn lại là thấp. Nếu ảnh và quiz ngược dấu nhau thì độ tin cậy là thấp và thẻ nói rõ điều đó. |
+
+Face Landmarker cần WebGL. Khi trình duyệt không có WebGL, hoặc không tải được model, thẻ sẽ báo rõ và đề nghị làm quiz. Đóng khung chat hoặc chuyển sang tab khác sẽ tắt camera.
 
 Các ngưỡng (57°, 8°, 60, 40) chỉ là **giá trị khởi điểm**. Chúng cần được hiệu chỉnh trên một bộ 30–50 ảnh chụp ánh sáng ban ngày có gán nhãn, trong phần đánh giá (§ 9). Tất cả nằm trong một khối hằng số ở đầu mã công cụ.
 
@@ -252,7 +255,7 @@ Giữ nguyên như v2 (§ 5 của ASSISTANT-UX.md). Trên thanh bên, đây ch�
 - **Bảo mật:**
   - Mã đơn và email phải khớp cả hai (email không phân biệt hoa thường).
   - Sai mã đơn hay sai email đều nhận **cùng một** câu trả lời ("Không tìm thấy đơn hàng với mã và email này"), để form không bị dùng để dò xem mã đơn nào tồn tại.
-  - Có giới hạn tần suất (10 lần tra mỗi giờ cho mỗi IP), cộng thêm vào giới hạn chung của trợ lý.
+  - Có giới hạn tần suất cho khách vãng lai (10 lần tra mỗi giờ cho mỗi IP), cộng thêm vào giới hạn chung của trợ lý.
   - Không trả về địa chỉ hay thông tin thanh toán.
 
 ### 6.2 Yêu cầu đổi, trả và huỷ đơn
@@ -283,7 +286,7 @@ Mọi công cụ gửi JSON tới `POST /api/assistant/tools/<tool>`. Lỗi dùn
 | --- | --- | --- |
 | `size` | `{ product?, kind?, height, weight, chest?, waist?, hips?, foot?, shoe?, fit }` | `{ kind, size, alternative, confidence, reasons[], product?: { title, url, sizes[], available }, reply }` |
 | `colours` | `{ season, gender? }` | `AssistantReply` + `palette: { season, name, description, wear[], avoid[] }` |
-| `orders` | `{}` (đã đăng nhập) | `{ orders: [{ name, number, created_at, total, status }] }`. Khách vãng lai nhận `401 sign_in`. |
+| `orders` | `{}` | `{ signed_in, orders: [{ name, number, created_at, total, status }] }`. Khách vãng lai nhận `signed_in: false` và danh sách rỗng. |
 | `order` | `{ number, email }`, hoặc `{ number }` khi đã đăng nhập và đó là đơn của chính khách | `{ order: { name, number, created_at, status, steps[], items[], total, payment, can_return, can_cancel }, reply }` |
 | `request` | `{ number, email, type, reason, note? }` | `{ ok: true, reply }` |
 | `contact` | `{ name, email, phone?, message, transcript? }` | `{ ok: true, reply }` |
@@ -343,12 +346,21 @@ Các thay đổi đi kèm:
 
 ## 10. Kế hoạch triển khai
 
+**Trạng thái (tháng 10/2026):** các giai đoạn 3a–3d đã hoàn thành:
+
+- `app/(store)/assistant/page.tsx` và `components/ContactBubble.tsx` (`embedded`);
+- `public/assistant.js` (chế độ trang, thẻ công cụ, block) và `public/assistant-tools.js`;
+- `app/api/assistant/tools/[tool]/route.ts` cùng `lib/assistant-tools.ts`, `lib/size-guide.ts`, `lib/colour-season.ts` và `lib/rate-limit.ts`;
+- `lib/assistant.ts` (hồ sơ, công cụ, "my colours").
+
+Còn lại: hiệu chỉnh các ngưỡng phân tích màu (§ 5.1), và nút *Chọn* cho size gần nhất khi sản phẩm không có size được gợi ý.
+
 | Giai đoạn | Phạm vi | Trạng thái |
 | --- | --- | --- |
-| 3a | Trang `/assistant` và chế độ trang; các lối vào từ header, khung chat và trang sản phẩm; khung thẻ công cụ; hồ sơ phong cách; `tools` trong câu trả lời | branch này |
-| 3b | Tìm size (đọc bảng size, gắn với sản phẩm, nút *Chọn size*) | branch này |
-| 3c | Tra cứu đơn, yêu cầu đổi/trả/huỷ, nhắn cho nhân viên; `findOrderByNumber` | branch này |
-| 3d | Tông màu: quiz, phân tích camera / ảnh bằng MediaPipe, bảng màu, ghép sản phẩm, xếp hạng theo hồ sơ | branch này |
+| 3a | Trang `/assistant` và chế độ trang; các lối vào từ header, khung chat và trang sản phẩm; khung thẻ công cụ; hồ sơ phong cách; `tools` trong câu trả lời | đã xong |
+| 3b | Tìm size (đọc bảng size, gắn với sản phẩm, nút *Chọn size*) | đã xong |
+| 3c | Tra cứu đơn, yêu cầu đổi/trả/huỷ, nhắn cho nhân viên; `findOrderByNumber` | đã xong |
+| 3d | Tông màu: quiz, phân tích camera / ảnh bằng MediaPipe, bảng màu, ghép sản phẩm, xếp hạng theo hồ sơ | đã xong |
 | 4 | Lưu cuộc trò chuyện cho khách đã đăng nhập; hồ sơ lưu phía máy chủ | sau này |
 | 5 | Thử đồ ảo (beta) | cần GPU / ngân sách API |
 | 6 | AR phụ kiện | cần có phụ kiện và mô hình 3D |
