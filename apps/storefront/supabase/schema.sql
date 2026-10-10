@@ -297,3 +297,17 @@ begin
     execute format('alter table %I enable row level security', t);
   end loop;
 end $$;
+
+-- The server connects as service_role (it bypasses RLS). Recent Supabase
+-- versions no longer grant table privileges to the API roles by default, so
+-- grant them explicitly; anon and authenticated still get nothing. Skipped on
+-- a plain PostgreSQL server, which has no service_role.
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'service_role') then
+    grant usage on schema public to service_role;
+    grant select, insert, update, delete on all tables in schema public to service_role;
+    grant usage, select on all sequences in schema public to service_role;
+    grant execute on all functions in schema public to service_role;
+  end if;
+end $$;

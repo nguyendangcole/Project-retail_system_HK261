@@ -8,3 +8,7 @@ out/
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+# MODA test catalogue: generated from the Dataset MODA folder, never committed
+# (scripts/build-moda-seed.mjs)
+data/seed/tables.moda.json
+public/catalog/

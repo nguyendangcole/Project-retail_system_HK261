@@ -12,7 +12,9 @@ import { isDatabaseConfigured, must, supabase } from './supabase';
  * (lib/data/queries.ts). Writes — carts, orders, customers — live in store.ts.
  *
  *   SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY set → read from Supabase
- *   otherwise                                     → data/seed/tables.json
+ *   otherwise                                     → data/seed/tables.json, or
+ *                                     data/seed/tables.<CATALOG_SEED>.json
+ *                                     (CATALOG_SEED=moda: the MODA test catalogue)
  */
 const TTL_MS = (Number(process.env.CATALOG_TTL) || 60) * 1000;
 
@@ -39,7 +41,8 @@ async function loadTables(): Promise<Tables> {
 }
 
 async function loadFromSeed(): Promise<Tables> {
-  const file = path.join(process.cwd(), 'data/seed/tables.json');
+  const seed = process.env.CATALOG_SEED?.trim();
+  const file = path.join(process.cwd(), seed ? `data/seed/tables.${seed}.json` : 'data/seed/tables.json');
   const tables = JSON.parse(await fs.readFile(file, 'utf8')) as Tables;
   // Stock sold in no-database mode is tracked in the local store file.
   const { localInventoryAdjustments } = await import('./local-store');

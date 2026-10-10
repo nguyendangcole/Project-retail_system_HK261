@@ -14,8 +14,10 @@ import { handleize, imgUrl, money } from './liquid';
  *                        and recommends products from this store's catalogue.
  *
  * Product cards always come from this store's catalogue, so every card links
- * to a real product page and can be added to the cart. (The AI backend's
- * own product index is a separate dataset for now.)
+ * to a real product page and can be added to the cart. When the AI backend
+ * names products this store sells (its product_id is the catalogue SKU, e.g.
+ * SP00140, and the store's variant SKUs are SP00140-S, SP00140-M …), those
+ * become the cards; otherwise the built-in recommendation's cards stay.
  */
 
 export interface AssistantCard {
@@ -61,9 +63,11 @@ export async function answer(message: string): Promise<AssistantReply> {
       cache: 'no-store',
     });
     if (!res.ok) throw new Error(`AI backend responded ${res.status}`);
-    const data = (await res.json()) as { answer?: string };
+    const data = (await res.json()) as { answer?: string; products?: { product_id?: string }[] };
     if (!data.answer?.trim()) throw new Error('AI backend returned an empty answer');
-    return { ...local.reply, reply: data.answer.trim(), source: 'ai' };
+    const matched = storeProductsFor(data.products ?? [], products);
+    const cards = matched.length ? matched.slice(0, MAX_CARDS).map((p) => toCard(p, shop.money_format)) : local.reply.products;
+    return { ...local.reply, reply: data.answer.trim(), products: cards, source: 'ai' };
   } catch (err) {
     console.warn('[assistant] AI backend unavailable, using the built-in assistant:', (err as Error).message);
     return local.reply;
@@ -95,23 +99,24 @@ const STOPWORDS = new Set(
 
 /** Words → the product categories (plain tags / product types) that answer them. */
 const CATEGORY_SYNONYMS: Record<string, string[]> = {
-  top: ['t-shirt', 'shirt', 'sweater'], tops: ['t-shirt', 'shirt', 'sweater'], tee: ['t-shirt'], tees: ['t-shirt'], tshirt: ['t-shirt'],
-  blouse: ['shirt'], knit: ['sweater'], knitwear: ['sweater'], jumper: ['sweater'], pullover: ['sweater'],
-  jacket: ['blazer', 'coat', 'outerwear'], jackets: ['blazer', 'coat', 'outerwear'], trench: ['coat', 'outerwear'], suit: ['blazer', 'trousers'],
-  pants: ['trousers', 'jeans'], trouser: ['trousers'], slacks: ['trousers'], denim: ['jeans'], bottoms: ['trousers', 'jeans', 'skirt'],
+  top: ['top', 't-shirt', 'shirt', 'sweater'], tops: ['top', 't-shirt', 'shirt', 'sweater'], tee: ['t-shirt'], tees: ['t-shirt'], tshirt: ['t-shirt'],
+  blouse: ['shirt', 'top'], knit: ['sweater'], knitwear: ['sweater'], jumper: ['sweater'], pullover: ['sweater'],
+  jacket: ['jacket', 'blazer', 'coat', 'outerwear'], jackets: ['jacket', 'blazer', 'coat', 'outerwear'], trench: ['coat', 'outerwear'], suit: ['blazer', 'trousers'],
+  pants: ['trousers', 'jeans'], trouser: ['trousers'], slacks: ['trousers'], denim: ['jeans'], bottoms: ['trousers', 'jeans', 'skirt', 'leggings-tights'],
+  leggings: ['leggings-tights'], legging: ['leggings-tights'], tights: ['leggings-tights'],
   gown: ['dress'], frock: ['dress'], shoe: ['shoes'], sneaker: ['shoes'], sneakers: ['shoes'], loafer: ['shoes'], loafers: ['shoes'], footwear: ['shoes'],
   handbag: ['bag'], tote: ['bag'], purse: ['bag'], bags: ['bag'], accessories: ['bag', 'shoes'], accessory: ['bag', 'shoes'],
 };
 
 /** Occasions → categories that suit them (a preference, like a category). */
 const OCCASIONS: Record<string, string[]> = {
-  office: ['blazer', 'shirt', 'trousers', 'dress'], work: ['blazer', 'shirt', 'trousers', 'dress'], meeting: ['blazer', 'shirt', 'trousers'],
-  interview: ['blazer', 'shirt', 'trousers'], formal: ['blazer', 'dress', 'trousers'], business: ['blazer', 'shirt', 'trousers'],
+  office: ['blazer', 'jacket', 'shirt', 'top', 'trousers', 'dress'], work: ['blazer', 'jacket', 'shirt', 'top', 'trousers', 'dress'], meeting: ['blazer', 'jacket', 'shirt', 'trousers'],
+  interview: ['blazer', 'jacket', 'shirt', 'trousers'], formal: ['blazer', 'jacket', 'dress', 'trousers'], business: ['blazer', 'jacket', 'shirt', 'trousers'],
   party: ['dress', 'skirt'], date: ['dress', 'skirt'], evening: ['dress'], wedding: ['dress'], dinner: ['dress', 'shirt'],
-  casual: ['t-shirt', 'jeans', 'shoes', 'sweater'], weekend: ['t-shirt', 'jeans', 'shoes', 'sweater'], everyday: ['t-shirt', 'jeans', 'sweater'],
-  summer: ['t-shirt', 'dress', 'skirt'], beach: ['dress', 't-shirt'], holiday: ['dress', 't-shirt', 'bag'], travel: ['t-shirt', 'jeans', 'bag', 'shoes'],
-  winter: ['coat', 'outerwear', 'sweater'], cold: ['coat', 'outerwear', 'sweater'], warm: ['coat', 'outerwear', 'sweater'],
-  autumn: ['coat', 'outerwear', 'sweater', 'blazer'], fall: ['coat', 'outerwear', 'sweater', 'blazer'], rain: ['coat', 'outerwear'],
+  casual: ['t-shirt', 'top', 'jeans', 'shoes', 'sweater'], weekend: ['t-shirt', 'top', 'jeans', 'shoes', 'sweater'], everyday: ['t-shirt', 'top', 'jeans', 'sweater'],
+  summer: ['t-shirt', 'top', 'dress', 'skirt'], beach: ['dress', 't-shirt'], holiday: ['dress', 't-shirt', 'bag'], travel: ['t-shirt', 'jeans', 'bag', 'shoes'],
+  winter: ['coat', 'jacket', 'outerwear', 'sweater'], cold: ['coat', 'jacket', 'outerwear', 'sweater'], warm: ['coat', 'jacket', 'outerwear', 'sweater'],
+  autumn: ['coat', 'jacket', 'outerwear', 'sweater', 'blazer'], fall: ['coat', 'jacket', 'outerwear', 'sweater', 'blazer'], rain: ['coat', 'jacket', 'outerwear'],
   gift: ['bag', 'sweater', 'shirt'],
 };
 
@@ -220,6 +225,21 @@ function recommend(products: Product[], req: Request): Pick {
   if (req.sizes.length && (found = run(true, true, false)).length) return { products: found, relaxed: ['size'] };
   if (req.colors.length && (found = run(false, true, true)).length) return { products: found, relaxed: ['color'] };
   return { products: [], relaxed: [] };
+}
+
+/** The backend's products (by SKU, in its ranking order) that this store sells and has in stock. */
+function storeProductsFor(found: { product_id?: string }[], products: Product[]): Product[] {
+  const bySku = new Map<string, Product>();
+  for (const p of products) {
+    for (const v of p.variants) {
+      const code = v.sku?.split('-')[0]?.toUpperCase();
+      if (code && !bySku.has(code)) bySku.set(code, p);
+    }
+  }
+  const picked = found
+    .map((f) => bySku.get(String(f.product_id ?? '').trim().toUpperCase()))
+    .filter((p): p is Product => !!p && p.available);
+  return [...new Set(picked)];
 }
 
 function toCard(p: Product, moneyFormat: string): AssistantCard {

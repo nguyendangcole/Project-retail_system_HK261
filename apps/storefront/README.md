@@ -117,7 +117,10 @@ ways:
 - **With the team's AI backend.** Set `AI_BACKEND_URL` (e.g.
   `http://localhost:8000`) in `.env.local`, and product questions go to the
   FastAPI `POST /api/v1/chat` endpoint (retrieval + Qwen). Its answer is shown
-  with product cards from this store's catalogue.
+  with product cards from this store's catalogue: the products the backend
+  returns are matched to this store by SKU (`product_id` `SP00140` ↔ variant
+  SKUs `SP00140-S`, `SP00140-M` …). If none of them is sold here, the built-in
+  recommendation supplies the cards instead.
 - **Built in (default).** With no backend configured, or when the backend is
   down or slow (`AI_BACKEND_TIMEOUT_MS`, default 25 s), a built-in assistant
   takes over. It understands category, colour, size, gender, occasion and
@@ -127,6 +130,45 @@ ways:
 Store questions (shipping, returns, sizing, orders, discount codes, payment,
 contact) are always answered by the built-in assistant, from the store's
 settings, so the answers stay exact.
+
+## Testing with the MODA catalogue and a local database
+
+The theme demo above has 23 sample products. To test the storefront against
+the real MODA test set (the 50 filtered C2S SKUs) in a PostgreSQL database
+that only lives on your machine, without touching the team's hosted
+project, follow these steps:
+
+1. **Build the MODA seed.** Put the `Dataset MODA` folder next to the repo
+   (the default path is `../../../Dataset MODA` from this folder), or pass
+   `--dataset <dir>`:
+   ```bash
+   npm run seed:build:moda
+   # → data/seed/tables.moda.json + public/catalog/SP*.jpg (both git-ignored)
+   ```
+   Already enough to browse it without a database: set `CATALOG_SEED=moda` in
+   `.env.local` and restart `npm run dev`.
+2. **Start a local PostgreSQL + API.** Requires Docker Desktop to be running.
+   The config is already in `supabase/config.toml`, and `supabase/schema.sql`
+   is loaded automatically on the first start:
+   ```bash
+   npx supabase start            # first run downloads the images (a few minutes)
+   npx supabase status -o env    # prints API_URL and SERVICE_ROLE_KEY
+   ```
+3. **Point the app at it.** In `.env.local`:
+   ```
+   SUPABASE_URL=http://127.0.0.1:54321
+   SUPABASE_SERVICE_ROLE_KEY=<SERVICE_ROLE_KEY from step 2>
+   ```
+4. **Load the catalogue**, then restart `npm run dev`:
+   ```bash
+   npm run seed:supabase -- --seed moda --reset
+   ```
+   Always pass `--reset` when switching between the demo and the MODA seed, or
+   the products of both stay in the database.
+
+Orders, customers and stock changes from your tests are written to this local
+database (port 54322, user/password `postgres`). `npx supabase db reset` wipes
+it and reloads the schema; `npx supabase stop` shuts it down.
 
 ## Connecting Supabase
 
@@ -199,7 +241,8 @@ theme-source/            the original Liquid theme, for reference and Tailwind s
 | `npm run build` / `npm start` | Production build / serve |
 | `npm run lint` | Type-check (`tsc --noEmit`) |
 | `npm run seed:build` | Rebuild `data/seed/tables.json` from the CSV and content seed |
-| `npm run seed:supabase` | Upsert the seed into Supabase |
+| `npm run seed:build:moda` | Build `data/seed/tables.moda.json` + photos from the Dataset MODA folder |
+| `npm run seed:supabase` | Upsert the seed into Supabase (`-- --seed moda --reset` for the MODA catalogue) |
 
 ## Not implemented yet
 

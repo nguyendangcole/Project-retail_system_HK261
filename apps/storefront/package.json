@@ -9,6 +9,7 @@
     "start": "next start -p 3000",
     "lint": "tsc --noEmit",
     "seed:build": "node scripts/build-seed.mjs",
+    "seed:build:moda": "node scripts/build-moda-seed.mjs",
     "seed:supabase": "node scripts/seed-supabase.mjs"
   },
   "engines": {

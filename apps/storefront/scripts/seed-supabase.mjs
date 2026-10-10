@@ -6,6 +6,10 @@
  *   2. Put SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.local.
  *   3. npm run seed:supabase            (add --reset to wipe the catalogue first)
  *
+ * --seed <name> loads data/seed/tables.<name>.json instead, e.g.
+ * `npm run seed:supabase -- --seed moda --reset` for the MODA test catalogue
+ * (build it first with `npm run seed:build:moda`).
+ *
  * Rows keep the ids from the seed file, so variant ids stay stable between the
  * no-database mode and the database (carts in cookies survive the switch).
  * Customers, orders and form submissions are never touched.
@@ -34,7 +38,14 @@ if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
 }
 
 const db = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
-const tables = JSON.parse(fs.readFileSync(path.join(root, 'data/seed/tables.json'), 'utf8'));
+const seedIdx = process.argv.indexOf('--seed');
+const seedName = seedIdx > -1 ? process.argv[seedIdx + 1] : null;
+const seedFile = path.join(root, seedName ? `data/seed/tables.${seedName}.json` : 'data/seed/tables.json');
+if (!fs.existsSync(seedFile)) {
+  console.error(`Not found: ${path.relative(root, seedFile)}${seedName === 'moda' ? ' — run `npm run seed:build:moda` first.' : ''}`);
+  process.exit(1);
+}
+const tables = JSON.parse(fs.readFileSync(seedFile, 'utf8'));
 const reset = process.argv.includes('--reset');
 
 // Parent tables first. The key column decides upsert conflicts.
