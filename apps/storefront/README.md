@@ -104,19 +104,37 @@ With no database configured:
 ## AI shopping assistant (chat bubble)
 
 The red bubble in the bottom-left corner opens the **MODA Assistant** chat
-panel (`components/ContactBubble.tsx`, styles in `app/assistant.css`). It
-recommends products and answers store questions. It keeps the conversation
-for the visit (sessionStorage) and turns into a full-screen sheet on phones.
-Product suggestions are always real products from this store, with an
-**Add to cart** button, and Zalo / Messenger / hotline links stay in the panel
-footer.
+(markup in `components/ContactBubble.tsx`, behaviour in `public/assistant.js`,
+styles in `app/assistant.css`; the UX spec is
+[docs/ASSISTANT-UX.md](docs/ASSISTANT-UX.md)). It recommends products and
+answers store questions. Product suggestions are always real products from
+this store, with **Add to cart** and **Similar** buttons, and Zalo /
+Messenger / hotline links stay in the footer.
+
+- **Layouts.** A floating panel; **Expand** (≥ 1024 px wide) widens it to
+  720 px; **Dock** (≥ 1280 px) pins it as a column on the right that stays
+  open on every page, so shoppers can browse next to the chat. On phones it
+  is a full-screen sheet.
+- **Follow-ups.** "cheaper", "show more", "in black", "other colours",
+  "size M", "like the second one" continue the previous request; chips under
+  each reply offer the likely ones.
+- **Photo search.** Attach a photo with the 📎 button, by dragging it onto the
+  chat, or by pasting it (Ctrl/⌘+V). JPEG, PNG or WebP up to 10 MB; the
+  browser shrinks it to 1280 px and strips its metadata before uploading.
+- **Keyboard.** Enter sends, Shift+Enter adds a line, ↑ edits the last
+  message, Esc closes, Ctrl/⌘+K opens the chat from anywhere.
+- The conversation is kept for the visit (sessionStorage); the docked/expanded
+  choice is remembered on the device (localStorage).
 
 Behind it, `POST /api/assistant` (`lib/assistant.ts`) answers in one of two
 ways:
 
 - **With the team's AI backend.** Set `AI_BACKEND_URL` (e.g.
   `http://localhost:8000`) in `.env.local`, and product questions go to the
-  FastAPI `POST /api/v1/chat` endpoint (retrieval + Qwen). Its answer is shown
+  FastAPI `POST /api/v1/chat` endpoint (retrieval + Qwen), and photos to
+  `POST /api/v1/search/image`. Follow-ups are sent as a complete query
+  (`"in red"` after `"black dress for a party"` → `"red dress party"`), plus the
+  last six messages as `history` for when the backend starts reading it. Its answer is shown
   with product cards from this store's catalogue: the products the backend
   returns are matched to this store by SKU (`product_id` `SP00140` ↔ variant
   SKUs `SP00140-S`, `SP00140-M` …). If none of them is sold here, the built-in
@@ -125,7 +143,8 @@ ways:
   down or slow (`AI_BACKEND_TIMEOUT_MS`, default 25 s), a built-in assistant
   takes over. It understands category, colour, size, gender, occasion and
   budget ("black dress for a party under 800k") and recommends from the
-  catalogue.
+  catalogue. Without photo search, a photo is matched by its main colour,
+  and the chat says so.
 
 Store questions (shipping, returns, sizing, orders, discount codes, payment,
 contact) are always answered by the built-in assistant, from the store's

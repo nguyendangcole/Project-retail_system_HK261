@@ -411,6 +411,14 @@ then, the typing indicator is honest enough.
 
 ## 10. Delivery plan
 
+**Status (October 2026):** phases 1–3 are built: `public/assistant.js`,
+`app/assistant.css`, `components/ContactBubble.tsx`, `lib/assistant.ts` and
+`app/api/assistant/route.ts`. Not yet: streaming (waits for the backend), the
+"Replace photo?" confirmation (a new photo replaces the old one and this is
+announced instead), and the phase 4 workspace. When no image search is
+configured, or it is down, a photo is matched by its main colour (picked in
+the browser) and the reply says that photo search is unavailable.
+
 | Phase | Scope | Size |
 | --- | --- | --- |
 | 1 | Layout modes A, Expanded and Sheet with focus trap; 44 px targets; live-region fix; ↑ edit, copy, retry; Ctrl/⌘+K; script moved to `public/assistant.js` | ~1 day |

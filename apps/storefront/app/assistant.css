@@ -1,32 +1,61 @@
 /*
- * MODA shopping assistant — the chat panel opened by the floating bubble
- * (components/ContactBubble.tsx). Built only from the theme's tokens
- * (--color-bg / -text / -border / -surface / -accent, --font-heading / -body)
- * so it follows the Theme settings like every other part of the store.
- * The bubble itself keeps the theme's .contact-fab__toggle styles.
+ * MODA shopping assistant — the chat opened by the floating bubble
+ * (components/ContactBubble.tsx, public/assistant.js; spec in
+ * docs/ASSISTANT-UX.md). Built from the theme's tokens (--color-bg / -text /
+ * -border / -surface / -accent, --font-heading / -body) so it follows the
+ * Theme settings like every other part of the store.
+ *
+ * Modes, set by the script on .assistant[data-mode]:
+ *   panel     ≥ 640 px, anchored above the bubble
+ *   expanded  ≥ 1024 px, the panel at 720 px
+ *   docked    ≥ 1280 px, a full-height column on the right; the page makes room
+ *   sheet     < 640 px, full screen and modal
+ * Layers: the bubble container is z 50 (above the sticky header at 40, below
+ * the drawers at 55–75), and every mode lives inside it.
  */
 
+:root {
+  --as-radius: 16px;
+  --as-gap: 12px;
+  --as-tap: 44px;
+  --as-panel-w: 420px;
+  --as-panel-w-wide: 720px;
+  --as-dock-w: 400px;
+  --as-shadow: 0 18px 48px rgba(17, 17, 17, 0.16), 0 2px 8px rgba(17, 17, 17, 0.06);
+  --as-focus: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-text);
+  --as-danger: #B42318;
+  --as-danger-bg: #FEF3F2;
+  --as-muted: rgba(17, 17, 17, 0.62);
+}
+
+/* ---- Docked: the page makes room (set before paint by the root layout) ---- */
+@media (min-width: 1280px) {
+  html.assistant-docked:has(.assistant) body { padding-right: var(--as-dock-w); }
+  html.assistant-docked .to-top { right: calc(var(--as-dock-w) + 1rem); }
+}
+
+/* ---- Panel ---- */
 .assistant__panel {
   position: absolute;
   left: 0;
   bottom: calc(100% + 12px);
   display: flex;
   flex-direction: column;
-  width: 380px;
-  height: min(600px, calc(100vh - 110px));
-  height: min(600px, calc(100dvh - 110px));
+  width: var(--as-panel-w);
+  height: min(720px, calc(100vh - 96px));
+  height: min(720px, calc(100dvh - 96px));
   overflow: hidden;
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: var(--as-radius);
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-body);
-  box-shadow: 0 18px 48px rgba(17, 17, 17, 0.16), 0 2px 8px rgba(17, 17, 17, 0.06);
+  box-shadow: var(--as-shadow);
   transform-origin: bottom left;
   visibility: hidden;
   opacity: 0;
   transform: translateY(10px) scale(0.98);
-  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s, width 0.2s ease, height 0.2s ease;
 }
 .assistant.is-open .assistant__panel {
   visibility: visible;
@@ -36,13 +65,52 @@
 .assistant.is-open .contact-fab__toggle::after { animation: none; opacity: 0; }
 .assistant.is-open .contact-fab__icon-chat { display: none; }
 .assistant.is-open .contact-fab__icon-close { display: block; }
+.assistant.is-seen .contact-fab__toggle::after { animation: none; opacity: 0; }
+
+.assistant[data-mode="expanded"] .assistant__panel {
+  width: var(--as-panel-w-wide);
+  height: min(820px, calc(100vh - 96px));
+  height: min(820px, calc(100dvh - 96px));
+}
+
+html.assistant-docked .assistant .assistant__panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: auto;
+  width: var(--as-dock-w);
+  height: auto;
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+  box-shadow: none;
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+html.assistant-docked .assistant .contact-fab__toggle { visibility: hidden; }
+
+/* Unread reply dot on the bubble */
+.assistant__unread {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--color-bg);
+  border-radius: 50%;
+  background: var(--color-text);
+}
+.assistant__unread[hidden] { display: none; }
 
 /* ---- Header ---- */
 .assistant__head {
   display: flex;
   align-items: center;
   gap: 0.7rem;
-  padding: 0.85rem 0.6rem 0.85rem 1rem;
+  min-height: 56px;
+  padding: 0.4rem 0.4rem 0.4rem 1rem;
   border-bottom: 1px solid var(--color-border);
   background: var(--color-surface);
 }
@@ -63,7 +131,11 @@
   font-family: var(--font-heading);
   font-size: 0.95rem;
   font-weight: 600;
+  line-height: 1.25;
   letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .assistant__status {
   display: flex;
@@ -71,7 +143,7 @@
   gap: 0.35rem;
   margin: 0.1rem 0 0;
   font-size: 0.75rem;
-  opacity: 0.65;
+  color: var(--as-muted);
 }
 .assistant__status-dot {
   width: 7px;
@@ -79,12 +151,15 @@
   border-radius: 50%;
   background: #16A34A;
 }
+.assistant.is-busy .assistant__status-dot { background: #D97706; }
+.assistant.is-offline .assistant__status-dot { background: var(--as-danger); }
+.assistant__tools { display: flex; align-items: center; }
 .assistant__icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: var(--as-tap);
+  height: var(--as-tap);
   border: 0;
   border-radius: 50%;
   background: transparent;
@@ -93,30 +168,48 @@
   transition: background 0.15s ease;
 }
 .assistant__icon-btn:hover { background: rgba(17, 17, 17, 0.06); }
-.assistant__icon-btn:focus-visible,
-.assistant__chip:focus-visible,
-.assistant__send:focus-visible,
-.assistant-link:focus-visible,
-.assistant-card__action:focus-visible {
-  outline: 2px solid var(--color-text);
-  outline-offset: 2px;
+.assistant__icon-btn:disabled { opacity: 0.4; cursor: default; }
+.assistant__icon-collapse { display: none; }
+.assistant[data-mode="expanded"] .assistant__icon-expand { display: none; }
+.assistant[data-mode="expanded"] .assistant__icon-collapse { display: block; }
+html.assistant-docked .assistant [data-assistant-dock] { background: rgba(17, 17, 17, 0.08); }
+/* Expand only in panel/expanded mode on wide screens; Dock only where there is room. */
+.assistant__only-wide,
+.assistant__only-dock { display: none; }
+@media (min-width: 1024px) {
+  .assistant:not([data-mode="docked"]) .assistant__only-wide { display: inline-flex; }
+}
+@media (min-width: 1280px) {
+  .assistant__only-dock { display: inline-flex; }
 }
 
-/* ---- Conversation ---- */
+.assistant :is(button, a, textarea):focus-visible {
+  outline: none;
+  box-shadow: var(--as-focus);
+}
+.assistant__form:focus-within { border-color: var(--color-text); }
+
+/* ---- Body: conversation + composer (the drop zone covers both) ---- */
+.assistant__body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
 .assistant__log {
   flex: 1;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 1rem 1rem 0.5rem;
-  scroll-behavior: smooth;
 }
 .assistant-msg {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: 0.5rem;
   margin-bottom: 0.85rem;
 }
-.assistant-msg__avatar { width: 26px; height: 26px; margin-bottom: 2px; }
+.assistant-msg__avatar { width: 26px; height: 26px; margin-top: 4px; }
 .assistant-msg__content {
   display: flex;
   flex-direction: column;
@@ -124,6 +217,8 @@
   min-width: 0;
   max-width: 86%;
 }
+.assistant[data-mode="expanded"] .assistant-msg__content,
+html.assistant-docked .assistant .assistant-msg__content { max-width: min(640px, 90%); }
 .assistant-msg__bubble {
   padding: 0.6rem 0.85rem;
   border-radius: 16px 16px 16px 4px;
@@ -134,9 +229,13 @@
   overflow-wrap: anywhere;
 }
 .assistant-msg__bubble.is-error {
-  border: 1px solid rgba(225, 29, 72, 0.25);
-  background: rgba(225, 29, 72, 0.06);
+  display: flex;
+  gap: 0.5rem;
+  border: 1px solid var(--as-danger);
+  background: var(--as-danger-bg);
+  color: var(--as-danger);
 }
+.assistant-msg__bubble.is-error svg { flex-shrink: 0; margin-top: 2px; }
 .assistant-msg--user { justify-content: flex-end; }
 .assistant-msg--user .assistant-msg__content { align-items: flex-end; }
 .assistant-msg--user .assistant-msg__bubble {
@@ -144,6 +243,51 @@
   background: var(--color-text);
   color: var(--color-bg);
 }
+.assistant-msg__photo {
+  display: block;
+  width: 120px;
+  max-width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.assistant-system {
+  margin: 0 0 0.85rem;
+  font-size: 0.75rem;
+  color: var(--as-muted);
+  text-align: center;
+}
+
+/* Hover / focus actions: Edit (last user message), Copy and Retry (replies) */
+.assistant-msg__actions {
+  display: flex;
+  gap: 0.15rem;
+  margin-top: -0.3rem;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.assistant-msg:hover .assistant-msg__actions,
+.assistant-msg:focus-within .assistant-msg__actions { opacity: 1; }
+@media (hover: none) {
+  .assistant-msg__actions { opacity: 1; }
+}
+.assistant-msg__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 32px;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--as-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.assistant-msg__action:hover { background: rgba(17, 17, 17, 0.06); color: var(--color-text); }
 
 /* Typing indicator */
 .assistant-msg--typing .assistant-msg__bubble {
@@ -166,26 +310,27 @@
   30% { transform: translateY(-3px); opacity: 0.8; }
 }
 
-/* Suggestion chips */
-.assistant__chips {
+/* Suggestion and follow-up chips, link chips */
+.assistant__chips,
+.assistant-followups {
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
-  margin: 0.25rem 0 0.75rem 34px;
 }
+.assistant__chips { margin: 0.25rem 0 0.75rem 34px; }
 .assistant__chips[hidden] { display: none; }
 .assistant__chip,
 .assistant-link {
   display: inline-flex;
   align-items: center;
-  min-height: 34px;
+  min-height: 36px;
   padding: 0.35rem 0.85rem;
   border: 1px solid var(--color-border);
   border-radius: 999px;
   background: var(--color-bg);
   color: var(--color-text);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.2;
   text-decoration: none;
@@ -194,9 +339,10 @@
 }
 .assistant__chip:hover,
 .assistant-link:hover { border-color: var(--color-text); }
+.assistant__chip:disabled { opacity: 0.5; cursor: default; }
 .assistant-links { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 
-/* Product suggestions */
+/* Product suggestions: a list in the panel, a 2-column grid when there is room */
 .assistant-cards {
   display: grid;
   gap: 0.5rem;
@@ -211,7 +357,9 @@
   border: 1px solid var(--color-border);
   border-radius: 12px;
   background: var(--color-bg);
+  transition: border-color 0.15s ease;
 }
+.assistant-card:hover { border-color: var(--color-text); }
 .assistant-card__media {
   flex-shrink: 0;
   width: 64px;
@@ -234,7 +382,7 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  opacity: 0.55;
+  color: var(--as-muted);
 }
 .assistant-card__title {
   color: inherit;
@@ -251,12 +399,21 @@
 .assistant-card__prices { display: flex; align-items: baseline; gap: 0.4rem; font-size: 0.8rem; }
 .assistant-card__price { font-weight: 600; }
 .assistant-card__price.is-sale { color: var(--color-accent); }
-.assistant-card__compare { opacity: 0.5; font-size: 0.75rem; }
-.assistant-card__action {
+.assistant-card__compare { color: var(--as-muted); font-size: 0.75rem; }
+.assistant-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.9rem;
   margin-top: auto;
-  padding: 0.3rem 0;
+}
+.assistant-card__action,
+.assistant-card__similar {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0;
   border: 0;
-  border-bottom: 1.5px solid currentColor;
   background: none;
   color: var(--color-text);
   font: inherit;
@@ -264,29 +421,88 @@
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
   cursor: pointer;
 }
+.assistant-card__similar { color: var(--as-muted); font-weight: 500; }
 .assistant-card__action.is-loading { opacity: 0.5; pointer-events: none; }
+.assistant-card__action:disabled { color: var(--as-muted); text-decoration: none; cursor: default; }
+
+.assistant[data-mode="expanded"] .assistant-cards,
+html.assistant-docked .assistant .assistant-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.assistant[data-mode="expanded"] .assistant-card,
+html.assistant-docked .assistant .assistant-card { flex-direction: column; }
+.assistant[data-mode="expanded"] .assistant-card__media,
+html.assistant-docked .assistant .assistant-card__media { width: 100%; }
+.assistant[data-mode="expanded"] .assistant-card__actions,
+html.assistant-docked .assistant .assistant-card__actions { padding-top: 0.25rem; }
+.assistant[data-mode="expanded"] :is(.assistant-card__action, .assistant-card__similar),
+html.assistant-docked .assistant :is(.assistant-card__action, .assistant-card__similar) { min-height: 28px; }
+
+/* "New messages" pill, when the shopper has scrolled up */
+.assistant__jump {
+  position: absolute;
+  left: 50%;
+  bottom: 5.5rem; /* the script keeps it just above the composer */
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 36px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+.assistant__jump[hidden] { display: none; }
 
 /* ---- Composer ---- */
+.assistant__composer { padding: 0.25rem 0.75rem 0; }
+.assistant__tray { display: flex; margin-bottom: 0.5rem; }
+.assistant__tray[hidden] { display: none; }
 .assistant__form {
   display: flex;
   align-items: flex-end;
-  gap: 0.5rem;
-  margin: 0 0.75rem;
-  padding: 0.35rem 0.35rem 0.35rem 0.9rem;
+  gap: 0.25rem;
+  padding: 0.25rem;
   border: 1px solid var(--color-border);
   border-radius: 22px;
   background: var(--color-bg);
   transition: border-color 0.15s ease;
 }
-.assistant__form:focus-within { border-color: var(--color-text); }
+.assistant__attach {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--as-muted);
+  cursor: pointer;
+  position: relative;
+}
+.assistant__attach:hover { color: var(--color-text); background: rgba(17, 17, 17, 0.06); }
+/* 36 px to look at, 44 px to hit */
+.assistant__attach::before,
+.assistant__send::before { content: ""; position: absolute; inset: -4px; }
 .assistant__input {
   flex: 1;
-  max-height: 120px;
-  min-height: 34px;
-  padding: 0.45rem 0;
+  min-width: 0;
+  max-height: 144px;
+  min-height: 36px;
+  padding: 0.375rem 0.25rem;
   border: 0;
   outline: none;
   resize: none;
@@ -294,10 +510,12 @@
   color: inherit;
   font: inherit;
   font-size: 16px; /* below 16px, iOS zooms the page on focus */
-  line-height: 1.4;
+  line-height: 24px;
 }
-.assistant__input::placeholder { color: inherit; opacity: 0.45; }
+.assistant .assistant__input:focus-visible { box-shadow: none; }
+.assistant__input::placeholder { color: var(--color-text); opacity: 0.6; }
 .assistant__send {
+  position: relative;
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
@@ -309,9 +527,126 @@
   background: var(--color-text);
   color: var(--color-bg);
   cursor: pointer;
-  transition: opacity 0.15s ease;
+  transition: background 0.15s ease;
 }
-.assistant__send:disabled { opacity: 0.25; cursor: default; }
+.assistant__send:disabled { background: rgba(17, 17, 17, 0.2); cursor: default; }
+.assistant__spinner {
+  display: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: assistant-spin 0.8s linear infinite;
+}
+.assistant.is-busy .assistant__send-icon { display: none; }
+.assistant.is-busy .assistant__spinner { display: block; }
+@keyframes assistant-spin { to { transform: rotate(360deg); } }
+.assistant__hint {
+  min-height: 1rem;
+  margin: 0.3rem 0.5rem 0;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--as-muted);
+}
+.assistant__hint:empty { min-height: 0; margin-top: 0; }
+.assistant__hint.is-error { color: var(--as-danger); }
+
+/* Attachment chip */
+.assistant-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: 100%;
+  height: 64px;
+  padding: 4px 4px 4px 4px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-bg);
+}
+.assistant-chip__thumb {
+  position: relative;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+.assistant-chip__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.assistant-chip__text { flex: 1; min-width: 0; }
+.assistant-chip__name {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.assistant-chip__meta { margin: 0.1rem 0 0; font-size: 0.75rem; color: var(--as-muted); }
+.assistant-chip__remove {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--as-tap);
+  height: var(--as-tap);
+  padding: 0 0.4rem;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.assistant-chip__remove:hover { background: rgba(17, 17, 17, 0.06); }
+.assistant-chip[data-state="processing"] .assistant-chip__thumb img { filter: blur(4px); }
+.assistant-chip[data-state="processing"] .assistant-chip__thumb::after,
+.assistant-chip[data-state="uploading"] .assistant-chip__thumb::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border: 2px solid var(--color-bg);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: assistant-spin 0.8s linear infinite;
+}
+.assistant-chip[data-state="error"] { border-color: var(--as-danger); }
+.assistant-chip[data-state="error"] .assistant-chip__thumb img { opacity: 0.4; }
+.assistant-chip[data-state="error"] .assistant-chip__meta { color: var(--as-danger); }
+
+/* Drop zone */
+.assistant__drop {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  animation: assistant-fade 0.12s ease;
+}
+.assistant__drop[hidden] { display: none; }
+.assistant__drop-inner {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border: 2px dashed var(--color-text);
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: center;
+}
+.assistant__drop-inner p { margin: 0; }
+.assistant__drop.is-invalid .assistant__drop-inner { border-color: var(--as-danger); color: var(--as-danger); }
+@keyframes assistant-fade { from { opacity: 0; } }
 
 /* ---- Footer ---- */
 .assistant__foot { padding: 0.6rem 1rem 0.75rem; }
@@ -322,7 +657,7 @@
   gap: 0.35rem 0.6rem;
   font-size: 0.75rem;
 }
-.assistant__channels > span { opacity: 0.6; }
+.assistant__channels > span { color: var(--as-muted); }
 .assistant__channel {
   color: var(--color-text);
   font-weight: 600;
@@ -333,11 +668,11 @@
   margin: 0.35rem 0 0;
   font-size: 0.7rem;
   line-height: 1.4;
-  opacity: 0.5;
+  color: var(--as-muted);
 }
 
-/* ---- Phones: a full-screen sheet ---- */
-@media (max-width: 640px) {
+/* ---- Phones: a full-screen modal sheet ---- */
+@media (max-width: 639.98px) {
   .assistant__panel {
     position: fixed;
     inset: 0;
@@ -354,6 +689,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .assistant__panel { transition: none; }
-  .assistant__log { scroll-behavior: auto; }
   .assistant-dot { animation: none; opacity: 0.6; }
+  .assistant__drop { animation: none; }
+  .assistant__spinner,
+  .assistant-chip__thumb::after { animation-duration: 2.4s; }
 }

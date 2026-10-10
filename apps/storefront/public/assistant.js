@@ -1,0 +1,1162 @@
+/*
+ * MODA shopping assistant — runs the chat rendered by components/ContactBubble.tsx
+ * and talks to POST /api/assistant. Spec: docs/ASSISTANT-UX.md.
+ *
+ * Plain JavaScript like public/theme.js: React never hydrates the page body
+ * (components/StaticBody), and every navigation is a full page load, so the
+ * conversation lives in sessionStorage and the layout choice (docked, expanded)
+ * in localStorage.
+ *
+ * Safety: server text is only ever set with textContent, and only same-site
+ * paths become links. Photos are re-encoded in the browser (≤ 1280 px JPEG),
+ * which also drops EXIF data such as GPS location before upload.
+ */
+(function () {
+  'use strict';
+
+  var root = document.querySelector('[data-assistant]');
+  if (!root || root.dataset.initialized) return;
+  root.dataset.initialized = 'true';
+
+  var STORE_KEY = 'moda:assistant';
+  var UI_KEY = 'moda:assistant:ui';
+  var MAX_KEPT = 40;
+  var HISTORY_SENT = 6;
+  var MAX_CHARS = 500;
+  var MAX_UPLOAD = 10 * 1024 * 1024;
+  var MAX_EDGE = 1280;
+  var TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+  var NAME = root.getAttribute('data-assistant-name') || 'Assistant';
+
+  function q(sel) { return root.querySelector(sel); }
+  var html = document.documentElement;
+  var toggle = q('[data-assistant-toggle]');
+  var panel = q('[data-assistant-panel]');
+  var body = q('[data-assistant-body]');
+  var log = q('[data-assistant-log]');
+  var chips = q('[data-assistant-chips]');
+  var form = q('[data-assistant-form]');
+  var input = q('[data-assistant-input]');
+  var send = q('[data-assistant-send]');
+  var fileInput = q('[data-assistant-file]');
+  var attachBtn = q('[data-assistant-attach]');
+  var tray = q('[data-assistant-tray]');
+  var hint = q('[data-assistant-hint]');
+  var drop = q('[data-assistant-drop]');
+  var dropText = q('[data-assistant-drop-text]');
+  var jump = q('[data-assistant-jump]');
+  var announcer = q('[data-assistant-announce]');
+  var statusText = q('[data-assistant-status-text]');
+  var unread = q('[data-assistant-unread]');
+  var expandBtn = q('[data-assistant-expand]');
+  var dockBtn = q('[data-assistant-dock]');
+  var composer = q('.assistant__composer');
+
+  var mqSheet = window.matchMedia('(max-width: 639.98px)');
+  var mqWide = window.matchMedia('(min-width: 1024px)');
+  var mqDock = window.matchMedia('(min-width: 1280px)');
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* ------------------------------------------------------------------ */
+  /* Storage                                                             */
+  /* ------------------------------------------------------------------ */
+  function readJSON(store, key, fallback) {
+    try {
+      var v = JSON.parse(window[store].getItem(key));
+      return v == null ? fallback : v;
+    } catch (e) { return fallback; }
+  }
+  function writeJSON(store, key, value) {
+    try { window[store].setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+
+  var history = readJSON('sessionStorage', STORE_KEY, []);
+  if (!Array.isArray(history)) history = [];
+  var ui = readJSON('localStorage', UI_KEY, {});
+  if (!ui || typeof ui !== 'object') ui = {};
+
+  function save() {
+    // Drop the oldest messages first; a failed write (quota) retries without photo thumbnails.
+    var kept = history.slice(-MAX_KEPT);
+    try {
+      window.sessionStorage.setItem(STORE_KEY, JSON.stringify(kept));
+    } catch (e) {
+      writeJSON('sessionStorage', STORE_KEY, kept.map(function (m) {
+        if (!m.image) return m;
+        var c = Object.assign({}, m);
+        c.image = { name: m.image.name, thumb: null };
+        return c;
+      }));
+    }
+  }
+  function saveUi() { writeJSON('localStorage', UI_KEY, { docked: !!ui.docked, expanded: !!ui.expanded }); }
+
+  var seq = 0;
+  function uid() { return Date.now().toString(36) + (seq++).toString(36); }
+
+  /* Photos sent this page view, by message id, so Edit and Retry can resend them. */
+  var sentPhotos = {};
+
+  /* ------------------------------------------------------------------ */
+  /* State                                                               */
+  /* ------------------------------------------------------------------ */
+  var busy = false;
+  var xhr = null;
+  var pendingTimer = null;
+  var typingRow = null;
+  var opener = null;
+  var attachment = null;   // { id, file, blob, name, size, thumb, url, color, state, error }
+  var editing = null;      // { removed: [...messages], attachment }
+  var inerted = [];
+  var lastQuickAdd = null;
+
+  /* ------------------------------------------------------------------ */
+  /* DOM helpers                                                         */
+  /* ------------------------------------------------------------------ */
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+  function svg(paths, size) {
+    var s = size || 14;
+    var wrap = document.createElement('span');
+    wrap.setAttribute('aria-hidden', 'true');
+    wrap.style.display = 'inline-flex';
+    wrap.innerHTML = '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>';
+    return wrap;
+  }
+  var ICON_COPY = '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>';
+  var ICON_RETRY = '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>';
+  var ICON_EDIT = '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>';
+  var ICON_ALERT = '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>';
+
+  function safeUrl(url) {
+    return typeof url === 'string' && url.charAt(0) === '/' && url.charAt(1) !== '/' && url.charAt(1) !== '\\' ? url : null;
+  }
+  function safeImage(src) {
+    if (typeof src !== 'string') return null;
+    if (/^data:image\/(jpeg|png|webp);base64,/.test(src)) return src;
+    if (/^https:\/\//.test(src) || safeUrl(src)) return src;
+    return null;
+  }
+  function formatBytes(n) {
+    return n >= 1024 * 1024 ? (n / 1024 / 1024).toFixed(1).replace(/\.0$/, '') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+  }
+  function announce(text) {
+    announcer.textContent = '';
+    window.setTimeout(function () { announcer.textContent = text; }, 60);
+  }
+  function setHint(text, isError) {
+    hint.textContent = text || '';
+    hint.classList.toggle('is-error', !!isError);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Scrolling                                                           */
+  /* ------------------------------------------------------------------ */
+  function nearBottom() { return log.scrollHeight - log.scrollTop - log.clientHeight < 80; }
+  function scrollDown(force) {
+    if (force || nearBottom()) {
+      log.scrollTop = log.scrollHeight;
+      jump.hidden = true;
+    } else {
+      jump.style.bottom = composer.offsetHeight + 12 + 'px';
+      jump.hidden = false;
+    }
+  }
+  log.addEventListener('scroll', function () { if (nearBottom()) jump.hidden = true; });
+  jump.addEventListener('click', function () {
+    log.scrollTo({ top: log.scrollHeight, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    jump.hidden = true;
+    input.focus({ preventScroll: true });
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* Rendering                                                           */
+  /* ------------------------------------------------------------------ */
+  function avatar() {
+    var a = el('span', 'assistant-msg__avatar');
+    a.setAttribute('aria-hidden', 'true');
+    a.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2.5 14.2 9 21 11.5l-6.8 2.5L12 20.5 9.8 14 3 11.5 9.8 9 12 2.5Z"/></svg>';
+    return a;
+  }
+
+  function actionButton(label, icon, onClick) {
+    var b = el('button', 'assistant-msg__action');
+    b.type = 'button';
+    b.appendChild(svg(icon));
+    b.appendChild(el('span', null, label));
+    b.addEventListener('click', onClick);
+    return b;
+  }
+
+  function card(p) {
+    var url = safeUrl(p.url);
+    if (!url) return null;
+    var item = el('li', 'assistant-card');
+    var media = el('a', 'assistant-card__media');
+    media.href = url;
+    media.tabIndex = -1;
+    media.setAttribute('aria-hidden', 'true');
+    var src = safeImage(p.image);
+    if (src) {
+      var img = el('img');
+      img.src = src;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      media.appendChild(img);
+    }
+    item.appendChild(media);
+
+    var cardBody = el('div', 'assistant-card__body');
+    if (p.vendor) cardBody.appendChild(el('span', 'assistant-card__vendor', p.vendor));
+    var title = el('a', 'assistant-card__title', p.title);
+    title.href = url;
+    cardBody.appendChild(title);
+    var prices = el('div', 'assistant-card__prices');
+    prices.appendChild(el('span', 'assistant-card__price' + (p.compare_at_price ? ' is-sale' : ''), p.price));
+    if (p.compare_at_price) {
+      var was = el('s', 'assistant-card__compare', p.compare_at_price);
+      was.setAttribute('aria-label', 'was ' + p.compare_at_price);
+      prices.appendChild(was);
+    }
+    cardBody.appendChild(prices);
+
+    var actions = el('div', 'assistant-card__actions');
+    var action;
+    if (p.available === false) {
+      action = el('button', 'assistant-card__action', 'Sold out');
+      action.type = 'button';
+      action.disabled = true;
+    } else if (p.variant_id) {
+      // theme.js handles [data-quick-add]: adds, then opens the cart drawer.
+      action = el('button', 'assistant-card__action', 'Add to cart');
+      action.type = 'button';
+      action.setAttribute('data-quick-add', String(p.variant_id));
+      action.setAttribute('aria-label', 'Add ' + p.title + ' to cart');
+    } else {
+      action = el('a', 'assistant-card__action', 'Choose options');
+      action.href = url;
+      action.setAttribute('aria-label', 'Choose options for ' + p.title);
+    }
+    actions.appendChild(action);
+    var similar = el('button', 'assistant-card__similar', 'Similar');
+    similar.type = 'button';
+    similar.setAttribute('data-assistant-similar', url);
+    similar.setAttribute('data-title', p.title);
+    similar.setAttribute('aria-label', 'Find pieces similar to ' + p.title);
+    actions.appendChild(similar);
+    cardBody.appendChild(actions);
+    item.appendChild(cardBody);
+    return item;
+  }
+
+  function isLastUser(m) {
+    for (var i = history.length - 1; i >= 0; i--) if (history[i].role === 'user') return history[i] === m;
+    return false;
+  }
+  function isLastBot(m) { return history.length && history[history.length - 1] === m; }
+
+  function message(m) {
+    if (m.role === 'system') {
+      var sys = el('p', 'assistant-system', m.text);
+      sys.setAttribute('data-id', m.id);
+      return sys;
+    }
+    var row = el('div', 'assistant-msg assistant-msg--' + (m.role === 'user' ? 'user' : 'bot'));
+    row.setAttribute('data-id', m.id);
+    if (m.role !== 'user') row.appendChild(avatar());
+    var content = el('div', 'assistant-msg__content');
+
+    if (m.image) {
+      var thumb = safeImage(m.image.thumb);
+      if (thumb) {
+        var photo = el('img', 'assistant-msg__photo');
+        photo.src = thumb;
+        photo.alt = 'Your photo: ' + (m.image.name || 'photo');
+        content.appendChild(photo);
+      } else {
+        content.appendChild(el('span', 'assistant-system', 'Photo: ' + (m.image.name || 'photo')));
+      }
+    }
+    if (m.text || m.role !== 'user') {
+      var bubble = el('div', 'assistant-msg__bubble' + (m.error ? ' is-error' : ''));
+      if (m.error) bubble.appendChild(svg(ICON_ALERT, 16));
+      bubble.appendChild(el('span', null, m.text));
+      content.appendChild(bubble);
+    }
+
+    if (m.products && m.products.length) {
+      var list = el('ul', 'assistant-cards');
+      list.setAttribute('aria-label', 'Suggested products');
+      m.products.forEach(function (p) {
+        var c = card(p);
+        if (c) list.appendChild(c);
+      });
+      content.appendChild(list);
+    }
+    if ((m.links && m.links.length) || m.error) {
+      var links = el('div', 'assistant-links');
+      (m.links || []).forEach(function (l) {
+        var url = safeUrl(l.url);
+        if (!url) return;
+        var a = el('a', 'assistant-link', l.label);
+        a.href = url;
+        links.appendChild(a);
+      });
+      if (m.error && m.retryable !== false) {
+        var retry = el('button', 'assistant-link', 'Try again');
+        retry.type = 'button';
+        retry.addEventListener('click', function () { retryFrom(m); });
+        links.appendChild(retry);
+      }
+      content.appendChild(links);
+    }
+    if (m.role === 'bot' && !m.error && isLastBot(m) && m.followups && m.followups.length) {
+      var fu = el('div', 'assistant-followups');
+      fu.setAttribute('aria-label', 'Follow-up suggestions');
+      m.followups.forEach(function (f) {
+        var chip = el('button', 'assistant__chip', f);
+        chip.type = 'button';
+        chip.setAttribute('data-assistant-prompt', f);
+        fu.appendChild(chip);
+      });
+      content.appendChild(fu);
+    }
+
+    var tools = el('div', 'assistant-msg__actions');
+    if (m.role === 'user' && isLastUser(m)) {
+      tools.appendChild(actionButton('Edit', ICON_EDIT, function () { startEdit(m); }));
+    }
+    if (m.role === 'bot' && !m.error) {
+      var copy = actionButton('Copy', ICON_COPY, function () {
+        var label = copy.lastChild;
+        var done = function (ok) {
+          label.textContent = ok ? 'Copied' : 'Copy failed';
+          window.setTimeout(function () { label.textContent = 'Copy'; }, 2000);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(m.text).then(function () { done(true); }, function () { done(false); });
+        } else done(false);
+      });
+      tools.appendChild(copy);
+      if (isLastBot(m)) tools.appendChild(actionButton('Retry', ICON_RETRY, function () { retryFrom(m); }));
+    }
+    if (tools.childNodes.length) content.appendChild(tools);
+
+    row.appendChild(content);
+    return row;
+  }
+
+  function renderHistory() {
+    log.querySelectorAll('[data-id]').forEach(function (n) { n.parentNode.removeChild(n); });
+    if (typingRow && typingRow.parentNode) typingRow.parentNode.removeChild(typingRow);
+    history.forEach(function (m) { log.appendChild(message(m)); });
+    if (typingRow) log.appendChild(typingRow);
+    chips.hidden = history.length > 0;
+    scrollDown(true);
+  }
+
+  /* Re-render only what changes when a message is added: the previous reply loses
+     its follow-ups and Retry, the previous user message loses Edit. */
+  function append(m) {
+    history.push(m);
+    save();
+    var top = log.scrollTop;
+    var follow = m.role === 'user' || nearBottom();
+    log.querySelectorAll('[data-id]').forEach(function (n) { n.parentNode.removeChild(n); });
+    history.forEach(function (h) { log.appendChild(message(h)); });
+    if (typingRow) log.appendChild(typingRow);
+    chips.hidden = true;
+    if (follow) scrollDown(true);
+    else {
+      log.scrollTop = top;
+      scrollDown(false);
+    }
+  }
+
+  function showTyping() {
+    typingRow = el('div', 'assistant-msg assistant-msg--bot assistant-msg--typing');
+    typingRow.appendChild(avatar());
+    var bubble = el('div', 'assistant-msg__bubble');
+    bubble.setAttribute('role', 'img');
+    bubble.setAttribute('aria-label', 'Assistant is typing');
+    for (var i = 0; i < 3; i++) bubble.appendChild(el('span', 'assistant-dot'));
+    typingRow.appendChild(bubble);
+    var near = nearBottom();
+    log.appendChild(typingRow);
+    if (near) scrollDown(true);
+  }
+  function hideTyping() {
+    window.clearTimeout(pendingTimer);
+    if (typingRow && typingRow.parentNode) typingRow.parentNode.removeChild(typingRow);
+    typingRow = null;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Status, send button, hint                                           */
+  /* ------------------------------------------------------------------ */
+  function setStatus() {
+    var offline = navigator.onLine === false;
+    root.classList.toggle('is-offline', offline);
+    statusText.textContent = offline ? 'Offline — check your connection' : busy ? 'Thinking…' : 'Online · replies instantly';
+  }
+  window.addEventListener('online', function () { setStatus(); sync(); });
+  window.addEventListener('offline', function () { setStatus(); sync(); });
+
+  function sync() {
+    var len = input.value.length;
+    var hasText = input.value.trim().length > 0;
+    var photoReady = attachment && attachment.state === 'ready';
+    var photoBlocked = attachment && attachment.state === 'processing';
+    var over = len > MAX_CHARS;
+    var offline = navigator.onLine === false;
+    var can = !busy && !over && !offline && !photoBlocked && (hasText || photoReady);
+    send.disabled = !can;
+    send.setAttribute('aria-disabled', String(!can));
+
+    if (over) setHint(len + ' / ' + MAX_CHARS + ' characters — shorten your message to send it', true);
+    else if (offline) setHint('You’re offline. Messages will send when you reconnect.', true);
+    else if (photoBlocked) setHint('Preparing your photo…');
+    else if (editing) setHint('Editing your last message — Esc to cancel');
+    else if (len > MAX_CHARS - 50) setHint(len + ' / ' + MAX_CHARS);
+    else setHint('');
+  }
+
+  function setBusy(state) {
+    busy = state;
+    root.classList.toggle('is-busy', state);
+    log.setAttribute('aria-busy', String(state));
+    setStatus();
+    sync();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Conversation                                                        */
+  /* ------------------------------------------------------------------ */
+  function historyPayload() {
+    var out = [];
+    for (var i = history.length - 1; i >= 0 && out.length < HISTORY_SENT; i--) {
+      var m = history[i];
+      if ((m.role !== 'user' && m.role !== 'bot') || m.error) continue;
+      out.unshift({ role: m.role, text: String(m.text || '').slice(0, MAX_CHARS), turn: m.turn || null });
+    }
+    return out;
+  }
+
+  /*
+   * ask(text, opts)
+   *   opts.photo   { blob, name, thumb, color }  — photo search
+   *   opts.similar product URL                   — "Similar" on a card
+   *   opts.again   true                          — retry: the user message is already in history
+   */
+  function ask(text, opts) {
+    opts = opts || {};
+    text = String(text || '').trim();
+    if (busy || (!text && !opts.photo && !opts.similar)) return;
+    if (text.length > MAX_CHARS) return;
+
+    var payloadHistory = historyPayload();
+    var mine;
+    if (!opts.again) {
+      mine = { id: uid(), role: 'user', text: text };
+      if (opts.photo) {
+        mine.image = { name: opts.photo.name, thumb: opts.photo.thumb };
+        sentPhotos[mine.id] = opts.photo;
+      }
+      if (opts.similar) mine.similar = opts.similar;
+      append(mine);
+    }
+    editing = null;
+    setBusy(true);
+    pendingTimer = window.setTimeout(showTyping, 150);
+
+    var req = new XMLHttpRequest();
+    xhr = req;
+    req.open('POST', '/api/assistant');
+    req.responseType = 'text';
+    req.timeout = 60000;
+    var bodyData;
+    if (opts.photo) {
+      bodyData = new FormData();
+      bodyData.append('message', text);
+      bodyData.append('image', opts.photo.blob, opts.photo.name);
+      if (opts.photo.color) bodyData.append('image_color', opts.photo.color);
+      bodyData.append('history', JSON.stringify(payloadHistory));
+      if (attachment && attachment.state === 'uploading') {
+        req.upload.onprogress = function (e) {
+          if (e.lengthComputable && attachment) setChip('uploading', 'Uploading ' + Math.round((e.loaded / e.total) * 100) + ' %');
+        };
+        req.upload.onload = function () { clearAttachment(true); };
+      }
+    } else {
+      req.setRequestHeader('Content-Type', 'application/json');
+      bodyData = JSON.stringify({ message: text, history: payloadHistory, similar: opts.similar || undefined });
+    }
+
+    function finish() {
+      xhr = null;
+      hideTyping();
+      setBusy(false);
+      if (!mqSheet.matches && isOpen()) input.focus({ preventScroll: true });
+    }
+    function fail(textMsg, retryable) {
+      if (attachment && attachment.state === 'uploading') clearAttachment(true);
+      append({ id: uid(), role: 'bot', error: true, text: textMsg, retryable: retryable !== false });
+      announce('Assistant: ' + textMsg);
+      finish();
+      markUnread();
+    }
+
+    req.onload = function () {
+      var data = null;
+      try { data = JSON.parse(req.responseText); } catch (e) {}
+      if (req.status === 200 && data && typeof data.reply === 'string') {
+        if (attachment && attachment.state === 'uploading') clearAttachment(true);
+        if (data.notice) append({ id: uid(), role: 'system', text: String(data.notice) });
+        var reply = {
+          id: uid(),
+          role: 'bot',
+          text: data.reply,
+          products: Array.isArray(data.products) ? data.products : [],
+          links: Array.isArray(data.links) ? data.links : [],
+          followups: Array.isArray(data.followups) ? data.followups.slice(0, 4) : [],
+          turn: data.turn || null
+        };
+        append(reply);
+        var n = reply.products.length;
+        announce('Assistant: ' + reply.text + (n ? ' ' + n + (n === 1 ? ' product' : ' products') + ' listed.' : ''));
+        finish();
+        markUnread();
+        return;
+      }
+      var err = data && data.error ? data.error : {};
+      if (req.status === 429) return fail('Too many messages — try again in a moment.', true);
+      if (err.code === 'invalid_image' || req.status === 413) {
+        // The photo is the problem: show it on the chip and let the shopper pick another.
+        if (mine && sentPhotos[mine.id]) restorePhoto(sentPhotos[mine.id], 'error', err.message || 'The photo couldn’t be read. Try another one.');
+        return fail(err.message || 'The photo couldn’t be read. Try another one.', false);
+      }
+      fail('Sorry — I couldn’t reach the assistant just now.', true);
+    };
+    req.onerror = req.ontimeout = function () {
+      fail(navigator.onLine === false ? 'You’re offline. Check your connection and try again.' : 'Sorry — I couldn’t reach the assistant just now.', true);
+    };
+    req.onabort = function () {
+      // Cancelled while uploading: take the message back into the composer.
+      if (mine) {
+        history = history.filter(function (h) { return h !== mine; });
+        save();
+        input.value = mine.text;
+        grow();
+        if (sentPhotos[mine.id]) restorePhoto(sentPhotos[mine.id], 'ready');
+      }
+      renderHistory();
+      finish();
+      announce('Message cancelled');
+    };
+    req.send(bodyData);
+  }
+
+  /* Retry: resend the user message before a reply, dropping that reply. */
+  function retryFrom(reply) {
+    if (busy) return;
+    var idx = history.indexOf(reply);
+    if (idx < 0) return;
+    var j = idx - 1;
+    while (j >= 0 && history[j].role !== 'user') j--;
+    if (j < 0) return;
+    var user = history[j];
+    history = history.slice(0, j + 1);
+    save();
+    renderHistory();
+    var photo = sentPhotos[user.id];
+    if (user.image && !photo) {
+      // The photo itself is gone after a page load; only its thumbnail was kept.
+      append({ id: uid(), role: 'bot', error: true, retryable: false, text: 'Please attach the photo again to search with it.' });
+      return;
+    }
+    ask(user.text, { again: true, photo: photo, similar: user.similar });
+  }
+
+  /* ↑ / Edit: take the last user message back into the composer. */
+  function startEdit(m) {
+    if (busy || !m) return;
+    var idx = history.indexOf(m);
+    if (idx < 0) return;
+    editing = { removed: history.slice(idx), attachment: attachment };
+    history = history.slice(0, idx);
+    save();
+    renderHistory();
+    if (!history.length) chips.hidden = true;
+    input.value = m.text || '';
+    grow();
+    if (sentPhotos[m.id]) restorePhoto(sentPhotos[m.id], 'ready');
+    input.focus();
+    var end = input.value.length;
+    input.setSelectionRange(end, end);
+    sync();
+  }
+  function cancelEdit() {
+    if (!editing) return false;
+    history = history.concat(editing.removed);
+    save();
+    input.value = '';
+    clearAttachment(true);
+    if (editing.attachment) { attachment = editing.attachment; renderChip(); }
+    editing = null;
+    grow();
+    renderHistory();
+    setHint('');
+    return true;
+  }
+
+  function submit() {
+    if (send.disabled) return;
+    var text = input.value;
+    var photo = null;
+    if (attachment && attachment.state === 'ready') {
+      photo = { blob: attachment.blob, name: attachment.name, thumb: attachment.thumb, color: attachment.color };
+      setChip('uploading', 'Uploading 0 %');
+    }
+    input.value = '';
+    grow();
+    ask(text, { photo: photo });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    submit();
+  });
+
+  input.addEventListener('keydown', function (e) {
+    var composing = e.isComposing || e.keyCode === 229; // Vietnamese Telex and other IMEs
+    if (e.key === 'Enter' && !e.shiftKey && !composing) {
+      e.preventDefault();
+      submit();
+    } else if (e.key === 'ArrowUp' && !composing && !input.value && !attachment) {
+      for (var i = history.length - 1; i >= 0; i--) {
+        if (history[i].role === 'user') {
+          e.preventDefault();
+          startEdit(history[i]);
+          break;
+        }
+      }
+    }
+  });
+
+  function grow() {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 144) + 'px';
+    sync();
+  }
+  input.addEventListener('input', grow);
+
+  log.addEventListener('click', function (e) {
+    var prompt = e.target.closest('[data-assistant-prompt]');
+    if (prompt) {
+      ask(prompt.getAttribute('data-assistant-prompt'));
+      return;
+    }
+    var similar = e.target.closest('[data-assistant-similar]');
+    if (similar) {
+      ask('More like “' + similar.getAttribute('data-title') + '”', { similar: similar.getAttribute('data-assistant-similar') });
+      return;
+    }
+    var add = e.target.closest('[data-quick-add]');
+    if (add) lastQuickAdd = add;
+  });
+
+  // "Added ✓" on the card that was added (theme.js opens the cart drawer after adding).
+  document.addEventListener('cart:open', function () {
+    if (lastQuickAdd) {
+      var b = lastQuickAdd;
+      lastQuickAdd = null;
+      var label = b.textContent;
+      b.textContent = 'Added ✓';
+      window.setTimeout(function () { b.textContent = label; }, 2000);
+    }
+    // The cart drawer covers the screen on phones; let it take over.
+    if (mqSheet.matches) close();
+  });
+
+  q('[data-assistant-reset]').addEventListener('click', function () {
+    if (busy && xhr) xhr.abort();
+    var real = history.filter(function (m) { return m.role !== 'system'; });
+    if (real.length > 2 && !window.confirm('Start a new chat? This conversation will be cleared.')) return;
+    history = [];
+    sentPhotos = {};
+    editing = null;
+    save();
+    clearAttachment(true);
+    renderHistory();
+    chips.hidden = false;
+    announce('New chat started');
+    input.focus();
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* Photos: pick, drop, paste → validate → downscale → chip             */
+  /* ------------------------------------------------------------------ */
+  function validate(file) {
+    if (!file) return 'No photo found';
+    if (TYPES.indexOf(file.type) < 0) return 'Only JPEG, PNG or WebP photos';
+    if (file.size > MAX_UPLOAD) return 'Too large (' + formatBytes(file.size) + ', max 10 MB)';
+    return null;
+  }
+
+  var PALETTE = [
+    ['black', 25, 25, 25], ['white', 245, 245, 242], ['gray', 128, 128, 128], ['cream', 238, 228, 205],
+    ['beige', 214, 196, 166], ['brown', 115, 75, 50], ['red', 190, 35, 45], ['burgundy', 110, 25, 40],
+    ['pink', 236, 150, 175], ['orange', 235, 125, 45], ['yellow', 235, 205, 70], ['green', 60, 135, 75],
+    ['olive', 110, 110, 55], ['blue', 60, 105, 200], ['navy', 30, 40, 80], ['purple', 115, 70, 150]
+  ];
+  /* The photo's main colour: the average of pixels that are not near-white background. */
+  function mainColour(ctx, w, h) {
+    try {
+      var d = ctx.getImageData(Math.floor(w * 0.2), Math.floor(h * 0.15), Math.max(1, Math.floor(w * 0.6)), Math.max(1, Math.floor(h * 0.7))).data;
+      var r = 0, g = 0, b = 0, n = 0, light = 0, total = 0;
+      for (var i = 0; i < d.length; i += 16) {
+        total++;
+        if (d[i] > 232 && d[i + 1] > 232 && d[i + 2] > 232) { light++; continue; }
+        r += d[i]; g += d[i + 1]; b += d[i + 2]; n++;
+      }
+      if (!n || light / total > 0.9) return 'white';
+      r /= n; g /= n; b /= n;
+      var best = null, bestD = Infinity;
+      PALETTE.forEach(function (c) {
+        var dist = (r - c[1]) * (r - c[1]) * 0.3 + (g - c[2]) * (g - c[2]) * 0.59 + (b - c[3]) * (b - c[3]) * 0.11;
+        if (dist < bestD) { bestD = dist; best = c[0]; }
+      });
+      return best;
+    } catch (e) { return null; }
+  }
+
+  function decode(file) {
+    if (window.createImageBitmap) {
+      return createImageBitmap(file, { imageOrientation: 'from-image' }).catch(function () { return createImageBitmap(file); });
+    }
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      var url = URL.createObjectURL(file);
+      img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('decode')); };
+      img.src = url;
+    });
+  }
+
+  function process(file) {
+    return decode(file).then(function (bitmap) {
+      var w = bitmap.width, h = bitmap.height;
+      var scale = Math.min(1, MAX_EDGE / Math.max(w, h));
+      var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+      var canvas = document.createElement('canvas');
+      canvas.width = cw;
+      canvas.height = ch;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff'; // transparent PNGs become white, not black, as JPEG
+      ctx.fillRect(0, 0, cw, ch);
+      ctx.drawImage(bitmap, 0, 0, cw, ch);
+      var color = mainColour(ctx, cw, ch);
+
+      var t = document.createElement('canvas');
+      var ts = 96 / Math.max(cw, ch);
+      t.width = Math.max(1, Math.round(cw * ts));
+      t.height = Math.max(1, Math.round(ch * ts));
+      t.getContext('2d').drawImage(canvas, 0, 0, t.width, t.height);
+      var thumb = t.toDataURL('image/jpeg', 0.7);
+      if (bitmap.close) bitmap.close();
+
+      return new Promise(function (resolve, reject) {
+        canvas.toBlob(function (blob) {
+          blob ? resolve({ blob: blob, thumb: thumb, color: color }) : reject(new Error('encode'));
+        }, 'image/jpeg', 0.85);
+      });
+    });
+  }
+
+  function jpegName(name) { return String(name || 'photo').replace(/\.[a-z0-9]+$/i, '') + '.jpg'; }
+
+  function attach(file) {
+    if (busy) return;
+    var replacing = !!attachment;
+    clearAttachment(true);
+    var error = validate(file);
+    var a = attachment = {
+      id: uid(),
+      file: file,
+      name: (file && file.name) || 'pasted-photo.png',
+      size: file ? file.size : 0,
+      url: null,
+      state: error ? 'error' : 'processing',
+      error: error
+    };
+    try { if (file && !error) a.url = URL.createObjectURL(file); } catch (e) {}
+    renderChip();
+    if (error) {
+      announce(error);
+      return;
+    }
+    if (replacing) announce('Replaced the previous photo');
+    process(file).then(function (out) {
+      if (attachment !== a) return;
+      a.blob = out.blob;
+      a.thumb = out.thumb;
+      a.color = out.color;
+      a.name = jpegName(a.name);
+      a.size = out.blob.size;
+      a.state = 'ready';
+      renderChip();
+      announce('Photo ready to send');
+      input.focus({ preventScroll: true });
+    }, function () {
+      if (attachment !== a) return;
+      a.state = 'error';
+      a.error = 'This photo couldn’t be opened — try a JPEG or PNG';
+      renderChip();
+      announce(a.error);
+    });
+  }
+
+  /* Put a sent photo back on the chip (edit, cancel, invalid photo). */
+  function restorePhoto(photo, state, error) {
+    clearAttachment(true);
+    attachment = {
+      id: uid(),
+      blob: photo.blob,
+      name: photo.name,
+      size: photo.blob ? photo.blob.size : 0,
+      thumb: photo.thumb,
+      color: photo.color,
+      url: null,
+      state: state,
+      error: error || null
+    };
+    renderChip();
+  }
+
+  function renderChip() {
+    tray.textContent = '';
+    if (!attachment) {
+      tray.hidden = true;
+      sync();
+      return;
+    }
+    var a = attachment;
+    var chip = el('div', 'assistant-chip');
+    chip.setAttribute('data-state', a.state);
+    var thumb = el('div', 'assistant-chip__thumb');
+    var src = a.url || a.thumb;
+    if (src) {
+      var img = el('img');
+      img.src = src;
+      img.alt = '';
+      thumb.appendChild(img);
+    }
+    chip.appendChild(thumb);
+    var text = el('div', 'assistant-chip__text');
+    text.appendChild(el('p', 'assistant-chip__name', a.name));
+    var meta = el('p', 'assistant-chip__meta', chipMeta(a));
+    meta.setAttribute('data-chip-meta', '');
+    text.appendChild(meta);
+    chip.appendChild(text);
+
+    var remove = el('button', 'assistant-chip__remove');
+    remove.type = 'button';
+    if (a.state === 'uploading') {
+      remove.textContent = 'Cancel';
+      remove.setAttribute('aria-label', 'Cancel sending ' + a.name);
+      remove.addEventListener('click', function () { if (xhr) xhr.abort(); });
+    } else {
+      remove.appendChild(svg('<path d="M6 18 18 6M6 6l12 12"/>', 18));
+      remove.setAttribute('aria-label', 'Remove ' + a.name);
+      remove.addEventListener('click', function () {
+        clearAttachment(true);
+        announce('Photo removed');
+        input.focus();
+      });
+    }
+    chip.appendChild(remove);
+    tray.appendChild(chip);
+    tray.hidden = false;
+    sync();
+  }
+  function chipMeta(a) {
+    if (a.state === 'processing') return 'Preparing…';
+    if (a.state === 'error') return a.error;
+    if (a.state === 'uploading') return 'Uploading 0 %';
+    return formatBytes(a.size) + ' · Ready';
+  }
+  function setChip(state, metaText) {
+    if (!attachment) return;
+    if (attachment.state !== state) {
+      attachment.state = state;
+      renderChip();
+    }
+    var meta = tray.querySelector('[data-chip-meta]');
+    if (meta && metaText) meta.textContent = metaText;
+  }
+  function clearAttachment(silent) {
+    if (attachment && attachment.url) { try { URL.revokeObjectURL(attachment.url); } catch (e) {} }
+    attachment = null;
+    tray.textContent = '';
+    tray.hidden = true;
+    fileInput.value = '';
+    if (!silent) announce('Photo removed');
+    sync();
+  }
+
+  attachBtn.addEventListener('click', function () { fileInput.click(); });
+  fileInput.addEventListener('change', function () {
+    if (fileInput.files && fileInput.files[0]) attach(fileInput.files[0]);
+    fileInput.value = '';
+  });
+
+  input.addEventListener('paste', function (e) {
+    var files = e.clipboardData && e.clipboardData.files;
+    var image = null;
+    for (var i = 0; files && i < files.length; i++) if (/^image\//.test(files[i].type)) { image = files[i]; break; }
+    if (!image) return;
+    // Keep pasted text (e.g. from a document) and attach the image as well.
+    var text = e.clipboardData.getData('text/plain');
+    if (!text) e.preventDefault();
+    attach(image);
+  });
+
+  /* Drag and drop: a counter, so moving over child elements doesn't flicker. */
+  var dragDepth = 0;
+  function hasFiles(e) {
+    var types = e.dataTransfer && e.dataTransfer.types;
+    if (!types) return false;
+    for (var i = 0; i < types.length; i++) if (types[i] === 'Files') return true;
+    return false;
+  }
+  function dragType(e) {
+    var items = e.dataTransfer && e.dataTransfer.items;
+    return items && items.length && items[0].type ? items[0].type : null;
+  }
+  function hideDrop() {
+    dragDepth = 0;
+    drop.hidden = true;
+    drop.classList.remove('is-invalid');
+  }
+  body.addEventListener('dragenter', function (e) {
+    if (!hasFiles(e) || busy) return;
+    e.preventDefault();
+    dragDepth++;
+    var type = dragType(e);
+    var invalid = type && TYPES.indexOf(type) < 0;
+    drop.classList.toggle('is-invalid', !!invalid);
+    dropText.textContent = invalid ? 'Only JPEG, PNG or WebP photos' : 'Drop a photo to find similar styles';
+    drop.hidden = false;
+  });
+  body.addEventListener('dragover', function (e) {
+    if (!hasFiles(e) || drop.hidden) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = drop.classList.contains('is-invalid') ? 'none' : 'copy';
+  });
+  body.addEventListener('dragleave', function (e) {
+    if (!hasFiles(e)) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth) hideDrop();
+  });
+  body.addEventListener('drop', function (e) {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    var file = e.dataTransfer.files && e.dataTransfer.files[0];
+    hideDrop();
+    if (file) attach(file);
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* Modes: panel · expanded · docked · sheet                            */
+  /* ------------------------------------------------------------------ */
+  function mode() {
+    if (mqSheet.matches) return 'sheet';
+    if (ui.docked && mqDock.matches) return 'docked';
+    if (ui.expanded && mqWide.matches) return 'expanded';
+    return 'panel';
+  }
+  function isOpen() { return root.classList.contains('is-open'); }
+
+  function applyMode() {
+    var m = mode();
+    var prev = root.getAttribute('data-mode');
+    root.setAttribute('data-mode', m);
+    html.classList.toggle('assistant-docked', m === 'docked');
+
+    if (m === 'docked') {
+      panel.setAttribute('role', 'complementary');
+      panel.removeAttribute('aria-modal');
+      panel.setAttribute('aria-label', NAME);
+      panel.removeAttribute('aria-labelledby');
+      root.classList.add('is-open');
+      panel.setAttribute('aria-hidden', 'false');
+    } else {
+      panel.setAttribute('role', 'dialog');
+      panel.setAttribute('aria-modal', m === 'sheet' ? 'true' : 'false');
+      panel.setAttribute('aria-labelledby', 'AssistantTitle');
+      panel.removeAttribute('aria-label');
+      if (prev === 'docked' && m !== 'docked') {
+        // Undocked, or the window got narrow: fall back to a closed panel.
+        root.classList.remove('is-open');
+        panel.setAttribute('aria-hidden', 'true');
+      }
+    }
+    toggle.setAttribute('aria-expanded', String(isOpen()));
+    expandBtn.setAttribute('aria-pressed', String(m === 'expanded'));
+    expandBtn.setAttribute('aria-label', m === 'expanded' ? 'Collapse chat' : 'Expand chat');
+    expandBtn.title = m === 'expanded' ? 'Collapse' : 'Expand';
+    dockBtn.setAttribute('aria-pressed', String(m === 'docked'));
+    dockBtn.setAttribute('aria-label', m === 'docked' ? 'Undock chat' : 'Dock chat to the side');
+    dockBtn.title = m === 'docked' ? 'Undock' : 'Dock to the side';
+    setModal(isOpen() && m === 'sheet');
+  }
+
+  /* Sheet mode is modal: the rest of the page is inert and scroll is locked. */
+  function setModal(on) {
+    inerted.forEach(function (n) { n.inert = false; n.removeAttribute('inert'); });
+    inerted = [];
+    html.classList.toggle('no-scroll', on);
+    if (!on) return;
+    for (var node = root; node && node !== document.body; node = node.parentElement) {
+      var parent = node.parentElement;
+      if (!parent) break;
+      for (var i = 0; i < parent.children.length; i++) {
+        var sib = parent.children[i];
+        if (sib === node || sib.tagName === 'SCRIPT' || sib.inert) continue;
+        sib.inert = true;
+        sib.setAttribute('inert', '');
+        inerted.push(sib);
+      }
+    }
+  }
+
+  function open(opts) {
+    opts = opts || {};
+    if (!isOpen()) {
+      opener = document.activeElement;
+      root.classList.add('is-open', 'is-seen');
+      panel.setAttribute('aria-hidden', 'false');
+      toggle.setAttribute('aria-expanded', 'true');
+      renderHistory();
+      clearUnread();
+      setModal(mode() === 'sheet');
+    }
+    if (opts.focus !== false) window.setTimeout(function () { input.focus({ preventScroll: true }); }, 60);
+  }
+  function close() {
+    if (!isOpen() || mode() === 'docked') return;
+    root.classList.remove('is-open');
+    panel.setAttribute('aria-hidden', 'true');
+    toggle.setAttribute('aria-expanded', 'false');
+    setModal(false);
+    var back = opener && opener.focus && document.contains(opener) && !panel.contains(opener) ? opener : toggle;
+    back.focus({ preventScroll: true });
+  }
+
+  toggle.addEventListener('click', function () { isOpen() ? close() : open(); });
+  q('[data-assistant-close]').addEventListener('click', function () {
+    if (mode() === 'docked') {
+      ui.docked = false;
+      saveUi();
+      applyMode();
+      toggle.focus();
+      return;
+    }
+    close();
+  });
+  expandBtn.addEventListener('click', function () {
+    ui.expanded = !ui.expanded;
+    saveUi();
+    applyMode();
+    scrollDown(true);
+  });
+  dockBtn.addEventListener('click', function () {
+    var docking = mode() !== 'docked';
+    ui.docked = docking;
+    saveUi();
+    if (!docking) {
+      // Undock into an open panel, so the conversation stays in view.
+      root.setAttribute('data-mode', 'panel');
+      applyMode();
+      open();
+    } else {
+      applyMode();
+      input.focus({ preventScroll: true });
+    }
+    scrollDown(true);
+    announce(docking ? 'Chat docked to the side' : 'Chat undocked');
+  });
+
+  [mqSheet, mqWide, mqDock].forEach(function (mq) {
+    var onChange = function () { applyMode(); };
+    mq.addEventListener ? mq.addEventListener('change', onChange) : mq.addListener(onChange);
+  });
+
+  /* Unread: a reply arrived while the panel was closed. */
+  function markUnread() {
+    if (isOpen()) return;
+    unread.hidden = false;
+    toggle.setAttribute('aria-label', 'Chat with the ' + NAME + ', 1 new reply');
+  }
+  function clearUnread() {
+    unread.hidden = true;
+    toggle.setAttribute('aria-label', 'Chat with the ' + NAME);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Keyboard                                                            */
+  /* ------------------------------------------------------------------ */
+  function isTextField(node) {
+    if (!node || node === input) return false;
+    var tag = node.tagName;
+    return tag === 'TEXTAREA' || tag === 'SELECT' || node.isContentEditable ||
+      (tag === 'INPUT' && !/^(button|submit|reset|checkbox|radio|range|color|file|image)$/i.test(node.type));
+  }
+
+  document.addEventListener('keydown', function (e) {
+    // Ctrl/⌘ + K: open the assistant and focus the composer, from anywhere.
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'k' || e.key === 'K')) {
+      if (isTextField(document.activeElement)) return;
+      e.preventDefault();
+      open();
+      input.focus({ preventScroll: true });
+      return;
+    }
+    if (e.key === 'Escape') {
+      if (!drop.hidden) { hideDrop(); return; }
+      if (!panel.contains(document.activeElement) && !(isOpen() && mode() === 'sheet')) return;
+      if (editing) { e.preventDefault(); cancelEdit(); return; }
+      if (isOpen() && mode() !== 'docked') { e.preventDefault(); close(); }
+      return;
+    }
+    // Focus trap in the modal sheet.
+    if (e.key === 'Tab' && isOpen() && mode() === 'sheet') {
+      var focusables = Array.prototype.filter.call(
+        panel.querySelectorAll('a[href], button:not([disabled]), textarea, input:not([type="file"]), [tabindex]:not([tabindex="-1"])'),
+        function (n) { return n.offsetParent !== null; }
+      );
+      if (!focusables.length) return;
+      var first = focusables[0], last = focusables[focusables.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (document.activeElement === last || !panel.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+    }
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* Start                                                               */
+  /* ------------------------------------------------------------------ */
+  history.forEach(function (m) { if (!m.id) m.id = uid(); });
+  applyMode();
+  if (mode() === 'docked') renderHistory();
+  if (history.length) {
+    chips.hidden = true;
+    root.classList.add('is-seen');
+  }
+  setStatus();
+  grow();
+})();
