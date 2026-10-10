@@ -424,7 +424,7 @@ the browser) and the reply says that photo search is unavailable.
 | 1 | Layout modes A, Expanded and Sheet with focus trap; 44 px targets; live-region fix; ↑ edit, copy, retry; Ctrl/⌘+K; script moved to `public/assistant.js` | ~1 day |
 | 2 | Photo search: 📎, drag and drop, paste, downscale, chip states, `/api/assistant` multipart → `/api/v1/search/image`; multi-turn slot carry-over and follow-up chips | ~2 days |
 | 3 | Docked split view (≥ 1280 px) with state kept across pages; streaming once the backend supports it | ~1 day + backend |
-| 4 | `/assistant` workspace and saved conversations for signed-in customers | separate design review |
+| 4 | `/assistant` workspace and saved conversations for signed-in customers | specified in [ASSISTANT-WORKSPACE.md](ASSISTANT-WORKSPACE.md) (v3) |
 
 Backend asks, for the backend team:
 
