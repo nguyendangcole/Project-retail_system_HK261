@@ -18,7 +18,11 @@ from typing import Any
 import httpx
 
 from .answering import THINK_RE, grounded_answer
-from .prompts import template_answer
+from .prompts import (
+    build_knowledge_qa_messages,
+    template_answer,
+    template_knowledge_answer,
+)
 
 logger = logging.getLogger("retail_system.ai.rag.generation")
 
@@ -113,3 +117,17 @@ class OllamaResponseGenerator:
         if self.mock_mode:
             return template_answer(query, products, knowledge)
         return grounded_answer(self.complete, query, products, knowledge)
+
+    def generate_knowledge_answer(
+        self,
+        query: str,
+        context_text: str,
+        citations: list[Any] | None = None,
+    ) -> str:
+        """Generate a grounded store policy response citing source indices [1], [2]..."""
+        if self.mock_mode:
+            return template_knowledge_answer(query, context_text, citations)
+
+        messages = build_knowledge_qa_messages(query, context_text)
+        return self.complete(messages)
+
