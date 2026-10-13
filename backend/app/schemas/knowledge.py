@@ -46,6 +46,20 @@ class KnowledgeSearchRequest(BaseModel):
         default=None,
         description="Search mode: 'dense' (pure semantic cosine search with multilingual-e5).",
     )
+    include_context: bool = Field(
+        default=True,
+        description="Whether to run ContextBuilder and include formatted context with citations.",
+    )
+    max_context_tokens: int = Field(
+        default=1500,
+        ge=100,
+        le=8000,
+        description="Maximum estimated tokens for the synthesized context window.",
+    )
+    expand_neighbors: bool = Field(
+        default=True,
+        description="Fetch ±1 contiguous neighbor chunks to avoid cutting mid-table or mid-sentence.",
+    )
 
     @field_validator("query")
     @classmethod
@@ -81,14 +95,26 @@ class KnowledgeChunkResult(BaseModel):
     score: float = Field(
         description=(
             "Ranking score (higher is better): cosine similarity in dense mode, BM25 in "
-            "sparse mode, Reciprocal Rank Fusion score in hybrid mode."
+            "sparse mode, Reciprocal Rank Fusion score in hybrid mode, or the cross-encoder "
+            "score when hybrid reranking is enabled."
         )
     )
     char_count: int = 0
+    chunk_index: int = 0
+    prev_chunk_id: str | None = None
+    next_chunk_id: str | None = None
     dense_rank: int | None = Field(default=None, description="Rank in the dense branch (hybrid).")
     dense_score: float | None = Field(default=None, description="Cosine similarity, if retrieved.")
     sparse_rank: int | None = Field(default=None, description="Rank in the BM25 branch (hybrid).")
     sparse_score: float | None = Field(default=None, description="BM25 score, if retrieved.")
+    retrieval_score: float | None = Field(
+        default=None,
+        description="RRF score before cross-encoder reranking; present only when reranked.",
+    )
+    rerank_score: float | None = Field(
+        default=None,
+        description="Raw cross-encoder relevance score; present only when reranked.",
+    )
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -115,6 +141,21 @@ class KnowledgeChunkResult(BaseModel):
     )
 
 
+class KnowledgeCitation(BaseModel):
+    """Structured provenance metadata for one merged citation block [n] (Task 2)."""
+
+    citation_id: int = Field(description="Sequential citation identifier, e.g. 1 for [1].")
+    doc_id: str = Field(description="Origin document identifier.")
+    doc_title: str = Field(default="", description="Title of the source document.")
+    section_id: str = Field(default="", description="Section ID from the source document.")
+    section_title: str = Field(default="", description="Title of the cited section.")
+    breadcrumb: str = Field(default="", description="Full heading hierarchy path.")
+    source: str = Field(default="", description="Source file or document origin.")
+    chunk_ids: list[str] = Field(default_factory=list, description="IDs of chunks merged into this citation.")
+    merged_content: str = Field(description="Unified, contiguous content text of this citation.")
+    score: float = Field(default=0.0, description="Highest relevance score among constituent chunks.")
+
+
 class KnowledgeSearchResponse(BaseModel):
     query: str
     results: list[KnowledgeChunkResult]
@@ -123,6 +164,14 @@ class KnowledgeSearchResponse(BaseModel):
     mode: str = Field(
         default="dense",
         description="Retrieval mode actually used (hybrid, dense, or sparse).",
+    )
+    context: str | None = Field(
+        default=None,
+        description="Formatted, deduplicated, and citation-tagged Markdown context for LLM prompt.",
+    )
+    citations: list[KnowledgeCitation] = Field(
+        default_factory=list,
+        description="Structured citation metadata mapped to [1], [2]... tags.",
     )
 
     model_config = ConfigDict(
@@ -152,6 +201,21 @@ class KnowledgeSearchResponse(BaseModel):
                     "total": 1,
                     "collection": "knowledge_chunks",
                     "mode": "hybrid",
+                    "context": "[1] Sổ tay chính sách > 10. Câu hỏi thường gặp\n**3. Hàng giảm giá có được đổi trả không?** Hàng giảm dưới 50% được đổi (không hoàn tiền) trong 14 ngày.",
+                    "citations": [
+                        {
+                            "citation_id": 1,
+                            "doc_id": "moda-policy-v1",
+                            "doc_title": "Sổ tay chính sách & dịch vụ khách hàng MODA Store",
+                            "section_id": "10",
+                            "section_title": "Câu hỏi thường gặp",
+                            "breadcrumb": "Sổ tay chính sách > 10. Câu hỏi thường gặp",
+                            "source": "so_tay_chinh_sach_cua_hang.pdf",
+                            "chunk_ids": ["moda-policy-v1::10#2"],
+                            "merged_content": "**3. Hàng giảm giá có được đổi trả không?** Hàng giảm dưới 50% được đổi (không hoàn tiền) trong 14 ngày.",
+                            "score": 0.0328,
+                        }
+                    ],
                 }
             ]
         }

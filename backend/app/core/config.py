@@ -31,14 +31,36 @@ class Settings(BaseSettings):
 
     # Pluggable AI implementations (Person 1 -> Person 2 contract)
     embedding_service_impl: str = "ai.multimodal.encoders.multimodal_encoder:MultimodalEncoder"
-    llm_service_impl: str = "ai.rag.generation.response_generator:QwenResponseGenerator"
+    llm_service_impl: str = "ai.rag.generation.ollama_generator:OllamaResponseGenerator"
 
     # LLM Answer Generation (Qwen)
-    llm_model_name: str = "Qwen/Qwen2.5-0.5B-Instruct"
+    llm_model_name: str = "qwen3:1.7b"
+    ollama_base_url: str = "http://host.docker.internal:11434"
     llm_device: str = "auto"
-    llm_max_new_tokens: int = 120
+    # "auto": bfloat16 on CUDA or a CPU with native bf16 (~3.4 GB); float32 on AVX2-only CPUs
+    # (~7 GB), where bfloat16 matmuls are ~500x slower. See resolve_dtype().
+    llm_dtype: str = "auto"
+    llm_max_new_tokens: int = 384
     llm_temperature: float = 0.2
     llm_mock_mode: bool = False
+
+    # /chat query planning: Routing + Multi-Query / RAG-Fusion (ai/rag/core/query_router.py)
+    # "hybrid": semantic routing + Qwen writes the query variants of the routed branches
+    # only (no LLM call for chitchat); "llm": one Qwen call returns the route and the query
+    # variants (falls back to rules when the output is not valid JSON); "semantic": e5
+    # similarity to example messages, no query variants; "rules": keywords, no variants.
+    rag_query_planner: str = "hybrid"
+    rag_route_exemplars_path: str = "data/routing/route_exemplars.json"
+    rag_semantic_top_k: int = 3  # route score = mean of the top-k example similarities
+    rag_semantic_margin: float = 0.02  # a clause votes only when this far ahead
+    # Rewrites per branch. Products search the English rewrites only (FashionSigLIP reads
+    # English); the handbook searches the customer's words plus the rewrites. 0 = routing
+    # and translation only, no RAG-Fusion.
+    rag_multi_query_count: int = 3
+    rag_planner_max_new_tokens: int = 256
+    rag_fusion_rrf_k: int = 60
+    rag_fusion_prefetch: int = 10  # candidates per query variant before fusion
+    rag_knowledge_top_k: int = 4  # policy chunks passed to the LLM
 
     # Knowledge base / RAG over documents (AI-14 ... AI-21)
     knowledge_collection_name: str = "knowledge_chunks"
@@ -70,6 +92,15 @@ class Settings(BaseSettings):
     knowledge_sparse_weight: float = 1.0
     # e5 reads Vietnamese typed without diacritics poorly; BM25 folds accents and does not.
     knowledge_unaccented_dense_weight: float = 0.3
+    # Optional second-stage ranking after dense + BM25 RRF.  It is opt-in because the
+    # cross-encoder is substantially slower than vector retrieval and downloads model
+    # weights on its first use.
+    knowledge_reranker_enabled: bool = False
+    knowledge_reranker_model: str = "BAAI/bge-reranker-v2-m3"
+    knowledge_reranker_device: str = "auto"
+    knowledge_reranker_batch_size: int = 8
+    knowledge_reranker_max_length: int = 512
+    knowledge_reranker_prefetch: int = 20
 
     # Chunking strategy (AI-16) - see docs/architecture/rag_pipeline.md
     knowledge_chunk_max_chars: int = 900

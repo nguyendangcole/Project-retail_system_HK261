@@ -219,6 +219,35 @@ def read_text_file(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="replace")
 
 
+_VN_DIACRITICS_RE = re.compile(
+    r"[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]",
+    re.IGNORECASE,
+)
+_VI_FILENAME_HINTS = re.compile(r"(_vi|-vi|\.vi\b|tieng_viet|tiengviet)", re.IGNORECASE)
+_EN_FILENAME_HINTS = re.compile(r"(_en|-en|\.en\b|english)", re.IGNORECASE)
+
+
+def detect_document_language(filename: str, text: str) -> str:
+    """Detect whether a document is Vietnamese ('vi') or English ('en').
+
+    Checks filename patterns first (_en vs _vi), then inspects content
+    for Vietnamese diacritics and characteristic markers.
+    """
+    fn_lower = filename.lower()
+    if _EN_FILENAME_HINTS.search(fn_lower):
+        return "en"
+    if _VI_FILENAME_HINTS.search(fn_lower):
+        return "vi"
+
+    # Check text content for Vietnamese diacritics
+    sample = text[:3000]
+    diacritic_matches = len(_VN_DIACRITICS_RE.findall(sample))
+    if diacritic_matches >= 3:
+        return "vi"
+
+    return "en"
+
+
 # ---------------------------------------------------------------------------
 # Public API
 # ---------------------------------------------------------------------------
@@ -251,19 +280,25 @@ def load_document(
     text = clean_text(body, join_wrapped_lines=is_pdf)
 
     title = meta.get("title") or _first_heading(text) or path.stem
+    detected_lang = detect_document_language(path.name, text)
+
     document = RawDocument(
         doc_id=doc_id or meta.get("doc_id") or path.stem,
         title=title,
         text=text,
         source=meta.get("source") or path.name,
         doc_type=doc_type or meta.get("doc_type") or "policy",
-        language=language or meta.get("language") or "vi",
+        language=language or meta.get("language") or detected_lang,
         version=meta.get("version", ""),
         effective_date=meta.get("effective_date") or None,
         metadata=meta,
     )
     logger.info(
-        "Loaded document %s (%s): %d characters", document.doc_id, path.name, document.char_count
+        "Loaded document %s (%s, lang=%s): %d characters",
+        document.doc_id,
+        path.name,
+        document.language,
+        document.char_count,
     )
     return document
 
