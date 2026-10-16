@@ -221,6 +221,12 @@ const SearchIcon = () => (
     <path d="m20.25 20.25-4.2-4.2" />
   </svg>
 );
+const SparkleIcon = () => (
+  <svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 3.5 13.9 9l5.6 2-5.6 2L12 18.5 10.1 13l-5.6-2 5.6-2L12 3.5Z" />
+    <path d="M19 3v3M17.5 4.5h3" strokeLinecap="round" />
+  </svg>
+);
 const AccountIcon = ({ className }: { className: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M15.75 7.5a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
@@ -409,6 +415,11 @@ export default async function Header({ cart, customer }: { cart: Cart; customer:
                 <SearchIcon />
               </button>
             ) : null}
+
+            {/* The MODA Assistant page (docs/ASSISTANT-WORKSPACE.md § 3.1). */}
+            <a className={`tap-target${path === '/assistant' ? ' is-active' : ''}`} href="/assistant" aria-label={`${shop.name} Assistant`} title={`${shop.name} Assistant`}>
+              <SparkleIcon />
+            </a>
 
             {settings.show_account !== false ? (
               <a className="tap-target site-header__action--desktop" href={accountUrl} aria-label={customer ? 'My account' : 'Sign in'}>

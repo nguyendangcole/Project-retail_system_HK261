@@ -154,6 +154,9 @@ export const localStore: Store = {
   async getOrder(id) {
     return (await read()).orders.find((o) => o.id === id) ?? null;
   },
+  async findOrderByNumber(orderNumber) {
+    return (await read()).orders.find((o) => o.order_number === orderNumber) ?? null;
+  },
 
   subscribeNewsletter(email, source) {
     return mutate((d) => {

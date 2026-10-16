@@ -9,10 +9,11 @@ import ContactBubble from '@/components/ContactBubble';
 import { getSettings } from '@/lib/data/queries';
 import { getCart } from '@/lib/cart';
 import { currentCustomer } from '@/lib/auth';
+import { currentPath } from '@/lib/request';
 
 /** The storefront chrome from layout/theme.liquid, around every store page. */
 export default async function StoreLayout({ children }: { children: ReactNode }) {
-  const [settings, cart, customer] = await Promise.all([getSettings(), getCart(), currentCustomer()]);
+  const [settings, cart, customer, path] = await Promise.all([getSettings(), getCart(), currentCustomer(), currentPath()]);
   return (
     <>
       <Header cart={cart} customer={customer} />
@@ -27,7 +28,8 @@ export default async function StoreLayout({ children }: { children: ReactNode })
       {settings.show_quick_view !== false ? <QuickView /> : null}
       <PromoPopup />
 
-      <ContactBubble />
+      {/* /assistant renders the same chat inside the page; one chat root per page. */}
+      {path === '/assistant' ? null : <ContactBubble />}
 
       {settings.show_back_to_top !== false ? (
         <button type="button" className="to-top" data-to-top="" aria-label="Back to top" hidden>

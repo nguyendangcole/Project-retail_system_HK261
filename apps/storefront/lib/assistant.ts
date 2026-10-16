@@ -2,6 +2,8 @@ import 'server-only';
 import type { Product, Settings } from './types';
 import { getCatalog } from './data/catalog';
 import { handleize, imgUrl, money } from './liquid';
+import { isSeason, PALETTES, productFit, type Season } from './colour-season';
+import { sizeGuideKind, sizeOptionIndex, type SizeKind } from './size-guide';
 
 /**
  * The shopping assistant behind the chat (public/assistant.js, POST /api/assistant).
@@ -26,6 +28,11 @@ import { handleize, imgUrl, money } from './liquid';
  * with the next message, and follow-ups such as "cheaper", "in black",
  * "show more" or "like the second one" are resolved here into a complete
  * request. No conversation is stored on the server.
+ *
+ * Style profile (docs/ASSISTANT-WORKSPACE.md § 4.3): the client sends the
+ * shopper's colour season and sizes with every message. They rank products
+ * (never filter them), except "in my colours", which filters by the season's
+ * palette. Replies can offer tools (size finder, order tracking …) as chips.
  */
 
 export interface AssistantCard {
@@ -39,6 +46,18 @@ export interface AssistantCard {
   available: boolean;
   /** Set when the product has a single variant, so the card can add it straight to the cart. */
   variant_id: number | null;
+  /** A short line under the title, e.g. "In Navy" for the colour that suits the shopper's season. */
+  note: string | null;
+}
+
+/** Tools the client can start from a chip (public/assistant-tools.js). */
+export type ToolName = 'colour' | 'size' | 'order' | 'request' | 'contact';
+
+/** The shopper's style profile, as sent by the client (checked field by field). */
+export interface Profile {
+  season: Season | null;
+  sizes: Partial<Record<SizeKind, string>>;
+  fit: 'fitted' | 'regular' | 'relaxed' | null;
 }
 
 export interface AssistantLink {
@@ -65,6 +84,8 @@ export interface Turn {
   cheapest: number | null;
   /** The request started from a photo. */
   image: boolean;
+  /** "In my colours": products are filtered by this season's palette. */
+  season: Season | null;
 }
 
 export interface AssistantReply {
@@ -77,6 +98,8 @@ export interface AssistantReply {
   turn: Turn | null;
   /** A one-line system note shown above the reply, e.g. "Photo search is unavailable right now". */
   notice: string | null;
+  /** Tools offered as chips under the reply. */
+  tools: ToolName[];
 }
 
 export interface HistoryItem {
@@ -94,6 +117,7 @@ export interface AssistantInput {
   imageColor?: string | null;
   /** URL of a card the shopper asked for "similar to". */
   similar?: string | null;
+  profile?: Profile | null;
 }
 
 /** A request the shopper can fix (bad photo …); the route turns it into a 4xx. */
@@ -105,6 +129,32 @@ export class AssistantInputError extends Error {
   ) {
     super(message);
   }
+}
+
+const SIZE_VALUE = /^(xxs|xs|s|m|l|xl|xxl|xxxl|\d{2})$/i;
+
+/** The profile the client sent, or null; unknown fields and values are dropped. */
+export function parseProfile(value: unknown): Profile | null {
+  let v = value;
+  if (typeof value === 'string') {
+    try {
+      v = JSON.parse(value);
+    } catch {
+      return null;
+    }
+  }
+  if (!v || typeof v !== 'object') return null;
+  const o = v as Record<string, unknown>;
+  const sizes: Profile['sizes'] = {};
+  const raw = o.sizes && typeof o.sizes === 'object' ? (o.sizes as Record<string, unknown>) : {};
+  for (const kind of ['tops', 'bottoms', 'shoes'] as const) {
+    const size = raw[kind];
+    if (typeof size === 'string' && SIZE_VALUE.test(size.trim())) sizes[kind] = size.trim().toUpperCase();
+  }
+  const fit = o.fit === 'fitted' || o.fit === 'regular' || o.fit === 'relaxed' ? o.fit : null;
+  const season = isSeason(o.season) ? o.season : null;
+  if (!season && !fit && !Object.keys(sizes).length) return null;
+  return { season, sizes, fit };
 }
 
 export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -123,7 +173,7 @@ function backendSignal() {
 
 export async function answer(input: AssistantInput): Promise<AssistantReply> {
   const catalog = await getCatalog();
-  const ctx: Ctx = { products: catalog.products, fmt: catalog.shop.money_format };
+  const ctx: Ctx = { products: catalog.products, fmt: catalog.shop.money_format, profile: input.profile ?? null };
   const message = input.message.trim();
   const text = message.toLowerCase().normalize('NFC');
   const prev = lastTurn(input.history);
@@ -135,14 +185,56 @@ export async function answer(input: AssistantInput): Promise<AssistantReply> {
     if (anchor) return productAnswer(similarTo(anchor, prev), message, input.history, ctx);
   }
 
+  if (MY_COLOURS.test(text)) {
+    const season = ctx.profile?.season;
+    if (!season) return noSeasonAnswer();
+    const r = resolve(text.replace(MY_COLOURS, ' '), null, ctx.products);
+    r.req.season = season;
+    r.req.colors = [];
+    return productAnswer(r, message, input.history, ctx);
+  }
+
   const store = storeAnswer(text, catalog.settings, ctx.fmt, catalog.shop.phone, catalog.shop.email);
   if (store) return store;
   return productAnswer(resolve(text, prev, ctx.products), message, input.history, ctx);
 }
 
+/**
+ * Products in a season's colours, for the colour match result. Built-in only:
+ * the AI backend knows nothing about colour seasons, so its text would not
+ * match the cards.
+ */
+export async function seasonPicks(season: Season, gender: 'mens' | 'womens' | null, profile: Profile | null): Promise<AssistantReply> {
+  const catalog = await getCatalog();
+  const ctx: Ctx = { products: catalog.products, fmt: catalog.shop.money_format, profile };
+  const r = resolve('', null, ctx.products);
+  r.req.season = season;
+  r.req.gender = gender;
+  const reply = await productAnswer(r, '', [], ctx, false);
+  if (reply.products.length) reply.followups = ['Dresses in my colours', 'Tops in my colours', ...reply.followups].slice(0, 4);
+  return reply;
+}
+
 interface Ctx {
   products: Product[];
   fmt: string;
+  profile: Profile | null;
+}
+
+/** "in my colours", "colours that suit me", "what colours flatter me" … */
+const MY_COLOURS = /\b(?:in |for )?my colou?rs?\b|\bcolou?rs? (?:that |which )?(?:suits?|flatters?|looks? good on) me\b|\bwhat colou?rs? (?:suits?|flatters?|should i wear)\b/;
+
+function noSeasonAnswer(): AssistantReply {
+  return {
+    reply: 'I don’t know your colours yet. Colour match takes a minute: use your camera or a selfie (it stays on your device), or answer four quick questions — then I’ll pick pieces in the colours that flatter your skin tone.',
+    products: [],
+    links: [],
+    followups: [],
+    source: 'store',
+    turn: null,
+    notice: null,
+    tools: ['colour'],
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -231,6 +323,7 @@ interface Request {
   attributes: string[];
   ceiling: number | null;
   words: string[];
+  season: Season | null;
 }
 
 function parse(text: string, products: Product[]): Request {
@@ -241,7 +334,7 @@ function parse(text: string, products: Product[]): Request {
   const ceiling = priceCeiling(text);
   const cleaned = text.replace(/t[- ]?shirts?/g, ' tee ').replace(/(under|below|less than|max(imum)?|up to|<|budget( of| is)?)\s*[\d.,]+\s*(k|m|million|tr|trieu|vnd|₫|d|dong)?\b/g, ' ');
   const words = handleize(cleaned).split('-').filter(Boolean);
-  const req: Request = { categories: [], occasion: [], colors: [], sizes: [], gender: null, attributes: [], ceiling, words: [] };
+  const req: Request = { categories: [], occasion: [], colors: [], sizes: [], gender: null, attributes: [], ceiling, words: [], season: null };
   for (const w of words) {
     if (MENS.has(w)) req.gender = 'mens';
     else if (WOMENS.has(w)) req.gender = 'womens';
@@ -264,13 +357,17 @@ interface Pick {
   relaxed: ('color' | 'attributes' | 'size')[];
 }
 
-function recommend(products: Product[], req: Request): Pick {
+function recommend(products: Product[], req: Request, profile: Profile | null = null): Pick {
   const base = products.filter(
     (p) =>
       p.available &&
       (!req.ceiling || p.price / 100 <= req.ceiling) &&
-      (!req.gender || (req.gender === 'mens' ? isMens(p) : !isMens(p)))
+      (!req.gender || (req.gender === 'mens' ? isMens(p) : !isMens(p))) &&
+      (!req.season || productFit(p, req.season))
   );
+  // The profile ranks, never filters: the season's colours (when no colour was asked for), then the shopper's size.
+  const rankSeason = !req.season && !req.colors.length ? (profile?.season ?? null) : null;
+  const profileBonus = (p: Product) => (rankSeason && productFit(p, rankSeason) ? 2 : 0) + (inProfileSize(p, profile) ? 1 : 0);
   const wanted = req.categories.length ? req.categories : req.occasion;
   const run = (useColor: boolean, useAttr: boolean, useSize: boolean) =>
     base
@@ -282,14 +379,14 @@ function recommend(products: Product[], req: Request): Pick {
         const attr = req.attributes.filter((a) => words.has(a) || [...words].some((w) => w.length > 3 && w.startsWith(a))).length;
         // An exact category beats an occasion-level match; the first category asked for leads.
         const catRank = req.categories.length ? Math.max(0, ...req.categories.map((c, i) => (categoriesOf(p).has(c) ? req.categories.length - i : 0))) : 0;
-        return { p, s: attr * 10 + catRank * 2 + (isBest(p) ? 1 : 0), attr };
+        return { p, s: attr * 10 + catRank * 2 + (isBest(p) ? 1 : 0) + profileBonus(p), attr };
       })
       .filter((x) => !useAttr || !req.attributes.length || x.attr > 0 || wanted.length > 0)
       .sort((a, b) => b.s - a.s)
       .map((x) => x.p);
 
   const nothingAsked = !wanted.length && !req.colors.length && !req.attributes.length && !req.sizes.length;
-  if (nothingAsked && !req.ceiling && !req.gender) return { products: [], relaxed: [] };
+  if (nothingAsked && !req.ceiling && !req.gender && !req.season) return { products: [], relaxed: [] };
 
   let found = run(true, true, true);
   if (found.length) return { products: found, relaxed: [] };
@@ -388,6 +485,7 @@ function slotsOf(t: Turn): Request {
     attributes: t.attributes,
     ceiling: t.ceiling,
     words: t.words,
+    season: t.season,
   };
 }
 
@@ -407,6 +505,7 @@ function similarTo(anchor: Product, prev: Turn | null): Resolved {
       attributes: [],
       ceiling: prev?.ceiling ?? null,
       words: handleize(anchor.title).split('-').filter((w) => w.length > 2 && !STOPWORDS.has(w)),
+      season: null,
     },
     exclude: [anchor.id],
     shownBefore: [anchor.id],
@@ -419,15 +518,15 @@ function similarTo(anchor: Product, prev: Turn | null): Resolved {
 // Product replies
 // ---------------------------------------------------------------------------
 
-async function productAnswer(r: Resolved, message: string, history: HistoryItem[] | undefined, ctx: Ctx): Promise<AssistantReply> {
+async function productAnswer(r: Resolved, message: string, history: HistoryItem[] | undefined, ctx: Ctx, useBackend = true): Promise<AssistantReply> {
   const { products, fmt } = ctx;
   const notShown = (p: Product) => !r.exclude.includes(p.id);
 
-  let pick = recommend(products, r.req);
+  let pick = recommend(products, r.req, ctx.profile);
   let list = pick.products.filter(notShown);
   if (r.kind === 'cheaper' && !list.length && r.fallbackCeiling) {
     r.req = { ...r.req, ceiling: r.fallbackCeiling };
-    pick = recommend(products, r.req);
+    pick = recommend(products, r.req, ctx.profile);
     list = pick.products.filter(notShown);
   }
   if (r.avoidColors?.length) {
@@ -438,12 +537,13 @@ async function productAnswer(r: Resolved, message: string, history: HistoryItem[
 
   let source: AssistantReply['source'] = 'store';
   let aiText: string | null = null;
-  const backend = backendUrl();
+  const backend = useBackend ? backendUrl() : null;
   if (backend) {
     try {
       const data = await backendChat(backend, backendQuery(r, message, fmt), history);
+      const season = r.req.season;
       const matched = storeProductsFor(data.products ?? [], products).filter(
-        (p) => notShown(p) && (!r.req.ceiling || p.price / 100 <= r.req.ceiling)
+        (p) => notShown(p) && (!r.req.ceiling || p.price / 100 <= r.req.ceiling) && (!season || productFit(p, season))
       );
       if (matched.length) list = matched;
       aiText = data.answer;
@@ -458,6 +558,7 @@ async function productAnswer(r: Resolved, message: string, history: HistoryItem[
   const budget = r.req.ceiling ? ` under ${money(r.req.ceiling * 100, fmt)}` : '';
   const cheapest = count ? Math.min(...shown.map((p) => p.price / 100)) : null;
   const ids = shown.map((p) => p.id);
+  const noteSeason = r.req.season ?? (!r.req.colors.length ? (ctx.profile?.season ?? null) : null);
 
   const followups: string[] = [];
   if (count) {
@@ -469,20 +570,37 @@ async function productAnswer(r: Resolved, message: string, history: HistoryItem[
   const links: AssistantLink[] = [];
   if (!count) {
     links.push({ label: 'New arrivals', url: '/collections/new-arrivals' }, { label: 'All products', url: '/collections/all' });
-  } else if ((r.kind === 'new' || r.kind === 'refine') && list.length > MAX_CARDS && !r.image) {
+  } else if ((r.kind === 'new' || r.kind === 'refine') && list.length > MAX_CARDS && !r.image && !r.req.season) {
     const q = r.req.words.join(' ') || message;
     links.push({ label: `See all ${list.length}`, url: `/search?type=product&q=${encodeURIComponent(q)}` });
   }
 
   return {
     reply: aiText ?? builtInText(r, pick.relaxed, count, list.length, budget),
-    products: shown.map((p) => toCard(p, fmt)),
+    products: shown.map((p) => toCard(p, fmt, seasonNote(p, noteSeason))),
     links,
     followups,
     source,
     turn: count ? { ...r.req, shown: [...r.shownBefore, ...ids], cards: ids, cheapest, image: r.image } : null,
-    notice: null,
+    notice: r.req.season && count ? `In your colours · ${PALETTES[r.req.season].name}` : null,
+    tools: [],
   };
+}
+
+/** "In Navy": the colour of this product that suits the season. */
+function seasonNote(p: Product, season: Season | null): string | null {
+  if (!season) return null;
+  const fit = productFit(p, season);
+  return fit ? `In ${fit.colour}` : null;
+}
+
+/** The product comes in the shopper's saved size for its kind (tops, bottoms, shoes) and it is in stock. */
+function inProfileSize(p: Product, profile: Profile | null): boolean {
+  if (!profile || !Object.keys(profile.sizes).length) return false;
+  const size = profile.sizes[sizeGuideKind(p)];
+  const index = sizeOptionIndex(p);
+  if (!size || index < 0) return false;
+  return p.variants.some((v) => v.available && v.options[index]?.toUpperCase() === size);
 }
 
 function builtInText(r: Resolved, relaxed: Pick['relaxed'], count: number, total: number, budget: string): string {
@@ -499,6 +617,7 @@ function builtInText(r: Resolved, relaxed: Pick['relaxed'], count: number, total
       case 'similar':
         return `I couldn’t find anything else like ${r.anchor?.title ?? 'that'} right now.`;
     }
+    if (req.season) return `I couldn’t find that in ${PALETTES[req.season].name} colours${budget} right now. Try another category, or ask without “my colours” to see everything.`;
     const nothingAsked =
       !req.categories.length && !req.occasion.length && !req.colors.length && !req.attributes.length && !req.sizes.length && !req.ceiling && !req.gender;
     return nothingAsked
@@ -519,6 +638,7 @@ function builtInText(r: Resolved, relaxed: Pick['relaxed'], count: number, total
     return `I don’t have that in ${req.colors.join(' or ')} right now, but here ${count === 1 ? 'is a close match' : 'are close matches'}${budget}:`;
   }
   if (relaxed.includes('size')) return `That size is sold out in these, but here is what I found${budget}:`;
+  if (req.season) return `Here ${count === 1 ? 'is a piece' : `are ${count} pieces`} in your ${PALETTES[req.season].name} colours${budget}:`;
   if (count === 1) return `I found one piece that fits${budget}:`;
   if (total > MAX_CARDS) return `Here are my top ${MAX_CARDS} of ${pieces(total)}${budget}:`;
   return `Here are ${count} pieces${budget} I think you’ll like:`;
@@ -647,6 +767,7 @@ function photoReply(list: Product[], asked: Request, ctx: Ctx, mode: 'none' | 'f
     source: mode === 'fallback' ? 'store' : 'image',
     turn: count ? { ...turnReq, shown: ids, cards: ids, cheapest, image: true } : null,
     notice: mode === 'fallback' ? 'Photo search is unavailable right now' : `Photo search · ${count === 1 ? '1 similar piece' : `${count} similar pieces`}`,
+    tools: [],
   };
 }
 
@@ -669,7 +790,7 @@ function storeProductsFor(found: { product_id?: string }[], products: Product[])
   return [...new Set(picked)];
 }
 
-function toCard(p: Product, moneyFormat: string): AssistantCard {
+export function toCard(p: Product, moneyFormat: string, note: string | null = null): AssistantCard {
   const onSale = p.compare_at_price > p.price;
   return {
     product_id: p.id,
@@ -681,6 +802,7 @@ function toCard(p: Product, moneyFormat: string): AssistantCard {
     compare_at_price: onSale ? money(p.compare_at_price, moneyFormat) : null,
     available: p.available,
     variant_id: p.variants.length === 1 && p.variants[0].available ? p.variants[0].id : null,
+    note,
   };
 }
 
@@ -706,6 +828,7 @@ function lastTurn(history: HistoryItem[] | undefined): Turn | null {
       cards: ids(t.cards),
       cheapest: num(t.cheapest),
       image: t.image === true,
+      season: isSeason(t.season) ? t.season : null,
     };
   }
   return null;
@@ -727,6 +850,7 @@ function storeAnswer(text: string, settings: Settings, moneyFormat: string, phon
     source: 'store',
     turn: null,
     notice: null,
+    tools: [],
     ...r,
   });
 
@@ -746,21 +870,20 @@ function storeAnswer(text: string, settings: Settings, moneyFormat: string, phon
       });
     case 'returns':
       return reply({
-        reply: 'You can return or exchange unworn items with their tags within 7 days of delivery. Contact us with your order number and we’ll arrange it; refunds are sent within 5 business days of receiving the item.',
+        reply: 'You can return or exchange unworn items with their tags within 7 days of delivery; refunds are sent within 5 business days of receiving the item. I can start the request for you — I’ll just need your order number and email.',
         links: [{ label: 'Returns & exchanges policy', url: '/pages/returns-policy' }],
+        tools: ['request'],
       });
     case 'size':
       return reply({
-        reply: 'Every product page has a Size guide next to the size buttons, with chest, waist and height measurements for each size. Our fits are true to size — if you’re between sizes, size up for a relaxed fit or down for a closer one.',
-        links: [{ label: 'Browse all products', url: '/collections/all' }],
+        reply: 'Our fits are true to size — if you’re between sizes, size up for a relaxed fit or down for a closer one. Tell me your height and weight (chest and waist if you know them) and I’ll work out your size from our size chart.',
+        tools: ['size'],
       });
     case 'order':
       return reply({
-        reply: 'You can see your orders and their status under My account. If you checked out as a guest, reply with your order number to our team and we’ll look it up.',
-        links: [
-          { label: 'My account', url: '/account' },
-          { label: 'Contact us', url: '/pages/contact' },
-        ],
+        reply: 'I can look your order up right now — with your order number and the email you used at checkout, or straight away if you’re signed in.',
+        links: [{ label: 'My account', url: '/account' }],
+        tools: ['order'],
       });
     case 'discount':
       return reply({
@@ -774,8 +897,9 @@ function storeAnswer(text: string, settings: Settings, moneyFormat: string, phon
       });
     case 'contact':
       return reply({
-        reply: `Our team is happy to help${phone ? ` — call ${phone}` : ''}${email ? `${phone ? ' or' : ' —'} email ${email}` : ''}. You can also send us a message and we’ll reply within one business day.`,
+        reply: `Our team is happy to help${phone ? ` — call ${phone}` : ''}${email ? `${phone ? ' or' : ' —'} email ${email}` : ''}. Or send them a message from here, with this conversation attached so you don’t have to repeat yourself; they reply within one business day.`,
         links: [{ label: 'Contact page', url: '/pages/contact' }],
+        tools: ['contact'],
       });
     default:
       return null;

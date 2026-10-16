@@ -3,6 +3,7 @@ import type { Product, Variant } from '@/lib/types';
 import { getSettings, getShop } from '@/lib/data/queries';
 import { imgUrl, isBlank, json, money, newlineToBr } from '@/lib/liquid';
 import { swatchColor } from '@/lib/swatch-color';
+import { sizeGuideKind } from '@/lib/size-guide';
 import ProductGallery, { ProductLightbox } from './product/ProductGallery';
 import SizeGuide from './product/SizeGuide';
 import BackInStock from './product/BackInStock';
@@ -36,6 +37,8 @@ export default async function MainProduct({ product, variant }: { product: Produ
 
   const zoom = settings.pdp_zoom_enable !== false;
   const sizeGuide = settings.pdp_size_guide_enable !== false;
+  // The assistant's size finder lives in the chat, so it needs the chat (components/ContactBubble).
+  const sizeFinder = settings.cb_enable !== false;
 
   const scarMax = Number(isBlank(settings.pdp_scarcity_threshold) ? '5' : settings.pdp_scarcity_threshold) || 0;
   const scarQty = current.inventory_quantity || 0;
@@ -129,14 +132,27 @@ export default async function MainProduct({ product, variant }: { product: Produ
                             {`${option}: `}
                             <strong data-selected-value="">{currentVal}</strong>
                           </span>
-                          {isSize && sizeGuide ? (
-                            <button type="button" className="pdp__size-guide-btn" data-size-guide-open="">
-                              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
-                                <rect x="2.5" y="8.5" width="19" height="7" rx="1.5" />
-                                <path d="M6.5 8.5v3M10.25 8.5v2M14 8.5v3M17.75 8.5v2" />
-                              </svg>
-                              {' '}Size guide
-                            </button>
+                          {isSize && (sizeGuide || sizeFinder) ? (
+                            <span className="pdp__size-links">
+                              {/* Opens the assistant's size finder for this product (public/assistant-tools.js). */}
+                              {sizeFinder ? (
+                                <button type="button" className="pdp__size-guide-btn" data-assistant-tool="size" data-product={product.handle} data-ctx-kind={sizeGuideKind(product)}>
+                                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true">
+                                    <path d="M12 3.5 13.9 9l5.6 2-5.6 2L12 18.5 10.1 13l-5.6-2 5.6-2L12 3.5Z" />
+                                  </svg>
+                                  {' '}Find my size
+                                </button>
+                              ) : null}
+                              {sizeGuide ? (
+                                <button type="button" className="pdp__size-guide-btn" data-size-guide-open="">
+                                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+                                    <rect x="2.5" y="8.5" width="19" height="7" rx="1.5" />
+                                    <path d="M6.5 8.5v3M10.25 8.5v2M14 8.5v3M17.75 8.5v2" />
+                                  </svg>
+                                  {' '}Size guide
+                                </button>
+                              ) : null}
+                            </span>
                           ) : null}
                         </legend>
 

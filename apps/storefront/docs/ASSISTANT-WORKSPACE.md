@@ -69,7 +69,7 @@ but fitted to what the shop sells:
 | Chat panel header | An *Open full page* icon button. It is hidden on the page itself. |
 | Product page | A *Find my size* button next to *Size guide*. It opens the bubble with the size tool for that product. |
 | Chat replies | Tool chips in the reply, e.g. *Track my order* or *Find my size* (§ 4.2). |
-| Direct link | `/assistant?tool=colour \| size \| order \| contact` opens the page with that tool started. Use it in emails, QR codes in the shop and social posts. |
+| Direct link | `/assistant?tool=colour \| size \| order \| contact` opens the page with that tool started, once per tab, so a reload doesn't start it again. Use it in emails, QR codes in the shop and social posts. |
 
 ### 3.2 Layout
 
@@ -93,7 +93,7 @@ but fitted to what the shop sells:
 1024–1279 px: two columns. The profile and "talk to us" sections move under
 the tools in the left column.
 < 1024 px: one column. The tools become a horizontally scrolling chip row
-above the conversation; the profile is a collapsible strip under it.
+above the conversation; the profile and "talk to us" sections follow it.
 ```
 
 - The conversation column fills the viewport under the sticky header
@@ -172,6 +172,7 @@ The profile is stored in `localStorage` under `moda:profile`:
 {
   "season": "summer",
   "undertone": "cool",
+  "swatches": ["#A9C6E8", "#B9A7D6", "…"],
   "sizes": { "tops": "M", "bottoms": "M", "shoes": "39" },
   "fit": "regular",
   "measurements": { "height": 168, "weight": 57 },
@@ -229,6 +230,10 @@ The profile is stored in `localStorage` under `moda:profile`:
 | Quiz | The answers add to `u` and `d` (table below). Photo and quiz are averaged; with the quiz only, the quiz decides. |
 | Season | Warm + light → **Spring**; warm + deep → **Autumn**; cool + light → **Summer**; cool + deep → **Winter**. |
 | Confidence | `min(|u|, |d|)`: above 0.5 is high, above 0.2 is medium, otherwise low. When photo and quiz disagree on a sign, it is low and the card says so. |
+
+Face Landmarker needs WebGL. Without it, or when the model can't be
+downloaded, the card says so and offers the quiz. Closing the chat or
+hiding the tab turns the camera off.
 
 The thresholds (57°, 8°, 60, 40) are **starting values**. They are to be
 calibrated on a labelled set of 30–50 photos taken in daylight, as part of
@@ -313,7 +318,8 @@ one more entry: it opens the file picker.
   case-insensitive). A wrong number and a wrong email give the **same**
   answer ("We couldn't find an order with that number and email"), so the
   form cannot be used to find out which order numbers exist. It is rate
-  limited (10 lookups an hour per IP) on top of the assistant's limit. No
+  limited for guests (10 lookups an hour per IP) on top of the assistant's
+limit. No
   address or payment details are returned.
 
 ### 6.2 Return, exchange and cancellation requests
@@ -355,7 +361,7 @@ plus `400 invalid` (a field failed validation; `field` names it) and
 | --- | --- | --- |
 | `size` | `{ product?, kind?, height, weight, chest?, waist?, hips?, foot?, shoe?, fit }` | `{ kind, size, alternative, confidence, reasons[], product?: { title, url, sizes[], available } , reply }` |
 | `colours` | `{ season, gender? }` | `AssistantReply` + `palette: { season, name, description, wear[], avoid[] }` |
-| `orders` | `{}` (signed in) | `{ orders: [{ name, number, created_at, total, status }] }`. A guest gets `401 sign_in`. |
+| `orders` | `{}` | `{ signed_in, orders: [{ name, number, created_at, total, status }] }`. A guest gets `signed_in: false` and an empty list. |
 | `order` | `{ number, email }`, or `{ number }` when signed in and it is the customer's order | `{ order: { name, number, created_at, status, steps[], items[], total, payment, can_return, can_cancel }, reply }` |
 | `request` | `{ number, email, type, reason, note? }` | `{ ok: true, reply }` |
 | `contact` | `{ name, email, phone?, message, transcript? }` | `{ ok: true, reply }` |
@@ -423,12 +429,22 @@ Data Protection Law (in force from 1 January 2026).
 
 ## 10. Delivery plan
 
+**Status (October 2026):** phases 3a–3d are built:
+
+- `app/(store)/assistant/page.tsx` and `components/ContactBubble.tsx` (`embedded`);
+- `public/assistant.js` (page mode, tool cards, blocks) and `public/assistant-tools.js`;
+- `app/api/assistant/tools/[tool]/route.ts` with `lib/assistant-tools.ts`, `lib/size-guide.ts`, `lib/colour-season.ts` and `lib/rate-limit.ts`;
+- `lib/assistant.ts` (profile, tools, "my colours").
+
+Still open: calibrating the colour thresholds (§ 5.1), and a *Select* button
+for the nearest size when the recommended one isn't made in a product.
+
 | Phase | Scope | Status |
 | --- | --- | --- |
-| 3a | `/assistant` page and page mode; header, panel and product-page entry points; tool-card framework; style profile; `tools` in replies | this branch |
-| 3b | Size finder (size-guide parsing, product binding, *Select size*) | this branch |
-| 3c | Track order, return / exchange / cancellation requests, message our team; `findOrderByNumber` | this branch |
-| 3d | Colour match: quiz, MediaPipe camera / photo analysis, palettes, product matching, ranking by profile | this branch |
+| 3a | `/assistant` page and page mode; header, panel and product-page entry points; tool-card framework; style profile; `tools` in replies | built |
+| 3b | Size finder (size-guide parsing, product binding, *Select size*) | built |
+| 3c | Track order, return / exchange / cancellation requests, message our team; `findOrderByNumber` | built |
+| 3d | Colour match: quiz, MediaPipe camera / photo analysis, palettes, product matching, ranking by profile | built |
 | 4 | Saved conversations for signed-in customers; server-side profile | later |
 | 5 | Virtual try-on (beta) | needs a GPU / API budget |
 | 6 | AR accessories | needs accessories and 3D models |
