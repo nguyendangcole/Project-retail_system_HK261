@@ -118,7 +118,23 @@ class Settings(BaseSettings):
     search_image_branch_weight: float = 1.0
     search_text_branch_weight: float = 1.0
     search_blend_alpha: float = 0.6  # image weight in query-side vector blending
+    # When auto mode recognizes an image-edit query, Qwen can choose the image weight
+    # for the blend. It sees the text instruction only; the returned value is bounded
+    # and invalid/unavailable LLM responses fall back to search_blend_alpha.
+    multimodal_llm_alpha_enabled: bool = False
+    multimodal_llm_alpha_max_new_tokens: int = 32
+    multimodal_llm_alpha_min: float = 0.25
+    multimodal_llm_alpha_max: float = 0.85
     search_relax_filter_if_empty: bool = True
+    # Optional second-stage ranking. The cross-encoder reads the customer's text
+    # alongside each product's catalog metadata after vector candidate retrieval.
+    product_reranker_enabled: bool = False
+    product_reranker_model: str = "BAAI/bge-reranker-v2-m3"
+    product_reranker_device: str = "auto"
+    product_reranker_batch_size: int = 8
+    product_reranker_max_length: int = 256
+    product_reranker_prefetch: int = 50
+    product_reranker_weight: float = 0.35
 
     # Search / upload limits (AI-19)
     search_default_top_k: int = 10

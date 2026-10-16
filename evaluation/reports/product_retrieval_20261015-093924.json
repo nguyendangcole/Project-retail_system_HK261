@@ -1,0 +1,493 @@
+{
+  "context": {
+    "run_at": "2026-10-15T09:39:24+00:00",
+    "collection": "product_embeddings",
+    "indexed_products": 61,
+    "model": "Marqo/marqo-fashionSigLIP",
+    "queries_file": "C:\\Users\\DELL\\Project-retail_system_HK261\\data\\evaluation\\retrieval\\product_queries.json"
+  },
+  "summaries": {
+    "text_strategy=text": {
+      "queries": 0,
+      "skipped": 14
+    },
+    "text_strategy=image": {
+      "queries": 0,
+      "skipped": 14
+    },
+    "text_strategy=rrf": {
+      "queries": 0,
+      "skipped": 14
+    }
+  },
+  "results": {
+    "text_strategy=text": [
+      {
+        "id": "T01",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 5,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "T02",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 1,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "T03",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 1,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "T04",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 2,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "T05",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 1,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "T06",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 3,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "T07",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 1,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "T08",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 2,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "T09",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 5,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "T10",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 3,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "VI01",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 5,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "VI02",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 2,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "F01",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 1,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "F02",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 5,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      }
+    ],
+    "text_strategy=image": [
+      {
+        "id": "T01",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 5,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "T02",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 1,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "T03",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 1,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "T04",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 2,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "T05",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 1,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "T06",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 3,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "T07",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 1,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "T08",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 2,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "T09",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 5,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "T10",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 3,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "VI01",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 5,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "VI02",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 2,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "F01",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 1,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "F02",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 5,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      }
+    ],
+    "text_strategy=rrf": [
+      {
+        "id": "T01",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 5,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "T02",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 1,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "T03",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 1,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "T04",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 2,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "T05",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 1,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "T06",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 3,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "T07",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 1,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "T08",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 2,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "T09",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 5,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "T10",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 3,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "VI01",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 5,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "VI02",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 2,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "F01",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 1,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "id": "F02",
+        "type": "text",
+        "skipped": "error: Embedding service is not available",
+        "relevant_count": 5,
+        "retrieved": [],
+        "scores": [],
+        "first_relevant_rank": null,
+        "recall": 0.0,
+        "ndcg": 0.0
+      }
+    ]
+  }
+}

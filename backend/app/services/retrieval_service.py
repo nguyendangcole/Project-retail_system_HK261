@@ -21,14 +21,19 @@ the previous behaviour and `rrf` runs both branches and fuses them by rank. The 
 from __future__ import annotations
 
 import io
+import json
 import logging
+import re
+from dataclasses import dataclass
 from collections.abc import Sequence
 
 from PIL import Image, UnidentifiedImageError
 
+from ai.rag.retrieval.reranker import Reranker
 from ai.multimodal.retrieval.multimodal_search import (
     FusedItem,
     blend_query_vectors,
+    normalize_scores,
     reciprocal_rank_fusion,
     weighted_score_fusion,
 )
@@ -44,13 +49,37 @@ from ..schemas.search import (
     TextSearchResponse,
 )
 from .embedding_service import EmbeddingService
+from .llm_service import LLMService
 
 logger = logging.getLogger(__name__)
 
 IMAGE_BRANCH = "image"
 TEXT_BRANCH = "text"
 VALID_STRATEGIES = ("image", "text", "rrf")
-VALID_FUSION_MODES = ("rrf", "weighted", "blend")
+VALID_FUSION_MODES = ("auto", "rrf", "weighted", "blend")
+
+_COMPOSED_IMAGE_QUERY_PATTERN = re.compile(
+    r"\b(?:but|same|change|replace|instead|without|make it)\b"
+    r"|\b(?:in|with)\s+(?:black|white|grey|gray|red|blue|green|yellow|pink|brown)\b"
+    r"|\b(?:sleeveless|shorter|longer|oversized)\b"
+    r"|(?:nhưng|đổi|doi|thay|thành|thanh|màu|mau|giống|giong)",
+    re.IGNORECASE,
+)
+_JSON_OBJECT_RE = re.compile(r"\{.*\}", re.DOTALL)
+_ALPHA_VALUE_RE = re.compile(r'"alpha"\s*:\s*(-?(?:\d+(?:\.\d*)?|\.\d+))', re.IGNORECASE)
+
+_ALPHA_SYSTEM_PROMPT = """You select the image weight for a fashion image-search blend.
+The user has uploaded a reference product image and supplied a text modification.
+Return exactly one JSON object: {\"alpha\": number}.
+alpha is the image weight: high keeps the reference image; low follows the requested change.
+Use 0.70-0.85 for colour, material, or small-detail changes; 0.50-0.70 for fit, length,
+or style changes; 0.25-0.50 when replacing the garment category. Do not add prose."""
+
+
+@dataclass(frozen=True)
+class BlendAlphaDecision:
+    alpha: float
+    source: str
 
 
 class EmptyQueryError(AppError):
@@ -58,6 +87,55 @@ class EmptyQueryError(AppError):
 
     status_code = 400
     code = "empty_query"
+
+
+def select_auto_fusion_mode(query: str) -> str:
+    """Choose composition for an image edit; otherwise retain robust rank fusion."""
+    normalized_query = " ".join(query.split())
+    return "blend" if _COMPOSED_IMAGE_QUERY_PATTERN.search(normalized_query) else "rrf"
+
+
+def select_llm_blend_alpha(
+    query: str, *, llm: LLMService | None, settings: Settings
+) -> BlendAlphaDecision:
+    """Ask Qwen for a bounded blend alpha, with a deterministic fallback."""
+    lower = min(max(settings.multimodal_llm_alpha_min, 0.0), 1.0)
+    upper = min(max(settings.multimodal_llm_alpha_max, lower), 1.0)
+    default_alpha = min(max(settings.search_blend_alpha, lower), upper)
+    if not settings.multimodal_llm_alpha_enabled or llm is None:
+        return BlendAlphaDecision(default_alpha, "default")
+
+    try:
+        raw = llm.complete(
+            [
+                {"role": "system", "content": _ALPHA_SYSTEM_PROMPT},
+                {"role": "user", "content": f"Modification: {query}"},
+            ],
+            max_new_tokens=settings.multimodal_llm_alpha_max_new_tokens,
+            temperature=0.0,
+        )
+        match = _JSON_OBJECT_RE.search(raw or "")
+        value = None
+        try:
+            value = json.loads(match.group(0)).get("alpha") if match else None
+        except json.JSONDecodeError:
+            pass
+        if value is None:
+            value_match = _ALPHA_VALUE_RE.search(raw or "")
+            value = value_match.group(1) if value_match else None
+        if isinstance(value, bool):
+            raise ValueError("alpha must be a number")
+        alpha = float(value)
+        if not 0.0 <= alpha <= 1.0:
+            raise ValueError("alpha must be within 0..1")
+    except (TypeError, ValueError, AttributeError) as exc:
+        logger.warning("LLM alpha decision failed; using default alpha: %s", exc)
+        return BlendAlphaDecision(default_alpha, "default")
+    except Exception as exc:  # network/model failure must never block search
+        logger.warning("LLM alpha decision unavailable; using default alpha: %s", exc)
+        return BlendAlphaDecision(default_alpha, "default")
+
+    return BlendAlphaDecision(min(max(alpha, lower), upper), "llm")
 
 
 def hit_to_result(hit: ProductHit) -> ProductResult:
@@ -124,10 +202,14 @@ class SearchService:
         repository: ProductVectorRepository,
         embedder: EmbeddingService,
         settings: Settings | None = None,
+        reranker: Reranker | None = None,
+        fusion_llm: LLMService | None = None,
     ) -> None:
         self._repo = repository
         self._embedder = embedder
         self._settings = settings or get_settings()
+        self._reranker = reranker
+        self._fusion_llm = fusion_llm
 
     # --- AI-16: text -> products -------------------------------------------------
 
@@ -193,7 +275,7 @@ class SearchService:
         image_bytes: bytes | None = None,
         content_type: str | None = None,
         top_k: int = 10,
-        mode: str = "rrf",
+        mode: str = "auto",
         alpha: float | None = None,
         product_filter: ProductFilter | None = None,
         relax_filter_if_empty: bool | None = None,
@@ -224,7 +306,7 @@ class SearchService:
                 details={"fields": ["image", "query"]},
             )
 
-        mode = (mode or "rrf").lower()
+        mode = (mode or "auto").lower()
         if mode not in VALID_FUSION_MODES:
             raise ValueError(f"Unknown fusion mode {mode!r}; expected one of {VALID_FUSION_MODES}")
 
@@ -234,7 +316,28 @@ class SearchService:
             validate_image(image_bytes, content_type, settings=settings)
             image_vector = self._embedder.encode_image(image_bytes)
 
-        prefetch = max(top_k, settings.search_prefetch_limit)
+        blend_decision: BlendAlphaDecision | None = None
+        if mode == "auto" and image_vector is not None and text_vector is not None:
+            mode = select_auto_fusion_mode(query or "")
+            if mode == "blend":
+                blend_decision = (
+                    BlendAlphaDecision(alpha, "request")
+                    if alpha is not None
+                    else select_llm_blend_alpha(
+                        query or "", llm=self._fusion_llm, settings=settings
+                    )
+                )
+        elif mode == "blend":
+            blend_decision = BlendAlphaDecision(
+                settings.search_blend_alpha if alpha is None else alpha,
+                "request" if alpha is not None else "default",
+            )
+
+        rerank_active = self._reranker is not None and query is not None
+        candidate_limit = (
+            max(top_k, settings.product_reranker_prefetch) if rerank_active else top_k
+        )
+        prefetch = max(candidate_limit, settings.search_prefetch_limit)
         relax = settings.search_relax_filter_if_empty if relax_filter_if_empty is None else relax_filter_if_empty
         applied_filter = product_filter if product_filter and not product_filter.is_empty() else None
 
@@ -242,20 +345,25 @@ class SearchService:
             # Single-signal shortcut: no fusion needed, keep the native similarity score.
             if image_vector is not None and text_vector is None:
                 hits = self._repo.search_image_vector(
-                    image_vector, top_k=top_k, product_filter=active_filter
+                    image_vector, top_k=candidate_limit, product_filter=active_filter
                 )
                 return self._as_items(hits, IMAGE_BRANCH), "image_only"
             if text_vector is not None and image_vector is None:
-                return self._text_only(text_vector, top_k, active_filter, prefetch, text_strategy)
+                return self._text_only(
+                    text_vector, candidate_limit, active_filter, prefetch, text_strategy
+                )
 
             if mode == "blend":
                 blended = blend_query_vectors(
                     image_vector,
                     text_vector,
-                    alpha=settings.search_blend_alpha if alpha is None else alpha,
+                    alpha=(
+                        blend_decision
+                        or BlendAlphaDecision(settings.search_blend_alpha, "default")
+                    ).alpha,
                 )
                 hits = self._repo.search_image_vector(
-                    blended, top_k=top_k, product_filter=active_filter
+                    blended, top_k=candidate_limit, product_filter=active_filter
                 )
                 return self._as_items(hits, "blend"), "blend"
 
@@ -267,7 +375,7 @@ class SearchService:
                     text_vector, top_k=prefetch, product_filter=active_filter
                 ),
             }
-            return self._fuse(branches, mode=mode, limit=top_k), mode
+            return self._fuse(branches, mode=mode, limit=candidate_limit), mode
 
         items, used_mode = run(applied_filter)
         filter_relaxed = False
@@ -275,6 +383,12 @@ class SearchService:
             logger.info("Filter produced no hits; retrying unfiltered")
             items, used_mode = run(None)
             filter_relaxed = True
+
+        reranker_scores: dict[str, float] = {}
+        if rerank_active and items:
+            items, reranker_scores = self._rerank_items(query, items, limit=top_k)
+        else:
+            items = items[:top_k]
 
         results: list[ProductResult] = []
         evidence: list[BranchEvidence] = []
@@ -289,6 +403,9 @@ class SearchService:
                 BranchEvidence(
                     product_id=result.product_id,
                     fused_score=round(item.score, 6),
+                    reranker_score=(
+                        round(reranker_scores[item.key], 4) if item.key in reranker_scores else None
+                    ),
                     ranks={name: rank for name, (rank, _) in item.contributions.items()},
                     scores={name: round(raw, 4) for name, (_, raw) in item.contributions.items()},
                 )
@@ -298,7 +415,9 @@ class SearchService:
             query=query,
             has_image=image_bytes is not None,
             mode=used_mode,
-            alpha=(settings.search_blend_alpha if alpha is None else alpha) if used_mode == "blend" else None,
+            alpha=blend_decision.alpha if used_mode == "blend" and blend_decision else None,
+            alpha_source=blend_decision.source if used_mode == "blend" and blend_decision else None,
+            reranked=bool(reranker_scores),
             filter_relaxed=filter_relaxed,
             results=results,
             evidence=evidence,
@@ -353,6 +472,46 @@ class SearchService:
         return reciprocal_rank_fusion(
             branches, key=key, score=score, weights=weights, k=settings.search_rrf_k, limit=limit
         )
+
+    def _rerank_items(
+        self, query: str, items: Sequence[FusedItem], *, limit: int
+    ) -> tuple[list[FusedItem], dict[str, float]]:
+        if self._reranker is None:
+            return list(items)[:limit], {}
+
+        documents = [self._product_document_for_reranking(item) for item in items]
+        scores = self._reranker.rerank(query, documents)
+        if len(scores) != len(items):
+            raise ValueError("Product reranker returned a score count different from the candidate count")
+
+        retrieval_scores = normalize_scores([item.score for item in items])
+        reranker_scores_normalized = normalize_scores(scores)
+        reranker_weight = self._settings.product_reranker_weight
+        if not 0.0 <= reranker_weight <= 1.0:
+            raise ValueError("product_reranker_weight must be between 0 and 1")
+        combined = [
+            (1.0 - reranker_weight) * retrieval + reranker_weight * reranker
+            for retrieval, reranker in zip(retrieval_scores, reranker_scores_normalized, strict=True)
+        ]
+        scored_items = list(zip(items, scores, combined, strict=True))
+        scored_items.sort(key=lambda entry: (-entry[2], entry[0].key))
+        reranker_scores = {item.key: float(score) for item, score, _ in scored_items}
+        return [item for item, _, _ in scored_items[:limit]], reranker_scores
+
+    @staticmethod
+    def _product_document_for_reranking(item: FusedItem) -> str:
+        hit = item.payload if isinstance(item.payload, ProductHit) else None
+        if hit is None:
+            return ""
+        payload = hit.payload
+        fields = (
+            payload.get("product_name") or payload.get("prod_name"),
+            payload.get("product_type"),
+            payload.get("color_family") or payload.get("color"),
+            payload.get("gender") or payload.get("target_group"),
+            payload.get("description") or payload.get("caption"),
+        )
+        return "\n".join(str(field) for field in fields if field)
 
     @staticmethod
     def _as_items(hits: Sequence[ProductHit], branch: str) -> list[FusedItem]:
