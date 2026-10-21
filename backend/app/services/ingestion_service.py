@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 import time
 from typing import Any
 
@@ -11,7 +12,7 @@ from backend.app.core.config import Settings, get_settings
 from backend.app.schemas.product import BulkIngestionReport, IngestionTiming, IngestionWarning
 from backend.app.services.embedding_service import EmbeddingService, build_embedding_service
 from backend.app.utils.csv_parser import parse_products_csv
-from backend.app.utils.file_extractor import extract_and_store_images
+from backend.app.utils.file_extractor import extract_and_store_multiview_images
 from backend.app.utils.text_builder import build_product_fashion_text
 from database.vector.product_repository import ProductVectorRepository
 from database.vector.qdrant_client import get_qdrant_client
@@ -21,7 +22,7 @@ logger = logging.getLogger(__name__)
 
 
 class IngestionService:
-    """Orchestrates product extraction, CSV validation, embedding, and Qdrant upsertion."""
+    """Orchestrates product extraction, CSV validation, multi-view embedding, and Qdrant upsertion."""
 
     def __init__(
         self,
@@ -41,13 +42,13 @@ class IngestionService:
         images_zip_bytes: bytes,
         batch_size: int = 32,
     ) -> BulkIngestionReport:
-        """Run the end-to-end bulk ingestion pipeline.
+        """Run the end-to-end bulk ingestion pipeline with multi-view image support.
 
-        1. Unzip images to local storage and index by SKU.
+        1. Unzip multi-view images to local storage and index by SKU.
         2. Parse and validate CSV product rows.
-        3. Match SKU <-> Image and generate fashion texts.
-        4. Batch compute text & image embeddings.
-        5. Upsert points into Qdrant collection.
+        3. Match SKU <-> All Images and generate fashion texts.
+        4. Batch compute text & multi-view image embeddings.
+        5. Upsert points into Qdrant collection (each view is an indexed point under SKU).
         6. Return detailed diagnostics and timing report.
         """
         start_total = time.perf_counter()
@@ -55,7 +56,7 @@ class IngestionService:
 
         # --- Phase 1: Extract & Validate ---
         t0 = time.perf_counter()
-        image_map, zip_warnings = extract_and_store_images(
+        multiview_map, zip_warnings = extract_and_store_multiview_images(
             images_zip_bytes,
             target_dir=self.settings.product_image_dir if hasattr(self.settings, "product_image_dir") else "storage/products",
         )
@@ -66,14 +67,14 @@ class IngestionService:
         for err in csv_errors:
             warnings.append(IngestionWarning(sku=err.get("sku"), reason=f"Row {err.get('row')}: {err.get('reason')}"))
 
-        # Match products with images
-        valid_pairs: list[tuple[ProductPayload, str]] = []
+        # Match products with all images
+        valid_pairs: list[tuple[ProductPayload, list[str]]] = []
         csv_skus = set()
 
         for product in raw_products:
             csv_skus.add(product.sku)
-            image_path = image_map.get(product.sku)
-            if not image_path:
+            image_paths = multiview_map.get(product.sku, [])
+            if not image_paths:
                 warnings.append(
                     IngestionWarning(
                         sku=product.sku,
@@ -82,11 +83,12 @@ class IngestionService:
                 )
                 continue
 
-            product.image_path = image_path
-            valid_pairs.append((product, image_path))
+            # Default product primary image is the first view
+            product.image_path = image_paths[0]
+            valid_pairs.append((product, image_paths))
 
         # Check for extraneous images without CSV entry
-        for img_sku in image_map:
+        for img_sku in multiview_map:
             if img_sku not in csv_skus:
                 warnings.append(
                     IngestionWarning(
@@ -108,25 +110,53 @@ class IngestionService:
         except Exception as e:
             logger.info(f"Collection check notice: {e}")
 
-        for product, img_path in valid_pairs:
+        for product, img_paths in valid_pairs:
             try:
-                # 1. Text embedding
+                # 1. Text embedding (shared across all views of this product)
                 fashion_prompt = build_product_fashion_text(product.model_dump())
                 text_vec = list(self.embedding_service.encode_text(fashion_prompt))
 
-                # 2. Image embedding
-                with open(img_path, "rb") as f:
-                    img_bytes = f.read()
-                img_vec = list(self.embedding_service.encode_image(img_bytes))
+                # 2. Multi-view Image embeddings
+                for idx, img_path in enumerate(img_paths):
+                    try:
+                        with open(img_path, "rb") as f:
+                            img_bytes = f.read()
+                        img_vec = list(self.embedding_service.encode_image(img_bytes))
 
-                # 3. Create Point
-                point = ProductVectorPoint(
-                    point_id=product.qdrant_point_id,
-                    image_vector=img_vec,
-                    text_vector=text_vec,
-                    payload=product,
-                )
-                points.append(point)
+                        # Determine view_id (e.g. s01, s02, or idx)
+                        stem = Path(img_path).stem
+                        view_id = stem.split("_")[-1] if "_" in stem else f"v{idx+1:02d}"
+
+                        # Clone payload for this specific view
+                        view_payload = product.model_copy(
+                            update={
+                                "image_path": img_path,
+                                "view_id": view_id,
+                                "is_primary": (idx == 0),
+                            }
+                        )
+
+                        # Generate deterministic point_id for each view
+                        if product.article_id.isdigit():
+                            point_id = int(product.article_id) * 100 + (idx % 100)
+                        else:
+                            point_id = abs(hash(f"{product.sku}_{idx}_{view_id}")) % 2147483647
+
+                        point = ProductVectorPoint(
+                            point_id=point_id,
+                            image_vector=img_vec,
+                            text_vector=text_vec,
+                            payload=view_payload,
+                        )
+                        points.append(point)
+                    except Exception as img_exc:
+                        logger.warning(f"Could not encode view {img_path} for SKU {product.sku}: {img_exc}")
+                        warnings.append(
+                            IngestionWarning(
+                                sku=product.sku,
+                                reason=f"View image error ({img_path}): {img_exc}",
+                            )
+                        )
             except Exception as exc:
                 logger.error(f"Failed to generate embeddings for SKU {product.sku}: {exc}", exc_info=True)
                 warnings.append(
@@ -154,14 +184,14 @@ class IngestionService:
         total_time = t5 - start_total
 
         total_rows = len(raw_products)
-        status_str = "completed" if (upserted_count == len(raw_products) and not warnings) else "partial"
+        status_str = "completed" if (len(valid_pairs) == total_rows and not warnings) else "partial"
 
         return BulkIngestionReport(
             status=status_str,
             total_csv_rows=total_rows,
             valid_products=len(valid_pairs),
             upserted_points=upserted_count,
-            skipped_or_failed=total_rows - upserted_count,
+            skipped_or_failed=max(0, total_rows - len(valid_pairs)),
             timing_seconds=IngestionTiming(
                 extract_and_validate=round(extract_and_validate_time, 3),
                 embedding_generation=round(embedding_time, 3),

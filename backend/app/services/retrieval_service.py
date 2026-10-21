@@ -72,6 +72,8 @@ def hit_to_result(hit: ProductHit) -> ProductResult:
         image_path=str(p.get("image_path", "")),
         score=round(hit.score, 4),
         description=str(p.get("description") or p.get("caption", "")),
+        matched_image_path=str(p.get("image_path", "")),
+        matched_view=str(p.get("view_id") or "s01"),
     )
 
 
@@ -172,11 +174,20 @@ class SearchService:
     # --- AI-17: image -> products ------------------------------------------------
 
     def search_image(
-        self, data: bytes, *, filename: str, content_type: str | None, top_k: int
+        self,
+        data: bytes,
+        *,
+        filename: str,
+        content_type: str | None,
+        top_k: int,
+        use_maxsim: bool = True,
     ) -> ImageSearchResponse:
         normalised_type, _, _ = validate_image(data, content_type, settings=self._settings)
         vector = self._embedder.encode_image(data)
-        hits = self._repo.search_image_vector(vector, top_k=top_k)
+        if use_maxsim and hasattr(self._repo, "search_maxsim"):
+            hits = self._repo.search_maxsim(vector, top_k=top_k)
+        else:
+            hits = self._repo.search_image_vector(vector, top_k=top_k)
         return ImageSearchResponse(
             filename=filename,
             content_type=normalised_type,
@@ -198,6 +209,7 @@ class SearchService:
         product_filter: ProductFilter | None = None,
         relax_filter_if_empty: bool | None = None,
         text_strategy: str | None = None,
+        use_maxsim: bool = True,
     ) -> MultimodalSearchResponse:
         """Hybrid retrieval from an image, a text query, or both.
 
@@ -238,10 +250,13 @@ class SearchService:
         relax = settings.search_relax_filter_if_empty if relax_filter_if_empty is None else relax_filter_if_empty
         applied_filter = product_filter if product_filter and not product_filter.is_empty() else None
 
+        can_maxsim = use_maxsim and hasattr(self._repo, "search_maxsim")
+        img_search_fn = self._repo.search_maxsim if can_maxsim else self._repo.search_image_vector
+
         def run(active_filter: ProductFilter | None) -> tuple[list[FusedItem], str]:
             # Single-signal shortcut: no fusion needed, keep the native similarity score.
             if image_vector is not None and text_vector is None:
-                hits = self._repo.search_image_vector(
+                hits = img_search_fn(
                     image_vector, top_k=top_k, product_filter=active_filter
                 )
                 return self._as_items(hits, IMAGE_BRANCH), "image_only"
@@ -254,13 +269,13 @@ class SearchService:
                     text_vector,
                     alpha=settings.search_blend_alpha if alpha is None else alpha,
                 )
-                hits = self._repo.search_image_vector(
+                hits = img_search_fn(
                     blended, top_k=top_k, product_filter=active_filter
                 )
                 return self._as_items(hits, "blend"), "blend"
 
             branches = {
-                IMAGE_BRANCH: self._repo.search_image_vector(
+                IMAGE_BRANCH: img_search_fn(
                     image_vector, top_k=prefetch, product_filter=active_filter
                 ),
                 TEXT_BRANCH: self._repo.search_image_vector(

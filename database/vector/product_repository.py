@@ -148,6 +148,59 @@ class ProductVectorRepository:
         """Nearest neighbours in the image_vector space (image -> product)."""
         return self._search(self._settings.qdrant_image_vector_name, vector, top_k, product_filter)
 
+    def search_maxsim(
+        self,
+        vector: Sequence[float],
+        *,
+        vector_name: str | None = None,
+        top_k: int = 10,
+        product_filter: ProductFilter | None = None,
+    ) -> list[ProductHit]:
+        """Nearest neighbours across all multi-view image vectors, grouped by SKU (MaxSim).
+
+        Calculates S(q, P) = max_{i} cos(v_q, v_i) natively in Qdrant engine via
+        `query_points_groups(group_by="sku", group_size=1)`.
+        Returns the top_k products, with each hit holding the winning image's score & payload.
+        """
+        expected = self._settings.embedding_dimension
+        if len(vector) != expected:
+            raise ValueError(
+                f"Query vector has {len(vector)} dimensions, collection expects {expected}"
+            )
+
+        qdrant_filter = product_filter.to_qdrant() if product_filter else None
+        target_vector = vector_name or self._settings.qdrant_image_vector_name
+
+        response = self._client.query_points_groups(
+            collection_name=self.collection_name,
+            query=list(vector),
+            using=target_vector,
+            query_filter=qdrant_filter,
+            group_by="sku",
+            group_size=1,
+            limit=top_k,
+            with_payload=True,
+        )
+
+        hits: list[ProductHit] = []
+        for group in response.groups:
+            if not group.hits:
+                continue
+            winning_hit = group.hits[0]
+            point_id = (
+                int(winning_hit.id)
+                if isinstance(winning_hit.id, int) or (isinstance(winning_hit.id, str) and winning_hit.id.isdigit())
+                else abs(hash(str(winning_hit.id))) % 2147483647
+            )
+            hits.append(
+                ProductHit(
+                    point_id=point_id,
+                    score=float(winning_hit.score),
+                    payload=winning_hit.payload or {},
+                )
+            )
+        return hits
+
     def search_named_vector(
         self,
         vector_name: str,

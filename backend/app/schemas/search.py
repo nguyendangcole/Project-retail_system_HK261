@@ -106,6 +106,12 @@ class ProductResult(BaseModel):
     image_path: str
     score: float = Field(description="Cosine similarity from Qdrant (higher is better).")
     description: str = ""
+    matched_image_path: str | None = Field(
+        default=None, description="Specific multi-view image path that achieved peak similarity."
+    )
+    matched_view: str | None = Field(
+        default=None, description="Angle/view identifier of the winning image (e.g. 's01', 's02', 'back')."
+    )
 
     model_config = ConfigDict(
         json_schema_extra={

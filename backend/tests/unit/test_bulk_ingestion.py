@@ -105,3 +105,38 @@ SP003,103,Missing Image Item,Pants,Bottoms,Blue,Denim,Jeans without image
     assert "timing_seconds" in data
     assert len(data["warnings"]) >= 1
     assert any(w.get("sku") == "SP003" for w in data["warnings"])
+
+
+def test_multiview_bulk_ingest_endpoint(client, tmp_path):
+    img1 = Image.new("RGB", (32, 32), color=(255, 0, 0))
+    img2 = Image.new("RGB", (32, 32), color=(0, 255, 0))
+    img3 = Image.new("RGB", (32, 32), color=(0, 0, 255))
+
+    # SKU SP001 with 3 multi-view angles (front, back, side)
+    zip_bytes = create_sample_zip({
+        "studio/SP001/SP001_s01.jpg": img1,
+        "studio/SP001/SP001_s02.jpg": img2,
+        "studio/SP001/SP001_s03.jpg": img3,
+    })
+
+    csv_text = """sku,article_id,product_name,product_type,category,color_family,material,description
+SP001,101,Red Silk Dress,Dress,Full body,Red,Silk,Elegant red dress with 3 views
+"""
+
+    response = client.post(
+        "/api/v1/products/bulk-ingest",
+        files={
+            "products_file": ("products.csv", csv_text.encode("utf-8"), "text/csv"),
+            "images_file": ("images.zip", zip_bytes, "application/zip"),
+        },
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+
+    assert data["total_csv_rows"] == 1
+    assert data["valid_products"] == 1
+    # All 3 multi-view points are upserted into Qdrant for this SKU!
+    assert data["upserted_points"] == 3
+    assert data["status"] == "completed"
+
