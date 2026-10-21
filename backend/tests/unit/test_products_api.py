@@ -68,5 +68,7 @@ def test_product_ingest_endpoint(client):
         "season": "All season",
         "description": "Tina leggings in soft jersey with an elasticated waist.",
         "image_path": "anh_san_pham/SP00001.jpg",
+        "view_id": None,
+        "is_primary": True,
     }
     assert payload == expected_payload
