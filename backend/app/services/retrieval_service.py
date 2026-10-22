@@ -286,7 +286,7 @@ class SearchService:
         image_bytes: bytes | None = None,
         content_type: str | None = None,
         top_k: int = 10,
-        mode: str = "auto",
+        mode: str = "blend",
         alpha: float | None = None,
         product_filter: ProductFilter | None = None,
         relax_filter_if_empty: bool | None = None,
