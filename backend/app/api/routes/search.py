@@ -90,14 +90,22 @@ async def search_image(
     description=(
         "Search the catalog with **an image, a text query, or both**.\n\n"
         "Fusion modes (`mode`):\n"
+<<<<<<< Updated upstream
         "* `rrf` *(default)* - each signal runs as its own branch and the ranked lists are "
+=======
+        "* `auto` *(default)* - uses `blend` for an image-edit instruction such as "
+        "'same dress but grey'; otherwise uses `rrf`.\n"
+        "* `rrf` - each signal runs as its own branch and the ranked lists are "
+>>>>>>> Stashed changes
         "merged by **Reciprocal Rank Fusion**. Rank-based, so the scale gap between "
         "text-to-image cosines (~0.2) and image-to-image cosines (~0.8) cannot let one "
         "branch dominate.\n"
         "* `weighted` - min-max normalise each branch, then weighted sum.\n"
         "* `blend` - fuse on the query side: one vector "
         "`normalize(alpha*v_image + (1-alpha)*v_text)`, one search. Use it for "
-        "'this photo, but in black'; `alpha` is the weight of the image (0..1).\n\n"
+        "'this photo, but in black'; `alpha` is the weight of the image (0..1). When "
+        "`MULTIMODAL_LLM_ALPHA_ENABLED` is enabled and `alpha` is omitted, Qwen chooses "
+        "a bounded alpha for both `auto`-selected and explicitly requested `blend`.\n\n"
         "`evidence[]` reports the rank and the raw score of every product in each branch, "
         "so a hybrid result can be explained rather than trusted blindly."
     ),

@@ -1,4 +1,13 @@
 services:
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_storage:/data
+    restart: unless-stopped
+
   qdrant:
     image: qdrant/qdrant:latest
     ports:
@@ -35,6 +44,24 @@ services:
       - KNOWLEDGE_RERANKER_BATCH_SIZE=${KNOWLEDGE_RERANKER_BATCH_SIZE:-8}
       - KNOWLEDGE_RERANKER_MAX_LENGTH=${KNOWLEDGE_RERANKER_MAX_LENGTH:-512}
       - KNOWLEDGE_RERANKER_PREFETCH=${KNOWLEDGE_RERANKER_PREFETCH:-20}
+<<<<<<< Updated upstream
+=======
+      - PRODUCT_RERANKER_ENABLED=${PRODUCT_RERANKER_ENABLED:-false}
+      - PRODUCT_RERANKER_MODEL=${PRODUCT_RERANKER_MODEL:-BAAI/bge-reranker-v2-m3}
+      - PRODUCT_RERANKER_DEVICE=${PRODUCT_RERANKER_DEVICE:-auto}
+      - PRODUCT_RERANKER_BATCH_SIZE=${PRODUCT_RERANKER_BATCH_SIZE:-8}
+      - PRODUCT_RERANKER_MAX_LENGTH=${PRODUCT_RERANKER_MAX_LENGTH:-256}
+      - PRODUCT_RERANKER_PREFETCH=${PRODUCT_RERANKER_PREFETCH:-50}
+      - PRODUCT_RERANKER_WEIGHT=${PRODUCT_RERANKER_WEIGHT:-0.35}
+      - MULTIMODAL_LLM_ALPHA_ENABLED=${MULTIMODAL_LLM_ALPHA_ENABLED:-false}
+      - MULTIMODAL_LLM_ALPHA_MAX_NEW_TOKENS=${MULTIMODAL_LLM_ALPHA_MAX_NEW_TOKENS:-32}
+      - MULTIMODAL_LLM_ALPHA_MIN=${MULTIMODAL_LLM_ALPHA_MIN:-0.25}
+      - MULTIMODAL_LLM_ALPHA_MAX=${MULTIMODAL_LLM_ALPHA_MAX:-0.85}
+      - CONVERSATION_MEMORY_ENABLED=${CONVERSATION_MEMORY_ENABLED:-true}
+      - CONVERSATION_MEMORY_BACKEND=redis
+      - REDIS_URL=redis://redis:6379/0
+      - REDIS_KEY_PREFIX=${REDIS_KEY_PREFIX:-retail:chat:}
+>>>>>>> Stashed changes
     volumes:
       - ./backend:/app/backend
       - ./ai:/app/ai
@@ -48,8 +75,10 @@ services:
       - ${HF_CACHE_DIR:-~/.cache/huggingface}:/app/.cache/huggingface
     depends_on:
       - qdrant
+      - redis
     restart: unless-stopped
 
 volumes:
   qdrant_storage:
+  redis_storage:
 

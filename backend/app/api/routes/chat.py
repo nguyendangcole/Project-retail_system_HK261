@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import logging
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Response, status
 
 from ...schemas.chat import (
     ChatRequest,
@@ -62,7 +62,20 @@ def chat_with_assistant(
     request: ChatRequest,
     chat_service: RAGChatService = Depends(get_rag_chat_service),
 ) -> ChatResponse:
-    return chat_service.chat(request.query, top_k=request.top_k)
+    return chat_service.chat(request.query, top_k=request.top_k, session_id=request.session_id)
+
+
+@router.delete(
+    "/sessions/{session_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Forget a conversation's short-term memory",
+)
+def clear_chat_session(
+    session_id: str,
+    chat_service: RAGChatService = Depends(get_rag_chat_service),
+) -> Response:
+    chat_service.clear_session(session_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post(
