@@ -17,14 +17,10 @@ from ai.rag.core.query_router import (
     RuleBasedRouter,
 )
 from ai.rag.core.semantic_router import SemanticRouter, load_route_exemplars
-<<<<<<< Updated upstream
-from ai.rag.retrieval.reranker import build_reranker
-=======
 from ai.rag.retrieval.reranker import Reranker, build_product_reranker, build_reranker
 from ai.rag.memory.conversation_memory import ConversationMemory
 from ai.rag.memory.session_store import RedisSessionStore, SessionStore
 from database.cache.redis_client import get_redis_client
->>>>>>> Stashed changes
 from database.vector.knowledge_repository import KnowledgeVectorRepository
 from database.vector.product_repository import ProductVectorRepository
 from database.vector.qdrant_client import get_qdrant_client
@@ -48,15 +44,27 @@ def get_embedding_service() -> EmbeddingService:
 
 
 @lru_cache
+def get_product_reranker() -> Reranker | None:
+    return build_product_reranker()
+
+
+@lru_cache
 def get_llm_service() -> LLMService:
     return build_llm_service()
+
+
+def get_multimodal_fusion_llm() -> LLMService | None:
+    """Only initialise Qwen for direct search when LLM alpha selection is enabled."""
+    return get_llm_service() if get_settings().multimodal_llm_alpha_enabled else None
 
 
 def get_search_service(
     repository: ProductVectorRepository = Depends(get_product_repository),
     embedder: EmbeddingService = Depends(get_embedding_service),
+    reranker: Reranker | None = Depends(get_product_reranker),
+    fusion_llm: LLMService | None = Depends(get_multimodal_fusion_llm),
 ) -> SearchService:
-    return SearchService(repository, embedder)
+    return SearchService(repository, embedder, reranker=reranker, fusion_llm=fusion_llm)
 
 
 @lru_cache

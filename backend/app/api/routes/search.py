@@ -90,13 +90,9 @@ async def search_image(
     description=(
         "Search the catalog with **an image, a text query, or both**.\n\n"
         "Fusion modes (`mode`):\n"
-<<<<<<< Updated upstream
-        "* `rrf` *(default)* - each signal runs as its own branch and the ranked lists are "
-=======
         "* `auto` *(default)* - uses `blend` for an image-edit instruction such as "
         "'same dress but grey'; otherwise uses `rrf`.\n"
         "* `rrf` - each signal runs as its own branch and the ranked lists are "
->>>>>>> Stashed changes
         "merged by **Reciprocal Rank Fusion**. Rank-based, so the scale gap between "
         "text-to-image cosines (~0.2) and image-to-image cosines (~0.8) cannot let one "
         "branch dominate.\n"
@@ -125,7 +121,7 @@ async def search_multimodal(
         str | None, Form(description="Optional text query or modification, e.g. 'but in black'.")
     ] = None,
     top_k: Annotated[int, Form(ge=1, le=50, description="Number of products to return (1-50).")] = 10,
-    mode: Annotated[str, Form(description="Fusion mode: rrf | weighted | blend.")] = "rrf",
+    mode: Annotated[str, Form(description="Fusion mode: auto | rrf | weighted | blend.")] = "auto",
     alpha: Annotated[
         float | None, Form(ge=0.0, le=1.0, description="Image weight for mode=blend (default 0.6).")
     ] = None,

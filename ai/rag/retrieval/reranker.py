@@ -125,3 +125,21 @@ def build_reranker(settings: Settings | None = None) -> Reranker | None:
     except Exception as exc:  # missing weights, dependency, or an invalid device
         logger.warning("Knowledge reranker %s not loaded: %s", settings.knowledge_reranker_model, exc)
         return UnavailableReranker(f"{settings.knowledge_reranker_model}: {exc}")
+
+
+def build_product_reranker(settings: Settings | None = None) -> Reranker | None:
+    """Build the optional product reranker without affecting knowledge retrieval."""
+    settings = settings or get_settings()
+    if not settings.product_reranker_enabled:
+        return None
+    try:
+        return CrossEncoderReranker(
+            model_name=settings.product_reranker_model,
+            device=settings.product_reranker_device,
+            batch_size=settings.product_reranker_batch_size,
+            max_length=settings.product_reranker_max_length,
+            settings=settings,
+        )
+    except Exception as exc:  # missing weights, dependency, or an invalid device
+        logger.warning("Product reranker %s not loaded: %s", settings.product_reranker_model, exc)
+        return UnavailableReranker(f"{settings.product_reranker_model}: {exc}")

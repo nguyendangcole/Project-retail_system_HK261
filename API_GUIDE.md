@@ -254,15 +254,11 @@ Cho phép truy vấn bằng **ảnh, văn bản, hoặc cả hai** — ví dụ 
 | `color`, `product_type`, `gender` | Text | Bộ lọc payload chính xác |
 | `top_k` | Int | 1..50 |
 
-<<<<<<< Updated upstream
-=======
 **LLM alpha trong `mode=auto` hoặc `mode=blend`:** Rule nhanh vẫn chọn `blend` hoặc `rrf`
 khi dùng `auto`. Với mọi truy vấn ảnh + text có mode cuối là `blend`, Qwen sẽ trả về alpha
 khi `MULTIMODAL_LLM_ALPHA_ENABLED=true` và client không truyền alpha. Giá trị bị giới hạn
 trong `0.25..0.85`; lỗi/đầu ra sai sẽ quay về alpha mặc định `0.6`. Response có thêm
 `alpha_source` là `llm`, `default`, hoặc `request` để giải thích kết quả.
-
->>>>>>> Stashed changes
 Phải có ít nhất một trong `file` hoặc `query`, nếu không trả `400 empty_query`.
 
 ### 💻 Cách test bằng cURL:

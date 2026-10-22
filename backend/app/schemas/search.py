@@ -227,6 +227,9 @@ class BranchEvidence(BaseModel):
 
     product_id: str
     fused_score: float = Field(description="Score after fusion (RRF scores are small, ~0.03).")
+    reranker_score: float | None = Field(
+        default=None, description="Cross-encoder score when second-stage reranking is enabled."
+    )
     ranks: dict[str, int] = Field(default_factory=dict, description="Branch name -> rank (1 = best).")
     scores: dict[str, float] = Field(default_factory=dict, description="Branch name -> raw cosine.")
 
@@ -251,6 +254,11 @@ class MultimodalSearchResponse(BaseModel):
     has_image: bool = False
     mode: str = Field(description="Fusion actually used: rrf | weighted | blend | *_only*.")
     alpha: float | None = Field(default=None, description="Image weight, only for mode=blend.")
+    alpha_source: str | None = Field(
+        default=None,
+        description="How blend alpha was chosen: request | llm | default.",
+    )
+    reranked: bool = Field(default=False, description="True when a product cross-encoder reranked candidates.")
     filter_relaxed: bool = Field(
         default=False, description="True when the payload filter matched nothing and was dropped."
     )

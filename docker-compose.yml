@@ -44,8 +44,6 @@ services:
       - KNOWLEDGE_RERANKER_BATCH_SIZE=${KNOWLEDGE_RERANKER_BATCH_SIZE:-8}
       - KNOWLEDGE_RERANKER_MAX_LENGTH=${KNOWLEDGE_RERANKER_MAX_LENGTH:-512}
       - KNOWLEDGE_RERANKER_PREFETCH=${KNOWLEDGE_RERANKER_PREFETCH:-20}
-<<<<<<< Updated upstream
-=======
       - PRODUCT_RERANKER_ENABLED=${PRODUCT_RERANKER_ENABLED:-false}
       - PRODUCT_RERANKER_MODEL=${PRODUCT_RERANKER_MODEL:-BAAI/bge-reranker-v2-m3}
       - PRODUCT_RERANKER_DEVICE=${PRODUCT_RERANKER_DEVICE:-auto}
@@ -61,7 +59,6 @@ services:
       - CONVERSATION_MEMORY_BACKEND=redis
       - REDIS_URL=redis://redis:6379/0
       - REDIS_KEY_PREFIX=${REDIS_KEY_PREFIX:-retail:chat:}
->>>>>>> Stashed changes
     volumes:
       - ./backend:/app/backend
       - ./ai:/app/ai
