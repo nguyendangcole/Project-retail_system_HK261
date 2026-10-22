@@ -59,10 +59,10 @@ VALID_STRATEGIES = ("image", "text", "rrf")
 VALID_FUSION_MODES = ("auto", "rrf", "weighted", "blend")
 
 _COMPOSED_IMAGE_QUERY_PATTERN = re.compile(
-    r"\b(?:but|same|change|replace|instead|without|make it)\b"
+    r"\b(?:but|same|change|replace|instead|without|make it|this|like this|find me this|find this)\b"
     r"|\b(?:in|with)\s+(?:black|white|grey|gray|red|blue|green|yellow|pink|brown)\b"
     r"|\b(?:sleeveless|shorter|longer|oversized)\b"
-    r"|(?:nhưng|đổi|doi|thay|thành|thanh|màu|mau|giống|giong)",
+    r"|(?:nhưng|đổi|doi|thay|thành|thanh|màu|mau|giống|giong|tìm|cái này|mẫu này|kiểu này)",
     re.IGNORECASE,
 )
 _JSON_OBJECT_RE = re.compile(r"\{.*\}", re.DOTALL)

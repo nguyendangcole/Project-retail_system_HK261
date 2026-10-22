@@ -133,7 +133,7 @@ class Settings(BaseSettings):
     # When auto mode recognizes an image-edit query, Qwen can choose the image weight
     # for the blend. It sees the text instruction only; the returned value is bounded
     # and invalid/unavailable LLM responses fall back to search_blend_alpha.
-    multimodal_llm_alpha_enabled: bool = False
+    multimodal_llm_alpha_enabled: bool = True
     multimodal_llm_alpha_max_new_tokens: int = 32
     multimodal_llm_alpha_min: float = 0.25
     multimodal_llm_alpha_max: float = 0.85
