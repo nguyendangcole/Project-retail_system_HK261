@@ -249,8 +249,8 @@ Cho phép truy vấn bằng **ảnh, văn bản, hoặc cả hai** — ví dụ 
 | :--- | :--- | :--- |
 | `file` | File | Ảnh truy vấn (tuỳ chọn) |
 | `query` | Text | Câu truy vấn hoặc mệnh đề chỉnh sửa (tuỳ chọn) |
-| `mode` | Text | `rrf` (mặc định) / `weighted` / `blend` |
-| `alpha` | Float | Trọng số ảnh khi `mode=blend` (0..1, mặc định 0.6) |
+| `mode` | Text | `blend` (mặc định) / `auto` / `rrf` / `weighted` |
+| `alpha` | Float | Trọng số ảnh (tuỳ chọn, 0..1). Để trống sẽ do LLM (Qwen) tự tính! |
 | `color`, `product_type`, `gender` | Text | Bộ lọc payload chính xác |
 | `top_k` | Int | 1..50 |
 

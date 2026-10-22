@@ -121,9 +121,17 @@ async def search_multimodal(
         str | None, Form(description="Optional text query or modification, e.g. 'but in black'.")
     ] = None,
     top_k: Annotated[int, Form(ge=1, le=50, description="Number of products to return (1-50).")] = 10,
-    mode: Annotated[str, Form(description="Fusion mode: auto | rrf | weighted | blend.")] = "auto",
+    mode: Annotated[
+        str,
+        Form(description="Fusion mode: blend (default - vector query blend with LLM alpha) | auto | rrf | weighted."),
+    ] = "blend",
     alpha: Annotated[
-        float | None, Form(ge=0.0, le=1.0, description="Image weight for mode=blend (default 0.6).")
+        float | None,
+        Form(
+            ge=0.0,
+            le=1.0,
+            description="Optional manual image weight (0..1). Leave empty to let LLM choose automatically!",
+        ),
     ] = None,
     service: SearchService = Depends(get_search_service),
 ) -> MultimodalSearchResponse:

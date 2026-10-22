@@ -437,7 +437,11 @@ def test_multimodal_auto_mode_uses_rrf_for_an_independent_text_query():
     service = SearchService(repository, FakeEmbedder())
 
     response = service.search_multimodal(
-        query="show related fashion items", image_bytes=_png_bytes(), content_type="image/png", top_k=3
+        query="show related fashion items",
+        image_bytes=_png_bytes(),
+        content_type="image/png",
+        top_k=3,
+        mode="auto",
     )
 
     assert response.mode == "rrf"
