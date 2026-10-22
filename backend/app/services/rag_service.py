@@ -12,12 +12,14 @@ from __future__ import annotations
 
 import logging
 import time
+from uuid import uuid4
 from collections.abc import Sequence
 from typing import Any
 
 from ai.multimodal.retrieval.multimodal_search import reciprocal_rank_fusion
 from ai.rag.core.query_router import CHITCHAT, QueryPlan, QueryPlanner
 from ai.rag.generation.prompts import CHITCHAT_SYSTEM_PROMPT, is_vietnamese
+from ai.rag.memory.conversation_memory import ConversationMemory
 
 from ..core.config import Settings, get_settings
 from ..schemas.chat import ChatPlan, ChatProduct, ChatResponse, ChatSource
@@ -43,20 +45,35 @@ class RAGChatService:
         knowledge_service: KnowledgeSearchService,
         llm: LLMService,
         settings: Settings | None = None,
+        memory: ConversationMemory | None = None,
     ) -> None:
         self._planner = planner
         self._search = search_service
         self._knowledge = knowledge_service
         self._llm = llm
         self._settings = settings or get_settings()
+        self._memory = memory
 
-    def chat(self, query: str, *, top_k: int) -> ChatResponse:
+    def chat(self, query: str, *, top_k: int, session_id: str | None = None) -> ChatResponse:
         started = time.perf_counter()
-        plan = self._planner.plan(query)
+        active_session_id = session_id or str(uuid4()) if self._memory else None
+        contextual_query = (
+            self._memory.contextualize(active_session_id, query)
+            if self._memory is not None and active_session_id is not None
+            else query
+        )
+        plan = self._planner.plan(contextual_query)
         planned = time.perf_counter()
 
         if plan.route == CHITCHAT:
-            return ChatResponse(query=query, answer=self._smalltalk(query), plan=_plan_info(plan))
+            answer = self._smalltalk(query)
+            self._record_memory(active_session_id, query, answer)
+            return ChatResponse(
+                query=query,
+                session_id=active_session_id,
+                answer=answer,
+                plan=_plan_info(plan),
+            )
 
         products = self._search_products(plan.product_queries, top_k) if plan.searches_products else []
         chunks = (
@@ -65,7 +82,7 @@ class RAGChatService:
         retrieved = time.perf_counter()
 
         answer = self._llm.generate_answer(
-            query,
+            contextual_query,
             [_product_context(p) for p in products],
             [_chunk_context(c) for c in chunks],
         )
@@ -80,13 +97,24 @@ class RAGChatService:
             time.perf_counter() - retrieved,
         )
 
-        return ChatResponse(
+        response = ChatResponse(
             query=query,
+            session_id=active_session_id,
             answer=answer,
             plan=_plan_info(plan),
             products=[_product_card(p) for p in products],
             sources=[_source(c) for c in chunks],
         )
+        self._record_memory(active_session_id, query, answer)
+        return response
+
+    def clear_session(self, session_id: str) -> bool:
+        """Forget short-term context for one customer conversation."""
+        return self._memory.clear(session_id) if self._memory is not None else False
+
+    def _record_memory(self, session_id: str | None, query: str, answer: str) -> None:
+        if self._memory is not None and session_id is not None:
+            self._memory.record(session_id, query, answer)
 
     # --- RAG-Fusion ---------------------------------------------------------------
 

@@ -283,9 +283,55 @@ def test_multimodal_blend_mode_does_one_search():
     )
     assert response.mode == "blend"
     assert response.alpha == 0.8
+    assert response.alpha_source == "request"
     assert repository.calls == ["image"]  # single fused query vector
 
 
+<<<<<<< Updated upstream
+=======
+def test_multimodal_explicit_blend_uses_llm_alpha_when_omitted():
+    repository = FakeRepository()
+    llm = FakeAlphaLLM('{"alpha": 0.72}')
+    settings = Settings(multimodal_llm_alpha_enabled=True)
+    service = SearchService(repository, FakeEmbedder(), settings=settings, fusion_llm=llm)
+
+    response = service.search_multimodal(
+        query="same dress but grey",
+        image_bytes=_png_bytes(),
+        content_type="image/png",
+        top_k=3,
+        mode="blend",
+    )
+
+    assert response.mode == "blend"
+    assert response.alpha == 0.72
+    assert response.alpha_source == "llm"
+    assert repository.calls == ["image"]
+
+
+def test_multimodal_reranker_promotes_a_wider_blend_candidate():
+    repository = FakeRepository()
+    reranker = FakeProductReranker()
+    settings = Settings(product_reranker_enabled=True, product_reranker_prefetch=3)
+    service = SearchService(repository, FakeEmbedder(), settings=settings, reranker=reranker)
+
+    response = service.search_multimodal(
+        query="same dress but grey",
+        image_bytes=_png_bytes(),
+        content_type="image/png",
+        top_k=2,
+        mode="blend",
+    )
+
+    assert repository.calls == ["image"]
+    assert reranker.query == "same dress but grey"
+    assert len(reranker.documents) == 3
+    assert response.reranked is True
+    assert response.results[0].product_id == "B"
+    assert response.evidence[0].reranker_score == 10.0
+
+
+>>>>>>> Stashed changes
 def test_multimodal_image_only_keeps_native_scores():
     repository = FakeRepository()
     service = SearchService(repository, FakeEmbedder())

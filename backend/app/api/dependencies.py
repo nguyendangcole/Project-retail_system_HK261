@@ -17,7 +17,14 @@ from ai.rag.core.query_router import (
     RuleBasedRouter,
 )
 from ai.rag.core.semantic_router import SemanticRouter, load_route_exemplars
+<<<<<<< Updated upstream
 from ai.rag.retrieval.reranker import build_reranker
+=======
+from ai.rag.retrieval.reranker import Reranker, build_product_reranker, build_reranker
+from ai.rag.memory.conversation_memory import ConversationMemory
+from ai.rag.memory.session_store import RedisSessionStore, SessionStore
+from database.cache.redis_client import get_redis_client
+>>>>>>> Stashed changes
 from database.vector.knowledge_repository import KnowledgeVectorRepository
 from database.vector.product_repository import ProductVectorRepository
 from database.vector.qdrant_client import get_qdrant_client
@@ -122,4 +129,30 @@ def get_rag_chat_service(
     knowledge_service: KnowledgeSearchService = Depends(get_knowledge_service),
     llm: LLMService = Depends(get_llm_service),
 ) -> RAGChatService:
-    return RAGChatService(planner, search_service, knowledge_service, llm)
+    return RAGChatService(planner, search_service, knowledge_service, llm, memory=get_conversation_memory())
+
+
+@lru_cache
+def get_conversation_memory() -> ConversationMemory | None:
+    """One bounded session store per API process; disabled explicitly by configuration."""
+    settings = get_settings()
+    if not settings.conversation_memory_enabled:
+        return None
+    if settings.conversation_memory_backend == "redis":
+        store = RedisSessionStore(
+            get_redis_client(settings.redis_url),
+            ttl_seconds=settings.conversation_memory_ttl_seconds,
+            key_prefix=settings.redis_key_prefix,
+        )
+    elif settings.conversation_memory_backend == "memory":
+        store = SessionStore(
+            ttl_seconds=settings.conversation_memory_ttl_seconds,
+            max_sessions=settings.conversation_memory_max_sessions,
+        )
+    else:
+        raise ValueError("CONVERSATION_MEMORY_BACKEND must be 'memory' or 'redis'")
+    return ConversationMemory(
+        store,
+        history_turns=settings.conversation_memory_history_turns,
+        max_context_chars=settings.conversation_memory_max_context_chars,
+    )

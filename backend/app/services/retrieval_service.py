@@ -246,7 +246,26 @@ class SearchService:
             validate_image(image_bytes, content_type, settings=settings)
             image_vector = self._embedder.encode_image(image_bytes)
 
+<<<<<<< Updated upstream
         prefetch = max(top_k, settings.search_prefetch_limit)
+=======
+        has_both_modalities = image_vector is not None and text_vector is not None
+        blend_decision: BlendAlphaDecision | None = None
+        if mode == "auto" and has_both_modalities:
+            mode = select_auto_fusion_mode(query or "")
+        if mode == "blend" and has_both_modalities:
+            blend_decision = BlendAlphaDecision(
+                alpha, "request"
+            ) if alpha is not None else select_llm_blend_alpha(
+                query or "", llm=self._fusion_llm, settings=settings
+            )
+
+        rerank_active = self._reranker is not None and query is not None
+        candidate_limit = (
+            max(top_k, settings.product_reranker_prefetch) if rerank_active else top_k
+        )
+        prefetch = max(candidate_limit, settings.search_prefetch_limit)
+>>>>>>> Stashed changes
         relax = settings.search_relax_filter_if_empty if relax_filter_if_empty is None else relax_filter_if_empty
         applied_filter = product_filter if product_filter and not product_filter.is_empty() else None
 

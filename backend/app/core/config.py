@@ -62,6 +62,18 @@ class Settings(BaseSettings):
     rag_fusion_prefetch: int = 10  # candidates per query variant before fusion
     rag_knowledge_top_k: int = 4  # policy chunks passed to the LLM
 
+    # Short-lived multi-turn chat memory. The default in-process store is bounded
+    # and suitable for one API worker; use a shared SessionStore implementation
+    # (for example Redis) when running multiple workers.
+    conversation_memory_enabled: bool = True
+    conversation_memory_backend: str = "memory"  # memory | redis
+    redis_url: str = "redis://localhost:6379/0"
+    redis_key_prefix: str = "retail:chat:"
+    conversation_memory_ttl_seconds: int = 86_400
+    conversation_memory_history_turns: int = 6
+    conversation_memory_max_context_chars: int = 3_000
+    conversation_memory_max_sessions: int = 1_000
+
     # Knowledge base / RAG over documents (AI-14 ... AI-21)
     knowledge_collection_name: str = "knowledge_chunks"
     knowledge_vector_name: str = "text"
