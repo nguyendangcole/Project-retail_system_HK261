@@ -177,6 +177,55 @@ the shopper's style profile on the right (sparkle icon in the header, or
 The tools are served by `POST /api/assistant/tools/<tool>`
 (`lib/assistant-tools.ts`).
 
+## In-store kiosk (`/kiosk`)
+
+A self-scan screen for the shop floor: the shopper places an item on an RFID
+reader, the screen shows its price, the sizes left **in this store**, other
+colours and what to wear it with, and the assistant on the right already knows
+which item it is. Spec, in English and Vietnamese:
+[docs/architecture/rfid_self_scan_kiosk.md](../../docs/architecture/rfid_self_scan_kiosk.md) ·
+[.vi.md](../../docs/architecture/rfid_self_scan_kiosk.vi.md).
+
+**Try it on an 11" iPad (no reader needed):**
+
+1. `npm run dev` on a computer on the same Wi-Fi as the iPad.
+2. On the iPad, open Safari at the `Network:` address it prints, plus `/kiosk`
+   (e.g. `http://192.168.1.10:3000/kiosk`).
+3. *Share → Add to Home Screen*, then open it from the home screen: it runs full
+   screen. Lock the iPad to it with *Guided Access* (Settings → Accessibility).
+4. Tap **Simulate scan** (top bar) and tap a size to "place" that piece on the
+   tray. *Sold tag* and *Unknown tag* show the other screens.
+
+It works in landscape (1180 × 820: product | chat) and portrait (820 × 1180:
+product over a chat sheet). With no activity for 90 seconds the screen asks
+"Are you still there?", then clears the conversation and returns to the start.
+
+**Readers.** Any UHF reader in keyboard (HID) mode works with no setup, iPad
+included over Bluetooth: it types the EPC and Enter, and the kiosk takes it from
+there — even while the chat box has focus. While such a reader is paired, iPadOS
+hides the on-screen keyboard (it counts as a keyboard); the keyboard button in
+the shortcut bar brings it back. A reader with an SDK can stream reads with
+signal strength through a small local bridge: `/kiosk?bridge=1` connects to
+`ws://127.0.0.1:8765` (spec § 6.3).
+
+**Tags.** Until the `rfid_tags` table exists, every variant gets demo tags
+built from the catalogue (`lib/kiosk.ts`): one per piece in stock, so the
+sizes "in this store" equal `inventory_quantity`, plus one already-sold piece.
+
+| Variable | Default | |
+| --- | --- | --- |
+| `KIOSK_ENABLED` | on in development | `1` turns `/kiosk` on in production |
+| `KIOSK_TOKEN` | none | Requires `Authorization: Kiosk <token>`; open `/kiosk?token=…` once on the tablet |
+| `KIOSK_SIMULATOR` | on | `0` hides the simulator |
+
+Server: `POST /api/kiosk/scan`, `GET /api/kiosk/product/<handle>`,
+`POST /api/kiosk/staff` (saved as a contact message), `GET /api/kiosk/qr`,
+`GET /api/kiosk/simulator`; `POST /api/assistant` takes a `kiosk` field
+(`{ scanned, viewing, lang }`) and answers questions about the item on the tray
+(stock here, colours, pairing, fabric and care, price, size finder, in-store
+returns and RFID tag policy) in Vietnamese or English. Other answers, and the
+size finder card, are still in English.
+
 ## Testing with the MODA catalogue and a local database
 
 The theme demo above has 23 sample products. To test the storefront against

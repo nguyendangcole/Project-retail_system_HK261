@@ -98,7 +98,12 @@
   /* ------------------------------------------------------------------ */
   /* Style profile (localStorage, this device only)                      */
   /* ------------------------------------------------------------------ */
+  /* On the shared kiosk the profile lives in memory only and is cleared with the chat (assistant:reset). */
+  var memoryProfile = api.kiosk ? {} : null;
+  if (memoryProfile) api.root.addEventListener('assistant:reset', function () { memoryProfile = {}; });
+
   function getProfile() {
+    if (memoryProfile) return memoryProfile;
     try {
       var p = JSON.parse(window.localStorage.getItem(api.profileKey));
       return p && typeof p === 'object' ? p : {};
@@ -111,11 +116,16 @@
       else p[k] = patch[k];
     });
     p.updated = new Date().toISOString().slice(0, 10);
+    if (memoryProfile) {
+      memoryProfile = p;
+      return renderProfile();
+    }
     try { window.localStorage.setItem(api.profileKey, JSON.stringify(p)); } catch (e) {}
     renderProfile();
   }
   function clearProfile() {
-    try { window.localStorage.removeItem(api.profileKey); } catch (e) {}
+    if (memoryProfile) memoryProfile = {};
+    else try { window.localStorage.removeItem(api.profileKey); } catch (e) {}
     renderProfile();
     api.announce('Style profile cleared');
   }
@@ -406,7 +416,8 @@
     form.appendChild(shoes);
 
     var remember = checkbox('Remember my measurements on this device', true);
-    form.appendChild(remember.wrap);
+    if (!api.kiosk) form.appendChild(remember.wrap);
+    else remember.input.checked = false;
 
     var row = actions();
     var submit = primary('Find my size');

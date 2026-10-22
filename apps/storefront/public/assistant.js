@@ -37,6 +37,19 @@
   var NAME = root.getAttribute('data-assistant-name') || 'Assistant';
   /* The /assistant page: the chat is part of the page, always open. */
   var embedded = root.hasAttribute('data-embedded');
+  /*
+   * The in-store kiosk (/kiosk, public/kiosk.js; docs/architecture/rfid_self_scan_kiosk.md § 7.3):
+   * no style profile, only the tools that make sense on a shared screen, product links open on the
+   * kiosk instead of leaving it, and every message carries the products on the tray (setKiosk).
+   */
+  var kiosk = root.hasAttribute('data-kiosk');
+  var KIOSK_TOOLS = ['size'];
+  var kioskCtx = null;
+  /* Copy kiosk.js can translate (setLabels). */
+  var labels = {
+    online: 'Online · replies instantly', thinking: 'Thinking…', offline: 'Offline — check your connection',
+    view: 'View', similar: 'Similar', soldOut: 'Sold out', edit: 'Edit', retry: 'Retry', tools: {}
+  };
 
   function q(sel) { return root.querySelector(sel); }
   var html = document.documentElement;
@@ -103,6 +116,7 @@
 
   /* The style profile (season, sizes, fit), sent with every message; measurements stay on the device. */
   function profileForServer() {
+    if (kiosk) return null;
     var p = readJSON('localStorage', PROFILE_KEY, null);
     if (!p || typeof p !== 'object') return null;
     var out = { season: p.season || null, sizes: p.sizes || {}, fit: p.fit || null };
@@ -251,7 +265,12 @@
 
     var actions = el('div', 'assistant-card__actions');
     var action;
-    if (p.available === false) {
+    if (kiosk) {
+      // No cart on the kiosk: the card opens the product on the kiosk screen.
+      action = el('a', 'assistant-card__action', p.available === false ? labels.soldOut : labels.view);
+      action.href = url;
+      action.setAttribute('aria-label', labels.view + ' ' + p.title);
+    } else if (p.available === false) {
       action = el('button', 'assistant-card__action', 'Sold out');
       action.type = 'button';
       action.disabled = true;
@@ -267,7 +286,7 @@
       action.setAttribute('aria-label', 'Choose options for ' + p.title);
     }
     actions.appendChild(action);
-    var similar = el('button', 'assistant-card__similar', 'Similar');
+    var similar = el('button', 'assistant-card__similar', labels.similar);
     similar.type = 'button';
     similar.setAttribute('data-assistant-similar', url);
     similar.setAttribute('data-title', p.title);
@@ -414,8 +433,8 @@
       var offers = el('div', 'assistant-followups');
       offers.setAttribute('aria-label', 'Tools');
       m.tools.forEach(function (t) {
-        if (TOOLS.indexOf(t) < 0) return;
-        var chip = el('button', 'assistant__chip assistant__chip--tool', TOOL_LABELS[t]);
+        if (TOOLS.indexOf(t) < 0 || (kiosk && KIOSK_TOOLS.indexOf(t) < 0)) return;
+        var chip = el('button', 'assistant__chip assistant__chip--tool', labels.tools[t] || TOOL_LABELS[t]);
         chip.type = 'button';
         chip.setAttribute('data-assistant-tool', t);
         offers.appendChild(chip);
@@ -425,10 +444,11 @@
 
     var tools = el('div', 'assistant-msg__actions');
     if (m.role === 'user' && isLastUser(m)) {
-      tools.appendChild(actionButton('Edit', ICON_EDIT, function () { startEdit(m); }));
+      tools.appendChild(actionButton(labels.edit, ICON_EDIT, function () { startEdit(m); }));
     }
     if (m.role === 'bot' && !m.error) {
-      var copy = actionButton('Copy', ICON_COPY, function () {
+      // Nothing to copy to on a shared kiosk.
+      var copy = kiosk ? null : actionButton('Copy', ICON_COPY, function () {
         var label = copy.lastChild;
         var done = function (ok) {
           label.textContent = ok ? 'Copied' : 'Copy failed';
@@ -438,8 +458,8 @@
           navigator.clipboard.writeText(m.text).then(function () { done(true); }, function () { done(false); });
         } else done(false);
       });
-      tools.appendChild(copy);
-      if (isLastBot(m) && !m.fromTool) tools.appendChild(actionButton('Retry', ICON_RETRY, function () { retryFrom(m); }));
+      if (copy) tools.appendChild(copy);
+      if (isLastBot(m) && !m.fromTool) tools.appendChild(actionButton(labels.retry, ICON_RETRY, function () { retryFrom(m); }));
     }
     if (tools.childNodes.length) content.appendChild(tools);
 
@@ -501,7 +521,7 @@
   function setStatus() {
     var offline = navigator.onLine === false;
     root.classList.toggle('is-offline', offline);
-    statusText.textContent = offline ? 'Offline — check your connection' : busy ? 'Thinking…' : 'Online · replies instantly';
+    statusText.textContent = offline ? labels.offline : busy ? labels.thinking : labels.online;
   }
   window.addEventListener('online', function () { setStatus(); sync(); });
   window.addEventListener('offline', function () { setStatus(); sync(); });
@@ -594,7 +614,7 @@
       }
     } else {
       req.setRequestHeader('Content-Type', 'application/json');
-      bodyData = JSON.stringify({ message: text, history: payloadHistory, similar: opts.similar || undefined, profile: profileForServer() || undefined });
+      bodyData = JSON.stringify({ message: text, history: payloadHistory, similar: opts.similar || undefined, profile: profileForServer() || undefined, kiosk: kiosk && kioskCtx ? kioskCtx : undefined });
     }
 
     function finish() {
@@ -681,7 +701,11 @@
   }
   /* Starts a tool card at the end of the conversation; one open card at a time. */
   function startTool(name, context) {
-    if (TOOLS.indexOf(name) < 0) return;
+    if (TOOLS.indexOf(name) < 0 || (kiosk && KIOSK_TOOLS.indexOf(name) < 0)) return;
+    // On the kiosk the size finder is for the product on screen.
+    if (kiosk && name === 'size' && kioskCtx && kioskCtx.viewing && !(context && context.product)) {
+      context = Object.assign({}, context, { product: kioskCtx.viewing });
+    }
     open({ focus: false });
     var current = openTool();
     if (current) removeTool(current.id, true);
@@ -817,6 +841,16 @@
   input.addEventListener('input', grow);
 
   log.addEventListener('click', function (e) {
+    if (kiosk) {
+      // Links never leave the kiosk: products open on its screen, other pages as a QR code (kiosk.js).
+      var link = e.target.closest('a[href]');
+      if (link) {
+        e.preventDefault();
+        var href = link.getAttribute('href');
+        root.dispatchEvent(new CustomEvent(/^\/products\//.test(href) ? 'kiosk:product' : 'kiosk:link', { bubbles: true, detail: { url: href } }));
+        return;
+      }
+    }
     var prompt = e.target.closest('[data-assistant-prompt]');
     if (prompt) {
       ask(prompt.getAttribute('data-assistant-prompt'));
@@ -845,9 +879,14 @@
   });
 
   q('[data-assistant-reset]').addEventListener('click', function () {
-    if (busy && xhr) xhr.abort();
     var real = history.filter(function (m) { return m.role !== 'system'; });
-    if (real.length > 2 && !window.confirm('Start a new chat? This conversation will be cleared.')) return;
+    if (real.length > 2 && !kiosk && !window.confirm('Start a new chat? This conversation will be cleared.')) return;
+    resetChat();
+    input.focus();
+  });
+
+  function resetChat() {
+    if (busy && xhr) xhr.abort();
     history = [];
     sentPhotos = {};
     editing = null;
@@ -856,9 +895,11 @@
     clearAttachment(true);
     renderHistory();
     chips.hidden = false;
+    input.value = '';
+    grow();
+    root.dispatchEvent(new CustomEvent('assistant:reset'));
     announce('New chat started');
-    input.focus();
-  });
+  }
 
   /* ------------------------------------------------------------------ */
   /* Photos: pick, drop, paste → validate → downscale → chip             */
@@ -1384,6 +1425,17 @@
         })
         .join('\n');
     },
+    kiosk: kiosk,
+    /* Kiosk: { scanned: [handles], viewing: handle | null, lang }, sent with every message. */
+    setKiosk: function (ctx) { kioskCtx = ctx || null; },
+    /* Kiosk: translated copy (see `labels`); re-draws the conversation. */
+    setLabels: function (next) {
+      Object.keys(next || {}).forEach(function (k) { labels[k] = next[k]; });
+      setStatus();
+      renderHistory();
+    },
+    /* Clears the conversation without asking (the kiosk's idle reset). */
+    reset: resetChat,
     lastQuestion: function () {
       for (var i = history.length - 1; i >= 0; i--) if (history[i].role === 'user' && history[i].text) return history[i].text;
       return '';
