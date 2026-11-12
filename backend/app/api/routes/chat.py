@@ -62,7 +62,11 @@ def chat_with_assistant(
     request: ChatRequest,
     chat_service: RAGChatService = Depends(get_rag_chat_service),
 ) -> ChatResponse:
-    return chat_service.chat(request.query, top_k=request.top_k, session_id=request.session_id)
+    return chat_service.chat(
+        request.query,
+        top_k=request.top_k,
+        session_id=request.session_id,
+    )
 
 
 @router.delete(

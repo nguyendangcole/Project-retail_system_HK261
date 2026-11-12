@@ -208,6 +208,60 @@ def test_chat_endpoint_empty_results() -> None:
     assert data["products"] == []
 
 
+def test_underspecified_product_request_returns_clarification_without_retrieval() -> None:
+    class ClarificationLLM(DummyLLMService):
+        def complete(self, messages, *, max_new_tokens=None, temperature=None) -> str:
+            return (
+                '{"needs_clarification":true,'
+                '"known_slots":{"occasion":"mặc đẹp"},'
+                '"missing_slots":["loại trang phục","phong cách"],'
+                '"question":"Bạn muốn tìm áo, quần hay váy; và thích phong cách nào?"}'
+            )
+
+    search = DummySearchService([_product("SP_SHOULD_NOT_BE_USED")])
+    app.dependency_overrides[get_llm_service] = lambda: ClarificationLLM()
+    app.dependency_overrides[get_search_service] = lambda: search
+    app.dependency_overrides[get_query_planner] = lambda: _plan(
+        "product", product=("how to look better",)
+    )
+
+    data = TestClient(app).post(
+        "/api/v1/chat", json={"query": "Tôi muốn mặc đẹp hơn nhưng không biết chọn gì."}
+    ).json()
+
+    assert data["products"] == []
+    assert search.queries == []
+    assert data["clarification"]["reason"] == "missing_product_constraints"
+    assert data["clarification"]["known_slots"] == {"occasion": "mặc đẹp"}
+    assert data["clarification"]["missing_constraints"] == ["loại trang phục", "phong cách"]
+    assert "áo, quần hay váy" in data["answer"]
+    assert data["plan"]["planner"].endswith("+clarification_gate")
+
+
+def test_clarification_gate_uses_llm_decision_not_product_word_rules() -> None:
+    class SpecificRequestLLM(DummyLLMService):
+        def complete(self, messages, *, max_new_tokens=None, temperature=None) -> str:
+            return (
+                '{"needs_clarification":false,'
+                '"known_slots":{"occasion":"wedding","style":"formal"},'
+                '"missing_slots":[],"question":""}'
+            )
+
+    search = DummySearchService([_product("SP_FORMAL")])
+    app.dependency_overrides[get_llm_service] = lambda: SpecificRequestLLM()
+    app.dependency_overrides[get_search_service] = lambda: search
+    app.dependency_overrides[get_query_planner] = lambda: _plan(
+        "product", product=("formal wedding outfit",)
+    )
+
+    data = TestClient(app).post(
+        "/api/v1/chat", json={"query": "I need something elegant for a wedding."}
+    ).json()
+
+    assert data["clarification"] is None
+    assert search.queries == ["formal wedding outfit"]
+
+
 def test_chat_endpoint_validation_errors() -> None:
     client = TestClient(app)
 
@@ -308,6 +362,50 @@ def test_product_rag_fusion_rewards_agreement_between_queries() -> None:
     assert knowledge.queries == []  # a product route never searches the handbook
     assert data["products"][0]["score"] < 0.1  # RRF score, not the 0.3 cosine
     assert data["plan"]["planner"] == "llm"
+
+
+def test_gate_2_adds_one_step_back_query_when_top_3_rankings_disagree() -> None:
+    class StepBackLLM(DummyLLMService):
+        def complete(self, messages, *, max_new_tokens=None, temperature=None) -> str:
+            return '{"product_query":"women black shorts for casual outings","policy_query":""}'
+
+    a, b, c, d, e, f, g = (_product(f"SP_{i}") for i in "ABCDEFG")
+    search = DummySearchService(
+        by_query={
+            "black women shorts for outings": [a, b, c],
+            "casual black shorts for women": [d, e, f],
+            "women black short pants casual": [g, a, d],
+            "women black shorts for casual outings": [a, d, b],
+        }
+    )
+    app.dependency_overrides[get_search_service] = lambda: search
+    app.dependency_overrides[get_knowledge_service] = lambda: DummyKnowledgeService()
+    app.dependency_overrides[get_llm_service] = lambda: StepBackLLM()
+    app.dependency_overrides[get_query_planner] = lambda: _plan(
+        "product",
+        product=(
+            "black women shorts for outings",
+            "casual black shorts for women",
+            "women black short pants casual",
+        ),
+    )
+
+    data = TestClient(app).post(
+        "/api/v1/chat", json={"query": "quần short nữ màu đen đi chơi", "top_k": 3}
+    ).json()
+
+    # No SKU was present in all three initial top-3 lists, so Gate 2 invokes the
+    # LLM once and retrieves only the one new Step-back query.
+    assert search.queries == [
+        "black women shorts for outings",
+        "casual black shorts for women",
+        "women black short pants casual",
+        "women black shorts for casual outings",
+    ]
+    assert data["plan"]["planner"] == "llm+step_back_gate2"
+    assert data["plan"]["step_back_product_queries"] == [
+        "women black shorts for casual outings"
+    ]
 
 
 def test_policy_route_searches_handbook_only_and_returns_sources() -> None:

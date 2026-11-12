@@ -58,6 +58,17 @@ class Settings(BaseSettings):
     # and translation only, no RAG-Fusion.
     rag_multi_query_count: int = 3
     rag_planner_max_new_tokens: int = 256
+    # Week 9 Step-back: after initial Multi-Query retrieval, add one broader query
+    # only if top results have insufficient evidence or do not agree across variants.
+    rag_step_back_enabled: bool = True
+    rag_step_back_top_n: int = 3
+    rag_step_back_min_agreement: int = 3
+    rag_step_back_min_results: int = 3
+    rag_step_back_max_new_tokens: int = 96
+    # Before product retrieval, use Qwen to extract shopping slots and ask a follow-up
+    # only if the message is too open-ended for a grounded catalogue search.
+    rag_clarification_enabled: bool = True
+    rag_clarification_max_new_tokens: int = 192
     rag_fusion_rrf_k: int = 60
     rag_fusion_prefetch: int = 10  # candidates per query variant before fusion
     rag_knowledge_top_k: int = 4  # policy chunks passed to the LLM
