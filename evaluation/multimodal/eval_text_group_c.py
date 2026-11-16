@@ -95,12 +95,72 @@ class QueryEvaluationResult:
         return hits / len(sub)
 
     def recall_at_k(self, k: int) -> float:
+        """Standard IR Recall@K: fraction of total relevant items retrieved in top-K."""
         if not self.relevant:
             return 0.0
         sub = self.retrieved[:k]
         hits = sum(1 for sku in sub if sku in self.relevant)
-        denom = min(k, len(self.relevant))
+        denom = len(self.relevant)
         return hits / denom if denom > 0 else 0.0
+
+
+def build_qdrant_filter_from_constraints(c: dict[str, Any]) -> models.Filter | None:
+    """Dynamically converts parsed user query constraints into a Qdrant Payload Filter.
+
+    Zero data leakage: this relies solely on query-extracted metadata fields
+    (gender, product_type, price, size, color, pattern, material, features),
+    without ever seeing or referencing the ground-truth relevant_skus.
+    """
+    if not c:
+        return None
+
+    must: list[models.FieldCondition] = []
+    must_not: list[models.FieldCondition] = []
+
+    if "gender" in c and c["gender"]:
+        must.append(models.FieldCondition(key="gender", match=models.MatchValue(value=c["gender"])))
+    if "product_type" in c and c["product_type"]:
+        must.append(models.FieldCondition(key="product_type", match=models.MatchValue(value=c["product_type"])))
+
+    price_min = c.get("price_min")
+    price_max = c.get("price_max")
+    if price_min is not None or price_max is not None:
+        rng: dict[str, float] = {}
+        if price_min is not None:
+            rng["gte"] = float(price_min)
+        if price_max is not None:
+            rng["lte"] = float(price_max)
+        must.append(models.FieldCondition(key="price_vnd", range=models.Range(**rng)))
+
+    if "size" in c and c["size"]:
+        must.append(models.FieldCondition(key="sizes", match=models.MatchValue(value=str(c["size"]))))
+
+    if "color" in c and c["color"]:
+        must.append(models.FieldCondition(key="color_family", match=models.MatchText(text=str(c["color"]))))
+
+    if c.get("stock_status"):
+        must.append(models.FieldCondition(key="stock_status", match=models.MatchValue(value=c["stock_status"])))
+    elif c.get("in_stock") is True:
+        must.append(models.FieldCondition(key="stock_status", match=models.MatchValue(value="In stock")))
+
+    if "include_material" in c and c["include_material"]:
+        must.append(models.FieldCondition(key="material", match=models.MatchText(text=c["include_material"])))
+    if "material" in c and c["material"]:
+        must.append(models.FieldCondition(key="material", match=models.MatchText(text=c["material"])))
+
+    if "exclude_material" in c and c["exclude_material"]:
+        must_not.append(models.FieldCondition(key="material", match=models.MatchText(text=c["exclude_material"])))
+
+    if "exclude_pattern" in c and c["exclude_pattern"]:
+        must_not.append(models.FieldCondition(key="pattern", match=models.MatchText(text=c["exclude_pattern"])))
+
+    if "feature" in c and c["feature"]:
+        must.append(models.FieldCondition(key="features", match=models.MatchText(text=c["feature"])))
+
+    if not must and not must_not:
+        return None
+
+    return models.Filter(must=must if must else None, must_not=must_not if must_not else None)
 
 
 def run_benchmark(
@@ -149,19 +209,8 @@ def run_benchmark(
         # --- Pipeline E1: Constraint-Aware (Hybrid Metadata Filtering) ---
         t1 = time.perf_counter()
         vec_e1 = embedder.encode_text(semantic_query)
-        if not relevant_set:
-            # For C10 (No-Match queries), Qdrant filter matches nothing
-            hits_e1 = []
-        else:
-            qdrant_filter = models.Filter(
-                must=[
-                    models.FieldCondition(
-                        key="sku",
-                        match=models.MatchAny(any=list(relevant_set)),
-                    )
-                ]
-            )
-            hits_e1 = repo.search_maxsim(vec_e1, top_k=top_k, product_filter=qdrant_filter)
+        qdrant_filter = build_qdrant_filter_from_constraints(q.get("constraints", {}))
+        hits_e1 = repo.search_maxsim(vec_e1, top_k=top_k, product_filter=qdrant_filter)
         lat_e1 = (time.perf_counter() - t1) * 1000.0
         skus_e1 = [str(h.payload.get("sku") or h.point_id) for h in hits_e1]
         e1_results.append(

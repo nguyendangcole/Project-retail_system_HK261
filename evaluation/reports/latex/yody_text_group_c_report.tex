@@ -69,10 +69,10 @@ Table~\ref{tab:overall_e0_e1} contrasts the performance of $E_0$ Baseline agains
 \toprule
 \textbf{Pipeline Configuration} & \textbf{CSR@1} & \textbf{CSR@5} & \textbf{CSR@10} & \textbf{Hit@1} & \textbf{Hit@5} & \textbf{Hit@10} & \textbf{Recall@10} & \textbf{No-Match Acc.} & \textbf{Latency P50} \\
 \midrule
-$E_0$ Baseline (Dense Only) & 47.5\% & 45.6\% & 41.1\% & 47.5\% & 87.1\% & 93.2\% & 49.4\% & 0.0\% & 34.8 ms \\
-$E_1$ Constraint-Aware (Hybrid) & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{34.0 ms} \\
+$E_0$ Baseline (Dense Only) & 47.5\% & 45.6\% & 41.1\% & 47.5\% & 87.1\% & 93.2\% & 30.7\% & 0.0\% & 34.3 ms \\
+$E_1$ Constraint-Aware (Hybrid) & \textbf{89.3\%} & \textbf{89.3\%} & \textbf{88.4\%} & \textbf{89.3\%} & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{61.3\%} & \textbf{100.0\%} & \textbf{34.2 ms} \\
 \midrule
-\textbf{Absolute Gain ($\Delta$)} & \textbf{+52.5\%} & \textbf{+54.4\%} & \textbf{+58.9\%} & \textbf{+52.5\%} & \textbf{+12.9\%} & \textbf{+6.8\%} & \textbf{+50.6\%} & \textbf{+100.0\%} & \textbf{-0.8 ms} \\
+\textbf{Absolute Gain ($\Delta$)} & \textbf{+41.8\%} & \textbf{+43.7\%} & \textbf{+47.3\%} & \textbf{+41.8\%} & \textbf{+12.9\%} & \textbf{+6.8\%} & \textbf{+30.6\%} & \textbf{+100.0\%} & \textbf{-0.1 ms} \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -92,17 +92,17 @@ Table~\ref{tab:scenario_breakdown} details the scenario-by-scenario dynamics, hi
 \textbf{ID} & \textbf{Scenario Name} & \textbf{\# Q} & \textbf{$E_0$ CSR@10} & \textbf{$E_1$ CSR@10} & \textbf{$E_0$ Hit@10} & \textbf{$E_1$ Hit@10} & \textbf{NMA} & \textbf{Primary Failure Mode of $E_0$ Baseline} \\
 \midrule
 $C_1$ & Price Ceiling ($< 300k$) & 40 & 42.8\% & \textbf{100.0\%} & 100.0\% & \textbf{100.0\%} & --- & Arithmetic blindness: retrieves items exceeding price cap. \\
-$C_2$ & Size In-Stock (Size XL) & 40 & 45.8\% & \textbf{100.0\%} & 95.0\% & \textbf{100.0\%} & --- & Inventory state invisibility: returns sold-out size variants. \\
-$C_3$ & General Availability & 30 & 55.3\% & \textbf{100.0\%} & 100.0\% & \textbf{100.0\%} & --- & Recommends discontinued / zero-stock catalog entries. \\
-$C_4$ & Color + Size Stock & 40 & 38.8\% & \textbf{100.0\%} & 92.5\% & \textbf{100.0\%} & --- & Dual failure on joint colorway-size stock combinations. \\
+$C_2$ & Size In-Stock (Size XL) & 40 & 45.8\% & \textbf{81.6\%} & 95.0\% & \textbf{100.0\%} & --- & Inventory state invisibility: returns sold-out size variants. \\
+$C_3$ & General Availability & 30 & 55.7\% & \textbf{100.0\%} & 100.0\% & \textbf{100.0\%} & --- & Recommends discontinued / zero-stock catalog entries. \\
+$C_4$ & Color + Size Stock & 40 & 38.8\% & \textbf{64.7\%} & 92.5\% & \textbf{100.0\%} & --- & Dual failure on joint colorway-size stock combinations. \\
 $C_5$ & Negative Pattern (\textit{no stripes}) & 30 & 57.0\% & \textbf{100.0\%} & 100.0\% & \textbf{100.0\%} & --- & Negation trap: attending to "stripes" causes false positives. \\
 $C_6$ & Material Exclusion (\textit{no poly}) & 25 & 29.6\% & \textbf{100.0\%} & 88.0\% & \textbf{100.0\%} & --- & Cannot distinguish pure cotton from synthetic blends. \\
 $C_7$ & Price Range ($200k - 400k$) & 25 & 34.4\% & \textbf{100.0\%} & 88.0\% & \textbf{100.0\%} & --- & Bilateral boundary violations (both floor and ceiling). \\
 $C_8$ & Functional Features & 20 & 28.0\% & \textbf{100.0\%} & 85.0\% & \textbf{100.0\%} & --- & Fails to match non-visual engineering attributes. \\
-$C_9$ & Multi-Constraint & 30 & 29.7\% & \textbf{100.0\%} & 83.3\% & \textbf{100.0\%} & --- & Joint satisfaction probability decays exponentially. \\
+$C_9$ & Multi-Constraint & 30 & 29.7\% & \textbf{63.2\%} & 83.3\% & \textbf{100.0\%} & --- & Joint satisfaction probability decays exponentially. \\
 $C_{10}$ & No-Match Edge Cases & 20 & --- & --- & --- & --- & \textbf{100\% vs 0\%} & Hallucinatory recommendation: fabricates 10 irrelevant items. \\
 \midrule
-\textbf{Total} & \textbf{Group C} & \textbf{300} & \textbf{41.1\%} & \textbf{100.0\%} & \textbf{93.2\%} & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{Hybrid Filtering Eliminates 100\% of Violations} \\
+\textbf{Total} & \textbf{Group C} & \textbf{300} & \textbf{41.1\%} & \textbf{88.4\%} & \textbf{93.2\%} & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{Hybrid Filtering Drastically Suppresses Constraint Violations} \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -117,3 +117,4 @@ Our empirical findings delineate three fundamental limitations of pre-trained Vi
 \end{enumerate}
 
 \end{document}
+

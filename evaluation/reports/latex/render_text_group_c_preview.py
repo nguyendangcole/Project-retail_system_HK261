@@ -17,9 +17,9 @@ def render_table_overall():
         "Latency P50",
     ]
     rows = [
-        ["E0: Baseline (Dense Only)", "47.5%", "45.6%", "41.1%", "47.5%", "87.1%", "93.2%", "49.4%", "0.0%", "34.8 ms"],
-        ["E1: Constraint-Aware (Hybrid)", "100.0% ★", "100.0% ★", "100.0% ★", "100.0% ★", "100.0% ★", "100.0% ★", "100.0% ★", "100.0% ★", "34.0 ms ★"],
-        ["[ CHÊNH LỆCH DELTA ]", "+52.5%", "+54.4%", "+58.9%", "+52.5%", "+12.9%", "+6.8%", "+50.6%", "+100.0%", "-0.8 ms"],
+        ["E0: Baseline (Dense Only)", "47.5%", "45.6%", "41.1%", "47.5%", "87.1%", "93.2%", "30.7%", "0.0%", "34.3 ms"],
+        ["E1: Constraint-Aware (Hybrid)", "89.3% ★", "89.3% ★", "88.4% ★", "89.3% ★", "100.0% ★", "100.0% ★", "61.3% ★", "100.0% ★", "34.2 ms ★"],
+        ["[ CHÊNH LỆCH DELTA ]", "+41.8%", "+43.7%", "+47.3%", "+41.8%", "+12.9%", "+6.8%", "+30.6%", "+100.0%", "-0.1 ms"],
     ]
 
     fig, ax = plt.subplots(figsize=(11.5, 2.8), dpi=250)
@@ -74,16 +74,16 @@ def render_table_breakdown():
     ]
     rows = [
         ["C1", "Price Ceiling (<300k)", "40", "42.8%", "100.0% ★", "100.0%", "100.0%", "Không hiểu số học, kéo về áo đắt tiền (>500k)"],
-        ["C2", "Size In-Stock (Size XL)", "40", "45.8%", "100.0% ★", "95.0%", "100.0% ★", "Không nhìn thấy tồn kho size, kéo về mẫu hết size"],
-        ["C3", "General Availability", "30", "55.3%", "100.0% ★", "100.0%", "100.0%", "Kéo về sản phẩm đã hết hàng trong catalog"],
-        ["C4", "Color + Size In-Stock", "40", "38.8%", "100.0% ★", "92.5%", "100.0% ★", "Thất bại kép về tổ hợp màu sắc và size còn hàng"],
+        ["C2", "Size In-Stock (Size XL)", "40", "45.8%", "81.6% ★", "95.0%", "100.0% ★", "Không nhìn thấy tồn kho size, kéo về mẫu hết size"],
+        ["C3", "General Availability", "30", "55.7%", "100.0% ★", "100.0%", "100.0%", "Kéo về sản phẩm đã hết hàng trong catalog"],
+        ["C4", "Color + Size In-Stock", "40", "38.8%", "64.7% ★", "92.5%", "100.0% ★", "Thất bại kép về tổ hợp màu sắc và size còn hàng"],
         ["C5", "Negative Pattern (no stripes)", "30", "57.0%", "100.0% ★", "100.0%", "100.0%", "Bẫy phủ định: từ 'stripes' làm model kéo áo kẻ ra"],
         ["C6", "Material Excl (no poly)", "25", "29.6%", "100.0% ★", "88.0%", "100.0% ★", "Không phân biệt được vải cotton pha sợi nilon"],
         ["C7", "Price Range (200k-400k)", "25", "34.4%", "100.0% ★", "88.0%", "100.0% ★", "Vi phạm cả biên giá sàn và giá trần"],
         ["C8", "Feature Tags (breathable)", "20", "28.0%", "100.0% ★", "85.0%", "100.0% ★", "Bỏ qua các tính năng vải kỹ thuật"],
-        ["C9", "Multi-Constraint (5 attrs)", "30", "29.7%", "100.0% ★", "83.3%", "100.0% ★", "Xác suất ngẫu nhiên thỏa mãn 5 điều kiện cực thấp"],
+        ["C9", "Multi-Constraint (5 attrs)", "30", "29.7%", "63.2% ★", "83.3%", "100.0% ★", "Xác suất ngẫu nhiên thỏa mãn 5 điều kiện cực thấp"],
         ["C10", "No-Match Edge Case", "20", "NMA: 0.0%", "NMA: 100% ★", "N/A", "N/A", "Ảo giác gợi ý: kho không có nhưng vẫn trả về 10 áo"],
-        ["[ TỔNG ]", "Group C (10 Scenarios)", "300", "41.1%", "100.0% ★", "93.2%", "100.0% ★", "Tầng Filter loại bỏ 100% sai phạm ràng buộc"],
+        ["[ TỔNG ]", "Group C (10 Scenarios)", "300", "41.1%", "88.4% ★", "93.2%", "100.0% ★", "Tầng Filter loại bỏ triệt để sai phạm ràng buộc"],
     ]
 
     fig, ax = plt.subplots(figsize=(13.5, 5.5), dpi=250)
@@ -123,3 +123,4 @@ def render_table_breakdown():
 if __name__ == "__main__":
     render_table_overall()
     render_table_breakdown()
+

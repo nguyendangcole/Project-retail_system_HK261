@@ -691,7 +691,7 @@ def build_c10_queries(rows: list[dict[str, Any]], target_count: int = 20) -> lis
         ("Women's jackets in size 6XL", "Women's jackets", {"gender": "Women", "product_type": "Jacket", "size": "6XL"}),
         ("Kids' t-shirts in size 4XL", "Kids' t-shirts", {"gender": "Kids", "product_type": "T-shirt", "size": "4XL"}),
         ("Yellow men's jeans in size 34", "Yellow men's jeans", {"gender": "Men", "product_type": "Jeans", "color": "Yellow", "size": "34"}),
-        ("Purple women's leather jacket size XL", "Purple women's leather jacket", {"gender": "Women", "product_type": "Jacket", "color": "Purple", "size": "XL"}),
+        ("Purple women's leather jacket size XL", "Purple women's leather jacket", {"gender": "Women", "product_type": "Jacket", "material": "Leather", "color": "Purple", "size": "XL"}),
         ("Neon green men's formal suit", "Neon green men's formal suit", {"gender": "Men", "product_type": "Suit", "color": "Neon Green"}),
         ("Pure silk men's denim jacket", "Pure silk men's denim jacket", {"gender": "Men", "product_type": "Jacket", "material": "Silk"}),
         ("Men's wool trench coat between 5,000 and 15,000 VND", "Men's wool trench coat", {"gender": "Men", "product_type": "Coat", "price_min": 5000, "price_max": 15000}),

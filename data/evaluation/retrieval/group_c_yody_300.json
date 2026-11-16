@@ -9672,7 +9672,8 @@
         "gender": "Women",
         "product_type": "Jacket",
         "color": "Purple",
-        "size": "XL"
+        "size": "XL",
+        "material": "Leather"
       },
       "num_relevant": 0,
       "relevant_skus": [],
