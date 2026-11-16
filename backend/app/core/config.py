@@ -58,9 +58,32 @@ class Settings(BaseSettings):
     # and translation only, no RAG-Fusion.
     rag_multi_query_count: int = 3
     rag_planner_max_new_tokens: int = 256
+    # Week 9 Step-back: after initial Multi-Query retrieval, add one broader query
+    # only if top results have insufficient evidence or do not agree across variants.
+    rag_step_back_enabled: bool = True
+    rag_step_back_top_n: int = 3
+    rag_step_back_min_agreement: int = 3
+    rag_step_back_min_results: int = 3
+    rag_step_back_max_new_tokens: int = 96
+    # Before product retrieval, use Qwen to extract shopping slots and ask a follow-up
+    # only if the message is too open-ended for a grounded catalogue search.
+    rag_clarification_enabled: bool = True
+    rag_clarification_max_new_tokens: int = 192
     rag_fusion_rrf_k: int = 60
     rag_fusion_prefetch: int = 10  # candidates per query variant before fusion
     rag_knowledge_top_k: int = 4  # policy chunks passed to the LLM
+
+    # Short-lived multi-turn chat memory. The default in-process store is bounded
+    # and suitable for one API worker; use a shared SessionStore implementation
+    # (for example Redis) when running multiple workers.
+    conversation_memory_enabled: bool = True
+    conversation_memory_backend: str = "memory"  # memory | redis
+    redis_url: str = "redis://localhost:6379/0"
+    redis_key_prefix: str = "retail:chat:"
+    conversation_memory_ttl_seconds: int = 86_400
+    conversation_memory_history_turns: int = 6
+    conversation_memory_max_context_chars: int = 3_000
+    conversation_memory_max_sessions: int = 1_000
 
     # Knowledge base / RAG over documents (AI-14 ... AI-21)
     knowledge_collection_name: str = "knowledge_chunks"
@@ -118,13 +141,36 @@ class Settings(BaseSettings):
     search_image_branch_weight: float = 1.0
     search_text_branch_weight: float = 1.0
     search_blend_alpha: float = 0.6  # image weight in query-side vector blending
+    # When auto mode recognizes an image-edit query, Qwen can choose the image weight
+    # for the blend. It sees the text instruction only; the returned value is bounded
+    # and invalid/unavailable LLM responses fall back to search_blend_alpha.
+    multimodal_llm_alpha_enabled: bool = True
+    multimodal_llm_alpha_max_new_tokens: int = 32
+    multimodal_llm_alpha_min: float = 0.25
+    multimodal_llm_alpha_max: float = 0.85
     search_relax_filter_if_empty: bool = True
+    # Optional second-stage ranking. The cross-encoder reads the customer's text
+    # alongside each product's catalog metadata after vector candidate retrieval.
+    product_reranker_enabled: bool = False
+    product_reranker_model: str = "BAAI/bge-reranker-v2-m3"
+    product_reranker_device: str = "auto"
+    product_reranker_batch_size: int = 8
+    product_reranker_max_length: int = 256
+    product_reranker_prefetch: int = 50
+    product_reranker_weight: float = 0.35
 
     # Search / upload limits (AI-19)
     search_default_top_k: int = 10
     search_max_top_k: int = 50
     upload_max_image_bytes: int = 5 * 1024 * 1024
     upload_allowed_image_types: tuple[str, ...] = ("image/jpeg", "image/png", "image/webp")
+
+    # Grounding DINO detection (E1b Category-Guided Crop)
+    grounding_dino_model_id: str = "IDEA-Research/grounding-dino-tiny"
+    enable_image_detection: bool = True
+    default_detection_mode: str = "guided"
+    detection_box_padding: float = 0.10
+    detection_device: str = "auto"
 
     # Qdrant
     qdrant_host: str = "localhost"

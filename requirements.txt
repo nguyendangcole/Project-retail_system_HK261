@@ -24,6 +24,7 @@ pypdf>=4.0.0
 
 # Qdrant integration (AI-03 / AI-04 / AI-14 / AI-15)
 qdrant-client>=1.10.0,<2.0.0
+redis>=5.0.0,<7.0.0
 
 # Development / tests
 httpx>=0.24.0,<1.0.0

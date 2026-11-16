@@ -19,6 +19,7 @@ from ai.multimodal.retrieval.multimodal_search import (
     weighted_score_fusion,
 )
 from backend.app.api import dependencies
+from backend.app.core.config import Settings
 from backend.app.main import app
 from backend.app.services.retrieval_service import SearchService
 from database.vector.product_repository import ProductFilter, ProductHit
@@ -212,6 +213,36 @@ class FakeRepository:
         return list(self.text_hits)[:top_k]
 
 
+class FakeProductReranker:
+    def __init__(self) -> None:
+        self.query = ""
+        self.documents: list[str] = []
+
+    def rerank(self, query: str, documents: list[str]) -> list[float]:
+        self.query = query
+        self.documents = list(documents)
+        return [10.0 if "Product B" in document else 1.0 for document in documents]
+
+
+class FakeAlphaLLM:
+    def __init__(self, response: str) -> None:
+        self.response = response
+        self.messages: list[dict[str, str]] = []
+        self.max_new_tokens: int | None = None
+
+    def complete(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        max_new_tokens: int | None = None,
+        temperature: float | None = None,
+    ) -> str:
+        self.messages = messages
+        self.max_new_tokens = max_new_tokens
+        assert temperature == 0.0
+        return self.response
+
+
 @pytest.mark.parametrize(
     "strategy,expected_branch,expected_first",
     [("image", "image", "A"), ("text", "text", "C")],
@@ -258,7 +289,11 @@ def test_multimodal_image_and_text_runs_two_branches_and_explains():
     service = SearchService(repository, embedder)
 
     response = service.search_multimodal(
-        query="but in black", image_bytes=_png_bytes(), content_type="image/png", top_k=3
+        query="but in black",
+        image_bytes=_png_bytes(),
+        content_type="image/png",
+        top_k=3,
+        mode="rrf",
     )
 
     assert response.mode == "rrf"
@@ -283,9 +318,134 @@ def test_multimodal_blend_mode_does_one_search():
     )
     assert response.mode == "blend"
     assert response.alpha == 0.8
+    assert response.alpha_source == "request"
     assert repository.calls == ["image"]  # single fused query vector
 
 
+def test_multimodal_explicit_blend_uses_llm_alpha_when_omitted():
+    repository = FakeRepository()
+    llm = FakeAlphaLLM('{"alpha": 0.72}')
+    settings = Settings(multimodal_llm_alpha_enabled=True)
+    service = SearchService(repository, FakeEmbedder(), settings=settings, fusion_llm=llm)
+
+    response = service.search_multimodal(
+        query="same dress but grey",
+        image_bytes=_png_bytes(),
+        content_type="image/png",
+        top_k=3,
+        mode="blend",
+    )
+
+    assert response.mode == "blend"
+    assert response.alpha == 0.72
+    assert response.alpha_source == "llm"
+    assert repository.calls == ["image"]
+
+
+def test_multimodal_reranker_promotes_a_wider_blend_candidate():
+    repository = FakeRepository()
+    reranker = FakeProductReranker()
+    settings = Settings(product_reranker_enabled=True, product_reranker_prefetch=3)
+    service = SearchService(repository, FakeEmbedder(), settings=settings, reranker=reranker)
+
+    response = service.search_multimodal(
+        query="same dress but grey",
+        image_bytes=_png_bytes(),
+        content_type="image/png",
+        top_k=2,
+        mode="blend",
+    )
+
+    assert repository.calls == ["image"]
+    assert reranker.query == "same dress but grey"
+    assert len(reranker.documents) == 3
+    assert response.reranked is True
+    assert response.results[0].product_id == "B"
+    assert response.evidence[0].reranker_score == 10.0
+
+
+def test_multimodal_auto_mode_uses_blend_for_an_image_edit():
+    repository = FakeRepository()
+    service = SearchService(repository, FakeEmbedder())
+
+    response = service.search_multimodal(
+        query="same dress but grey", image_bytes=_png_bytes(), content_type="image/png", top_k=3
+    )
+
+    assert response.mode == "blend"
+    assert repository.calls == ["image"]
+
+
+def test_multimodal_auto_blend_uses_a_bounded_llm_alpha():
+    repository = FakeRepository()
+    llm = FakeAlphaLLM('{"alpha": 0.95}')
+    settings = Settings(
+        multimodal_llm_alpha_enabled=True,
+        multimodal_llm_alpha_min=0.25,
+        multimodal_llm_alpha_max=0.85,
+        multimodal_llm_alpha_max_new_tokens=24,
+    )
+    service = SearchService(repository, FakeEmbedder(), settings=settings, fusion_llm=llm)
+
+    response = service.search_multimodal(
+        query="same dress but grey", image_bytes=_png_bytes(), content_type="image/png", top_k=3
+    )
+
+    assert response.mode == "blend"
+    assert response.alpha == 0.85
+    assert response.alpha_source == "llm"
+    assert llm.max_new_tokens == 24
+    assert repository.calls == ["image"]
+
+
+def test_multimodal_auto_blend_falls_back_when_llm_output_is_invalid():
+    settings = Settings(multimodal_llm_alpha_enabled=True, search_blend_alpha=0.6)
+    service = SearchService(
+        FakeRepository(), FakeEmbedder(), settings=settings, fusion_llm=FakeAlphaLLM("not json")
+    )
+
+    response = service.search_multimodal(
+        query="same dress but grey", image_bytes=_png_bytes(), content_type="image/png", top_k=3
+    )
+
+    assert response.alpha == 0.6
+    assert response.alpha_source == "default"
+
+
+def test_multimodal_auto_blend_reads_alpha_from_a_truncated_json_response():
+    settings = Settings(multimodal_llm_alpha_enabled=True)
+    service = SearchService(
+        FakeRepository(),
+        FakeEmbedder(),
+        settings=settings,
+        fusion_llm=FakeAlphaLLM('{"alpha": 0.42, "reason":'),
+    )
+
+    response = service.search_multimodal(
+        query="replace this dress with a black jacket",
+        image_bytes=_png_bytes(),
+        content_type="image/png",
+        top_k=3,
+    )
+
+    assert response.alpha == 0.42
+    assert response.alpha_source == "llm"
+
+
+def test_multimodal_auto_mode_uses_rrf_for_an_independent_text_query():
+    repository = FakeRepository()
+    service = SearchService(repository, FakeEmbedder())
+
+    response = service.search_multimodal(
+        query="show related fashion items",
+        image_bytes=_png_bytes(),
+        content_type="image/png",
+        top_k=3,
+        mode="auto",
+    )
+
+    assert response.mode == "rrf"
+    assert repository.calls == ["image", "image"]
 def test_multimodal_image_only_keeps_native_scores():
     repository = FakeRepository()
     service = SearchService(repository, FakeEmbedder())

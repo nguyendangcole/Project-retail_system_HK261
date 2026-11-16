@@ -32,8 +32,10 @@ class ProductPayload(BaseModel):
     season: str | None = None
     description: str | None = None
 
-    # Media
+    # Media & Multi-view
     image_path: str | None = None
+    view_id: str | None = None
+    is_primary: bool = True
 
     # Backwards compatibility / alias properties
     @property
@@ -100,5 +102,6 @@ KEYWORD_PAYLOAD_FIELDS: tuple[str, ...] = (
     "pattern",
     "material",
     "season",
+    "view_id",
 )
 
