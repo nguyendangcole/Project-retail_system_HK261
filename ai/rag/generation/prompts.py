@@ -244,6 +244,69 @@ def build_rewrite_messages(query: str, *, route: str, num_queries: int) -> list[
     return messages
 
 
+# ---------------------------------------------------------------------------
+# Step-back query translation (Week 9)
+# ---------------------------------------------------------------------------
+
+STEP_BACK_SYSTEM_PROMPT = """You create one broader retrieval query for MODA Store.
+The original retrieval variants did not agree, so write a query that improves recall
+without replacing the customer's request.
+
+Rules:
+- Preserve every stated constraint: product type, gender, colour, material, occasion,
+  policy topic and any condition. Never invent a new attribute, price, policy rule or fact.
+- Make the query one level more general only where the customer left a choice open.
+- Return at most one query for each applicable branch.
+- "product_query" must be short ENGLISH and is used only for product or mixed routes.
+- "policy_query" must be short VIETNAMESE and is used only for policy or mixed routes.
+- Use an empty string for a branch that does not apply.
+
+Return exactly this JSON object and no prose:
+{"product_query": "...", "policy_query": "..."}"""
+
+
+def build_step_back_messages(query: str, *, route: str) -> list[dict[str, str]]:
+    """Prompt Qwen for one constraint-preserving Step-back query."""
+    return [
+        {"role": "system", "content": STEP_BACK_SYSTEM_PROMPT},
+        {"role": "user", "content": f'Route: "{route}"\nCustomer message: {query}'},
+    ]
+
+
+# ---------------------------------------------------------------------------
+# Clarification Gate: LLM slot extraction before product retrieval
+# ---------------------------------------------------------------------------
+
+CLARIFICATION_SYSTEM_PROMPT = """You assess whether a fashion-shopping request has
+enough customer-stated detail for a useful catalogue search. Extract only information
+explicitly present in the message; never guess or invent attributes.
+
+Slots to consider include product_type, target_customer, occasion, style, colour,
+material, fit, size and budget. Not every slot is required. A request can proceed when
+it identifies a searchable garment/product or gives an equally specific product
+description. Ask for clarification only when the request is too open-ended to make a
+grounded product recommendation (for example, it says only "I want to look better").
+
+Return exactly one JSON object and no prose:
+{
+  "needs_clarification": true,
+  "known_slots": {"product_type": "", "target_customer": "", "occasion": "", "style": "", "colour": "", "material": "", "fit": "", "size": "", "budget": ""},
+  "missing_slots": ["..."],
+  "question": "a short, polite follow-up question in the customer's language"
+}
+
+When needs_clarification is false, missing_slots must be [] and question must be an
+empty string. When it is true, ask only for the one or two most useful missing details."""
+
+
+def build_clarification_messages(query: str) -> list[dict[str, str]]:
+    """Prompt the LLM to extract shopping slots and decide whether to ask a follow-up."""
+    return [
+        {"role": "system", "content": CLARIFICATION_SYSTEM_PROMPT},
+        {"role": "user", "content": f"Customer message: {query}"},
+    ]
+
+
 
 # ---------------------------------------------------------------------------
 # Grounded product/policy answer generation
