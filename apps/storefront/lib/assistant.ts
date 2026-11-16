@@ -4,6 +4,7 @@ import { getCatalog } from './data/catalog';
 import { handleize, imgUrl, money } from './liquid';
 import { isSeason, PALETTES, productFit, type Season } from './colour-season';
 import { sizeGuideKind, sizeOptionIndex, type SizeKind } from './size-guide';
+import { kioskAnswer, kioskRewrite, type KioskChat } from './kiosk';
 
 /**
  * The shopping assistant behind the chat (public/assistant.js, POST /api/assistant).
@@ -118,6 +119,8 @@ export interface AssistantInput {
   /** URL of a card the shopper asked for "similar to". */
   similar?: string | null;
   profile?: Profile | null;
+  /** Sent by the in-store kiosk: the products on its tray and the screen's language. */
+  kiosk?: KioskChat | null;
 }
 
 /** A request the shopper can fix (bad photo …); the route turns it into a 4xx. */
@@ -174,9 +177,15 @@ function backendSignal() {
 export async function answer(input: AssistantInput): Promise<AssistantReply> {
   const catalog = await getCatalog();
   const ctx: Ctx = { products: catalog.products, fmt: catalog.shop.money_format, profile: input.profile ?? null };
-  const message = input.message.trim();
-  const text = message.toLowerCase().normalize('NFC');
   const prev = lastTurn(input.history);
+
+  // The kiosk answers questions about the item on its tray first; "this" in anything else becomes the item's title.
+  if (input.kiosk && input.message.trim()) {
+    const own = await kioskAnswer(input.message.trim().toLowerCase().normalize('NFC'), input.kiosk, (p) => toCard(p, ctx.fmt));
+    if (own) return own;
+  }
+  const message = input.kiosk ? await kioskRewrite(input.message.trim(), input.kiosk) : input.message.trim();
+  const text = message.toLowerCase().normalize('NFC');
 
   if (input.image) return imageAnswer(input.image, input.imageName || 'photo.jpg', input.imageColor ?? null, text, ctx);
 

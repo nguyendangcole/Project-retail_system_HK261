@@ -32,26 +32,42 @@ const Sparkle = ({ size }: { size: number }) => (
 
 const icon = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
 
-/** `embedded`: the /assistant page — the same chat, always open, in the page instead of over it. */
-export default async function ContactBubble({ embedded = false }: { embedded?: boolean }) {
+/** The in-store kiosk's chat copy, in the kiosk's language (lib/kiosk-i18n.ts). */
+export interface KioskChatCopy {
+  lang: string;
+  title: string;
+  status: string;
+  welcome: string;
+  placeholder: string;
+  disclaimer: string;
+}
+
+/**
+ * `embedded`: the /assistant page — the same chat, always open, in the page instead of over it.
+ * `kiosk`: the same, on the in-store kiosk (/kiosk): its own copy and prompts (public/kiosk.js),
+ * no photo search, no channel links (docs/architecture/rfid_self_scan_kiosk.md § 7.3).
+ */
+export default async function ContactBubble({ embedded = false, kiosk = null }: { embedded?: boolean; kiosk?: KioskChatCopy | null }) {
   const [settings, shop] = await Promise.all([getSettings(), getShop()]);
+  if (kiosk) embedded = true;
   if (settings.cb_enable === false && !embedded) return null;
 
   const hotline = dflt(settings.cb_hotline, settings.footer_hotline) as string | null | undefined;
   const zalo = settings.cb_zalo as string | null | undefined;
   const messenger = settings.cb_messenger as string | null | undefined;
   const zaloHref = zalo && zalo.includes('zalo.me') ? zalo : `https://zalo.me/${telDigits(zalo ?? '')}`;
-  const hasChannels = !isBlank(zalo) || !isBlank(messenger) || !isBlank(hotline);
-  const name = `${shop.name} Assistant`;
+  const hasChannels = !kiosk && (!isBlank(zalo) || !isBlank(messenger) || !isBlank(hotline));
+  const name = kiosk ? kiosk.title : `${shop.name} Assistant`;
 
   return (
     <>
       <div
-        className={embedded ? 'assistant assistant--page is-open is-seen' : 'contact-fab assistant'}
+        className={kiosk ? 'assistant assistant--page assistant--kiosk is-open is-seen' : embedded ? 'assistant assistant--page is-open is-seen' : 'contact-fab assistant'}
         data-assistant=""
         data-assistant-name={name}
         data-mode={embedded ? 'page' : 'panel'}
         data-embedded={embedded ? '' : undefined}
+        data-kiosk={kiosk ? '' : undefined}
       >
         <section
           className="assistant__panel"
@@ -61,7 +77,7 @@ export default async function ContactBubble({ embedded = false }: { embedded?: b
           aria-modal={embedded ? undefined : 'false'}
           aria-labelledby="AssistantTitle"
           aria-hidden={embedded ? undefined : 'true'}
-          lang="en"
+          lang={kiosk ? kiosk.lang : 'en'}
         >
           <header className="assistant__head">
             <span className="assistant__avatar">
@@ -73,7 +89,7 @@ export default async function ContactBubble({ embedded = false }: { embedded?: b
               </h2>
               <p className="assistant__status" data-assistant-status="" role="status">
                 <span className="assistant__status-dot" aria-hidden="true" />
-                <span data-assistant-status-text="">Online · replies instantly</span>
+                <span data-assistant-status-text="">{kiosk ? kiosk.status : 'Online · replies instantly'}</span>
               </p>
             </div>
             <div className="assistant__tools">
@@ -125,18 +141,18 @@ export default async function ContactBubble({ embedded = false }: { embedded?: b
                   <Sparkle size={14} />
                 </span>
                 <div className="assistant-msg__content">
-                  <div className="assistant-msg__bubble">
-                    Hi! I’m your {shop.name} shopping assistant. Tell me what you’re looking for — an occasion, a colour or a budget — or send a photo of something you like, and I’ll find pieces for you. I can also work out your size, find the colours that suit you, track an order or start a return.
+                  <div className="assistant-msg__bubble" data-assistant-welcome="">
+                    {kiosk ? kiosk.welcome : <>Hi! I’m your {shop.name} shopping assistant. Tell me what you’re looking for — an occasion, a colour or a budget — or send a photo of something you like, and I’ll find pieces for you. I can also work out your size, find the colours that suit you, track an order or start a return.</>}
                   </div>
                 </div>
               </div>
               <div className="assistant__chips" data-assistant-chips="">
-                {SUGGESTIONS.map((s) => (
+                {kiosk ? null : SUGGESTIONS.map((s) => (
                   <button key={s} type="button" className="assistant__chip" data-assistant-prompt={s}>
                     {s}
                   </button>
                 ))}
-                {TOOL_CHIPS.map(([tool, label]) => (
+                {kiosk ? null : TOOL_CHIPS.map(([tool, label]) => (
                   <button key={tool} type="button" className="assistant__chip assistant__chip--tool" data-assistant-tool={tool}>
                     {label}
                   </button>
@@ -148,7 +164,7 @@ export default async function ContactBubble({ embedded = false }: { embedded?: b
               <svg {...icon} width={16} height={16}>
                 <path d="M12 5v14M6 13l6 6 6-6" />
               </svg>
-              New messages
+              <span data-assistant-jump-text="">New messages</span>
             </button>
 
             <div className="assistant__composer">
@@ -168,7 +184,7 @@ export default async function ContactBubble({ embedded = false }: { embedded?: b
                   className="assistant__input"
                   data-assistant-input=""
                   rows={1}
-                  placeholder="Ask about styles, sizes or orders…"
+                  placeholder={kiosk ? kiosk.placeholder : 'Ask about styles, sizes or orders…'}
                   autoComplete="off"
                   enterKeyHint="send"
                   aria-describedby="AssistantHint"
@@ -217,7 +233,9 @@ export default async function ContactBubble({ embedded = false }: { embedded?: b
                 ) : null}
               </div>
             ) : null}
-            <p className="assistant__disclaimer">Automated assistant — answers can be imperfect; product pages have the final details.</p>
+            <p className="assistant__disclaimer" data-assistant-disclaimer="">
+              {kiosk ? kiosk.disclaimer : 'Automated assistant — answers can be imperfect; product pages have the final details.'}
+            </p>
           </footer>
 
           {/* Finished replies are announced here once; the log itself is not a live region. */}

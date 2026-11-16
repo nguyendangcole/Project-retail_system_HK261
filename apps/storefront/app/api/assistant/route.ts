@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { answer, AssistantInputError, parseProfile, type HistoryItem, type Profile } from '@/lib/assistant';
 import { clientIp, rateLimited } from '@/lib/rate-limit';
+import { kioskAuthorized, kioskEnabled, parseKioskChat, type KioskChat } from '@/lib/kiosk';
 
 export const dynamic = 'force-dynamic';
 
@@ -8,10 +9,12 @@ export const dynamic = 'force-dynamic';
  * POST /api/assistant → AssistantReply (lib/assistant.ts; contract in
  * docs/ASSISTANT-UX.md § 7).
  *
- *   application/json     { message, history?, similar?, profile? }
+ *   application/json     { message, history?, similar?, profile?, kiosk? }
  *   multipart/form-data  message, image (jpeg/png/webp ≤ 5 MB), image_color?, history? (JSON), profile? (JSON)
  *
  * `profile` is the shopper's style profile (docs/ASSISTANT-WORKSPACE.md § 4.3).
+ * `kiosk` comes from the in-store kiosk only: { scanned, viewing, lang }
+ * (docs/architecture/rfid_self_scan_kiosk.md § 6.2).
  *
  * Errors: { error: { code, message } } with 400 empty | invalid_image,
  * 413 too_large, 429 rate_limited, 503 unavailable.
@@ -56,6 +59,7 @@ export async function POST(req: NextRequest) {
   let imageColor: string | null = null;
   let similar: string | null = null;
   let profile: Profile | null = null;
+  let kiosk: KioskChat | null = null;
 
   if ((req.headers.get('content-type') || '').includes('multipart/form-data')) {
     const form = await req.formData().catch(() => null);
@@ -75,13 +79,14 @@ export async function POST(req: NextRequest) {
     history = parseHistory(body?.history);
     similar = str(body?.similar).slice(0, 300) || null;
     profile = parseProfile(body?.profile);
+    if (body?.kiosk && kioskEnabled() && kioskAuthorized(req)) kiosk = parseKioskChat(body.kiosk);
   }
 
   message = message.trim().slice(0, 500);
   if (!message && !image && !similar) return fail(400, 'empty', 'Please type a message.');
 
   try {
-    const reply = await answer({ message, history, image, imageName, imageColor, similar, profile });
+    const reply = await answer({ message, history, image, imageName, imageColor, similar, profile, kiosk });
     return NextResponse.json(reply, { headers: { 'Cache-Control': 'no-store' } });
   } catch (err) {
     if (err instanceof AssistantInputError) return fail(err.status, err.code, err.message);
