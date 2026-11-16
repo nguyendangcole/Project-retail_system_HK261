@@ -171,3 +171,4 @@ Thời gian phản hồi trung bình (P50, P95) tính bằng mili-giây (ms).
 3. **Giai đoạn 3: Báo cáo & Đóng gói Học thuật (Reporting)**
    * Tạo báo cáo Markdown chi tiết: `evaluation/reports/YODY_TEXT_GROUP_C_REPORT.md`.
    * Tạo báo cáo học thuật định dạng LaTeX kèm công thức toán học và biểu đồ.
+
