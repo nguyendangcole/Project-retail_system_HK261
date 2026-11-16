@@ -184,11 +184,26 @@ class TextSearchResponse(BaseModel):
     )
 
 
+class DetectionInfo(BaseModel):
+    """Metadata regarding Grounding DINO detection & crop applied to query image."""
+
+    applied: bool = Field(default=False, description="True when Grounding DINO detected and cropped the target garment.")
+    mode: str = Field(default="guided", description="Detection mode: guided | generic | none.")
+    label: str | None = Field(default=None, description="Predicted clothing label from Grounding DINO.")
+    confidence: float | None = Field(default=None, description="Detection confidence score (0..1).")
+    box: list[int] | None = Field(default=None, description="Padded bounding box coordinates [x1, y1, x2, y2].")
+    area_ratio: float | None = Field(default=None, description="Ratio of cropped box area over original image area.")
+    prompt_used: str | None = Field(default=None, description="Text prompt passed to Grounding DINO.")
+    latency_ms: float | None = Field(default=None, description="Detection inference latency in milliseconds.")
+    preview_base64: str | None = Field(default=None, description="Base64-encoded cropped image JPEG preview if requested.")
+
+
 class ImageSearchResponse(BaseModel):
     filename: str
     content_type: str
     results: list[ProductResult]
     total: int
+    detection: DetectionInfo | None = Field(default=None, description="Grounding DINO E1b crop metadata if applied.")
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -265,6 +280,7 @@ class MultimodalSearchResponse(BaseModel):
     results: list[ProductResult]
     evidence: list[BranchEvidence] = Field(default_factory=list)
     total: int
+    detection: DetectionInfo | None = Field(default=None, description="Grounding DINO E1b crop metadata if image was processed.")
 
     model_config = ConfigDict(
         json_schema_extra={

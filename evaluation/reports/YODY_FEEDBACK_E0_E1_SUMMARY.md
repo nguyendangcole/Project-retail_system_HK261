@@ -133,3 +133,4 @@ Khi đặt hai bảng kết quả cạnh nhau (`YODY_MODEL_E0_E1_SUMMARY.md` và
 ### 6.3. Bộ Kiểm tra Trực quan `Detection Sanity Check` (Toàn bộ 79 SKUs) & File Cache Box
 * 📂 **[`evaluation/reports/dino_sanity_check_79_skus_feedback/`](dino_sanity_check_79_skus_feedback/)**: Chứa 79 ảnh ghép `[Ảnh gốc + Khung đỏ DINO] | [Ảnh DINO Crop]` đại diện cho toàn bộ 79 SKUs trong tập `feedback` và file [`sanity_check_79_skus_feedback.csv`](dino_sanity_check_79_skus_feedback/sanity_check_79_skus_feedback.csv).
 * 💾 **[`evaluation/reports/yody_dino_boxes_feedback.json`](yody_dino_boxes_feedback.json)**: Lưu toàn bộ tọa độ Bounding Box của 1,987 ảnh feedback.
+

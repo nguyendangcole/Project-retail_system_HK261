@@ -142,6 +142,20 @@ class GroundingDINODetector:
         self.model.eval()
         logger.info("Grounding DINO ready.")
 
+    @classmethod
+    def create_crop_only_helper(cls, padding_ratio: float = 0.04) -> "GroundingDINODetector":
+        """Create a lightweight instance without loading HF model weights (for cached-box E1/E2 runs)."""
+        instance = cls.__new__(cls)
+        instance.model_id = DEFAULT_DINO_MODEL_ID
+        instance.box_threshold = 0.20
+        instance.text_threshold = 0.18
+        instance.padding_ratio = padding_ratio
+        instance.input_size = {"shortest_edge": 320, "longest_edge": 448}
+        instance.device = torch.device("cpu")
+        instance.processor = None
+        instance.model = None
+        return instance
+
     def detect_candidates_batch(
         self,
         images: Sequence[Image.Image],

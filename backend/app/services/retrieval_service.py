@@ -20,10 +20,12 @@ the previous behaviour and `rrf` runs both branches and fuses them by rank. The 
 """
 from __future__ import annotations
 
+import base64
 import io
 import json
 import logging
 import re
+import time
 from dataclasses import dataclass
 from collections.abc import Sequence
 
@@ -43,6 +45,7 @@ from ..core.config import Settings, get_settings
 from ..core.exceptions import AppError, InvalidImageError
 from ..schemas.search import (
     BranchEvidence,
+    DetectionInfo,
     ImageSearchResponse,
     MultimodalSearchResponse,
     ProductResult,
@@ -206,12 +209,14 @@ class SearchService:
         settings: Settings | None = None,
         reranker: Reranker | None = None,
         fusion_llm: LLMService | None = None,
+        detector: Any | None = None,
     ) -> None:
         self._repo = repository
         self._embedder = embedder
         self._settings = settings or get_settings()
         self._reranker = reranker
         self._fusion_llm = fusion_llm
+        self._detector = detector
 
     # --- AI-16: text -> products -------------------------------------------------
 
@@ -253,6 +258,79 @@ class SearchService:
             total=len(hits),
         )
 
+    # --- E1b Grounding DINO category-guided crop helper --------------------------
+
+    def _apply_detection(
+        self,
+        image_bytes: bytes,
+        *,
+        category: str | None = None,
+        product_type: str | None = None,
+        use_detection: bool = True,
+        return_crop_preview: bool = False,
+    ) -> tuple[bytes, DetectionInfo | None]:
+        if not use_detection or self._detector is None:
+            return image_bytes, None
+
+        t0 = time.perf_counter()
+        try:
+            with Image.open(io.BytesIO(image_bytes)) as raw_img:
+                pil_img = raw_img.convert("RGB")
+        except Exception as exc:
+            logger.warning("Could not decode image for detection (%s); keeping original", exc)
+            return image_bytes, None
+
+        mode = "guided" if (category or product_type) else "generic"
+        try:
+            det_res = self._detector.detect_and_crop(
+                pil_img,
+                mode=mode,
+                category=category,
+                product_type=product_type,
+            )
+        except Exception as exc:
+            logger.warning("Grounding DINO detection failed (%s); fallback to E0", exc)
+            lat = round((time.perf_counter() - t0) * 1000.0, 2)
+            return image_bytes, DetectionInfo(applied=False, mode="fallback_error", latency_ms=lat)
+
+        if not det_res.detected or det_res.cropped_image is None:
+            logger.info("No clothing detected by Grounding DINO; fallback to E0 full image")
+            return image_bytes, DetectionInfo(
+                applied=False,
+                mode="fallback_e0",
+                prompt_used=det_res.prompt_used,
+                latency_ms=round(det_res.latency_ms, 2),
+            )
+
+        buf = io.BytesIO()
+        det_res.cropped_image.save(buf, format="JPEG", quality=95)
+        cropped_bytes = buf.getvalue()
+
+        preview_b64 = None
+        if return_crop_preview:
+            preview_b64 = base64.b64encode(cropped_bytes).decode("ascii")
+
+        info = DetectionInfo(
+            applied=True,
+            mode=mode,
+            label=det_res.label,
+            confidence=round(det_res.score, 4),
+            box=list(det_res.box) if det_res.box else None,
+            area_ratio=round(det_res.area_ratio, 4),
+            prompt_used=det_res.prompt_used,
+            latency_ms=round(det_res.latency_ms, 2),
+            preview_base64=preview_b64,
+        )
+        logger.info(
+            "E1b Grounding DINO crop applied: label='%s' conf=%.2f box=%s area_ratio=%.2f (%.1f ms)",
+            det_res.label,
+            det_res.score,
+            det_res.box,
+            det_res.area_ratio,
+            det_res.latency_ms,
+        )
+        return cropped_bytes, info
+
     # --- AI-17: image -> products ------------------------------------------------
 
     def search_image(
@@ -262,10 +340,23 @@ class SearchService:
         filename: str,
         content_type: str | None,
         top_k: int,
+        category: str | None = None,
+        product_type: str | None = None,
+        use_detection: bool = True,
         use_maxsim: bool = True,
+        return_crop_preview: bool = False,
     ) -> ImageSearchResponse:
         normalised_type, _, _ = validate_image(data, content_type, settings=self._settings)
-        vector = self._embedder.encode_image(data)
+
+        target_bytes, detection_info = self._apply_detection(
+            data,
+            category=category,
+            product_type=product_type,
+            use_detection=use_detection,
+            return_crop_preview=return_crop_preview,
+        )
+
+        vector = self._embedder.encode_image(target_bytes)
         if use_maxsim and hasattr(self._repo, "search_maxsim"):
             hits = self._repo.search_maxsim(vector, top_k=top_k)
         else:
@@ -275,6 +366,7 @@ class SearchService:
             content_type=normalised_type,
             results=[hit_to_result(h) for h in hits],
             total=len(hits),
+            detection=detection_info,
         )
 
     # --- hybrid: image + text ----------------------------------------------------
@@ -292,6 +384,10 @@ class SearchService:
         relax_filter_if_empty: bool | None = None,
         text_strategy: str | None = None,
         use_maxsim: bool = True,
+        category: str | None = None,
+        product_type: str | None = None,
+        use_detection: bool = False,
+        return_crop_preview: bool = False,
     ) -> MultimodalSearchResponse:
         """Hybrid retrieval from an image, a text query, or both.
 
@@ -324,9 +420,19 @@ class SearchService:
 
         text_vector = self._embedder.encode_text(query) if query else None
         image_vector = None
+        detection_info: DetectionInfo | None = None
         if image_bytes:
             validate_image(image_bytes, content_type, settings=settings)
-            image_vector = self._embedder.encode_image(image_bytes)
+            target_image_bytes = image_bytes
+            if use_detection:
+                target_image_bytes, detection_info = self._apply_detection(
+                    image_bytes,
+                    category=category,
+                    product_type=product_type,
+                    use_detection=use_detection,
+                    return_crop_preview=return_crop_preview,
+                )
+            image_vector = self._embedder.encode_image(target_image_bytes)
 
         has_both_modalities = image_vector is not None and text_vector is not None
         blend_decision: BlendAlphaDecision | None = None
@@ -433,6 +539,7 @@ class SearchService:
             results=results,
             evidence=evidence,
             total=len(results),
+            detection=detection_info,
         )
 
     # --- helpers -----------------------------------------------------------------

@@ -6,9 +6,14 @@ cached. Tests override these with `app.dependency_overrides`.
 from __future__ import annotations
 
 from functools import lru_cache
+import logging
 from pathlib import Path
+from typing import Any
 
 from fastapi import Depends
+import torch
+
+logger = logging.getLogger(__name__)
 
 from ai.rag.core.query_router import (
     HybridQueryPlanner,
@@ -58,13 +63,35 @@ def get_multimodal_fusion_llm() -> LLMService | None:
     return get_llm_service() if get_settings().multimodal_llm_alpha_enabled else None
 
 
+@lru_cache
+def get_grounding_dino_detector():
+    """Grounding DINO detector singleton for E1b Category-Guided Crop."""
+    settings = get_settings()
+    if not settings.enable_image_detection:
+        return None
+    try:
+        from ai.multimodal.detection.grounding_dino import GroundingDINODetector
+
+        if settings.detection_device == "auto":
+            device = "mps" if torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu")
+        else:
+            device = settings.detection_device
+
+        logger.info("Initializing Grounding DINO (%s) on device: %s", settings.grounding_dino_model_id, device)
+        return GroundingDINODetector(model_id=settings.grounding_dino_model_id, device=device)
+    except Exception as exc:
+        logger.warning("Grounding DINO detector could not be loaded (%s); search will fallback to E0", exc)
+        return None
+
+
 def get_search_service(
     repository: ProductVectorRepository = Depends(get_product_repository),
     embedder: EmbeddingService = Depends(get_embedding_service),
     reranker: Reranker | None = Depends(get_product_reranker),
     fusion_llm: LLMService | None = Depends(get_multimodal_fusion_llm),
+    detector: Any = Depends(get_grounding_dino_detector),
 ) -> SearchService:
-    return SearchService(repository, embedder, reranker=reranker, fusion_llm=fusion_llm)
+    return SearchService(repository, embedder, reranker=reranker, fusion_llm=fusion_llm, detector=detector)
 
 
 @lru_cache

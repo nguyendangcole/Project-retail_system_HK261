@@ -154,6 +154,13 @@ class Settings(BaseSettings):
     upload_max_image_bytes: int = 5 * 1024 * 1024
     upload_allowed_image_types: tuple[str, ...] = ("image/jpeg", "image/png", "image/webp")
 
+    # Grounding DINO detection (E1b Category-Guided Crop)
+    grounding_dino_model_id: str = "IDEA-Research/grounding-dino-tiny"
+    enable_image_detection: bool = True
+    default_detection_mode: str = "guided"
+    detection_box_padding: float = 0.10
+    detection_device: str = "auto"
+
     # Qdrant
     qdrant_host: str = "localhost"
     qdrant_port: int = 6333

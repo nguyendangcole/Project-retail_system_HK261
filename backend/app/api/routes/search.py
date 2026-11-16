@@ -59,8 +59,12 @@ def search_text(
     summary="Image-to-product search",
     description=(
         "Upload a photo and get visually similar catalog products.\n\n"
-        "Pipeline: upload -> **validation** (JPEG/PNG/WebP, <= 5 MB, decodable) -> "
-        "**image embedding** -> Qdrant `image` vector search -> top-K products."
+        "Pipeline: upload -> **validation** -> "
+        "**E1b Grounding DINO Category-Guided Box Crop** (optional, fallback to E0 raw image) -> "
+        "**FashionSigLIP image embedding** -> Multi-Variant MaxSim Qdrant search -> top-K products.\n\n"
+        "If `use_detection=True`, Grounding DINO detects the target garment using optional `category` / `product_type` "
+        "and crops with padding. If no garment is detected, it cleanly falls back to the full image without errors.\n"
+        "Set `return_crop_preview=True` to receive a base64 preview of the cropped detection in the response."
     ),
     responses={
         **_ERROR_RESPONSES,
@@ -70,6 +74,26 @@ def search_text(
 async def search_image(
     file: Annotated[UploadFile, File(description="Query image (JPEG, PNG or WebP, max 5 MB).")],
     top_k: Annotated[int, Form(ge=1, le=50, description="Number of products to return (1-50).")] = 10,
+    category: Annotated[
+        str | None,
+        Form(description="Optional category guidance: Tops, Bottoms, Full body, Accessories."),
+    ] = None,
+    product_type: Annotated[
+        str | None,
+        Form(description="Optional specific product type: Shirt, Polo shirt, Jeans, Dress, Jacket..."),
+    ] = None,
+    use_detection: Annotated[
+        bool,
+        Form(description="Enable E1b Grounding DINO Category-Guided Box Crop (default true)."),
+    ] = True,
+    use_maxsim: Annotated[
+        bool,
+        Form(description="Enable Multi-Colorway MaxSim retrieval (default true)."),
+    ] = True,
+    return_crop_preview: Annotated[
+        bool,
+        Form(description="Include base64 preview string of cropped image in detection response."),
+    ] = False,
     service: SearchService = Depends(get_search_service),
 ) -> ImageSearchResponse:
     settings = get_settings()
@@ -80,6 +104,11 @@ async def search_image(
         filename=file.filename or "upload",
         content_type=file.content_type,
         top_k=top_k,
+        category=category,
+        product_type=product_type,
+        use_detection=use_detection,
+        use_maxsim=use_maxsim,
+        return_crop_preview=return_crop_preview,
     )
 
 
@@ -133,6 +162,26 @@ async def search_multimodal(
             description="Optional manual image weight (0..1). Leave empty to let LLM choose automatically!",
         ),
     ] = None,
+    category: Annotated[
+        str | None,
+        Form(description="Optional category guidance for image: Tops, Bottoms, Full body, Accessories."),
+    ] = None,
+    product_type: Annotated[
+        str | None,
+        Form(description="Optional specific product type: Shirt, Polo shirt, Jeans, Dress..."),
+    ] = None,
+    use_detection: Annotated[
+        bool,
+        Form(description="Enable E1b Grounding DINO Box Crop on input image (default false)."),
+    ] = False,
+    use_maxsim: Annotated[
+        bool,
+        Form(description="Enable Multi-Colorway MaxSim retrieval (default true)."),
+    ] = True,
+    return_crop_preview: Annotated[
+        bool,
+        Form(description="Include base64 preview string of cropped image in detection response."),
+    ] = False,
     service: SearchService = Depends(get_search_service),
 ) -> MultimodalSearchResponse:
     settings = get_settings()
@@ -150,4 +199,9 @@ async def search_multimodal(
         top_k=top_k,
         mode=mode,
         alpha=alpha,
+        category=category,
+        product_type=product_type,
+        use_detection=use_detection,
+        use_maxsim=use_maxsim,
+        return_crop_preview=return_crop_preview,
     )
