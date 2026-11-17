@@ -1,0 +1,29 @@
+\section{Multimodal Representation Learning}
+
+\subsection{Contrastive Vision--Language Pre-training}
+\begin{itemize}
+    \item A dual encoder maps an image $x$ and a text $y$ into the same $d$-dimensional space; similarity is the cosine of the two normalised embeddings.
+    \item \gls{CLIP} \cite{radford2021clip} trains both encoders on image--text pairs with a symmetric softmax (InfoNCE) loss over a batch of $N$ pairs, with $s_{ij}=\cos(f(x_i), g(y_j))$ and temperature $\tau$:
+    \begin{equation}
+        \mathcal{L}_{\text{CLIP}} = -\frac{1}{2N}\sum_{i=1}^{N}\left[\log\frac{e^{s_{ii}/\tau}}{\sum_{j} e^{s_{ij}/\tau}} + \log\frac{e^{s_{ii}/\tau}}{\sum_{j} e^{s_{ji}/\tau}}\right]
+    \end{equation}
+    \item Result: zero-shot text-to-image and image-to-image retrieval without task-specific training.
+\end{itemize}
+
+\subsection{Sigmoid Loss for Language--Image Pre-training}
+\begin{itemize}
+    \item SigLIP \cite{zhai2023siglip} replaces the batch softmax with an independent binary classification per pair, $z_{ij}=1$ if $i=j$ and $-1$ otherwise, learnable scale $t$ and bias $b$:
+    \begin{equation}
+        \mathcal{L}_{\text{SigLIP}} = -\frac{1}{N}\sum_{i=1}^{N}\sum_{j=1}^{N}\log\sigma\!\left(z_{ij}\,(t\,\mathbf{x}_i\cdot\mathbf{y}_j + b)\right)
+    \end{equation}
+    \item Why it matters: no global normalisation over the batch, better behaviour with small batches.
+\end{itemize}
+
+\subsection{Fashion-Specific Encoders}
+\begin{itemize}
+    \item General encoders confuse fine fashion attributes (neckline, fit, fabric). FashionCLIP \cite{chia2022fashionclip} fine-tunes CLIP on fashion products.
+    \item Marqo-FashionSigLIP \cite{marqo2024fashionsiglip}: SigLIP-based, trained on fashion data, 768-dimensional embeddings; used in this project as both the text and the image encoder.
+    \item Matching direction: the model is trained to pull text close to \emph{images}, so a text query is compared with product image vectors, not with description vectors.
+\end{itemize}
+
+\figholder{Dual-encoder vision--language model}{fig:dual-encoder}{Dual encoder: a product image and a text query are mapped into the same 768-dimensional space and compared by cosine similarity.}

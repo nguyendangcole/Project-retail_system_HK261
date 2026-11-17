@@ -1,0 +1,19 @@
+% Placeholders used while the report is being written.
+% \figholder[height]{caption}{label}{what the figure will show}
+%   -> replace with a normal figure + \includegraphics when the image is ready.
+% \tbd -> a value not filled in yet (shown as "...").
+
+\newcommand{\figholder}[4][5.5cm]{%
+  \begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+      \node[draw=gray!60, dashed, fill=gray!4, rounded corners=1mm,
+            minimum width=0.92\textwidth, minimum height=#1,
+            text width=0.8\textwidth, align=center, text=gray!60!black,
+            font=\small\itshape\linespread{1.1}\selectfont] {#4};
+    \end{tikzpicture}
+    \caption{#2}
+    \label{#3}
+  \end{figure}}
+
+\newcommand{\tbd}{\ldots}

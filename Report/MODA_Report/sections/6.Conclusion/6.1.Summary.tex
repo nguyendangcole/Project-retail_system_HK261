@@ -1,0 +1,25 @@
+\section{Summary}
+
+This project set out to give fashion shoppers one multimodal assistant, available both online and in the store, that finds the right products from text or photos, respects their constraints, and answers store questions from the store's own rules.
+
+Chapter~2 reviewed the foundations of the system: contrastive vision--language models and fashion-specific encoders, vector search with filtering and rank fusion, open-vocabulary detection and segmentation, retrieval-augmented generation with query routing and reformulation, and \gls{UHF} \gls{RFID}. Chapter~3 described how these were combined into five modules: data ingestion, multimodal product retrieval, a conversational assistant, the MODA storefront with its assistant workspace, and an \gls{RFID} self-scan kiosk. Chapter~4 evaluated the system on a real fashion catalogue: text search placed a relevant product in the top ten for 96.0\% of direct descriptive queries, and constraint-aware search raised the share of results satisfying every constraint from 41.1\% to 88.4\%; \ldots Chapter~5 presented the application as experienced by online shoppers and by shoppers in the store.
+
+Table~\ref{tab:objectives} evaluates each goal stated in Section~1.2 against this evidence.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|X|l|X|}
+\hline
+\textbf{Objective (Section 1.2)} & \textbf{Status} & \textbf{Evidence} \\
+\hline
+Research and foundation & \tbd & Chapter 2 \\
+Multimodal product retrieval & \tbd & Tables~\ref{tab:res-e0-e2}, \ref{tab:res-group-a}, \ref{tab:res-group-bcd} \\
+Conversational shopping assistant & \tbd & Tables~\ref{tab:res-knowledge}, \ref{tab:res-routing} \\
+Omnichannel application & \tbd & Chapter 5 \\
+Evaluation & \tbd & Chapter 4 \\
+\hline
+\end{tabularx}
+\caption{Evaluation of project objectives}
+\label{tab:objectives}
+\end{table}

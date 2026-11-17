@@ -1,0 +1,28 @@
+\section{Overall Architecture}
+
+\figholder[7cm]{System design}{fig:system-design}{Presentation tier (storefront, assistant workspace, kiosk, reader page) $\rightarrow$ application tier (Next.js API routes, FastAPI AI service) $\rightarrow$ data tier (Qdrant, PostgreSQL, image storage); UHF readers.}
+
+\begin{itemize}
+    \item \textbf{Presentation tier:} the MODA storefront with the chat assistant and the assistant workspace; the kiosk screen; the staff reader-control page.
+    \item \textbf{Application tier:} the AI service (FastAPI) for retrieval, knowledge search and chat; the storefront server (Next.js \gls{API} routes) that owns the catalogue, the assistant tools and the kiosk logic, and calls the AI service with a built-in fallback.
+    \item \textbf{Data tier:} Qdrant for product and knowledge vectors, PostgreSQL for the catalogue, orders and RFID tags, and image storage.
+    \item \textbf{Main flows:} (1) text/photo search; (2) a chat turn from routing to a grounded answer with product cards; (3) an RFID scan from tag read to product screen and kiosk-aware chat.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|l|>{\raggedright\arraybackslash}X|l|}
+\hline
+\textbf{Module} & \textbf{Responsibility} & \textbf{Section} \\
+\hline
+1. Data Ingestion & Catalogue normalisation, embedding, indexing; knowledge chunking & \ref{sec:module-ingestion} \\
+2. Multimodal Retrieval & Text/image/multimodal search, filters, MaxSim, query preprocessing & \ref{sec:module-retrieval} \\
+3. Conversational Assistant & Routing, knowledge retrieval, grounded generation & \ref{sec:module-assistant} \\
+4. Storefront \& Workspace & Web shop, chat UI, assistant tools & \ref{sec:module-storefront} \\
+5. RFID Kiosk & Reader integration, tag registry, kiosk screens & \ref{sec:module-kiosk} \\
+\hline
+\end{tabularx}
+\caption{Modules of the system}
+\label{tab:modules}
+\end{table}

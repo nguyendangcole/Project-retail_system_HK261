@@ -1,0 +1,30 @@
+\section{Large Language Models and Retrieval-Augmented Generation}
+
+\subsection{Large Language Models}
+\begin{itemize}
+    \item Decoder-only Transformers \cite{vaswani2017attention} trained for next-token prediction, then instruction-tuned.
+    \item Qwen2.5 \cite{qwen2025qwen25}: open-weight family with multilingual (incl. Vietnamese) ability; small variants can run locally.
+    \item Limits: hallucination, no knowledge of the store's catalogue or rules, latency.
+\end{itemize}
+
+\subsection{Retrieval-Augmented Generation}
+\begin{itemize}
+    \item \gls{RAG} \cite{lewis2020rag}: retrieve relevant passages, place them in the prompt, generate an answer grounded in them.
+    \item Pipeline: load $\rightarrow$ chunk $\rightarrow$ embed $\rightarrow$ index $\rightarrow$ retrieve $\rightarrow$ build context $\rightarrow$ generate.
+    \item Chunking strategies: fixed-size versus structure-aware (headings, tables, FAQ entries).
+\end{itemize}
+
+\subsection{Text Embeddings for Vietnamese}
+\begin{itemize}
+    \item Multilingual E5 \cite{wang2024me5}: contrastively trained multilingual text encoder with separate query and passage prefixes and mean pooling.
+    \item Issues specific to Vietnamese: diacritics, unaccented input, word segmentation.
+\end{itemize}
+
+\subsection{Query Understanding and Reformulation}
+\begin{itemize}
+    \item \textbf{Intent routing:} classify a message (product search, store policy, mixed, chit-chat) with keyword rules, a semantic router (similarity to labelled examples) or an \gls{LLM} planner.
+    \item \textbf{Slot extraction:} category, colour, gender, price range, size from free text.
+    \item \textbf{Multi-query expansion and fusion:} generate several reformulations, retrieve for each, fuse with \gls{RRF}.
+    \item \textbf{Step-back prompting} \cite{zheng2024stepback}: abstract a specific question to a more general one before retrieving.
+    \item \textbf{Clarification:} detect under-specified queries and ask one question instead of guessing.
+\end{itemize}

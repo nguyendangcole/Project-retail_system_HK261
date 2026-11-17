@@ -1,0 +1,30 @@
+\newpage
+\section{Scope}
+
+The primary objective of this project is to provide fashion shoppers with a single multimodal assistant, available online and in the store, that finds the right products and answers store questions accurately. The scope of the project is defined as follows.
+
+\subsection{Inclusions}
+\begin{itemize}
+    \item \textbf{Data:} a test catalogue for the MODA storefront derived from the H\&M Personalized Fashion Recommendations dataset \cite{hm2022dataset}; real fashion catalogues with studio photos, model photos and customer photos used for evaluation; and the MODA store-policy handbook.
+    \item \textbf{Product retrieval:} text, image and multimodal search with metadata filtering, multi-view product matching, query-image preprocessing by detection and segmentation, and \gls{LLM}-assisted query planning.
+    \item \textbf{Conversational assistant:} message routing, product recommendation and policy answers grounded in the handbook, in Vietnamese and English.
+    \item \textbf{Application:} the MODA web storefront with a chat assistant and an assistant workspace, and a self-scan kiosk that reads \gls{UHF} \gls{RFID} tags and runs on a tablet or a touchscreen.
+    \item \textbf{Evaluation:} offline benchmarks for image retrieval, text retrieval and assistant routing; latency measurements; functional tests of the storefront and the kiosk.
+\end{itemize}
+
+\subsection{Exclusions}
+\begin{itemize}
+    \item Self-checkout, payment and the deactivation of anti-theft (EAS) functions at the kiosk.
+    \item Writing or killing tags from the kiosk screen; tags are registered only from the staff reader page.
+    \item Stock-take applications for staff and smart fitting-room mirrors.
+    \item Training foundation models from scratch; the project builds on pretrained models.
+    \item Production-scale deployment, live A/B testing and large-scale user studies.
+\end{itemize}
+
+\subsection{Project Timeline}
+In terms of time distribution, the project will be divided into two main phases:
+
+\begin{enumerate}
+    \item \textbf{Specialized Project:} Spanning a duration of 15 weeks, this phase analyses the problem and the existing solutions, builds the retrieval service, the conversational assistant, the storefront and the kiosk as a working prototype, and evaluates them on offline benchmarks to identify their strengths and limitations.
+    \item \textbf{Capstone Project:} Spanning 15 weeks, this phase builds upon the foundation laid in the Specialized Project. The primary focus is on addressing the limitations identified in the first phase, hardening the integration between the modules, and testing the system with real shoppers in a store to validate its practical value.
+\end{enumerate}
