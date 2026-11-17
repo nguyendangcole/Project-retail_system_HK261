@@ -174,3 +174,34 @@ Khác với Group B và C, Group D tập trung vào **Năng Lực Ra Quyết Đ�
    * Tạo báo cáo Markdown `evaluation/reports/YODY_TEXT_GROUP_D_REPORT.md` và bảng LaTeX chuẩn paper `evaluation/reports/latex/yody_text_group_d_report.tex`.
    * Render ảnh preview bảng số liệu để đưa vào slide / bài báo.
 
+---
+
+## 7. Kết Quả Thực Nghiệm Đã Đạt Được (Experiment Results Summary)
+
+> **Tình trạng:** ✅ **Đã hoàn thành 100% trên 90 queries thực tế (Catalog YODY 1,182 SKUs).**
+
+### 7.1. Bảng số liệu tổng hợp Clarification Gate ($E_0$ vs $E_1$)
+* **Gate Accuracy:** **75.56%** (68/90 quyết định chính xác)
+* **Gate Recall:** **96.67%** (Chặn đứng **29 / 30** câu mơ hồ D1, dứt điểm lỗi đoán mò)
+* **Gate Precision:** **58.00%**
+* **Gate F1-Score:** **72.50%**
+* **Ma trận nhầm lẫn:** $\text{TP} = 29$, $\text{TN} = 39$, $\text{FP} = 21$, $\text{FN} = 1$.
+* **Độ chính xác theo kịch bản:**
+  * **D1 (Underspecified):** **96.7%** (29/30 câu được chặn hỏi lại + trích xuất đúng 100% slot thiếu).
+  * **D2 (Subjective / Step-Back):** **33.3%** qua Gate; 10/10 câu sinh Step-back đạt **100.0% Constraint Preservation**.
+  * **D3 (Well-Specified Control):** **96.7%** (29/30 câu đi thẳng tìm kiếm, chỉ 1 ca hỏi oan).
+* **Độ trễ hệ thống:**
+  * $E_0$ (Blind Baseline): $P_{50} = 39.7$ ms, $P_{95} = 72.6$ ms.
+  * $E_1$ (Proposed Interactive Agent): $P_{50} = 994.2$ ms, $P_{95} = 1338.7$ ms (đáp ứng tương tác < 1.5s).
+
+### 7.2. Các tệp artifacts và tài liệu liên quan
+* **Dữ liệu Benchmark:** [group_d_yody_90.json](file:///Users/nguyencolece/Desktop/retail%20system/data/evaluation/retrieval/group_d_yody_90.json) | [group_d_yody_90.csv](file:///Users/nguyencolece/Desktop/retail%20system/data/evaluation/retrieval/group_d_yody_90.csv)
+* **Mã nguồn thực thi:** [eval_text_group_d.py](file:///Users/nguyencolece/Desktop/retail%20system/evaluation/multimodal/eval_text_group_d.py)
+* **Báo cáo tóm tắt JSON:** [yody_text_group_d_summary.json](file:///Users/nguyencolece/Desktop/retail%20system/evaluation/reports/yody_text_group_d_summary.json)
+* **Báo cáo chi tiết Markdown:** [YODY_TEXT_GROUP_D_REPORT.md](file:///Users/nguyencolece/Desktop/retail%20system/evaluation/reports/YODY_TEXT_GROUP_D_REPORT.md)
+* **Báo cáo LaTeX chuẩn Paper:** [yody_text_group_d_report.tex](file:///Users/nguyencolece/Desktop/retail%20system/evaluation/reports/latex/yody_text_group_d_report.tex)
+* **Hình ảnh preview bảng số liệu:**
+  * [table_text_group_d_gate.png](file:///Users/nguyencolece/Desktop/retail%20system/evaluation/reports/latex/images/table_text_group_d_gate.png)
+  * [table_text_group_d_breakdown.png](file:///Users/nguyencolece/Desktop/retail%20system/evaluation/reports/latex/images/table_text_group_d_breakdown.png)
+
+
