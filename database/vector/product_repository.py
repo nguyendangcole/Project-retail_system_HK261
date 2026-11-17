@@ -73,6 +73,16 @@ class ProductHit:
     payload: dict[str, Any]
 
 
+def _resolve_filter(product_filter: Any) -> models.Filter | None:
+    if product_filter is None:
+        return None
+    if hasattr(product_filter, "to_qdrant"):
+        return product_filter.to_qdrant()
+    if isinstance(product_filter, models.Filter):
+        return product_filter
+    return None
+
+
 class ProductVectorRepository:
     """CRUD + similarity search over the product_embeddings collection."""
 
@@ -168,7 +178,7 @@ class ProductVectorRepository:
                 f"Query vector has {len(vector)} dimensions, collection expects {expected}"
             )
 
-        qdrant_filter = product_filter.to_qdrant() if product_filter else None
+        qdrant_filter = _resolve_filter(product_filter)
         target_vector = vector_name or self._settings.qdrant_image_vector_name
 
         response = self._client.query_points_groups(
@@ -238,7 +248,7 @@ class ProductVectorRepository:
                     f"collection expects {expected}"
                 )
 
-        qdrant_filter = product_filter.to_qdrant() if product_filter else None
+        qdrant_filter = _resolve_filter(product_filter)
         prefetch = [
             models.Prefetch(
                 query=list(vector),
@@ -281,7 +291,7 @@ class ProductVectorRepository:
             collection_name=self.collection_name,
             query=list(vector),
             using=vector_name,
-            query_filter=product_filter.to_qdrant() if product_filter else None,
+            query_filter=_resolve_filter(product_filter),
             limit=top_k,
             with_payload=True,
         )
