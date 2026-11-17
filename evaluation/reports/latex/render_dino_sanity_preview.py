@@ -56,3 +56,4 @@ def render_table():
 
 if __name__ == "__main__":
     render_table()
+
