@@ -81,7 +81,51 @@ pie title Phân Bổ 90 Queries Group D Benchmark
 
 ---
 
-## 3. Thiết Lập Thí Nghiệm Đối Đầu ($E_0$ vs $E_1$)
+## 3. Tiêu Chí Chi Tiết Xây Dựng Tập Test Queries (Query Generation Methodology)
+
+Để đảm bảo tính khách quan khoa học, độ tin cậy và khả năng tái lập (Reproducibility) trong báo cáo, tập 90 test queries của Group D được thiết kế tuân thủ nghiêm ngặt theo **4 tiêu chuẩn phương pháp luận**:
+
+### 3.1. Phổ Đầy Đủ Thông Tin (Information Completeness Spectrum)
+Độ mơ hồ của truy vấn không được tạo ngẫu nhiên mà được chuẩn hóa theo **4 cấp độ thông tin (Information Levels)**:
+
+| Cấp Độ (Level) | Trạng Thái Thông Tin | Đặc Điểm Cú Pháp & Thực Thể | Phân Bổ Kịch Bản | Hành Động Kỳ Vọng Của AI |
+| :---: | :--- | :--- | :---: | :--- |
+| **Level 0**<br/>*(Zero Grounding)* | Hoàn toàn rỗng thực thể sản phẩm | Chỉ là câu chào hỏi, nhờ vả hoặc khen chê vu vơ (*"tư vấn cho mình", "có gì hot không"*). | D1 (15 queries) | **Dừng tìm kiếm ngay lập tức (100%)**, hỏi cả loại đồ lẫn đối tượng. |
+| **Level 1**<br/>*(Single Abstract Slot)* | Chỉ có 1 slot bối cảnh cực kỳ trừu tượng | Có mục đích chung chung nhưng thiếu cả loại đồ lẫn giới tính (*"đồ đi tiệc", "đồ mặc hè", "đồ tôn dáng"*). | D1 (15 queries) | **Dừng tìm kiếm**, ghi nhận `occasion` vào `known_slots` và hỏi `product_type` + `gender`. |
+| **Level 2**<br/>*(Subjective Open Slot)* | Đã có loại đồ nhưng kèm tính từ cảm tính | Có tên loại đồ nhưng đi kèm các từ thẩm mỹ mở (*"áo đi làm đẹp", "quần du lịch thoải mái", "váy nhẹ nhàng"*). | D2 (30 queries) | **Không hỏi phiền khách**, kích hoạt **Step-back Query** để khái quát hóa ý định. |
+| **Level 3**<br/>*(Fully Grounded)* | Đầy đủ ít nhất 2–3 thuộc tính cụ thể | Đầy đủ: Đối tượng + Loại sản phẩm + (Màu sắc / Chất liệu / Phom dáng / Tính năng). | D3 (30 queries) | **Không hỏi**, đi thẳng vào Direct Retrieval (Zero-friction path). |
+
+### 3.2. Tiêu Chí Đa Dạng Ngôn Ngữ & Phong Cách Diễn Đạt (Linguistic Diversity)
+Tập query phản ánh đúng hành vi người dùng e-commerce thực tế thay vì các câu văn máy móc:
+* **Đa dạng độ dài (Query Length Distribution):**
+  * *Truy vấn ngắn (Short / Telegraphic, 2–4 từ):* *"áo đi làm", "đồ đẹp", "quần âu nam đen"*.
+  * *Truy vấn trung bình (5–8 từ):* *"tư vấn giúp mình đồ đi phỏng vấn", "áo polo nam cotton thoáng mát màu đen"*.
+  * *Truy vấn đối thoại tự nhiên (Conversational / Rambling, 9–15 từ):* *"mình muốn tìm một chiếc áo sơ mi lịch sự mặc đi làm văn phòng mùa hè này"*.
+* **Cân bằng đối tượng khách hàng (Target Demographics):**
+  * **40% Nam (Men):** Tập trung vào Polo, Sơ mi, Quần âu, Quần short, Áo khoác gió.
+  * **40% Nữ (Women):** Tập trung vào Váy đầm, Chân váy, Áo kiểu, Quần jeans ống suông, Áo chống nắng.
+  * **20% Không xác định / Chung (Unisex/Unspecified):** Phục vụ kiểm tra năng lực phát hiện thiếu slot giới tính của Clarification Gate.
+
+### 3.3. Quy Tắc Kiểm Soát Thiên Lệch & Tính Chân Thực Catalog (Anti-Bias & Realism)
+1. **Triệt tiêu "Cờ hiệu nhân tạo" (No Artificial Trigger Tokens):**
+   * Tuyệt đối không cài cắm các từ mang tính "nhắc bài" cho LLM như *"please clarify"*, *"I don't know what to buy"*, *"need help choosing"*.
+   * LLM phải tự phân tích ngữ nghĩa cú pháp của câu để nhận biết việc thiếu thông tin.
+2. **Bám sát danh mục thực tế của YODY (Catalog-Grounded Realism):**
+   * Với D2 và D3, chỉ sử dụng các loại trang phục có thật trong catalog 1.182 SKUs của YODY (Polo, Sơ mi, Quần âu, Quần jeans, Chân váy, Áo khoác gió, Áo phao, v.v.).
+   * Không đưa vào các danh mục YODY không kinh doanh (như giày cao gót, cà vạt, vest tuxedo, đầm dạ hội) để tránh nhiễu hệ thống.
+
+### 3.4. Bảng Quy Chuẩn Gán Nhãn Ground Truth Khách Quan (Ground Truth Rubric)
+
+| Trường Dữ Liệu | Tiêu Chuẩn Gán Nhãn Ground Truth (Căn cứ kỹ thuật) |
+| :--- | :--- |
+| **`expected_needs_clarification`** | • **`True` (D1):** Khi câu query **thiếu cả 2 thuộc tính cốt lõi**: `product_type` VÀ `target_customer` (hoặc thiếu loại đồ đến mức không thể xác định không gian tìm kiếm).<br/>• **`False` (D2, D3):** Khi câu query đã xác định được ít nhất một loại trang phục cụ thể (`product_type`). |
+| **`expected_missing_slots`** | Liệt kê chính xác các slot còn thiếu theo chuẩn danh mục: `["target_customer", "product_type", "occasion", "style"]`. |
+| **`expected_step_back_active`** | • **`True` (D2):** Khi câu chứa tính từ cảm tính, chủ quan (*"đẹp", "thanh lịch", "thoải mái", "nhẹ nhàng"*) cần khái quát hóa ngữ cảnh.<br/>• **`False` (D1, D3):** D1 đã bị dừng ở Gate; D3 đã đủ cụ thể không cần lùi bước. |
+| **`constraint_preservation_rules`** | Quy tắc kiểm tra Step-Back Query: Nếu query gốc đã có `target_customer = "Men"` và `product_type = "Top"` $\rightarrow$ Step-back query bắt buộc phải giữ nguyên `Men` và `Top`, cấm tự ý đổi sang `Women` hoặc `Bottoms`. |
+
+---
+
+## 4. Thiết Lập Thí Nghiệm Đối Đầu ($E_0$ vs $E_1$)
 
 | Tiêu chí | $E_0$: Blind Retrieval Baseline | $E_1$: Proposed Interactive Agent (Gate + Step-Back) |
 | :--- | :--- | :--- |
@@ -92,11 +136,11 @@ pie title Phân Bổ 90 Queries Group D Benchmark
 
 ---
 
-## 4. Hệ Thống Chỉ Số Đánh Giá (Evaluation Metrics)
+## 5. Hệ Thống Chỉ Số Đánh Giá (Evaluation Metrics)
 
 Khác với Group B và C, Group D tập trung vào **Năng Lực Ra Quyết Định Đối Thoại (Conversational Decision Quality)**:
 
-### 4.1. Chỉ số Phân loại của Clarification Gate (Binary Decision Metrics)
+### 5.1. Chỉ số Phân loại của Clarification Gate (Binary Decision Metrics)
 * **True Positive (TP):** Query mơ hồ (D1) $\rightarrow$ Gate kích hoạt hỏi lại (Chính xác).
 * **True Negative (TN):** Query cụ thể (D2, D3) $\rightarrow$ Gate KHÔNG hỏi, cho đi tiếp (Chính xác).
 * **False Positive (FP - Over-asking Penalty):** Query đã rõ ràng mà Gate vẫn chặn lại hỏi phiền khách (Lỗi phá vỡ trải nghiệm).
@@ -105,19 +149,19 @@ Khác với Group B và C, Group D tập trung vào **Năng Lực Ra Quyết Đ�
   $$\text{Gate Accuracy} = \frac{\text{TP} + \text{TN}}{\text{TP} + \text{TN} + \text{FP} + \text{FN}} \times 100\%$$
   $$\text{Gate Precision} = \frac{\text{TP}}{\text{TP} + \text{FP}}, \quad \text{Gate Recall} = \frac{\text{TP}}{\text{TP} + \text{FN}}, \quad \text{Gate F1} = 2 \cdot \frac{P \cdot R}{P + R}$$
 
-### 4.2. Chỉ số Trích xuất Slot (Slot Extraction Quality)
+### 5.2. Chỉ số Trích xuất Slot (Slot Extraction Quality)
 * **Slot Precision & Recall:** Tỷ lệ trích xuất đúng các trường đã có trong câu (`product_type`, `target_customer`, `color`, `occasion`...).
 * **Missing Slot Relevance:** Đánh giá xem slot bị báo thiếu có thực sự là yếu tố then chốt cần thiết để tìm đồ hay không.
 
-### 4.3. Chỉ số Bảo toàn Ràng buộc Step-Back (Constraint Preservation Rate)
+### 5.3. Chỉ số Bảo toàn Ràng buộc Step-Back (Constraint Preservation Rate)
 * Đo tỷ lệ Step-back query do Qwen sinh ra **bảo toàn 100% các ràng buộc đã có** (ví dụ: câu gốc nói đồ nam thì Step-back không được tự ý biến thành đồ nữ).
 
-### 4.4. Đo Lường Độ Trễ (Latency P50 / P95)
+### 5.4. Đo Lường Độ Trễ (Latency P50 / P95)
 * Đo thời gian phản hồi giữa Direct Path (~35 ms) so với qua bước Clarification Gate (~250 - 800 ms với Qwen-1.7B).
 
 ---
 
-## 5. Lộ Trình Triển Khai (Roadmap)
+## 6. Lộ Trình Triển Khai (Roadmap)
 
 1. **Giai đoạn 1: Sinh bộ Benchmark 90 Queries** (`scripts/generate_yody_group_d_benchmark.py`):
    * Tạo file `data/evaluation/retrieval/group_d_yody_90.json` và `.csv`.
@@ -129,3 +173,4 @@ Khác với Group B và C, Group D tập trung vào **Năng Lực Ra Quyết Đ�
    * Xuất ma trận nhầm lẫn (Confusion Matrix: TP, TN, FP, FN).
    * Tạo báo cáo Markdown `evaluation/reports/YODY_TEXT_GROUP_D_REPORT.md` và bảng LaTeX chuẩn paper `evaluation/reports/latex/yody_text_group_d_report.tex`.
    * Render ảnh preview bảng số liệu để đưa vào slide / bài báo.
+
