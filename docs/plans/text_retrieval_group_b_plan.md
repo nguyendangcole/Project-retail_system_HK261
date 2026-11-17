@@ -162,3 +162,4 @@ Vì Group B là bài toán xếp hạng ngữ nghĩa theo mức độ (Graded Re
 | **B3** | Chạy benchmark thực nghiệm trên Apple Silicon MPS & Qdrant | `evaluation/reports/yody_text_group_b_summary.json` |
 | **B4** | Xuất báo cáo khoa học Markdown & LaTeX kèm ảnh bảng render trực quan | `evaluation/reports/YODY_TEXT_GROUP_B_REPORT.md`<br/>`evaluation/reports/latex/yody_text_group_b_report.tex` |
 | **B5** | Đồng bộ toàn bộ mã nguồn lên Git branch `nguyen-week11` | Git commit & push |
+
