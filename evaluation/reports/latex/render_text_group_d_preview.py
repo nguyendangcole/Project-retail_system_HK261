@@ -120,3 +120,4 @@ def render_table_breakdown():
 if __name__ == '__main__':
     render_table_gate()
     render_table_breakdown()
+
