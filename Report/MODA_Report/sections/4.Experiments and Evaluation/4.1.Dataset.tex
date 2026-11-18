@@ -1,0 +1,48 @@
+\section{Dataset}
+
+\subsection{Product Catalogues and Image Sets}
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|l|r|r|X|}
+\hline
+\textbf{Set} & \textbf{SKUs} & \textbf{Images} & \textbf{Role} \\
+\hline
+MODA test catalogue (H\&M-derived \cite{hm2022dataset}) & \tbd & \tbd & Storefront demo; first retrieval prototype \\
+Sobie studio & 475 & \tbd & Gallery for the single- vs.\ multi-view experiment \\
+YODY studio & 1,182 & 3,473 & Gallery (indexed in Qdrant) \\
+YODY model photos & 815 & 7,295 & Query set 1 --- clean background, full outfits \\
+YODY customer (feedback) photos & 79 & 1,987 & Query set 2 --- in-the-wild photos \\
+\hline
+\end{tabularx}
+\caption{Product catalogues and image sets}
+\label{tab:catalogues}
+\end{table}
+
+\subsection{Text Query Benchmarks}
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|l|r|X|X|}
+\hline
+\textbf{Group} & \textbf{Queries} & \textbf{Scenarios} & \textbf{What it tests} \\
+\hline
+A & 250 & S1 category, S2 attribute, S3 multi-attribute, S4 colour, S5 material & Direct descriptive search \\
+B & 180 & B1 occasion, B2 style, B3 sensory & Semantic / contextual intent \\
+C & 300 & C1--C9 constraints (price, size in stock, negation, \ldots), C10 no-match & Hard constraints \\
+D & 90 & \tbd & Ambiguous queries (clarification, step-back) \\
+\hline
+\end{tabularx}
+\caption{Text retrieval benchmark query sets}
+\label{tab:query-sets}
+\end{table}
+\begin{itemize}
+    \item Query generation procedure and human validation.
+    \item Relevance labels: graded relevance following \gls{ESCI} \cite{reddy2022esci} --- 2 exact, 1 acceptable substitute, 0 irrelevant.
+\end{itemize}
+
+\subsection{Knowledge Base and Assistant Question Sets}
+\begin{itemize}
+    \item The MODA store-policy handbook: sections, tables and FAQ entries; resulting number of chunks.
+    \item Knowledge questions with gold chunks; routing set with product, policy, mixed, chit-chat and Vietnamese (accented and unaccented) messages.
+\end{itemize}

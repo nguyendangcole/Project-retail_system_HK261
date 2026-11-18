@@ -1,4 +1,9 @@
-"""Create the product_embeddings collection for AI-04."""
+"""Create the Qdrant collections: product_embeddings (AI-04), knowledge_chunks (AI-18).
+
+    python scripts/init_qdrant.py                    # products only
+    python scripts/init_qdrant.py --knowledge        # products + knowledge
+    python scripts/init_qdrant.py --knowledge-only   # knowledge only
+"""
 
 from pathlib import Path
 import argparse
@@ -11,13 +16,28 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from backend.app.core.config import get_settings
-from database.vector.collections import create_product_collection
+from database.vector.collections import (
+    create_knowledge_collection,
+    create_product_collection,
+)
 from database.vector.qdrant_client import get_qdrant_client
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Initialize the Qdrant product schema."
+        description="Initialize the Qdrant collections (products and/or knowledge)."
+    )
+
+    parser.add_argument(
+        "--knowledge",
+        action="store_true",
+        help="Also create knowledge_chunks (AI-18).",
+    )
+
+    parser.add_argument(
+        "--knowledge-only",
+        action="store_true",
+        help="Create only knowledge_chunks, leave product_embeddings alone.",
     )
 
     parser.add_argument(
@@ -33,6 +53,27 @@ def main() -> None:
 
     settings = get_settings()
     client = get_qdrant_client()
+
+    if args.knowledge or args.knowledge_only:
+        knowledge_created = create_knowledge_collection(
+            client,
+            settings=settings,
+            recreate=args.recreate,
+        )
+        if knowledge_created:
+            print(f"Created collection: {settings.knowledge_collection_name}")
+        else:
+            print(
+                f"Collection already exists: {settings.knowledge_collection_name} "
+                "(nothing changed)"
+            )
+        print(
+            "Named vector: "
+            f"{settings.knowledge_vector_name}="
+            f"{settings.knowledge_embedding_dimension} (Cosine)"
+        )
+        if args.knowledge_only:
+            return
 
     created = create_product_collection(
         client,

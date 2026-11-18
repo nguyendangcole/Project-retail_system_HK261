@@ -9,7 +9,7 @@ Two implementations share one contract:
   when it imports successfully. It must expose `understand_query(query) -> dict|InterpretedQuery`.
 
 The service also owns the intent -> Qdrant filter mapping, because that mapping depends
-on how AI-04 named the payload fields (target_group, color_master, product_type).
+on how AI-04 named the payload fields (gender, color_family, product_type).
 """
 from __future__ import annotations
 
@@ -130,10 +130,14 @@ GENDER_SYNONYMS: dict[str, str] = {
     "him": "men",
 }
 
-# gender intent -> index_group_name values (Divided is H&M's young womenswear line)
+# gender intent -> values stored in the payload field `gender`.
+# Two ingestion paths coexist: /products/ingest writes the catalog value ("Women"/"Men"),
+# while ProductPayload.from_catalog_row can carry H&M's index_group_name
+# ("Ladieswear"/"Divided"/"Menswear"). MatchAny accepts either, so the filter keeps working
+# whichever path indexed the catalog.
 GENDER_TO_TARGET_GROUPS: dict[str, tuple[str, ...]] = {
-    "women": ("Ladieswear", "Divided"),
-    "men": ("Menswear",),
+    "women": ("Women", "Ladieswear", "Divided"),
+    "men": ("Men", "Menswear"),
 }
 
 # Words that carry no retrieval signal once colour/category/gender are extracted.

@@ -5,6 +5,8 @@ import importlib
 import logging
 from typing import Any, Protocol
 
+from ai.rag.generation.prompts import template_answer, template_knowledge_answer
+
 from ..core.config import Settings, get_settings
 from ..core.exceptions import ServiceUnavailableError
 
@@ -12,27 +14,66 @@ logger = logging.getLogger(__name__)
 
 
 class LLMService(Protocol):
-    """Protocol for LLM answer generation."""
+    """Protocol for LLM answer generation.
 
-    def generate_answer(self, query: str, products: list[dict[str, Any]]) -> str:
+    `complete()` is the raw chat completion the query planner and the small-talk reply
+    use. An implementation without a real model returns "" there, and callers fall back
+    to rule-based routing / a canned reply.
+    """
+
+    def generate_answer(
+        self,
+        query: str,
+        products: list[dict[str, Any]],
+        knowledge: list[dict[str, Any]] | None = None,
+    ) -> str:
+        ...
+
+    def complete(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        max_new_tokens: int | None = None,
+        temperature: float | None = None,
+    ) -> str:
+        ...
+
+    def generate_knowledge_answer(
+        self,
+        query: str,
+        context_text: str,
+        citations: list[Any] | None = None,
+    ) -> str:
         ...
 
 
 class _FallbackMockLLMService:
     """Mock service used when mock mode is requested or during lightweight testing."""
 
-    def generate_answer(self, query: str, products: list[dict[str, Any]]) -> str:
-        if not products:
-            return "I couldn't find a matching product in the current catalog."
-        first = products[0]
-        name = first.get("name") or first.get("prod_name") or first.get("sku", "the product")
-        ptype = first.get("product_type") or first.get("category", "item")
-        color = first.get("color") or first.get("color_family", "")
-        color_info = f" in {color}" if color else ""
-        return (
-            f"I found {len(products)} matching option(s) for your request. "
-            f"You may like {name} ({ptype}{color_info})."
-        )
+    def generate_answer(
+        self,
+        query: str,
+        products: list[dict[str, Any]],
+        knowledge: list[dict[str, Any]] | None = None,
+    ) -> str:
+        return template_answer(query, products, knowledge)
+
+    def complete(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        max_new_tokens: int | None = None,
+        temperature: float | None = None,
+    ) -> str:
+        return ""
+
+    def generate_knowledge_answer(
+        self,
+        query: str,
+        context_text: str,
+        citations: list[Any] | None = None,
+    ) -> str:
+        return template_knowledge_answer(query, context_text, citations)
 
 
 def build_llm_service(settings: Settings | None = None) -> LLMService:
@@ -63,6 +104,7 @@ def build_llm_service(settings: Settings | None = None) -> LLMService:
             max_new_tokens=settings.llm_max_new_tokens,
             temperature=settings.llm_temperature,
             mock_mode=settings.llm_mock_mode,
+            dtype=settings.llm_dtype,
         )
     except Exception as exc:
         logger.warning(

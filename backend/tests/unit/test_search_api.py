@@ -221,3 +221,153 @@ def test_openapi_documents_endpoints_with_examples(client):
     assert "422" in text_op["responses"] and "503" in text_op["responses"]
     image_op = spec["paths"]["/api/v1/search/image"]["post"]
     assert "400" in image_op["responses"]
+
+
+# --- E1b Grounding DINO Guided Detection Tests ---
+
+
+class FakeDetector:
+    def __init__(self, mode_response: str = "success") -> None:
+        self.mode_response = mode_response
+        self.calls: list[dict] = []
+
+    def detect_and_crop(self, image, *, mode="generic", category=None, product_type=None):
+        from ai.multimodal.detection.grounding_dino import DetectionResult
+
+        self.calls.append({"mode": mode, "category": category, "product_type": product_type})
+        if self.mode_response == "error":
+            raise RuntimeError("Model runtime inference failed")
+        if self.mode_response == "no_detection":
+            return DetectionResult(
+                detected=False,
+                box=None,
+                raw_box=None,
+                score=0.0,
+                label="",
+                prompt_used="polo . shirt .",
+                area_ratio=0.0,
+                num_candidates=0,
+                latency_ms=12.5,
+                cropped_image=None,  # type: ignore[arg-type]
+            )
+
+        # Successful detection
+        cropped = image.crop((10, 10, 50, 50))
+        return DetectionResult(
+            detected=True,
+            box=(10, 10, 50, 50),
+            raw_box=(12, 12, 48, 48),
+            score=0.9234,
+            label="polo shirt",
+            prompt_used="polo shirt . clothing .",
+            area_ratio=0.35,
+            num_candidates=2,
+            latency_ms=45.2,
+            cropped_image=cropped,
+        )
+
+
+def test_image_search_with_e1b_guided_detection_success(client):
+    detector = FakeDetector(mode_response="success")
+    app.dependency_overrides[dependencies.get_grounding_dino_detector] = lambda: detector
+
+    r = client.post(
+        "/api/v1/search/image",
+        files={"file": ("query.png", _png_bytes((100, 100)), "image/png")},
+        data={
+            "category": "Tops",
+            "product_type": "Polo shirt",
+            "use_detection": "true",
+            "return_crop_preview": "true",
+        },
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["total"] == 3
+    assert "detection" in body and body["detection"] is not None
+
+    det = body["detection"]
+    assert det["applied"] is True
+    assert det["mode"] == "guided"
+    assert det["label"] == "polo shirt"
+    assert det["box"] == [10, 10, 50, 50]
+    assert det["confidence"] == 0.9234
+    assert det["preview_base64"] is not None
+    assert len(detector.calls) == 1
+    assert detector.calls[0]["category"] == "Tops"
+    assert detector.calls[0]["product_type"] == "Polo shirt"
+
+
+def test_image_search_fallback_to_e0_when_no_garment_detected(client):
+    detector = FakeDetector(mode_response="no_detection")
+    app.dependency_overrides[dependencies.get_grounding_dino_detector] = lambda: detector
+
+    r = client.post(
+        "/api/v1/search/image",
+        files={"file": ("blank.png", _png_bytes((100, 100)), "image/png")},
+        data={"use_detection": "true"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["total"] == 3
+    assert body["detection"] is not None
+    assert body["detection"]["applied"] is False
+    assert body["detection"]["mode"] == "fallback_e0"
+
+
+def test_image_search_fallback_to_e0_on_detector_error(client):
+    detector = FakeDetector(mode_response="error")
+    app.dependency_overrides[dependencies.get_grounding_dino_detector] = lambda: detector
+
+    r = client.post(
+        "/api/v1/search/image",
+        files={"file": ("query.png", _png_bytes((100, 100)), "image/png")},
+        data={"use_detection": "true"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["total"] == 3
+    assert body["detection"] is not None
+    assert body["detection"]["applied"] is False
+    assert body["detection"]["mode"] == "fallback_error"
+
+
+def test_image_search_when_detection_disabled(client):
+    detector = FakeDetector(mode_response="success")
+    app.dependency_overrides[dependencies.get_grounding_dino_detector] = lambda: detector
+
+    r = client.post(
+        "/api/v1/search/image",
+        files={"file": ("query.png", _png_bytes((100, 100)), "image/png")},
+        data={"use_detection": "false"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["detection"] is None
+    assert len(detector.calls) == 0
+
+
+def test_multimodal_search_with_guided_detection(client):
+    detector = FakeDetector(mode_response="success")
+    app.dependency_overrides[dependencies.get_grounding_dino_detector] = lambda: detector
+
+    r = client.post(
+        "/api/v1/search/multimodal",
+        files={"file": ("query.png", _png_bytes((100, 100)), "image/png")},
+        data={
+            "query": "same polo shirt in navy blue",
+            "category": "Tops",
+            "product_type": "Polo shirt",
+            "use_detection": "true",
+            "return_crop_preview": "true",
+        },
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["total"] == 3
+    assert body["has_image"] is True
+    assert body["detection"] is not None
+    assert body["detection"]["applied"] is True
+    assert body["detection"]["label"] == "polo shirt"
+    assert body["detection"]["preview_base64"] is not None
+

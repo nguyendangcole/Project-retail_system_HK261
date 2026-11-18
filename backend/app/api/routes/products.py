@@ -1,35 +1,34 @@
 """Product ingestion & catalog management endpoints."""
 from __future__ import annotations
 
-import io
 import json
 import logging
 from typing import Any
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
-from pydantic import BaseModel, Field
 from qdrant_client import models
 
-from ai.multimodal.encoders import get_embedding_service
 from backend.app.core.config import get_settings
+from backend.app.schemas.product import (
+    BulkIngestionReport,
+    ProductIngestResponse,
+    ProductVectorResponse,
+)
+from backend.app.services.ingestion_service import IngestionService
 from database.vector.collections import create_product_collection
 from database.vector.qdrant_client import get_qdrant_client
 from database.vector.schemas import ProductPayload
 
 logger = logging.getLogger(__name__)
 
+
+def get_embedding_service():
+    """Import the FashionSigLIP encoder lazily."""
+    from ai.multimodal.encoders import get_embedding_service as _factory
+
+    return _factory()
+
+
 router = APIRouter(prefix="/products", tags=["Products & Catalog Ingestion"])
-
-
-class ProductVectorResponse(BaseModel):
-    image: list[float] = Field(description="768-d image embedding vector")
-    fashion_text: list[float] = Field(description="768-d text embedding vector")
-
-
-class ProductIngestResponse(BaseModel):
-    id: int | str = Field(description="Qdrant point ID")
-    vector: ProductVectorResponse
-    payload: ProductPayload
-    qdrant_status: str = Field(description="Confirmation status from Qdrant")
 
 
 DEFAULT_JSON_TEMPLATE = """{
@@ -50,15 +49,62 @@ DEFAULT_JSON_TEMPLATE = """{
 
 
 @router.post(
+    "/bulk-ingest",
+    response_model=BulkIngestionReport,
+    status_code=status.HTTP_200_OK,
+    summary="Bulk ingest catalog products from CSV metadata and ZIP images",
+    description=(
+        "Upload a CSV file containing product metadata and a ZIP file containing product images.\n\n"
+        "1. **`products_file` (CSV)**: Contains columns `sku`, `product_name`, `product_type`, `color_family`, `material`, `description`, etc.\n"
+        "2. **`images_file` (ZIP)**: Contains product images named `<SKU>.jpg` or `<SKU>_<index>.jpg`.\n\n"
+        "Pipeline will extract images, validate SKU matching, generate FashionSigLIP text & image embeddings, "
+        "and batch-upsert points into Qdrant."
+    ),
+)
+async def bulk_ingest_products(
+    products_file: UploadFile = File(..., description="Select products CSV file"),
+    images_file: UploadFile = File(..., description="Select images ZIP archive"),
+) -> BulkIngestionReport:
+    """Bulk ingest catalog products from CSV and ZIP archive."""
+    csv_bytes = await products_file.read()
+    if not csv_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Uploaded CSV file is empty.",
+        )
+
+    zip_bytes = await images_file.read()
+    if not zip_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Uploaded ZIP archive is empty.",
+        )
+
+    try:
+        service = IngestionService()
+        report = await service.ingest_catalog(
+            products_csv_bytes=csv_bytes,
+            images_zip_bytes=zip_bytes,
+        )
+        return report
+    except Exception as e:
+        logger.exception("Bulk ingestion failed unexpectedly")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Bulk ingestion error: {e}",
+        )
+
+
+@router.post(
     "/ingest",
     response_model=ProductIngestResponse,
     status_code=status.HTTP_201_CREATED,
-    summary="Upload image, description, & product JSON metadata into Qdrant",
+    summary="Upload single image, description, & product JSON metadata into Qdrant",
     description=(
-        "Upload a product image file, enter the fashion description, and paste the product JSON metadata.\n\n"
+        "Upload a single product image file, enter the fashion description, and paste the product JSON metadata.\n\n"
         "1. **`image` (File)**: Encoded with Marqo/marqo-fashionSigLIP into the `image` vector (768-d).\n"
         "2. **`description` (Form Text)**: Encoded with Marqo/marqo-fashionSigLIP into the `fashion_text` vector (768-d).\n"
-        "3. **`payload` (JSON)**: Saved into Qdrant `product_embeddings` collection payload (including `description` and `product_name` for LLM context)."
+        "3. **`payload` (JSON)**: Saved into Qdrant `product_embeddings` collection payload."
     ),
 )
 async def ingest_product(

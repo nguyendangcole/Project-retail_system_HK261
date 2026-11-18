@@ -66,9 +66,56 @@ class MultimodalEmbeddingService:
 
         # Dynamically detect output embedding dimension
         self._dimension = self._detect_dimension()
+
+        if getattr(self.settings, "embedding_require_pretrained", True):
+            self._assert_pretrained_weights()
+
         logger.info(
             f"MultimodalEmbeddingService ready. Detected embedding dimension: {self._dimension}"
         )
+
+    # Phrases whose pairwise similarity must differ for a trained text tower.
+    _PROBE_RELATED = ("black leggings", "black tights")
+    _PROBE_UNRELATED = "a photo of a dog"
+    _PROBE_MIN_SPREAD = 0.05
+
+    def _assert_pretrained_weights(self) -> None:
+        """Fail loudly when open_clip fell back to random weights.
+
+        `open_clip.create_model_and_transforms` does NOT raise when it cannot download the
+        checkpoint: it logs "Model initialized randomly" and returns an untrained network.
+        Everything downstream keeps working - 768-d vectors, L2 norm 1.0, HTTP 200 - while
+        every similarity is meaningless and retrieval looks "random" for reasons no amount
+        of strategy tuning can fix. The usual cause is a failed or partial download (no disk
+        space, no network, HF rate limit).
+
+        The probe costs three short text forwards (~ms) and compares a related pair with an
+        unrelated one. A trained tower separates them by far more than 0.05; an untrained
+        one puts every pair at ~0.99. Set EMBEDDING_REQUIRE_PRETRAINED=false to bypass.
+        """
+        try:
+            related_a, related_b = (self.encode_text(t) for t in self._PROBE_RELATED)
+            unrelated = self.encode_text(self._PROBE_UNRELATED)
+        except Exception as exc:  # pragma: no cover - probe must never mask the real error
+            logger.warning(f"Could not run the pretrained-weights probe: {exc}")
+            return
+
+        similar = compute_cosine_similarity(related_a, related_b)
+        different = compute_cosine_similarity(related_a, unrelated)
+        spread = similar - different
+
+        if spread < self._PROBE_MIN_SPREAD:
+            raise RuntimeError(
+                f"Model '{self.raw_model_name}' appears to be UNTRAINED: "
+                f"cos({self._PROBE_RELATED[0]!r}, {self._PROBE_RELATED[1]!r})={similar:.4f} vs "
+                f"cos({self._PROBE_RELATED[0]!r}, {self._PROBE_UNRELATED!r})={different:.4f} "
+                f"(spread {spread:.4f} < {self._PROBE_MIN_SPREAD}). open_clip logs "
+                '"Model initialized randomly" when the checkpoint cannot be downloaded - check '
+                "free disk space and network, clear the partial download in ~/.cache/huggingface, "
+                "then retry. Any index built with this model contains meaningless vectors and "
+                "must be rebuilt. Set EMBEDDING_REQUIRE_PRETRAINED=false to bypass this check."
+            )
+        logger.info(f"Pretrained-weights probe passed (similarity spread {spread:.4f}).")
 
     def _detect_dimension(self) -> int:
         """Detect actual output vector dimension using a lightweight probe."""

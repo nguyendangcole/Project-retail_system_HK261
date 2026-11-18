@@ -1,0 +1,59 @@
+\section{Module 5: RFID Self-Scan Kiosk}
+\label{sec:module-kiosk}
+
+\subsection{Requirements and Design Decisions}
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|p{3.2cm}|X|X|}
+\hline
+\textbf{Question} & \textbf{Decision} & \textbf{Reason} \\
+\hline
+RFID type & \gls{UHF} EPC Gen2 & Retail standard; bulk reading; matches store policy \\
+Kiosk reader & Short-range desktop pad in a shielded tray & Read only the item placed on it \\
+Screen & Full-screen web app (tablet or touchscreen) & Reuse storefront and assistant \\
+Tag $\rightarrow$ product & \texttt{rfid\_tags} registry (\gls{EPC} $\rightarrow$ variant, status) & Per-piece identity \\
+In-store stock & Count tags with status ``in store'' & Piece-level accuracy \\
+Assistant & Same \gls{API} with a \texttt{kiosk} context field & One assistant to maintain \\
+Session & No sign-in; cleared after 90\,s idle & Shared device, privacy \\
+\hline
+\end{tabularx}
+\caption{Design decisions of the RFID kiosk}
+\label{tab:kiosk-decisions}
+\end{table}
+
+\subsection{Reader Integration}
+\begin{itemize}
+    \item One event format for all input modes: keyboard emulation (\gls{HID}), local WebSocket bridge, simulator.
+    \item Nextwaves desktop pad over Web Serial (read and write) and NHR-10 handheld over Web Bluetooth (read), controlled from the staff reader page: power, \gls{RSSI} threshold, live reads.
+    \item Tablets without Web Serial/Bluetooth receive reads through a server relay with \gls{SSE}.
+    \item Debouncing and filtering repeated reads.
+\end{itemize}
+\figholder{Kiosk hardware and software architecture}{fig:kiosk-arch}{Reader (USB / Bluetooth) $\rightarrow$ reader page $\rightarrow$ server relay (SSE) $\rightarrow$ kiosk tablet $\rightarrow$ product screen and chat.}
+
+\subsection{Tag Registry and In-Store Stock}
+\begin{itemize}
+    \item Tag registration from the reader page: assign a product/size or write a new 96-bit \gls{EPC} (prefix \texttt{4D4F4441} = ``MODA'', variant id, serial).
+    \item Registry in the database, or a JSON file when the table is absent.
+    \item ``Sizes in this store'' counts registered pieces; falls back to catalogue stock before any tag is registered.
+\end{itemize}
+
+\subsection{Kiosk Application Flow}
+\begin{itemize}
+    \item States: idle $\rightarrow$ product (price, sizes in this store, other colours, pairing) $\rightarrow$ sold tag / unknown tag screens.
+    \item The embedded assistant receives the scanned item and answers about stock, colours, pairing, fabric and care, price, size and in-store returns, in Vietnamese or English.
+    \item Call staff; \gls{QR} code to continue on the phone; 90\,s idle prompt then reset.
+\end{itemize}
+\figholder{Kiosk screen states}{fig:kiosk-states}{Idle $\rightarrow$ scan $\rightarrow$ product / sold tag / unknown tag $\rightarrow$ chat, call staff, QR code $\rightarrow$ idle after 90\,s without interaction.}
+
+\subsection{Security and Privacy}
+\begin{itemize}
+    \item Kiosk token for kiosk and tag-management endpoints; kiosk disabled in production unless enabled.
+    \item No account and no stored conversation on the shared device.
+\end{itemize}
+
+\subsection{Strengths and Limitations}
+\begin{itemize}
+    \item Strengths: \ldots
+    \item Limitations: \ldots
+\end{itemize}
