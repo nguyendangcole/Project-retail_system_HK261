@@ -1,0 +1,47 @@
+
+Table~\ref{tab:api-ai} lists the endpoints of the AI service (prefix \texttt{/api/v1} except \texttt{/health}); Table~\ref{tab:api-store} lists the server endpoints of the storefront.
+
+{\small
+\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|p{1.5cm}|p{5.6cm}|p{7.2cm}|}
+\caption{AI service (FastAPI) endpoints}\label{tab:api-ai}\\
+\hline
+\textbf{Method} & \textbf{Path} & \textbf{Function} \\
+\hline
+\endhead
+GET & \texttt{/health} & Service status \\ \hline
+POST & \texttt{/search/text} & Text query $\rightarrow$ ranked products \\ \hline
+POST & \texttt{/search/image} & Image query $\rightarrow$ ranked products \\ \hline
+POST & \texttt{/search/multimodal} & Text + image query with fusion \\ \hline
+POST & \texttt{/query/understand} & Extract semantic query and filters \\ \hline
+POST & \texttt{/chat} & One chat turn (routing, retrieval, generation) \\ \hline
+DELETE & \texttt{/chat/sessions/\{session\_id\}} & Clear a chat session \\ \hline
+POST & \texttt{/chat/knowledge} & \tbd \\ \hline
+POST & \texttt{/chat/generate} & \tbd \\ \hline
+POST & \texttt{/search/knowledge} & Hybrid search over the policy handbook \\ \hline
+POST & \texttt{/knowledge/upload}, \texttt{/knowledge/ingest-text} & Add documents to the knowledge base \\ \hline
+GET & \texttt{/knowledge/stats} & Knowledge collection statistics \\ \hline
+POST & \texttt{/products/ingest}, \texttt{/products/bulk-ingest} & Index products \\ \hline
+POST & \texttt{/debug/embedding/text}, \texttt{/debug/embedding/image} & Inspect embeddings \\ \hline
+\end{longtable}
+
+\begin{longtable}{|p{1.5cm}|p{5.6cm}|p{7.2cm}|}
+\caption{Storefront (Next.js) server endpoints}\label{tab:api-store}\\
+\hline
+\textbf{Method} & \textbf{Path} & \textbf{Function} \\
+\hline
+\endhead
+POST & \texttt{/api/assistant} & Chat turn; optional \texttt{kiosk} context \\ \hline
+POST & \texttt{/api/assistant/tools/<tool>} & Size, colour, order, return, contact tools \\ \hline
+POST & \texttt{/api/kiosk/scan} & Resolve a scanned \gls{EPC} to a product \\ \hline
+GET & \texttt{/api/kiosk/product/<handle>} & Product, stock in store, colours, pairing \\ \hline
+POST & \texttt{/api/kiosk/staff} & Call a staff member \\ \hline
+GET & \texttt{/api/kiosk/qr} & \gls{QR} code for the phone hand-off \\ \hline
+GET & \texttt{/api/kiosk/simulator} & Demo tags for the simulator \\ \hline
+GET, POST & \texttt{/api/kiosk/tags} & List / register tags \\ \hline
+GET & \texttt{/api/kiosk/tags/catalog} & Products and sizes for tag registration \\ \hline
+POST & \texttt{/api/kiosk/reader/events} & Receive reads from the reader page \\ \hline
+GET & \texttt{/api/kiosk/reader/stream} & Relay reads to kiosks (\gls{SSE}) \\ \hline
+GET & \texttt{/api/kiosk/reader/info} & Reader page information \\ \hline
+\end{longtable}
+}

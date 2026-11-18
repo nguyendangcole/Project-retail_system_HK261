@@ -1,0 +1,47 @@
+\section{Vector Search and Hybrid Retrieval}
+
+\subsection{Dense Retrieval}
+\begin{itemize}
+    \item Documents and queries become vectors; relevance is the cosine similarity $\cos(\mathbf{q},\mathbf{d}) = \frac{\mathbf{q}\cdot\mathbf{d}}{\lVert\mathbf{q}\rVert\,\lVert\mathbf{d}\rVert}$ \cite{karpukhin2020dpr}.
+    \item Strength: matches meaning, not words. Weakness: exact terms, numbers and negations.
+\end{itemize}
+
+\subsection{Approximate Nearest Neighbour Search}
+\begin{itemize}
+    \item Exact search costs $O(n\cdot d)$ per query; \gls{ANN} trades a little recall for large speed-ups.
+    \item \gls{HNSW} \cite{malkov2020hnsw}: layered proximity graph, greedy search from sparse upper layers to dense lower layers; parameters $M$, \textit{efConstruction}, \textit{ef}.
+\end{itemize}
+
+\subsection{Vector Databases}
+\begin{itemize}
+    \item Qdrant \cite{qdrant}: collections of points; each point has one or more \emph{named vectors} and a JSON \emph{payload}.
+    \item Payload filtering (indexed fields) combines vector similarity with exact conditions; grouping returns the best point per group key.
+    \item Hybrid collections can store dense and sparse vectors side by side.
+\end{itemize}
+
+\subsection{Sparse Retrieval with BM25}
+\begin{itemize}
+    \item \gls{BM25} \cite{robertson2009bm25} scores document $d$ for query $q$:
+    \begin{equation}
+        \text{BM25}(q,d)=\sum_{t\in q}\text{IDF}(t)\cdot\frac{f(t,d)\,(k_1+1)}{f(t,d)+k_1\left(1-b+b\,\frac{|d|}{\text{avgdl}}\right)}
+    \end{equation}
+    \item Strength: exact terms, codes, numbers. Weakness: synonyms, paraphrases. Note on Vietnamese tokenisation (diacritics, compound words).
+\end{itemize}
+
+\subsection{Rank Fusion}
+\begin{itemize}
+    \item \gls{RRF} \cite{cormack2009rrf} merges ranked lists without score normalisation:
+    \begin{equation}
+        \text{RRF}(d)=\sum_{r\in\mathcal{R}}\frac{1}{k+\text{rank}_r(d)},\qquad k=60
+    \end{equation}
+    \item Alternatives: weighted score fusion and blending; when each is preferable.
+\end{itemize}
+
+\subsection{Multi-View Product Representation}
+\begin{itemize}
+    \item A product $P$ has several images $V(P)$ (front, back, colour variants). Max-similarity (MaxSim) scores the product by its best-matching view:
+    \begin{equation}
+        S(q,P)=\max_{v\in V(P)}\cos(\mathbf{e}_q,\mathbf{e}_v)
+    \end{equation}
+    \item Compared with a single representative image or a mean-pooled vector.
+\end{itemize}

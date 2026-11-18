@@ -1,0 +1,32 @@
+\section{Technology}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\textbf{Technology} & \textbf{Version} & \textbf{Role} \\
+\hline
+\multicolumn{3}{|l|}{\textit{AI service}} \\
+\hline
+Python, FastAPI, Uvicorn, Pydantic & \tbd & REST \gls{API} for search, knowledge retrieval and chat \\
+PyTorch, Hugging Face Transformers & \tbd & Running FashionSigLIP, multilingual-e5, Grounding DINO, SAM~2 \\
+Qwen2.5 (via Ollama) & \tbd & Answer generation and query planning \\
+\hline
+\multicolumn{3}{|l|}{\textit{Data}} \\
+\hline
+Qdrant & \tbd & Vector database (products, knowledge chunks) \\
+PostgreSQL / Supabase & \tbd & Storefront catalogue, orders, RFID tag registry \\
+Docker Compose & \tbd & Local orchestration of Qdrant and the backend \\
+\hline
+\multicolumn{3}{|l|}{\textit{Application}} \\
+\hline
+Next.js, React, TypeScript & 15 / 19 / \tbd & Storefront, assistant workspace, kiosk \\
+Tailwind CSS & 3 & Styling \\
+MediaPipe Face Landmarker & \tbd & In-browser colour-season analysis \\
+Web Serial, Web Bluetooth, \gls{SSE} & -- & RFID reader drivers and relaying reads to tablets \\
+\hline
+\end{tabularx}
+\caption{Technology stack by architectural layer}
+\label{tab:tech-stack}
+\end{table}

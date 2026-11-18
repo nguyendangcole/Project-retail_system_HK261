@@ -1,0 +1,54 @@
+\chapter*{Member Contributions}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{0.75\textwidth}{X l}
+\hline
+\textbf{Student name} & \textbf{Student ID} \\
+\hline
+\StudentOne & \StudentOneID \\
+\StudentTwo & \StudentTwoID \\
+\StudentThree & \StudentThreeID \\
+\hline
+\end{tabularx}
+\end{center}
+
+\subsection*{General / Shared Contributions}
+\begin{itemize}
+    \item Designed the overall system architecture together, covering multimodal product retrieval, the conversational assistant, the web storefront and the in-store RFID kiosk.
+    \item Defined the evaluation protocol, reviewed the benchmark query sets, and co-authored the report across all chapters.
+\end{itemize}
+
+\subsection*{\StudentOne\ (\StudentOneID)}
+\begin{itemize}
+    \item Built the MODA storefront (a Next.js port of a Haravan fashion theme) with its catalogue on PostgreSQL.
+    \item Designed and implemented the AI shopping assistant interface: chat layouts, photo search, follow-up handling, SKU-matched product cards and a built-in fallback assistant.
+    \item Built the assistant workspace and its tools: size finder, colour-season match, order tracking, returns and contact.
+    \item Designed and built the RFID self-scan kiosk: tablet kiosk screens, reader drivers over Web Serial and Web Bluetooth, the tag registry and the Server-Sent-Events relay.
+\end{itemize}
+
+\subsection*{\StudentTwo\ (\StudentTwoID)}
+\begin{itemize}
+    \item Integrated the fashion vision--language encoder (Marqo-FashionSigLIP) as the multimodal embedding service, with device auto-detection and diagnostic endpoints.
+    \item Built multi-view catalogue ingestion and MaxSim retrieval, and designed the detection and segmentation experiments for query images (Grounding DINO, SAM~2).
+    \item Designed and ran the text-retrieval benchmarks: multi-query fusion, constraint-aware filtering, the clarification gate and step-back search, with a human-validation pool.
+    \item Implemented the answer-generation layer with the Qwen language model and the chat endpoints.
+\end{itemize}
+
+\subsection*{\StudentThree\ (\StudentThreeID)}
+\begin{itemize}
+    \item Set up the FastAPI backend and the Qdrant vector database, defined the product collection schema, and built the retrieval layer and the search and query-understanding APIs with validation and tests.
+    \item Built the knowledge-base pipeline: structure-aware chunking of the store-policy handbook and hybrid dense (multilingual-e5) and BM25 retrieval fused by Reciprocal Rank Fusion.
+    \item Implemented chat query routing with keyword rules, a semantic router and an LLM planner, and evaluated the three routers.
+\end{itemize}
+
+\vspace{1cm}
+\begin{flushright}
+\begin{tabular}{r}
+    Ho Chi Minh City, \ReportDate \\
+    \textit{\textbf{Authors}} \\
+    \StudentOne \\
+    \StudentTwo \\
+    \StudentThree
+\end{tabular}
+\end{flushright}

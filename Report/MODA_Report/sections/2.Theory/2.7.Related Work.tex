@@ -1,0 +1,23 @@
+\section{Related Work}
+
+\subsection{Commercial Solutions}
+\begin{itemize}
+    \item \textbf{Visual search in e-commerce:} e.g. Amazon, Shopee, Lazada image search --- photo-based product lookup, no in-store context.
+    \item \textbf{Shopping assistants:} e.g. Amazon Rufus, Zalando's fashion assistant --- conversational recommendation on large platforms.
+    \item \textbf{RFID in stores:} e.g. Uniqlo self-checkout, Decathlon --- RFID for checkout and stock, no advisory assistant.
+    \item \textbf{Vietnamese retailers:} chatbots on Zalo/Messenger driven by rules or FAQs.
+\end{itemize}
+
+\subsection{Academic Research}
+\begin{itemize}
+    \item \textbf{Fashion vision--language models:} FashionCLIP \cite{chia2022fashionclip}, Marqo-FashionSigLIP \cite{marqo2024fashionsiglip}.
+    \item \textbf{Consumer-to-shop retrieval:} DeepFashion \cite{liu2016deepfashion}; detection/segmentation before retrieval.
+    \item \textbf{Product search evaluation:} Shopping Queries (\gls{ESCI}) \cite{reddy2022esci}, graded relevance.
+    \item \textbf{Retrieval-augmented assistants:} RAG \cite{lewis2020rag}; query reformulation \cite{zheng2024stepback}.
+\end{itemize}
+
+\subsection{Research Gap}
+\begin{itemize}
+    \item No single system found that combines: fashion-specific multimodal retrieval robust to customer photos and hard constraints; grounded answers to store-policy questions; Vietnamese queries; and in-store context from \gls{RFID}.
+    \item This motivates the design in Chapter~3.
+\end{itemize}

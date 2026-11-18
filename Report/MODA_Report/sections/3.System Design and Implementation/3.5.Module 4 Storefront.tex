@@ -1,0 +1,34 @@
+\section{Module 4: Storefront and Assistant Workspace}
+\label{sec:module-storefront}
+
+\subsection{Module Design}
+\figholder{Storefront and assistant integration}{fig:storefront-arch}{Browser $\rightarrow$ storefront assistant API $\rightarrow$ AI service, or built-in assistant on timeout or failure $\rightarrow$ product cards matched by SKU.}
+
+\subsection{Storefront}
+\begin{itemize}
+    \item Next.js port of a Haravan fashion theme: home, collections, product, cart, checkout, account pages.
+    \item Catalogue served from PostgreSQL (Supabase) or bundled demo data.
+\end{itemize}
+
+\subsection{Chat Assistant Integration}
+\begin{itemize}
+    \item Two answer paths: the AI backend when configured; a built-in assistant (category, colour, size, gender, occasion, budget parsing) when it is absent, down or slower than the timeout.
+    \item Follow-ups (``cheaper'', ``in black'', ``size M'', ``like the second one'') rewritten into complete queries; suggestion chips.
+    \item Photo search: upload, paste or drag; resized to 1280\,px and metadata stripped in the browser.
+    \item Product cards always come from this shop's catalogue, matched by \gls{SKU}; store questions answered from the shop's own settings.
+    \item Layouts: floating panel, expanded, docked column, full-screen sheet on phones.
+\end{itemize}
+
+\subsection{Assistant Workspace and Tools}
+\begin{itemize}
+    \item Find my size from the shop's size tables.
+    \item Colour match: colour season from a camera frame or selfie (MediaPipe Face Landmarker \cite{lugaresi2019mediapipe}, in the browser) and/or four questions.
+    \item Track my order, returns and exchanges, talk to a person (request with the conversation attached).
+    \item Style profile kept on the device; ranks the chat's suggestions.
+\end{itemize}
+
+\subsection{Strengths and Limitations}
+\begin{itemize}
+    \item Strengths: \ldots
+    \item Limitations: \ldots
+\end{itemize}

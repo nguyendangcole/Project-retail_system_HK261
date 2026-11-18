@@ -1,0 +1,28 @@
+\section{RFID Technology in Retail}
+
+\subsection{UHF RFID and the EPC Gen2 Standard}
+\begin{itemize}
+    \item Passive tags powered by the reader's field; \gls{UHF} band (Vietnam: 920--923\,MHz); read range of several metres; many tags read per second thanks to anti-collision.
+    \item EPC Gen2 / ISO/IEC 18000-63 \cite{gs1epcgen2}; tag memory banks: Reserved, \gls{EPC}, TID, User.
+    \item Why UHF rather than NFC/HF for fashion retail: bulk reading, stock-takes, low tag cost.
+\end{itemize}
+
+\subsection{Tag Data Encoding}
+\begin{itemize}
+    \item SGTIN-96 in the GS1 EPC Tag Data Standard \cite{gs1tds}: company prefix, item reference, serial number $\rightarrow$ one identifier per individual piece.
+    \item Mapping a tag to a product: decode to GTIN/barcode, or look the \gls{EPC} up in a registry table.
+\end{itemize}
+
+\subsection{Readers and Host Interfaces}
+\begin{itemize}
+    \item Form factors: fixed, desktop pad / shielded tray, handheld.
+    \item Host interfaces: keyboard emulation (\gls{HID}), USB serial with a vendor protocol, Bluetooth Low Energy, network SDK.
+    \item Controlling the read zone: transmit power, \gls{RSSI} threshold, shielding --- a kiosk must read only the item on the tray, not the stock nearby.
+\end{itemize}
+
+\subsection{RFID in Fashion Retail}
+\begin{itemize}
+    \item Uses: inventory accuracy, fast checkout, loss prevention, smart fitting rooms.
+\end{itemize}
+
+\figholder{Components of a UHF RFID system}{fig:rfid-system}{UHF tag $\leftrightarrow$ reader $\rightarrow$ host computer / browser $\rightarrow$ application; read zone and RSSI threshold.}

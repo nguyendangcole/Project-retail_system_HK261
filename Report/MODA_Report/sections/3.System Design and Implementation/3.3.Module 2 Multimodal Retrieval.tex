@@ -1,0 +1,42 @@
+\section{Module 2: Multimodal Product Retrieval}
+\label{sec:module-retrieval}
+
+\subsection{Module Design}
+\figholder[6cm]{Multimodal retrieval flow}{fig:retrieval-flow}{Text / image query $\rightarrow$ query understanding and image preprocessing $\rightarrow$ FashionSigLIP $\rightarrow$ Qdrant (filters, group by SKU) $\rightarrow$ fusion $\rightarrow$ top-$K$ products.}
+\begin{itemize}
+    \item Three endpoints: text, image, and text + image.
+    \item Text matching strategies: query vs.\ image vectors (default), query vs.\ description vectors, or both fused by \gls{RRF}.
+    \item Multimodal fusion modes: \gls{RRF}, weighted scores, blended query vector (default: blend).
+    \item Product-level ranking with MaxSim over views (group by \texttt{sku}).
+\end{itemize}
+
+\subsection{Query Image Preprocessing}
+\begin{itemize}
+    \item \textbf{E0 --- full image:} the photo is encoded as is.
+    \item \textbf{E1a --- generic box:} Grounding DINO with a generic prompt; keep the largest central box; crop with padding.
+    \item \textbf{E1b --- category-guided box:} the prompt is the target category (from the chat or the catalogue); keep the box matching it.
+    \item \textbf{E2b --- guided mask:} SAM~2 mask inside the E1b box; holes filled; background replaced by studio grey.
+    \item Fallback to E0 when no box is found; cost in latency and memory.
+\end{itemize}
+\figholder{Query image preprocessing variants}{fig:e0-e2}{One model photo under the four variants E0, E1a, E1b and E2b, with the share of the image kept by each.}
+
+\subsection{Query Understanding and Constraint-Aware Search}
+\begin{itemize}
+    \item Rule-based parser with a pluggable \gls{LLM} parser: semantic query, category, colour, gender, price range, size; silent fallback to rules when the \gls{LLM} fails.
+    \item Hard constraints become payload filters: price ceiling/range, size in stock, availability, excluded patterns or materials, required features.
+    \item No-match handling: return ``nothing matches'' instead of the nearest wrong items.
+\end{itemize}
+
+\subsection{LLM-Assisted Query Planning}
+\begin{itemize}
+    \item \textbf{Taxonomy-guided multi-query:} the \gls{LLM} expands occasion/style/sensory queries into several catalogue-vocabulary queries; results fused by \gls{RRF}.
+    \item \textbf{Clarification gate:} detect ambiguous queries and ask one clarifying question.
+    \item \textbf{Step-back search:} broaden an over-specific query before retrieving.
+    \item Latency trade-off of calling an \gls{LLM} in the search path.
+\end{itemize}
+
+\subsection{Strengths and Limitations}
+\begin{itemize}
+    \item Strengths: \ldots
+    \item Limitations: \ldots
+\end{itemize}

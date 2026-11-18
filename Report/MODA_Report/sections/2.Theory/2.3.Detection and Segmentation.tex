@@ -1,0 +1,21 @@
+\section{Open-Vocabulary Detection and Segmentation}
+
+\subsection{Consumer-to-Shop Retrieval}
+\begin{itemize}
+    \item Task: given a photo taken by a shopper, find the same product among clean studio images \cite{liu2016deepfashion}.
+    \item Sources of error: background clutter, several garments per photo, pose and lighting, partial occlusion.
+\end{itemize}
+
+\subsection{Grounding DINO}
+\begin{itemize}
+    \item Open-set detector that takes an image and a text prompt (e.g. ``shirt'') and returns boxes for the phrases \cite{liu2024groundingdino}.
+    \item No fixed label set: the prompt can come from the product category or from the chat.
+\end{itemize}
+
+\subsection{Segment Anything Model 2}
+\begin{itemize}
+    \item \gls{SAM}~2 \cite{ravi2024sam2}: promptable segmentation; given a box, returns pixel masks at several granularities.
+    \item Masking removes the background inside the box that cropping alone cannot remove.
+\end{itemize}
+
+\figholder{From a query photo to a garment crop and mask}{fig:dino-sam}{(a) Customer photo, (b) Grounding DINO box, (c) SAM~2 mask on a grey background.}
