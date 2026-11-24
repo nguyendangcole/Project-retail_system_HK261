@@ -187,6 +187,99 @@ def render_table_breakdown(summary: dict):
     print(f"Generated {out_path}")
 
 
+def render_table_human_validation():
+    human_json_path = Path('evaluation/reports/yody_text_group_b_human_validated_summary.json')
+    if not human_json_path.exists():
+        print(f"Human summary JSON not found: {human_json_path}")
+        return
+    with open(human_json_path, mode='r', encoding='utf-8') as f:
+        data = json.load(f)
+
+    h0 = data['human_ground_truth']['e0_baseline']['overall']
+    h1 = data['human_ground_truth']['e1_multi_query_rrf']['overall']
+
+    headers = [
+        "Evaluation Condition",
+        "nDCG@10",
+        "nDCG@5",
+        "Hit@1",
+        "Hit@5",
+        "Hit@10",
+        "MRR@10",
+        "Prec@10",
+    ]
+    rows = [
+        [
+            "E0: Baseline Dense (Human Gold)",
+            f"{h0['ndcg@10']:.1f}%",
+            f"{h0['ndcg@5']:.1f}%",
+            f"{h0['hit@1']:.1f}%",
+            f"{h0['hit@5']:.1f}%",
+            f"{h0['hit@10']:.1f}%",
+            f"{h0['mrr@10']:.1f}%",
+            f"{h0['precision@10']:.1f}%",
+        ],
+        [
+            "E1: Multi-Query RRF (Human Gold)",
+            f"{h1['ndcg@10']:.1f}% ★",
+            f"{h1['ndcg@5']:.1f}% ★",
+            f"{h1['hit@1']:.1f}% ★",
+            f"{h1['hit@5']:.1f}% ★",
+            f"{h1['hit@10']:.1f}% ★",
+            f"{h1['mrr@10']:.1f}% ★",
+            f"{h1['precision@10']:.1f}% ★",
+        ],
+        [
+            "[ CHÊNH LỆCH DELTA GOLD ]",
+            f"+{h1['ndcg@10'] - h0['ndcg@10']:.1f}%",
+            f"+{h1['ndcg@5'] - h0['ndcg@5']:.1f}%",
+            f"+{h1['hit@1'] - h0['hit@1']:.1f}%",
+            f"+{h1['hit@5'] - h0['hit@5']:.1f}%",
+            f"+{h1['hit@10'] - h0['hit@10']:.1f}%",
+            f"+{h1['mrr@10'] - h0['mrr@10']:.1f}%",
+            f"+{h1['precision@10'] - h0['precision@10']:.1f}%",
+        ],
+    ]
+
+    fig, ax = plt.subplots(figsize=(11.5, 2.8), dpi=250)
+    ax.axis('off')
+
+    table = ax.table(
+        cellText=rows,
+        colLabels=headers,
+        loc='center',
+        cellLoc='center',
+    )
+    table.auto_set_font_size(False)
+    table.set_fontsize(9.0)
+    table.scale(1, 1.5)
+
+    for (row, col), cell in table.get_celld().items():
+        cell.set_edgecolor('#B0BEC5')
+        cell.set_linewidth(0.6)
+        if row == 0:
+            cell.set_facecolor('#1E293B')
+            cell.get_text().set_color('white')
+            cell.get_text().set_fontweight('bold')
+        elif row == 1:
+            cell.set_facecolor('#FFF7ED')
+        elif row == 2:
+            cell.set_facecolor('#F0FDF4')
+            cell.get_text().set_fontweight('bold')
+            cell.get_text().set_color('#166534')
+        elif row == 3:
+            cell.set_facecolor('#EFF6FF')
+            cell.get_text().set_fontweight('bold')
+            cell.get_text().set_color('#1E40AF')
+
+    plt.title("ĐÁNH GIÁ CHUẨN VÀNG CON NGƯỜI (HUMAN GROUND TRUTH, N = 45 QUERIES, 558 ỨNG VIÊN)", fontsize=11, fontweight='bold', pad=15)
+    out_path = 'evaluation/reports/latex/images/table_text_group_b_human_validation.png'
+    plt.tight_layout()
+    plt.savefig(out_path, bbox_inches='tight')
+    plt.close()
+    print(f"Generated {out_path}")
+
+
 def main():
     if not SUMMARY_JSON.exists():
         print(f"Summary JSON not found: {SUMMARY_JSON}")
@@ -195,6 +288,7 @@ def main():
         summary = json.load(f)
     render_table_overall(summary)
     render_table_breakdown(summary)
+    render_table_human_validation()
 
 
 if __name__ == '__main__':

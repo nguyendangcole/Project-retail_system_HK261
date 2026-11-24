@@ -1,236 +1,125 @@
-# Kế Hoạch Đánh Giá Thực Nghiệm Multimodal Retrieval (Image + Text)
+# Kế Hoạch Thực Nghiệm Toàn Diện Multimodal Retrieval (160 Queries Scale-Up)
 
-> **Mục tiêu nghiên cứu:** Đánh giá năng lực của hệ thống tìm kiếm thời trang đa phương thức khi người dùng kết hợp đồng thời **Hình ảnh tham chiếu (Reference Image)** và **Văn bản yêu cầu (Text Query)** trên catalog thời trang YODY (**1.185 SKUs**, 3.478 vector points).
-> **Phương pháp luận cốt lõi:** **Target-First Benchmark Construction** — Xây dựng cặp truy vấn từ các sản phẩm có thật trong catalog để đảm bảo 100% ground truth khả thi và kiểm chứng được.
-> **Trục so sánh thực nghiệm:** Đối đầu 7 cấu hình pipeline từ đơn phương thức ($E_0$ Image-only, $E_1$ Text-only), dung hợp điểm/thứ hạng ($E_2$ Weighted, $E_3$ RRF), đến dung hợp vector nhúng ($E_4, E_5$ Fixed $\alpha$, $E_6$ LLM Dynamic $\alpha$).
-> **Lộ trình quy mô:** **Giai đoạn 1 (Pilot 40 queries)** để kiểm chứng pipeline $\rightarrow$ **Giai đoạn 2 (Scale-up 120–160 queries)** để phục vụ báo cáo và luận văn.
+> **Mục tiêu nghiên cứu:** Mở rộng quy mô đánh giá năng lực của hệ thống tìm kiếm đa phương thức (Composed Image Retrieval — CIR) khi khách hàng kết hợp **Ảnh tham chiếu (Reference Image)** và **Văn bản tiếng Anh (English Text Query)** trên toàn bộ catalog thời trang YODY (**1.185 SKUs**, 3.478 vector points).  
+> **Kế thừa từ Pilot:** Sau khi hoàn thành kiểm chứng kỹ thuật trên 40 queries Pilot, kế hoạch này chính thức mở rộng quy mô lên **160 queries (40 queries/scenario)**, chuẩn hóa toàn bộ các phát hiện về đánh đổi $MSR/PSR$, loại bỏ các baseline đơn phương thức ($E_0, E_1$) khỏi bảng so sánh chính, và xử lý giới hạn phi tuyến tính (*non-linear manifold*).
 
 ---
 
-## 1. Thiết Kế 4 Nhóm Kịch Bản Thử Nghiệm (Scenarios Taxonomy)
+## 1. Lưu Trữ & Nơi Tạo Query (Dataset Storage & Generation)
 
-Thay vì thử nghiệm ngẫu nhiên, benchmark được cấu trúc thành 4 kịch bản thực tế của thương mại điện tử thời trang:
+Toàn bộ truy vấn, nhãn mục tiêu và ảnh phục vụ thực nghiệm được sinh bằng script tự động và lưu trữ cố định tại:
+
+* **Script sinh dữ liệu:** `scripts/generate_yody_multimodal_benchmark_160.py`
+* **File JSON chuẩn cấu trúc:** `data/evaluation/retrieval/multimodal_benchmark_yody_160.json`
+* **File CSV phục vụ rà soát:** `data/evaluation/retrieval/multimodal_benchmark_yody_160.csv`
+* **Thư mục lưu trữ ảnh tham chiếu:** `data/evaluation/retrieval/multimodal_benchmark_images_160/`
+
+### Quy chuẩn Query tiếng Anh (100% English Natural Language)
+* Toàn bộ câu truy vấn văn bản đều dùng **tiếng Anh tự nhiên (English customer shopping queries)**.
+* **Tuân thủ Zero Lexical Leakage:** Tuyệt đối không chứa mã SKU (như `APM7440`), không chứa `article_id`, không chứa tên file hệ thống hay các từ khóa mã hóa nội bộ.
+
+---
+
+## 2. Thiết Kế 4 Kịch Bản Đánh Giá (40 Queries x 4 = 160 Queries)
+
+Benchmark phân tách rạch ròi loại ảnh đầu vào và mục đích kiểm thử cho 4 kịch bản:
 
 ```mermaid
 flowchart TD
-    MultimodalInput["User Query: Reference Image + Text"] --> Router{"Phân loại Kịch bản Multimodal"}
+    UserQuery["User Input: Reference Image + English Text"] --> Router{"Scenario Classifier"}
     
-    Router -->|"M1: Target Grounding<br/>(Ảnh model nhiều đồ + 'áo khoác')"| M1_Pipe["Pipeline DINO Guided Crop<br/>+ FashionSigLIP Image Vector"]
-    Router -->|"M2: Attribute Modification<br/>(Ảnh polo đỏ + 'nhưng màu xanh')"| M2_Pipe["Vector Blending (v_img + v_txt)<br/>Qwen Dynamic α = 0.70 - 0.85"]
-    Router -->|"M3: Attribute Preservation<br/>(Ảnh áo hoa + 'giữ hoa, đổi tay ngắn')"| M3_Pipe["Vector Blending (v_img + v_txt)<br/>Qwen Dynamic α = 0.50 - 0.70"]
-    Router -->|"M4: Multi-Constraint<br/>(Ảnh đầm + 'màu đen, dáng suông, không xẻ tà')"| M4_Pipe["Hybrid: Vector Blending + Payload Filter<br/>Qwen Dynamic α = 0.35 - 0.50"]
+    Router -->|"M1: Target Grounding (40Q)<br/>[Ảnh Model Full Outfit]"| M1_Pipe["Grounding DINO Object Crop<br/>+ FashionSigLIP Image Search"]
+    Router -->|"M2: Attribute Modification (40Q)<br/>[Ảnh Studio 1 Sản Phẩm]"| M2_Pipe["Vector Blend: α = 0.70 - 0.85<br/>(Color, Pattern, Material Shift)"]
+    Router -->|"M3: Attribute Preservation (40Q)<br/>[Ảnh Studio 1 Sản Phẩm]"| M3_Pipe["Vector Blend: α = 0.50 - 0.70<br/>(Cross-category / Gender Transfer)"]
+    Router -->|"M4: Multi-Constraint (40Q)<br/>[Ảnh Studio 1 Sản Phẩm]"| M4_Pipe["Vector Blend (α = 0.35 - 0.50)<br/>+ Payload Metadata Filter"]
 ```
 
-### 1.1. Bảng đặc tả 4 Kịch bản
+### Bảng Phân Bổ 160 Queries Chi Tiết
 
-| Kịch Bản | Tên Kịch Bản | Input (Image + Text) | Năng Lực Cần Đánh Giá | Cơ Chế Hệ Thống Kích Hoạt |
-| :---: | :--- | :--- | :--- | :--- |
-| **M1** | **Target Grounding** | Ảnh người mẫu mặc nguyên set đồ + Text chỉ định món đồ (*"Find the black trousers"*, *"Lấy chiếc áo khoác ngoài"*). | Khả năng định vị, bóc tách chính xác vật phẩm mục tiêu từ ảnh phức tạp nhiều đồ. | Grounding DINO Guided Detection $\rightarrow$ Crop vật phẩm $\rightarrow$ SigLIP Image Search. |
-| **M2** | **Attribute Modification** | Ảnh 1 sản phẩm studio + Text đổi 1 thuộc tính (*"Same polo shirt but in navy blue"*, *"Áo sơ mi này nhưng màu trắng"*). | Khả năng dịch chuyển thuộc tính đơn lẻ trong không gian vector mà không làm biến dạng kiểu dáng. | Vector Blending: $\mathbf{v}_{\text{blend}} = \text{norm}(\alpha \mathbf{v}_{\text{img}} + (1-\alpha) \mathbf{v}_{\text{txt}})$, $\alpha$ cao ($0.75 - 0.85$). |
-| **M3** | **Attribute Preservation** | Ảnh sản phẩm + Text giữ thuộc tính A và đổi thuộc tính B (*"Keep the floral pattern, change to short sleeve"*). | Khả năng cân bằng: không bị mất họa tiết/chất liệu gốc khi điều chỉnh phom dáng/độ dài. | Vector Blending: $\alpha$ trung bình ($0.50 - 0.70$) do LLM phân tích. |
-| **M4** | **Multi-Constraint Composition** | Ảnh sản phẩm + Text kết hợp 2–3 thay đổi (*"Make it black, oversized fit and without collar"*). | Khả năng dung hợp đa điều kiện phức tạp giữa thị giác và ngôn ngữ. | Vector Blending kết hợp Qdrant Payload Filter cho các điều kiện cứng. |
+| Kịch Bản | Số Lượng | Loại Ảnh Đầu Vào | Bản Chất Yêu Cầu Text (English) | Tiêu Chí Đo Lường Chính |
+| :---: | :---: | :--- | :--- | :--- |
+| **$M_1$: Target Grounding** | **40 Queries** | **Ảnh người mẫu (Model photo)** mặc set đồ hoàn chỉnh (áo, quần, phụ kiện). | Định vị vật phẩm muốn tìm mà không thay đổi thuộc tính: *"Find the black hooded windbreaker jacket the model is wearing"*. | Khả năng tách lọc vật thể của DINO + MaxSim image matching. |
+| **$M_2$: Attribute Modification** | **40 Queries** | **Ảnh studio sản phẩm (Garment shot)** cô lập trên nền trung tính. | Biến đổi 1 thuộc tính cục bộ (màu sắc, họa tiết): *"Find a similar men's polo shirt but in blue color"*. | **MSR@5** (đổi đúng màu) & **PSR@5** (giữ phom áo polo). |
+| **$M_3$: Attribute Preservation** | **40 Queries** | **Ảnh studio sản phẩm (Garment shot)** cô lập trên nền trung tính. | Bảo toàn họa tiết/chất liệu nhưng đổi kiểu dáng hoặc giới tính: *"Same fabric and collar style but for women"*. | Độ cân bằng giữa giữ nét đặc trưng gốc và chuyển dịch phom mới. |
+| **$M_4$: Multi-Constraint** | **40 Queries** | **Ảnh studio sản phẩm (Garment shot)** cô lập trên nền trung tính. | Biến đổi đồng thời 2-3 thuộc tính: *"Make it navy blue, short sleeve, relaxed fit, without hood"*. | Năng lực điều hướng đa chiều trong không gian vector. |
 
 ---
 
-## 2. Phương Pháp Luận Target-First & Cấu Trúc Dữ Liệu Testcase
+## 3. Ma Trận Các Chiến Lược Dung Hợp So Sánh ($E_1 \rightarrow E_5$)
 
-### 2.1. Quy trình 4 bước tạo Ground Truth Target-First
+> [!NOTE]
+> **Quyết định kế thừa từ Pilot:** Loại bỏ hoàn toàn các baseline đơn phương thức ($E_0$ Image-only và $E_1$ Text-only cũ). Đánh số lại 5 pipeline thực nghiệm từ $E_1$ đến $E_5$ tập trung hoàn toàn vào các chiến lược dung hợp đa phương thức (*Multimodal Fusion Strategies*):
+
+```
+                                  MULTIMODAL FUSION ARCHITECTURES
+                                                 │
+            ┌────────────────────────────────────┴────────────────────────────────────┐
+            ▼                                                                         ▼
+     [LATE FUSION]                                                             [EARLY / VECTOR FUSION]
+   (Score / Rank Level)                                                       (Representation Level)
+            │                                                                         │
+    ┌───────┴───────┐                                                         ┌───────┴───────┐
+    ▼               ▼                                                         ▼               ▼
+   E1: Weighted    E2: RRF                                                   E3: Fixed α=0.5 E4: Fixed α=0.7
+   (Min-Max Norm)  (Scale-invariant)                                                         │
+                                                                                             ▼
+                                                                                      E5: Dynamic α
+                                                                                      (LLM Qwen Guided)
+```
+
+1. **$E_1$: Weighted Score Fusion:** Chạy 2 nhánh riêng biệt (Image search & Text search), chuẩn hóa Min-Max score rồi cộng có trọng số.
+2. **$E_2$: RRF (Reciprocal Rank Fusion):** Dung hợp ở mức thứ hạng, triệt tiêu khoảng cách thang điểm giữa Text và Image.
+3. **$E_3$: Vector Blend Cố Định ($\alpha = 0.5$):** Cộng vector truy vấn theo tỷ lệ cân bằng 50% ảnh : 50% chữ.
+4. **$E_4$: Vector Blend Cố Định ($\alpha = 0.7$):** Cộng vector thiên về giữ phom ảnh gốc (70% ảnh : 30% chữ).
+5. **$E_5$: Vector Blend Dynamic $\alpha$ (Mô hình Đề xuất cốt lõi):**
+   * Sử dụng LLM (`Qwen-1.7B`) phân tích ngữ nghĩa của câu lệnh tiếng Anh.
+   * Tự động điều chỉnh $\alpha \in [0.25, 0.85]$ tùy theo mức độ can thiệp vào ảnh gốc.
+
+---
+
+## 4. Hệ Thống Metrics & Xử Lý "Nghịch Lý Hit@K"
+
+### 4.1. Bộ Chỉ Số Đánh Giá Chuẩn
+* **Chỉ số trải nghiệm thương mại (Primary Commercial Metrics):**
+  * $\text{MSR@5}$ (Modification Satisfaction Rate): Tỷ lệ sản phẩm Top-5 đổi đúng màu/thuộc tính khách yêu cầu.
+  * $\text{PSR@5}$ (Preservation Satisfaction Rate): Tỷ lệ sản phẩm Top-5 giữ đúng phom dáng/danh mục ảnh gốc.
+* **Chỉ số truy xuất định danh (Secondary Strict Metrics):**
+  * $\text{Hit@1, Hit@5, Hit@10}$: Tỷ lệ xuất hiện mã target ấn định trong đề thi.
+  * $\text{MRR@10}$: Vị trí xuất hiện trung bình của target SKU.
+
+### 4.2. Khung Giải Thích Nghịch Lý Hit@K (Single-Target Penalty vs. Catalog Variety)
+* Trong catalog YODY có hàng chục mẫu áo cùng màu/cùng phom thay thế hoàn hảo cho nhau (ví dụ: `APM7003`, `APM3635`, `APM7434` đều là áo polo nam cộc tay màu xanh).
+* Khi benchmark chỉ ấn định 1 mã duy nhất (`APM7441`), AI tìm ra 3 mã xanh cực đẹp khác sẽ bị tính là trượt $\text{Hit@5} = 0\%$.
+* **Quy chuẩn đánh giá:** Báo cáo sẽ đặt trọng tâm vào $\text{MSR@5} \ge 60\%$ và $\text{PSR@5} \ge 67.5\%$ làm thước đo độ hài lòng thực tế của khách hàng, giải thích rõ Hit@K bị phạt bởi tính chất *One-to-Many Substitutability*.
+
+---
+
+## 5. Giới Hạn Toán Học & Kế Hoạch Nâng Cấp Phase 2
+
+1. **Hạn chế Non-linear Manifold của SigLIP:** Phép cộng tuyến tính $\alpha \mathbf{v}_{\text{img}} + (1-\alpha) \mathbf{v}_{\text{txt}}$ chỉ là xấp xỉ bậc 1.
+2. **Kế hoạch mở rộng kỹ thuật (Phase 2 Roadmap):**
+   * **$E_6$ Hybrid Dynamic Vector Blend + Hard Payload Filter:** Kết hợp LLM bóc tách `product_filter` (color='blue', category='polo') để lọc cứng trên Qdrant kết hợp Vector Search.
+   * **Learned Combiner MLP:** Huấn luyện mạng nơ-ron nhỏ để học phép hoán đổi thuộc tính phi tuyến tính.
+
+---
+
+## 6. Lộ Trình Thực Thi 4 Bước (Execution Roadmap)
 
 ```mermaid
-sequenceDiagram
-    participant Catalog as YODY Catalog (1,185 SKUs)
-    participant Generator as Script Target-First
-    participant Benchmark as Benchmark JSON & Images
-    
-    Generator->>Catalog: 1. Quét tìm 2 sản phẩm có thật (SKU_ref, SKU_target) cùng dòng
-    Catalog-->>Generator: Trả về cặp sản phẩm: SKU_ref (Polo đỏ) & SKU_target (Polo xanh)
-    Generator->>Generator: 2. Tính hiệu thuộc tính (Δ Attributes: color_family thay đổi từ Red -> Navy)
-    Generator->>Generator: 3. Sinh câu truy vấn tự nhiên: "Find a similar polo shirt but in navy blue"
-    Generator->>Benchmark: 4. Lưu testcase hoàn chỉnh (Ảnh ref, Text, Target SKUs, Ground Truth)
+gantt
+    title Kế Hoạch Thực Nghiệm 160 Queries
+    dateFormat  YYYY-MM-DD
+    section Dữ Liệu
+    Sinh 160 queries JSON & Copy ảnh (English)      :done, d1, 2026-11-19, 1d
+    Audit Zero-Data-Leakage & Disjoint SKUs        :active, d2, after d1, 1d
+    section Thực Nghiệm
+    Chạy Benchmark 5 Pipelines (E1 -> E5)          :d3, after d2, 1d
+    section Phân Tích & Báo Cáo
+    Tính toán MSR@5, PSR@5, Hit@5                  :d4, after d3, 1d
+    Render Bảng LaTeX & Xuất Báo Cáo Markdown/TeX  :d5, after d4, 1d
 ```
 
-### 2.2. Cấu trúc một Testcase Chuẩn (Data Schema)
-
-```json
-{
-  "query_id": "M2_015",
-  "scenario": "M2_attribute_modification",
-  "modification_type": "color",
-  "reference_sku": "APM3451_RED",
-  "reference_image_path": "downloads/anh_studio/APM3451/APM3451_RED_01.jpg",
-  "text_query": "Same polo shirt but in navy blue",
-  "target_skus": ["APM3451_NAVY", "APM3452_NAVY"],
-  "required_changes": {
-    "color_family": "Navy Blue"
-  },
-  "preserved_attributes": {
-    "category": "Tops",
-    "product_type": "Polo shirt",
-    "gender": "Men",
-    "material": "Pique cotton"
-  }
-}
-```
-
----
-
-## 3. Quy Chuẩn 5 Nguyên Tắc Vàng Chống Rò Rỉ Dữ Liệu (Zero-Data-Leakage Protocols)
-
-> [!CAUTION]
-> **Data Leakage trong Multimodal Retrieval sẽ làm sai lệch toàn bộ kết quả khoa học.** Nếu hệ thống "vô tình" biết trước sản phẩm đích hoặc được mớm metadata, mọi chỉ số Hit@K hay Satisfaction Rate đều trở nên vô giá trị. Toàn bộ quá trình tạo testcase và chạy thực nghiệm bắt buộc phải tuân thủ nghiêm ngặt **5 nguyên tắc độc lập** sau:
-
-```mermaid
-flowchart LR
-    subgraph Benchmark_GroundTruth ["Ground Truth Độc Lập"]
-        GT_SKU["Target SKUs: ['APM3451_NAVY']"]
-        GT_Meta["Ground Truth Metadata"]
-    end
-    
-    subgraph Isolated_Search_Input ["Input Hoàn Toàn Bị Cô Lập"]
-        RawImg["Raw Image Bytes (SKU_ref)"]
-        UserTxt["User Query Text (e.g. 'same but navy blue')"]
-    end
-    
-    subgraph System_BlackBox ["Black-Box Search Pipeline (E0 - E6)"]
-        DINO["Grounding DINO (Chỉ đọc User Text)"]
-        SigLIP["FashionSigLIP Encoders"]
-        Fusion["Vector Blending / RRF"]
-        Qdrant["Qdrant Gallery Search"]
-    end
-
-    RawImg --> System_BlackBox
-    UserTxt --> System_BlackBox
-    
-    GT_SKU -.->|"⛔ CẤM RÒ RỈ VÀO INPUT"| System_BlackBox
-    GT_Meta -.->|"⛔ CẤM TRUYỀN VÀO DINO"| DINO
-```
-
-### Nguyên Tắc 1: Input Isolation (Cô lập tuyệt đối đầu vào của Retrieval Runner)
-* Pipeline tìm kiếm (`search_multimodal`) chỉ được nhận duy nhất 2 tham số thực tế:
-  * `image_bytes`: Luồng byte ảnh tham chiếu gốc.
-  * `query`: Chuỗi văn bản người dùng gõ vào.
-* **CẤM:** Tuyệt đối không truyền `target_skus`, `target_article_id`, nhãn danh mục ngầm, hay bất kỳ trường metadata nào từ file ground truth vào bất kỳ hàm tìm kiếm nào.
-
-### Nguyên Tắc 2: Disjoint Product Entity ($SKU_{\text{ref}} \neq SKU_{\text{target}}$)
-* Trong các kịch bản đổi thuộc tính (M2, M3, M4), ảnh Reference và sản phẩm Target **bắt buộc phải là hai thực thể khác biệt**:
-  $$\text{SKU}_{\text{ref}} \cap \text{Target\_SKUs} = \emptyset$$
-* Tuyệt đối không lấy ảnh của chính $SKU_{\text{target}}$ làm reference rồi yêu cầu đổi sang chính nó (Self-Target Leakage).
-
-### Nguyên Tắc 3: Lexical Anti-Leakage (Cấm rò rỉ mã định danh trong câu Text)
-* Câu text truy vấn do người dùng nhập (hoặc được sinh tự động) tuyệt đối không chứa:
-  * Mã SKU (ví dụ: cấm dùng *"find APM3451_NAVY"* hay *"áo mã 3451"*).
-  * Mã `article_id` hay tên tệp ảnh nội bộ của hệ thống.
-  * Tên sản phẩm độc nhất mà chỉ có duy nhất SKU đích sở hữu.
-* Câu text **chỉ chứa ngôn ngữ tự nhiên thuần túy** của khách hàng đi mua sắm (ví dụ: *"same polo shirt but in navy blue"*, *"make it black and oversized"*).
-
-### Nguyên Tắc 4: Blind Grounding DINO (DINO chạy hoàn toàn "mù" metadata ở kịch bản M1)
-* Trong kịch bản M1 (Target Grounding), mô hình Grounding DINO chỉ được phân tích dựa trên câu text của user (ví dụ: user nói *"find the black trousers"* $\rightarrow$ DINO nhận prompt là `"black trousers"`).
-* **CẤM:** Không được lấy trường `category` hay `product_type` có sẵn trong database của ảnh model để "mớm" ngầm cho DINO dưới dạng Category-Guided Oracle. DINO phải phát hiện vật phẩm từ zero context dựa trên đúng câu nói của khách.
-
-### Nguyên Tắc 5: Evaluator Independence (Bộ đánh giá độc lập hoàn toàn)
-* Runner thực thi tìm kiếm chỉ ghi nhận kết quả thô: `retrieved_skus = [sku_1, sku_2, ..., sku_10]`.
-* Bộ đánh giá (Evaluator) là một module độc lập riêng biệt, chỉ đọc danh sách `retrieved_skus` và đối chiếu với tập `target_skus` trong file ground truth để tính toán Hit@K và MRR@10. Quá trình tính toán không thể can thiệp hay thay đổi kết quả tìm kiếm.
-
----
-
-## 4. Giải Pháp Đưa Hình Ảnh Minh Họa Vào Báo Cáo (Markdown & LaTeX)
-
-### 4.1. Đối với Báo Cáo Markdown (`.md`)
-Markdown hỗ trợ hiển thị ảnh cục bộ và bảng so sánh trực quan theo 2 cách:
-
-1. **Nhúng trực tiếp đường dẫn file cục bộ (Clickable & Renderable):**
-   ```markdown
-   | Reference Image (Ảnh Gốc) | Text Modification | Target Product (Kết Quả Kỳ Vọng) |
-   | :---: | :---: | :---: |
-   | ![Ref](file:///path/to/red_polo.jpg) | *"Same polo shirt but in navy blue"* | ![Target](file:///path/to/navy_polo.jpg) |
-   | `APM3451_RED` (Áo polo đỏ) | Đổi sang màu xanh navy | `APM3451_NAVY` (Áo polo xanh navy) |
-   ```
-2. **Sử dụng bảng ảnh tổng hợp (Composite Grid Image):**
-   * Dùng thư viện Python (`PIL`/`matplotlib`) tự động ghép 3 ảnh thành 1 tấm duy nhất: `[Ảnh Reference] + [Mũi tên & Text] = [Ảnh Retrieved Top-1]`.
-   * Nhúng ảnh ghép này vào Markdown: `![M2 Case Study](evaluation/reports/images/case_study_m2_01.png)`.
-
-### 4.2. Đối với Báo Cáo LaTeX (`.tex`)
-Trong bài báo khoa học hoặc báo cáo tốt nghiệp, ảnh được trình bày bằng môi trường `figure` và `subfigure` chuẩn học thuật:
-
-```latex
-\begin{figure}[htbp]
-  \centering
-  \begin{subfigure}[b]{0.28\textwidth}
-    \includegraphics[width=\textwidth]{images/ref_apm3451_red.jpg}
-    \caption{Reference Image ($SKU_{\text{ref}}$)}
-  \end{subfigure}
-  \quad
-  \begin{subfigure}[b]{0.35\textwidth}
-    \centering
-    \vspace{1.5cm}
-    \textbf{Text Modification:}\\
-    \textit{``Same polo shirt but in navy blue''}
-    \vspace{1.5cm}
-  \end{subfigure}
-  \quad
-  \begin{subfigure}[b]{0.28\textwidth}
-    \includegraphics[width=\textwidth]{images/target_apm3451_navy.jpg}
-    \caption{Retrieved Top-1 ($E_6$ Agent)}
-  \end{subfigure}
-  \caption{Qualitative example of Composed Image Retrieval (Scenario M2: Color Modification).}
-  \label{fig:cir_example_m2}
-\end{figure}
-```
-
----
-
-## 5. Hệ Thống Chỉ Số Đánh Giá Cốt Lõi (Evaluation Metrics)
-
-Theo tinh thần tối giản, tập trung vào hiệu quả truy xuất và độ chính xác của việc biến đổi, hệ thống sẽ đo lường các metrics thiết yếu sau:
-
-1. **Hit Rate@K ($K \in \{1, 5, 10\}$):**
-   * Tỷ lệ phần trăm các câu truy vấn mà trong Top-$K$ sản phẩm trả về có chứa ít nhất một sản phẩm hợp lệ trong `target_skus`.
-2. **Mean Reciprocal Rank (MRR@10):**
-   $$\text{MRR@10} = \frac{1}{|Q|} \sum_{i=1}^{|Q|} \frac{1}{\text{rank}_i}$$
-   (Đo lường vị trí xuất hiện của sản phẩm đích đầu tiên trong danh sách).
-3. **Modification Satisfaction Rate@5 (MSR@5):**
-   * Tỷ lệ các sản phẩm trong Top-5 thỏa mãn chính xác thuộc tính cần đổi (ví dụ: thực sự là màu xanh navy).
-4. **Preservation Satisfaction Rate@5 (PSR@5):**
-   * Tỷ lệ các sản phẩm trong Top-5 giữ đúng các thuộc tính không được đổi (ví dụ: vẫn là áo polo nam, không bị nhảy sang áo phông hay đồ nữ).
-
-*(Đã lược bỏ Dominance Error và P50 Latency để bảng số liệu gọn gàng, tập trung hoàn toàn vào chất lượng truy xuất).*
-
----
-
-## 6. Ma Trận 7 Thí Nghiệm Đối Đầu ($E_0 \rightarrow E_6$)
-
-Cả 7 cấu hình đều được đánh giá trên cùng một tập benchmark và cùng kho dữ liệu Qdrant MaxSim:
-
-| Mã Thí Nghiệm | Tên Cấu Hình Pipeline | Vector Đầu Vào / Cách Thức Truy Vấn | Mục Tiêu Khoa Học & Đối Sánh |
-| :---: | :--- | :--- | :--- |
-| **$E_0$** | **Image-Only Baseline** | $\mathbf{v}_{\text{query}} = \mathbf{v}_{\text{img}}$ | Baseline thị giác thuần túy: Chứng minh nếu bỏ qua text thì không thể thực hiện đổi thuộc tính. |
-| **$E_1$** | **Text-Only Baseline** | $\mathbf{v}_{\text{query}} = \mathbf{v}_{\text{txt}}$ | Baseline ngôn ngữ: Chứng minh câu text dạng bổ khuyết (*"Same shirt but blue"*) bị thiếu ngữ cảnh ảnh sẽ thất bại. |
-| **$E_2$** | **Weighted Score Fusion** | $\text{score}(d) = w_1 \cdot \hat{s}_{\text{img}} + w_2 \cdot \hat{s}_{\text{txt}}$ | Dung hợp ở mức điểm số tương đồng (Score-level) sau khi chuẩn hóa Min-Max. |
-| **$E_3$** | **RRF Fusion** | $\text{score}(d) = \sum \frac{1}{60 + \text{rank}_b(d)}$ | Dung hợp ở mức thứ hạng (Rank-level): Khắc phục khoảng cách Modality Gap của CLIP/SigLIP. |
-| **$E_4$** | **Vector Blend ($\alpha = 0.5$)** | $\text{norm}(0.5 \mathbf{v}_{\text{img}} + 0.5 \mathbf{v}_{\text{txt}})$ | Dung hợp vector không gian nhúng với trọng số cố định cân bằng 50/50. |
-| **$E_5$** | **Vector Blend ($\alpha = 0.7$)** | $\text{norm}(0.7 \mathbf{v}_{\text{img}} + 0.3 \mathbf{v}_{\text{txt}})$ | Dung hợp vector cố định thiên về ảnh gốc (70% ảnh, 30% chữ). |
-| **$E_6$** | **Vector Blend (Dynamic $\alpha$)** | $\text{norm}(\alpha \mathbf{v}_{\text{img}} + (1-\alpha) \mathbf{v}_{\text{txt}})$ | **Mô hình đề xuất cốt lõi:** Trọng số $\alpha$ được **LLM Qwen tự động quyết định** dựa trên ngữ nghĩa của câu lệnh chỉnh sửa. |
-
----
-
-## 7. Lộ Trình Triển Khai 2 Giai Đoạn (Two-Stage Roadmap)
-
-### Giai đoạn 1: Pilot Benchmark (40 Queries — 10 queries/scenario)
-* **Mục tiêu:** 
-  1. Thẩm định tự động danh mục catalog YODY (Feasibility Audit).
-  2. Kiểm tra tính thông suốt của toàn bộ 7 pipeline $E_0 \rightarrow E_6$.
-  3. Kiểm tra chất lượng của các cặp Target-First và câu prompt tiếng Anh tuân thủ Zero-Leakage.
-* **Quy mô:** 40 queries (10 M1, 10 M2, 10 M3, 10 M4).
-
-### Giai đoạn 2: Mở Rộng Toàn Diện (Scale-up 120–160 Queries)
-* Sau khi Pilot thành công và xác nhận các cặp sản phẩm khả thi, mở rộng quy mô lên:
-  * **M1 (Target Grounding):** 30–40 queries (trên tập ảnh Model/Feedback).
-  * **M2 (Attribute Modification):** 40–50 queries (Color, Pattern, Sleeve).
-  * **M3 (Attribute Preservation):** 25–35 queries (Giữ form/chất liệu, đổi chi tiết).
-  * **M4 (Multi-Constraint):** 25–35 queries (Đa thuộc tính kết hợp).
-* **Tổng quy mô chính thức:** **120 – 160 queries**.
-* **Đầu ra hoàn chỉnh:**
-  * File Benchmark JSON & CSV.
-  * Báo cáo Markdown chi tiết kèm bảng ảnh case study.
-  * Báo cáo LaTeX chuẩn Paper (bảng số liệu booktabs, công thức toán học, figure subfigures).
-  * Render ảnh bảng kết quả PNG sắc nét.
+1. **Bước 1 — Sinh tập 160 queries:** Chạy script tạo `multimodal_benchmark_yody_160.json` (40 M1, 40 M2, 40 M3, 40 M4) kèm câu text tiếng Anh tự nhiên.
+2. **Bước 2 — Chạy Runner thực nghiệm:** Gọi `eval_multimodal_pilot.py` (nâng cấp thành `eval_multimodal_160.py`) lần lượt qua 5 pipelines $E_2 \rightarrow E_6$.
+3. **Bước 3 — Tổng hợp số liệu:** Xuất kết quả chi tiết từng kịch bản và phân tích Trade-off.
+4. **Bước 4 — Hoàn thiện Báo cáo & Bundle LaTeX:** Cập nhật bảng số liệu, xuất ảnh Grid minh họa tiếng Anh và tạo file bundle ZIP phục vụ compile.
