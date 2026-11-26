@@ -287,8 +287,59 @@ anon key cannot read anything.
 when it reads, because the theme's JavaScript expects Haravan subunits.
 
 **Caching:** the catalogue is loaded as a snapshot and cached for `CATALOG_TTL`
-seconds (default 60). An edit in Supabase shows up within that window. Placing
+seconds (default 60). After that the old snapshot keeps being served while
+the next one loads in the background, so no visitor waits for the reload; an
+edit in Supabase shows up within a request or two after the window. Placing
 an order clears the cache at once, so stock is always current.
+
+## YODY catalogue on Supabase (photos in Storage)
+
+The YODY catalogue (1,182 products, `catalog_yody_enriched_en.csv`) runs on
+the hosted Supabase project with its photos in Supabase Storage, so the site
+holds no image files and a deploy changes nothing about the photos. The
+photos are uploaded once, from the machine that has them:
+
+1. **Unzip** `ảnh studio.zip` and `ảnh model.zip` into one folder, so it holds
+   `ảnh studio/<SKU>/…jpg` and `ảnh model/<SKU>/…jpg`.
+2. **Upload** (needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in
+   `.env.local`):
+   ```bash
+   npm run images:upload:yody -- --src "<that folder>"
+   # → bucket product-images: yody/w1000/… and yody/w480/… (WebP)
+   # → data/seed/yody-images.json (git-ignored)
+   ```
+   Each photo is stored at two widths, 1000 px for the product page and 480 px
+   for grids, cart and search (`imgUrl()` in `lib/liquid.ts` picks one). The
+   1200×1600 JPEG originals are not uploaded: the WebP copies take about a
+   quarter of the space, which keeps the 10,768 studio and model photos at
+   about 0.55 GB, inside the free plan's 1 GB of storage and 5 GB of egress a
+   month.
+   An interrupted run continues where it stopped when you run it again.
+3. **Build the homepage and blog images** from those photos (hero slides,
+   category tiles, promos, showcase, Shop the look with its pins, Instagram
+   grid, newsletter background, article images):
+   ```bash
+   npm run banners:build:yody   # → yody/site/*.webp + data/seed/yody-banners.json (git-ignored)
+   ```
+   The photos and copy for each slot are set in
+   `scripts/build-yody-banners.mjs`; `-- --preview <dir>` writes the images to
+   a folder instead of uploading them.
+4. **Build and load the catalogue**, then restart `npm run dev`:
+   ```bash
+   npm run seed:build:yody      # → data/seed/tables.yody.json (git-ignored)
+   npm run seed:supabase -- --seed yody --reset
+   ```
+   `seed:build:yody` reads the CSV from `../../../Yody- file jpg` by default;
+   pass `-- --dataset <dir>` for another folder.
+
+Variants are colour × size, from the CSV's `stock_by_color` column, with SKU
+`<SKU>-<colour code>-<size>` (e.g. `QJN4022-XDM-26`). A product's photos start
+with the CSV's main packshot, then the model photos in that colour (the second
+photo shows on hover in a grid), then the rest; each colour's variants point at
+that colour's first photo.
+
+Without a database, `CATALOG_SEED=yody` runs the site on the same file, still
+with the photos from Storage.
 
 ## Editing the demo data
 
@@ -338,7 +389,10 @@ theme-source/            the original Liquid theme, for reference and Tailwind s
 | `npm run lint` | Type-check (`tsc --noEmit`) |
 | `npm run seed:build` | Rebuild `data/seed/tables.json` from the CSV and content seed |
 | `npm run seed:build:moda` | Build `data/seed/tables.moda.json` + photos from the Dataset MODA folder |
-| `npm run seed:supabase` | Upsert the seed into Supabase (`-- --seed moda --reset` for the MODA catalogue) |
+| `npm run images:upload:yody` | Upload the YODY photos to Supabase Storage (`-- --src <folder>`) |
+| `npm run banners:build:yody` | Build the homepage and blog images from the YODY photos and upload them |
+| `npm run seed:build:yody` | Build `data/seed/tables.yody.json` from the YODY CSV and the uploaded photos |
+| `npm run seed:supabase` | Upsert the seed into Supabase (`-- --seed moda --reset` / `-- --seed yody --reset`) |
 
 ## Not implemented yet
 
@@ -348,6 +402,7 @@ theme-source/            the original Liquid theme, for reference and Tailwind s
   Orders are created with `financial_status = pending`.
 - **Admin UI.** Manage data directly in Supabase for now; `apps/admin-ui` is
   the planned home for this.
-- **Image resizing.** `imgUrl()` in `lib/liquid.ts` returns the original URL.
+- **Image resizing.** `imgUrl()` in `lib/liquid.ts` returns the original URL,
+  except for photos uploaded at two widths (the YODY catalogue, see above).
   Point it at a resizing CDN (for example Supabase image transforms) to restore
-  responsive `srcset` ladders.
+  full responsive `srcset` ladders for every image.
