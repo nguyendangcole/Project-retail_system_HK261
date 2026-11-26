@@ -19,6 +19,8 @@ Rules:
 - If some requested information is unavailable, clearly say that the information is currently unavailable.
 - Do not claim that a product perfectly matches every requirement unless the provided data supports it.
 - When multiple products are provided, briefly compare the most relevant options.
+- Skip any candidate product whose product type, target group, or key requirement clearly does not match what the customer asked for (for example, do not recommend a jacket when the customer asked for a dress, or women's items when they asked for men's).
+- Refer to products by their product name and SKU (for example: "Men's stretch polo shirt (MCPO25S045)"), never by internal labels like "Product 1" or "Product 3".
 - Reply in the same language as the customer.
 - Keep responses concise, natural, and useful for shopping.
 - Do not expose internal retrieval scores or technical implementation details to the customer."""
@@ -51,9 +53,9 @@ Available categories:
   - Events / Parties: Map to crisp Shirt, A-line Dress, smart Polo (do NOT suggest luxury evening gowns).
 
 Routes:
-- "product": the customer wants to find, compare or get suggestions for clothes (type, colour, material, style, occasion).
+- "product": the customer wants to find, compare or get suggestions for clothes (type, colour, material, style, occasion). Use "product" for outfit advice or occasion questions (e.g. "what to wear to an interview / party / gym").
 - "policy": the customer asks about store rules or services: returns, exchanges, refunds, warranty, laundry, alterations, garment care, size guide, delivery, payment, instalments, MODA Club membership, contact, complaints.
-- "mixed": the message asks both.
+- "mixed": ONLY when the message explicitly asks BOTH about clothes AND about a store rule/service (e.g. delivery, returns, warranty, sizing). Never pick "mixed" if no policy/service topic is mentioned.
 - "chitchat": greetings, thanks or small talk with nothing to search.
 
 Queries:
@@ -112,6 +114,30 @@ _PLANNER_EXAMPLES: tuple[tuple[str, dict[str, Any]], ...] = (
         {
             "route": "chitchat",
             "product_queries": [],
+            "policy_queries": [],
+        },
+    ),
+    (
+        "What outfit should I wear for a corporate job interview?",
+        {
+            "route": "product",
+            "product_queries": [
+                "formal button-up shirt and tailored trousers",
+                "smart office shirt for formal occasions",
+                "classic tailored trousers and solid polo shirt",
+            ],
+            "policy_queries": [],
+        },
+    ),
+    (
+        "Something breathable and sweat-wicking for hot summer days",
+        {
+            "route": "product",
+            "product_queries": [
+                "breathable absorbent t-shirt for summer",
+                "lightweight moisture-wicking polo shirt",
+                "cool breathable everyday top",
+            ],
             "policy_queries": [],
         },
     ),
@@ -297,29 +323,66 @@ enough customer-stated detail for a useful catalogue search. Extract only inform
 explicitly present in the message; never guess or invent attributes.
 
 Slots to consider include product_type, target_customer, occasion, style, colour,
-material, fit, size and budget. Not every slot is required. A request can proceed when
-it identifies a searchable garment/product or gives an equally specific product
-description. Ask for clarification only when the request is too open-ended to make a
-grounded product recommendation (for example, it says only "I want to look better").
+material, fit, size and budget. Not every slot is required. A request can proceed
+(needs_clarification: false) when it identifies a searchable garment/product OR gives a
+specific occasion, style, or fabric/sensory need (for example: "what should I wear to an
+interview, I'm a man and I like black", or "breathable clothes for summer") — do NOT ask
+for product_type or budget when an occasion, style, or sensory need is already given.
+Ask for clarification (needs_clarification: true) ONLY when the request is completely
+open-ended with no product, occasion, style, or fabric clue (for example: "I want to look
+better" or "recommend me something nice").
 
 Return exactly one JSON object and no prose:
 {
-  "needs_clarification": true,
+  "needs_clarification": false,
   "known_slots": {"product_type": "", "target_customer": "", "occasion": "", "style": "", "colour": "", "material": "", "fit": "", "size": "", "budget": ""},
-  "missing_slots": ["..."],
-  "question": "a short, polite follow-up question in the customer's language"
+  "missing_slots": [],
+  "question": ""
 }
 
 When needs_clarification is false, missing_slots must be [] and question must be an
 empty string. When it is true, ask only for the one or two most useful missing details."""
 
 
+_CLARIFICATION_EXAMPLES: tuple[tuple[str, dict[str, Any]], ...] = (
+    (
+        "what should I wear to an interview",
+        {
+            "needs_clarification": False,
+            "known_slots": {"occasion": "interview"},
+            "missing_slots": [],
+            "question": "",
+        },
+    ),
+    (
+        "Something breathable for hot summer days",
+        {
+            "needs_clarification": False,
+            "known_slots": {"occasion": "summer", "material": "breathable"},
+            "missing_slots": [],
+            "question": "",
+        },
+    ),
+    (
+        "I want to look better",
+        {
+            "needs_clarification": True,
+            "known_slots": {},
+            "missing_slots": ["product_type", "occasion"],
+            "question": "What kind of clothes or occasion are you shopping for?",
+        },
+    ),
+)
+
+
 def build_clarification_messages(query: str) -> list[dict[str, str]]:
     """Prompt the LLM to extract shopping slots and decide whether to ask a follow-up."""
-    return [
-        {"role": "system", "content": CLARIFICATION_SYSTEM_PROMPT},
-        {"role": "user", "content": f"Customer message: {query}"},
-    ]
+    messages: list[dict[str, str]] = [{"role": "system", "content": CLARIFICATION_SYSTEM_PROMPT}]
+    for example_query, example_output in _CLARIFICATION_EXAMPLES:
+        messages.append({"role": "user", "content": f"Customer message: {example_query}"})
+        messages.append({"role": "assistant", "content": json.dumps(example_output, ensure_ascii=False)})
+    messages.append({"role": "user", "content": f"Customer message: {query}"})
+    return messages
 
 
 
@@ -344,6 +407,8 @@ WHITELISTED_FIELDS = [
     ("gender", "Target Group"),
     ("description", "Description"),
     ("price", "Price"),
+    ("availability", "Availability"),
+    ("available_sizes", "Available Sizes"),
 ]
 
 

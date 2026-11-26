@@ -7,9 +7,11 @@ Provides:
 """
 from __future__ import annotations
 
+import json
 import logging
 
 from fastapi import APIRouter, Depends, Response, status
+from fastapi.responses import StreamingResponse
 
 from ...schemas.chat import (
     ChatRequest,
@@ -66,6 +68,34 @@ def chat_with_assistant(
         request.query,
         top_k=request.top_k,
         session_id=request.session_id,
+    )
+
+
+@router.post(
+    "/stream",
+    summary="Streaming Chat & Shopping Assistant (SSE)",
+    description="Same pipeline as POST /api/v1/chat, streaming Qwen tokens via Server-Sent Events.",
+)
+def chat_with_assistant_stream(
+    request: ChatRequest,
+    chat_service: RAGChatService = Depends(get_rag_chat_service),
+) -> StreamingResponse:
+    def event_stream():
+        for evt in chat_service.chat_stream(
+            request.query,
+            top_k=request.top_k,
+            session_id=request.session_id,
+        ):
+            yield f"event: {evt['event']}\ndata: {json.dumps(evt['data'], ensure_ascii=False)}\n\n"
+
+    return StreamingResponse(
+        event_stream(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
     )
 
 
