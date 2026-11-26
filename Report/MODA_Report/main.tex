@@ -1,0 +1,154 @@
+\documentclass[12pt]{report}
+\usepackage[fontsize=13pt]{scrextend}
+\usepackage[a4paper,top=2cm,bottom=2cm,left=3cm,right=2cm]{geometry}
+% \usepackage{svg}
+\usepackage{tgtermes}
+\usepackage{fontspec}
+\usepackage{biblatex}
+\addbibresource{sections/ref.bib}
+% \usepackage{pgfsys}
+% \usepackage{transparent}
+\setmainfont{Times New Roman}
+\usepackage{indentfirst}
+\usepackage{eso-pic}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usetikzlibrary{positioning}
+\usepackage{anyfontsize}
+\usepackage{float}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{lscape}
+\linespread{1.5}
+\usepackage{hyperref}
+\usepackage{longtable}
+\usepackage[utf8]{inputenc}
+\usepackage[acronym]{glossaries}
+\makeglossaries
+
+\hypersetup{
+    colorlinks,
+    citecolor=black,
+    filecolor=black,
+    linkcolor=black,
+    urlcolor=black
+}
+\usepackage{subcaption}
+
+\lstset{
+    basicstyle=\small\ttfamily, % Small font size
+    numbers=left,
+    frame=single,
+}
+\usepackage{pgfplots} % Required for the TikZ figure
+\pgfplotsset{compat=1.17} % Ensure compatibility with the latest version of pgfplots
+
+\newcommand{\Khang}[1]{\textcolor{red!70!pink}{\textbf{\textit{#1}}}}
+
+% =====================================================================
+% Project and team information (edit here only)
+% =====================================================================
+\newcommand{\ProjectTitle}{Multimodal AI Assistant System for Fashion Retail Stores}
+\newcommand{\ProjectType}{SPECIALIZED PROJECT}
+\newcommand{\Semester}{SEMESTER 261 ACADEMIC YEAR 2026--2027}
+\newcommand{\ReportDate}{December 2026}
+
+\newcommand{\StudentOne}{Nguyễn Quốc Cường}     \newcommand{\StudentOneID}{22.......}
+\newcommand{\StudentTwo}{Đặng Duy Nguyên}       \newcommand{\StudentTwoID}{22.......}
+\newcommand{\StudentThree}{Nguyễn Hoàng Phát}   \newcommand{\StudentThreeID}{22.......}
+
+% Figure placeholders and "..." values (remove when every figure is ready)
+\input{sections/placeholders}
+
+% Define chapter font size to be 15pt
+\titleformat{\chapter}[display]{\normalfont\huge\bfseries}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
+\input{sections/table-of-glossary}
+\begin{document}
+
+\input{sections/cover-page}
+\setmainfont{Times New Roman}
+
+\pagenumbering{roman}
+\input{sections/ins-signature}
+\
+
+\input{sections/decl-of-authen}
+\input{sections/member-contributions}
+\input{sections/ack}
+\input{sections/abstract}
+
+\renewcommand*{\glossaryname}{Table of Glossary}
+\printglossaries
+
+\input{sections/contents}
+
+\listoftables
+\newpage
+
+\listoffigures
+\newpage
+
+\pagenumbering{arabic}
+\chapter{Introduction}
+\textit{In chapter 1, the overview, objectives, and goals of the research project are illustrated. The outline of the report is also presented.}
+\input{sections/1.Introduction/1.1.Motivation}
+\input{sections/1.Introduction/1.2.Goals}
+\input{sections/1.Introduction/1.3.Scope}
+\input{sections/1.Introduction/1.4.Thesis-structure}
+\input{sections/1.Introduction/1.5.Conclusion}
+
+\chapter{Theoretical Background}
+\textit{This chapter presents preliminary knowledge which is fundamental of our project.}
+\input{sections/2.Theory/2.1.Multimodal Representation Learning}
+\input{sections/2.Theory/2.2.Vector Search and Hybrid Retrieval}
+\input{sections/2.Theory/2.3.Detection and Segmentation}
+\input{sections/2.Theory/2.4.LLM and RAG}
+\input{sections/2.Theory/2.5.RFID Technology}
+\input{sections/2.Theory/2.6.Technology}
+\input{sections/2.Theory/2.7.Related Work}
+\input{sections/2.Theory/2.8.Summary}
+
+\chapter{System Design and Implementation}
+\textit{This chapter outlines the design and current experiments of each module, providing a detailed analysis of their strengths and limitations.}
+\input{sections/3.System Design and Implementation/3.1.Overall Architecture}
+\input{sections/3.System Design and Implementation/3.2.Module 1 Data Ingestion}
+\input{sections/3.System Design and Implementation/3.3.Module 2 Multimodal Retrieval}
+\input{sections/3.System Design and Implementation/3.4.Module 3 Conversational Assistant}
+\input{sections/3.System Design and Implementation/3.5.Module 4 Storefront}
+\input{sections/3.System Design and Implementation/3.6.Module 5 RFID Kiosk}
+\input{sections/3.System Design and Implementation/3.7.Summary}
+
+\chapter{Experiment and Evaluation}
+\textit{This chapter presents how we selected dataset, evaluation metrics and the result of our experiments.}
+\input{sections/4.Experiments and Evaluation/4.1.Dataset}
+\input{sections/4.Experiments and Evaluation/4.2.Evaluation Metrics}
+\input{sections/4.Experiments and Evaluation/4.3.Results}
+\input{sections/4.Experiments and Evaluation/4.4.Summary}
+
+\chapter{Application}
+\textit{This chapter presents the application built on top of the proposed modules: the online storefront with its AI assistant, the assistant workspace and the in-store RFID self-scan kiosk.}
+\input{sections/5.Application/5.1.Application Overview}
+\input{sections/5.Application/5.2.Storefront and Chat Assistant}
+\input{sections/5.Application/5.3.Assistant Workspace}
+\input{sections/5.Application/5.4.RFID Kiosk}
+\input{sections/5.Application/5.5.System Demonstration}
+
+\chapter{Conclusion}
+\textit{This chapter details the conclusion of the first phase.}
+\input{sections/6.Conclusion/6.1.Summary}
+\input{sections/6.Conclusion/6.2.System Limitations}
+
+\chapter{Plan For Phase 2}
+\textit{This chapter details the plan for the second phase.}
+\input{sections/7.Planning for Phase 2/7.1.Plan For Phase 2}
+\input{sections/references}
+
+\appendix
+\chapter{API Endpoint Reference}
+\input{sections/Appendix/A.API Reference}
+\chapter{Weekly Work Log}
+\input{sections/Appendix/B.Work Log}
+\end{document}

@@ -1,0 +1,30 @@
+\section{Module 3: Conversational Assistant}
+\label{sec:module-assistant}
+
+\subsection{Module Design}
+\figholder[6cm]{Chat request flow}{fig:chat-flow}{Message $\rightarrow$ router $\rightarrow$ product and/or knowledge retrieval $\rightarrow$ context builder $\rightarrow$ LLM $\rightarrow$ answer with product SKUs $\rightarrow$ product cards.}
+
+\subsection{Query Routing}
+\begin{itemize}
+    \item Routes: product, policy, mixed, chit-chat; which sources each route searches.
+    \item Three routers compared in Chapter~4: keyword rules, semantic router (multilingual-e5 similarity to labelled examples), \gls{LLM} planner; fallback to rules.
+\end{itemize}
+
+\subsection{Knowledge Retrieval}
+\begin{itemize}
+    \item Hybrid search on \texttt{knowledge\_chunks}: dense e5 + \gls{BM25} with a Vietnamese tokenizer, fused by \gls{RRF}.
+    \item Returned chunks keep their breadcrumb so answers can name the policy section.
+\end{itemize}
+
+\subsection{Context Building and Answer Generation}
+\begin{itemize}
+    \item Context builder: which product fields and which chunks enter the prompt; token budget.
+    \item Prompt design: answer only from the context, recommend only retrieved products by \gls{SKU}, answer in the user's language.
+    \item Conversation memory: session store and the last messages sent by the storefront.
+\end{itemize}
+
+\subsection{Strengths and Limitations}
+\begin{itemize}
+    \item Strengths: \ldots
+    \item Limitations: \ldots
+\end{itemize}

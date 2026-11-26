@@ -1,0 +1,147 @@
+\section{Experimental Results}
+
+\subsection{Image Retrieval}
+\textbf{Single-view vs.\ multi-view (MaxSim).}
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Representation} & \textbf{Hit@1} & \textbf{Hit@5} & \textbf{MRR} & \textbf{Latency (ms)} \\
+\hline
+Single view (primary image) & \tbd & \tbd & \tbd & \tbd \\
+Multi-view MaxSim & \tbd & \tbd & \tbd & \tbd \\
+\hline
+\end{tabular}
+\caption{Single-view versus multi-view product representation}
+\label{tab:res-maxsim}
+\end{table}
+
+\textbf{Query image preprocessing (E0--E2b) on model and customer photos.}
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|l|l|c|c|c|c|c|}
+\hline
+\textbf{Query set} & \textbf{Variant} & \textbf{Hit@1} & \textbf{Hit@5} & \textbf{Hit@10} & \textbf{MRR} & \textbf{ms/query} \\
+\hline
+Model photos & E0 full image & \tbd & \tbd & \tbd & \tbd & \tbd \\
+ & E1a generic box & \tbd & \tbd & \tbd & \tbd & \tbd \\
+ & E1b guided box & \tbd & \tbd & \tbd & \tbd & \tbd \\
+ & E2b guided mask & \tbd & \tbd & \tbd & \tbd & \tbd \\
+\hline
+Customer photos & E0 full image & \tbd & \tbd & \tbd & \tbd & \tbd \\
+ & E1a generic box & \tbd & \tbd & \tbd & \tbd & \tbd \\
+ & E1b guided box & \tbd & \tbd & \tbd & \tbd & \tbd \\
+\hline
+\end{tabular}
+\caption{Effect of query-image preprocessing on image retrieval}
+\label{tab:res-e0-e2}
+\end{table}
+\begin{itemize}
+    \item Answer the research questions: gain from removing background (RQ1); clean vs.\ in-the-wild photos (RQ2); generic vs.\ category-guided detection (RQ3); accuracy vs.\ latency and memory (RQ4).
+    \item Error analysis with example images (successes and failures).
+\end{itemize}
+
+\subsection{Text Retrieval}
+\textbf{Group A --- direct descriptive queries.}
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Scenario} & \textbf{Hit@1} & \textbf{Hit@5} & \textbf{Hit@10} & \textbf{MRR} & \textbf{nDCG@10} \\
+\hline
+S1 category & \tbd & \tbd & \tbd & \tbd & \tbd \\
+S2 attribute & \tbd & \tbd & \tbd & \tbd & \tbd \\
+S3 multi-attribute & \tbd & \tbd & \tbd & \tbd & \tbd \\
+S4 colour & \tbd & \tbd & \tbd & \tbd & \tbd \\
+S5 material & \tbd & \tbd & \tbd & \tbd & \tbd \\
+\hline
+\textbf{Overall} & \tbd & \tbd & \tbd & \tbd & \tbd \\
+\hline
+\end{tabular}
+\caption{Group A text retrieval results}
+\label{tab:res-group-a}
+\end{table}
+
+\textbf{Groups B, C and D --- baseline (E0) vs.\ proposed method (E1).}
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|l|X|l|c|c|c|}
+\hline
+\textbf{Group} & \textbf{Proposed method (E1)} & \textbf{Main metric} & \textbf{E0} & \textbf{E1} & \textbf{P50 latency E0 / E1} \\
+\hline
+B & Taxonomy-guided multi-query + \gls{RRF} & nDCG@10 & \tbd & \tbd & \tbd \\
+C & Constraint-aware hybrid filtering & \gls{CSR}@10 & \tbd & \tbd & \tbd \\
+D & Clarification gate + step-back search & \tbd & \tbd & \tbd & \tbd \\
+\hline
+\end{tabularx}
+\caption{Text retrieval: baseline versus proposed methods}
+\label{tab:res-group-bcd}
+\end{table}
+\begin{itemize}
+    \item Per-scenario breakdown for each group (one table each, or an appendix).
+    \item Hardest queries and failure categories; threats to validity (catalogue bias, LLM-generated queries).
+\end{itemize}
+
+\subsection{Conversational Assistant}
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Knowledge retriever} & \textbf{Hit@1} & \textbf{Hit@3} & \textbf{Recall@5} & \textbf{MRR@5} \\
+\hline
+Dense (multilingual-e5) & \tbd & \tbd & \tbd & \tbd \\
+Sparse (BM25) & \tbd & \tbd & \tbd & \tbd \\
+Hybrid (RRF) & \tbd & \tbd & \tbd & \tbd \\
+\hline
+\end{tabular}
+\caption{Knowledge-base retrieval results}
+\label{tab:res-knowledge}
+\end{table}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Router} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Coverage} & \textbf{P50 latency (s)} \\
+\hline
+Keyword rules & \tbd & \tbd & \tbd & \tbd \\
+Semantic (e5) & \tbd & \tbd & \tbd & \tbd \\
+LLM planner (Qwen) & \tbd & \tbd & \tbd & \tbd \\
+\hline
+\end{tabular}
+\caption{Query routing results}
+\label{tab:res-routing}
+\end{table}
+\begin{itemize}
+    \item Results on unaccented Vietnamese input; confusion between policy and mixed routes.
+    \item Qualitative examples of grounded answers and of failures.
+\end{itemize}
+
+\subsection{System Performance and Application Testing}
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|l|c|c|l|}
+\hline
+\textbf{Endpoint / operation} & \textbf{P50} & \textbf{P95} & \textbf{Main cost} \\
+\hline
+Text search & \tbd & \tbd & Encoding + vector search \\
+Image search (E0 / E1b) & \tbd & \tbd & Detection + encoding \\
+Chat turn (product / policy) & \tbd & \tbd & \gls{LLM} generation \\
+Storefront assistant (fallback) & \tbd & \tbd & Built-in parser \\
+Kiosk: tag read $\rightarrow$ product screen & \tbd & \tbd & Relay + lookup \\
+\hline
+\end{tabular}
+\caption{End-to-end latency}
+\label{tab:res-latency}
+\end{table}
+\begin{itemize}
+    \item Automated tests: backend unit tests; RFID driver tests against vendor test vectors and an emulated reader.
+    \item Functional test checklist of the kiosk on an 11-inch iPad (landscape/portrait, simulator, real pad, sold/unknown tags, idle reset).
+\end{itemize}

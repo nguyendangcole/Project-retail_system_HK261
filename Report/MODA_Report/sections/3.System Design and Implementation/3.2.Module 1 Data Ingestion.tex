@@ -1,0 +1,56 @@
+\section{Module 1: Data Ingestion and Catalogue}
+\label{sec:module-ingestion}
+
+\subsection{Module Design}
+\figholder{Data ingestion pipeline}{fig:ingestion}{Catalogue and images $\rightarrow$ normalisation $\rightarrow$ FashionSigLIP $\rightarrow$ Qdrant product collection; policy handbook $\rightarrow$ chunking $\rightarrow$ e5 + BM25 $\rightarrow$ knowledge collection.}
+
+\subsection{Catalogue Normalisation}
+\begin{itemize}
+    \item One schema for all catalogues: \texttt{sku}, product type, category, gender, colour and colour family, pattern, material, fit, price, sizes, stock, description, English caption, image path.
+    \item Validation rules (missing images, duplicate SKUs, unknown categories) and enrichment (English captions, attribute extraction).
+\end{itemize}
+
+\subsection{Product Vector Index}
+\begin{itemize}
+    \item One Qdrant collection, \texttt{product\_embeddings}, with two named 768-d cosine vectors per point: \texttt{image\_vector} for the product image and \texttt{text\_vector} for its description.
+    \item Payload mapping from catalogue columns (Table~\ref{tab:payload}); payload indexes for filtered fields.
+    \item Multi-view ingestion: one point per studio image, with \texttt{sku} and \texttt{view} in the payload, so that grouping by \texttt{sku} gives MaxSim.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\textbf{Payload field} & \textbf{Source column} & \textbf{Used for} \\
+\hline
+\texttt{sku} & \texttt{sku} & Linking to the storefront, grouping views \\
+\texttt{product\_type} & product type & Category filter \\
+\texttt{color\_family} & colour family & Colour filter \\
+\texttt{gender} & gender / index group & Gender filter \\
+\texttt{price} & \tbd & Price constraints \\
+\tbd & \tbd & \tbd \\
+\hline
+\end{tabularx}
+\caption{Qdrant payload schema of the product collection}
+\label{tab:payload}
+\end{table}
+
+\subsection{Knowledge Base Ingestion}
+\begin{itemize}
+    \item Source: the MODA store-policy handbook (Markdown/PDF).
+    \item Cleaning (Unicode NFC, headers/footers, broken lines) and structure-aware chunking: heading $\rightarrow$ block $\rightarrow$ packs of at most 900 characters with overlap and a breadcrumb of parent headings.
+    \item Collection \texttt{knowledge\_chunks}: dense multilingual-e5 vector (768-d) + sparse \gls{BM25} vector.
+\end{itemize}
+
+\subsection{Storefront Catalogue}
+\begin{itemize}
+    \item PostgreSQL tables \texttt{products}, \texttt{variants} (\texttt{sku}, \texttt{barcode}, \texttt{inventory\_quantity}) and \texttt{rfid\_tags}.
+    \item Link between the AI index and the shop: product SKU (e.g. \texttt{SP00140}) $\leftrightarrow$ variant SKUs (\texttt{SP00140-S}, \texttt{SP00140-M}, \ldots).
+\end{itemize}
+
+\subsection{Strengths and Limitations}
+\begin{itemize}
+    \item Strengths: \ldots
+    \item Limitations: \ldots
+\end{itemize}

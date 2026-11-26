@@ -1,0 +1,37 @@
+\section{Evaluation Metrics}
+
+\subsection{Retrieval Metrics}
+\textbf{Hit@K} --- share of queries with at least one relevant product in the top $K$:
+\begin{equation}
+    \text{Hit@}K=\frac{1}{|Q|}\sum_{q\in Q}\mathbf{1}\left[\text{rank}_q\le K\right]
+\end{equation}
+
+\textbf{Precision@K and Recall@K} --- relevant items among the top $K$, and share of all relevant items retrieved. Micro (pooled over queries) versus macro (averaged per product):
+\begin{equation}
+    R@K_{\text{macro}}=\frac{1}{M}\sum_{p=1}^{M}R@K_p
+\end{equation}
+
+\textbf{\gls{MRR}} --- position of the first relevant item:
+\begin{equation}
+    \text{MRR}=\frac{1}{|Q|}\sum_{q\in Q}\frac{1}{\text{rank}_q}
+\end{equation}
+
+\textbf{\gls{NDCG}@K} --- graded relevance with position discount \cite{jarvelin2002ndcg}:
+\begin{equation}
+    \text{DCG@}K=\sum_{i=1}^{K}\frac{2^{rel_i}-1}{\log_2(i+1)},\qquad \text{nDCG@}K=\frac{\text{DCG@}K}{\text{IDCG@}K}
+\end{equation}
+
+\textbf{\gls{CSR}@K} --- share of the top-$K$ results that satisfy every constraint of the query, averaged over queries. \textbf{No-Match Accuracy} --- share of unanswerable queries for which the system correctly reports that nothing matches.
+
+\subsection{Assistant Metrics}
+\begin{itemize}
+    \item Knowledge retrieval: hit rate@K, recall@K, precision@K, \gls{MRR}@K against gold chunks.
+    \item Routing: accuracy, macro-F1, per-route precision/recall, confusion matrix; \emph{coverage} (the predicted route searches every source the gold route needs); fallback rate.
+    \item Answer quality: faithfulness and relevance.
+\end{itemize}
+
+\subsection{System Metrics}
+\begin{itemize}
+    \item Latency P50/P95 per endpoint and per stage (encoding, search, \gls{LLM}).
+    \item Memory (RAM/VRAM) per model. Kiosk: time from tag read to product screen.
+\end{itemize}

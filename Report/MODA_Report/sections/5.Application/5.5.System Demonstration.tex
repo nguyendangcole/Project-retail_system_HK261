@@ -1,0 +1,22 @@
+\section{System Demonstration}
+
+\subsection{Scenario 1: Finding a Product Online}
+\begin{enumerate}
+    \item The shopper opens the chat and types a Vietnamese request (e.g. an outfit for an occasion under a budget).
+    \item The storefront forwards it to the AI service; the router selects the product route; retrieval with filters; the \gls{LLM} writes the answer.
+    \item Product cards appear; the shopper follows up (``in black'', ``size M''); the query is rewritten and the results update.
+\end{enumerate}
+
+\subsection{Scenario 2: Searching with a Customer Photo}
+\begin{enumerate}
+    \item The shopper pastes a photo of an outfit seen elsewhere.
+    \item Image search (with preprocessing) returns similar products from the catalogue.
+    \item The shopper opens a product and uses \emph{Find my size}.
+\end{enumerate}
+
+\subsection{Scenario 3: Self-Service in the Store}
+\begin{enumerate}
+    \item The shopper places an item on the tray; the reader reads its \gls{EPC}; the kiosk shows the product and the sizes left in this store.
+    \item The shopper asks the assistant about pairing or the return policy; the answer uses the scanned item and the handbook.
+    \item The shopper calls a staff member or scans the \gls{QR} code to continue on the phone; after 90\,s of inactivity the kiosk resets.
+\end{enumerate}
