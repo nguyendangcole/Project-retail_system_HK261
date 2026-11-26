@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { answer, AssistantInputError, parseProfile, type HistoryItem, type Profile } from '@/lib/assistant';
+import { answer, answerStream, AssistantInputError, parseProfile, type HistoryItem, type Profile } from '@/lib/assistant';
 import { clientIp, rateLimited } from '@/lib/rate-limit';
 import { kioskAuthorized, kioskEnabled, parseKioskChat, type KioskChat } from '@/lib/kiosk';
 
@@ -60,6 +60,7 @@ export async function POST(req: NextRequest) {
   let similar: string | null = null;
   let profile: Profile | null = null;
   let kiosk: KioskChat | null = null;
+  let sessionId: string | null = null;
 
   if ((req.headers.get('content-type') || '').includes('multipart/form-data')) {
     const form = await req.formData().catch(() => null);
@@ -73,20 +74,39 @@ export async function POST(req: NextRequest) {
     }
     imageColor = str(form.get('image_color')).toLowerCase().slice(0, 20) || null;
     profile = parseProfile(form.get('profile'));
+    sessionId = str(form.get('session_id')).trim().slice(0, 128) || null;
   } else {
     const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
     message = str(body?.message);
     history = parseHistory(body?.history);
     similar = str(body?.similar).slice(0, 300) || null;
     profile = parseProfile(body?.profile);
+    sessionId = str(body?.session_id).trim().slice(0, 128) || null;
     if (body?.kiosk && kioskEnabled() && kioskAuthorized(req)) kiosk = parseKioskChat(body.kiosk);
   }
 
   message = message.trim().slice(0, 500);
   if (!message && !image && !similar) return fail(400, 'empty', 'Please type a message.');
 
+  const wantsStream =
+    req.nextUrl.searchParams.get('stream') === '1' ||
+    (req.headers.get('accept') || '').includes('text/event-stream');
+
   try {
-    const reply = await answer({ message, history, image, imageName, imageColor, similar, profile, kiosk });
+    const input = { message, history, image, imageName, imageColor, similar, profile, kiosk, session_id: sessionId };
+    if (wantsStream) {
+      const stream = await answerStream(input);
+      if (stream) {
+        return new NextResponse(stream, {
+          headers: {
+            'Content-Type': 'text/event-stream; charset=utf-8',
+            'Cache-Control': 'no-store, no-transform',
+            'X-Accel-Buffering': 'no',
+          },
+        });
+      }
+    }
+    const reply = await answer(input);
     return NextResponse.json(reply, { headers: { 'Cache-Control': 'no-store' } });
   } catch (err) {
     if (err instanceof AssistantInputError) return fail(err.status, err.code, err.message);

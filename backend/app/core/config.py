@@ -172,6 +172,10 @@ class Settings(BaseSettings):
     detection_box_padding: float = 0.10
     detection_device: str = "auto"
 
+    # Supabase live catalog enrichment (price, availability, sizes)
+    supabase_url: str | None = None
+    supabase_service_role_key: str | None = None
+
     # Qdrant
     qdrant_host: str = "localhost"
     qdrant_port: int = 6333

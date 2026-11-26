@@ -66,3 +66,21 @@
 * **Thư mục 100 Ảnh Đại diện Trải đều 100 SKUs cho `Detection Sanity Check (Crop Success Rate)`:**
   * `evaluation/reports/dino_sanity_check_100_skus_model/` (gồm 100 ảnh ghép `[Ảnh gốc + Khung đỏ DINO] | [Ảnh DINO Crop]` và file `sanity_check_100_skus.csv`).
 
+---
+
+## 5. Kết quả Đánh giá Thẩm định bằng Mắt (Human Sanity Check)
+
+Dữ liệu chấm tay trực tiếp trên 50 ảnh mẫu đại diện nhóm Tops giữa $E_{1a}$ (Generic DINO) và $E_{1b}$ (Category-Guided DINO):
+
+| Nhóm sản phẩm (Garment Type) | Số mẫu | $E_{1a}$ (Generic DINO) | $E_{1b}$ (Guided DINO) | Mức độ cải thiện ($\Delta$) | Hợp nhất ($E_{1a} \cup E_{1b}$) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Jacket (Áo khoác / Bomber)** | 25 | 52.0% (13/25) | **100.0%** (25/25) | **+48.0%** 🚀 | 100.0% (25/25) |
+| **Sun Protection Jacket (Áo chống nắng)** | 25 | **96.0%** (24/25) | 48.0% (12/25) | -48.0% | 96.0% (24/25) |
+| **Tổng thể (Overall Tops)** | **50** | **74.0%** (37/50) | **74.0%** (37/50) | **0.0%** | **98.0%** (49/50) |
+
+* **Phát hiện quan trọng:**
+  1. Với các dòng áo khoác ngoài tiêu chuẩn (`Jacket`), việc bổ sung **Category-Guided Prompting** đã giúp DINO tăng vọt từ **52.0% lên 100.0%** độ chính xác crop (cứu được toàn bộ 12 ca bị Generic đoán nhầm thành váy/đồ nỉ).
+  2. Với dòng áo chống nắng mỏng mặc ngoài áo thun (`Sun protection jacket`), prompt của Guided DINO đôi khi bắt trúng cổ áo thun bên trong.
+  3. Độ phủ hợp nhất đạt tới **98.0% (49/50 ảnh)** chứng minh chất lượng phát hiện thời trang của Grounding DINO rất vững chắc khi có human verification!
+
+
