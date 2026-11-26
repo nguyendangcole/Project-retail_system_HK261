@@ -8,7 +8,8 @@
  *
  * --seed <name> loads data/seed/tables.<name>.json instead, e.g.
  * `npm run seed:supabase -- --seed moda --reset` for the MODA test catalogue
- * (build it first with `npm run seed:build:moda`).
+ * (build it first with `npm run seed:build:moda`), `--seed yody` for the YODY
+ * catalogue (`npm run seed:build:yody`).
  *
  * Rows keep the ids from the seed file, so variant ids stay stable between the
  * no-database mode and the database (carts in cookies survive the switch).
@@ -42,7 +43,8 @@ const seedIdx = process.argv.indexOf('--seed');
 const seedName = seedIdx > -1 ? process.argv[seedIdx + 1] : null;
 const seedFile = path.join(root, seedName ? `data/seed/tables.${seedName}.json` : 'data/seed/tables.json');
 if (!fs.existsSync(seedFile)) {
-  console.error(`Not found: ${path.relative(root, seedFile)}${seedName === 'moda' ? ' — run `npm run seed:build:moda` first.' : ''}`);
+  const hint = { moda: 'npm run seed:build:moda', yody: 'npm run seed:build:yody' }[seedName];
+  console.error(`Not found: ${path.relative(root, seedFile)}${hint ? ` — run \`${hint}\` first.` : ''}`);
   process.exit(1);
 }
 const tables = JSON.parse(fs.readFileSync(seedFile, 'utf8'));

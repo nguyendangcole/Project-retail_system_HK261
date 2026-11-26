@@ -12,3 +12,8 @@ next-env.d.ts
 # (scripts/build-moda-seed.mjs)
 data/seed/tables.moda.json
 public/catalog/
+# YODY catalogue: generated from the "Yody- file jpg" folder, never committed
+# (scripts/upload-yody-images.mjs, build-yody-banners.mjs, build-yody-seed.mjs)
+data/seed/tables.yody.json
+data/seed/yody-images.json
+data/seed/yody-banners.json
