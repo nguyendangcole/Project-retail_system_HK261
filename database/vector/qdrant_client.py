@@ -11,4 +11,7 @@ from backend.app.core.config import get_settings
 def get_qdrant_client() -> QdrantClient:
     """Create a Qdrant client using the central application settings."""
     settings = get_settings()
-    return QdrantClient(url=settings.qdrant_url, timeout=10.0)
+    kwargs: dict[str, object] = {"url": settings.qdrant_url, "timeout": 30.0}
+    if settings.qdrant_api_key:
+        kwargs["api_key"] = settings.qdrant_api_key
+    return QdrantClient(**kwargs)

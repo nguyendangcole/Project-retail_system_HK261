@@ -186,6 +186,59 @@ def test_split_tables_repeat_their_header():
     assert all(c.content.startswith("| Loai do | Gia |") for c in chunks)
 
 
+def test_policy_table_rows_are_complete_atomic_facts(policy_document: RawDocument):
+    """One conditional policy row must be retrievable without its sibling rows."""
+    chunks = chunk_document(policy_document)
+    return_window = [c for c in chunks if c.section_id == "2.1" and c.content_type == "table"]
+
+    assert len(return_window) == 5
+    gold = next(c for c in return_window if "Gold" in c.content)
+    sale = next(c for c in return_window if "giảm giá dưới 50%" in c.content)
+    assert "45 ngày" in gold.content
+    assert "14 ngày" in sale.content
+    assert "| Loại sản phẩm | Thời hạn | Hình thức được áp dụng |" in gold.content
+    assert "Gold" not in sale.content
+
+
+def test_list_items_are_not_merged_into_one_chunk():
+    document = RawDocument(
+        doc_id="facts",
+        title="Policy",
+        text=(
+            "## 1. Điều kiện\n\n"
+            "- Đơn Gold được đổi trong 45 ngày.\n"
+            "- Hàng giảm giá từ 50% không được hoàn tiền.\n"
+        ),
+    )
+    chunks = chunk_document(document)
+    items = [c.content for c in chunks if c.content_type == "list"]
+
+    assert items == [
+        "- Đơn Gold được đổi trong 45 ngày.",
+        "- Hàng giảm giá từ 50% không được hoàn tiền.",
+    ]
+
+
+def test_list_facts_repeat_a_short_scope_prefix():
+    document = RawDocument(
+        doc_id="discounts",
+        title="Policy",
+        text=(
+            "## 1. Ưu đãi\n\n"
+            "Áp dụng mức ưu đãi cao nhất, không cộng dồn:\n\n"
+            "- Gold giảm 30%.\n"
+            "- Silver giảm 10%.\n"
+        ),
+    )
+    chunks = chunk_document(document)
+    items = [c.content for c in chunks if c.content_type == "list"]
+
+    assert items == [
+        "Áp dụng mức ưu đãi cao nhất, không cộng dồn:\n- Gold giảm 30%.",
+        "Áp dụng mức ưu đãi cao nhất, không cộng dồn:\n- Silver giảm 10%.",
+    ]
+
+
 def test_faq_entries_stay_atomic(policy_chunks: list[KnowledgeChunkPayload]):
     faq = [c for c in policy_chunks if c.content_type == "faq"]
     assert len(faq) == 14  # the handbook has 14 questions
