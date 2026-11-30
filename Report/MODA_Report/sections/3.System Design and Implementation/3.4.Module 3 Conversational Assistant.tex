@@ -1,30 +1,47 @@
 \section{Module 3: Conversational Assistant}
 \label{sec:module-assistant}
 
+The conversational assistant provides a single interface for two different retail tasks: finding products in the catalogue and answering questions about store policies. Rather than relying on the language model's internal knowledge, the module retrieves product records and policy excerpts at query time, then constrains the model to answer from that evidence. This design makes the answer traceable to retrieved products or handbook sections and is designed to support Vietnamese, English, and mixed-language customer requests.
+
 \subsection{Module Design}
-\figholder[6cm]{Chat request flow}{fig:chat-flow}{Message $\rightarrow$ router $\rightarrow$ product and/or knowledge retrieval $\rightarrow$ context builder $\rightarrow$ LLM $\rightarrow$ answer with product SKUs $\rightarrow$ product cards.}
+
+Figure~\ref{fig:chat-flow} summarises the request flow. A client sends a message to the
+\texttt{POST /api/v1/chat} endpoint and may include a \texttt{session\_id} from an earlier turn. When conversation memory is enabled, the backend creates an identifier for a new conversation or retrieves the corresponding short-term history for an existing one. The current message, enriched only with the recent history needed to resolve references, is passed to the Hybrid Planner.
+
+\figholder[6cm]{Conversational assistant request flow}{fig:chat-flow}{A customer message is contextualised with short-term session memory, routed to the product catalogue and/or policy knowledge base, converted into grounded context, and answered by the language model. The response returns product cards, policy sources, and a session identifier for the next turn.}
+
+The Hybrid Planner selects one of four routes: \textit{product}, \textit{policy}, \textit{mixed}, or \textit{chitchat}. The product route searches the fashion catalogue, while the policy route searches the separate \texttt{knowledge\_chunks} collection. A mixed request, for example ``Do you have this jacket in black and how long is the return period?'', searches both sources. Chit-chat is answered with a short greeting and does not invoke retrieval. This separation prevents unrelated policy text from being inserted into a pure product recommendation and avoids an unnecessary catalogue search for a policy-only request.
+
+For a non-chit-chat request, the selected retrieval branches return ranked evidence. The context builder converts the evidence into a bounded prompt containing selected product attributes and/or numbered policy excerpts. The response includes the generated answer, matching product cards, policy sources in citation order, the selected route, and the \texttt{session\_id}. A customer can explicitly remove the stored short-term history through \texttt{DELETE /api/v1/chat/sessions/\{session\_id\}}.
 
 \subsection{Query Routing}
-\begin{itemize}
-    \item Routes: product, policy, mixed, chit-chat; which sources each route searches.
-    \item Three routers compared in Chapter~4: keyword rules, semantic router (multilingual-e5 similarity to labelled examples), \gls{LLM} planner; fallback to rules.
-\end{itemize}
+
+The conversational assistant uses a Hybrid Planner for query routing and query preparation. First, its semantic routing stage encodes the customer message with the multilingual E5 encoder and compares the vector with labelled route examples. The route score is the mean cosine similarity of the three closest examples. The highest-scoring route is selected from \textit{product}, \textit{policy}, \textit{mixed}, and \textit{chitchat}. For a multi-clause message, punctuation-delimited clauses containing at least three words are also scored; a sufficiently confident product or policy clause can add the corresponding branch. The union of the selected branches identifies a mixed request when both retrieval sources are needed.
+
+After the route has been fixed, Qwen generates query variants only for the active retrieval branches. It does not change the selected route. For the product branch, the planner requests concise English product descriptions because the product text encoder is trained for English fashion descriptions. For the policy branch, it requests Vietnamese variants with full diacritics while retaining the customer's original wording. The product and policy variants are searched independently, and their ranked results are combined by Reciprocal Rank Fusion (RRF).
+
+The resulting \texttt{QueryPlan} records the route and the query variants for the relevant branches. Chit-chat does not require query variants or retrieval. By separating embedding-based route selection from language-model query rewriting, the Hybrid Planner uses the language model only after the retrieval target has been determined.
 
 \subsection{Knowledge Retrieval}
-\begin{itemize}
-    \item Hybrid search on \texttt{knowledge\_chunks}: dense e5 + \gls{BM25} with a Vietnamese tokenizer, fused by \gls{RRF}.
-    \item Returned chunks keep their breadcrumb so answers can name the policy section.
-\end{itemize}
+
+Policy documents are indexed independently from the product catalogue. During ingestion, the document processor removes formatting noise and divides a handbook according to its heading structure, paragraphs, lists, tables, and FAQ entries. The resulting chunks preserve a breadcrumb, such as the parent section and subsection, so a price-table row or a return condition remains interpretable after retrieval. A chunk is normally limited to approximately 900 characters, with overlap only at sentence, list-item, or table-row boundaries. This avoids breaking a table row away from its heading or mixing unrelated policies in a single chunk.
+
+Each knowledge chunk is stored in Qdrant with two representations. The dense representation is a 768-dimensional vector generated by \texttt{intfloat/multilingual-e5-base}; query and passage prefixes are used as required by the E5 model, followed by mean pooling and L2 normalisation. The sparse representation is a BM25-style vector. Its Vietnamese-aware tokenizer normalises numbers and percentages, retains useful bigrams, and creates accent-folded terms for documents so that unaccented Vietnamese input can still match relevant policy terms. Dense and sparse results are fused by RRF, which combines semantic matches with exact matches for values such as prices, percentages, deadlines, and RFID-related terms.
+
+The current benchmark source is the MODA Customer Service and Policy Handbook rather than an official YODY policy document. Consequently, the implementation is designed to retrieve evidence from the selected handbook, not to infer policy content from the language model. The retrieval quality and its limitations are evaluated in Section~\ref{sec:results-assistant}.
 
 \subsection{Context Building and Answer Generation}
-\begin{itemize}
-    \item Context builder: which product fields and which chunks enter the prompt; token budget.
-    \item Prompt design: answer only from the context, recommend only retrieved products by \gls{SKU}, answer in the user's language.
-    \item Conversation memory: session store and the last messages sent by the storefront.
-\end{itemize}
+
+Raw retrieval results are not sent directly to the language model. The context builder first removes duplicate chunks, optionally expands to adjacent chunks in the same document, merges contiguous excerpts, applies a prompt budget, and assigns citation identifiers \texttt{[1]}, \texttt{[2]}, and so on. The default knowledge-context budget is 1,500 estimated tokens, or approximately 4,500 characters. For products, only whitelisted fields such as SKU, name, category, colour, material, fit, price, and stock status are included. Internal ranking scores and irrelevant metadata are excluded from the prompt.
+
+The answer generator uses Qwen3-1.7B through Ollama (tag \texttt{qwen3:1.7b}). Its system prompt requires it to answer only from the supplied product data and policy excerpts, avoid inventing prices, stock, features, policy conditions, or deadlines, and answer in the customer's language. When policy excerpts are present, the response must attach the identifier of the supporting excerpt to each policy statement. If evidence is missing, the intended behaviour is to state that the requested information is unavailable rather than infer an answer from a semantically related passage.
+
+Short-term conversational memory is implemented through the \texttt{ConversationMemory} abstraction. In the deployment tested for this project, Redis stores JSON messages under the key \texttt{retail:chat:<session\_id>} with a 24-hour time-to-live. The prompt receives at most the most recent six turns and 3,000 characters of history. This history is labelled as previous conversation and is used only to resolve follow-up references; the current customer message remains the final instruction. Each stored message is whitespace-normalised and capped at 1,500 characters. Redis is used for conversation state only, not for product vectors or the policy knowledge base.
+
+This design supports a multi-turn interaction in which a customer searches for an item, reuses the returned \texttt{session\_id}, asks for a variation such as ``the same one in another colour'', and then clears the session. The available functional test verifies session persistence and history injection into a follow-up prompt; it does not measure whether the final answer resolves that reference correctly. Its scope, together with the quality and latency of the separate policy-RAG path, is reported in Section~\ref{sec:results-assistant}.
 
 \subsection{Strengths and Limitations}
-\begin{itemize}
-    \item Strengths: \ldots
-    \item Limitations: \ldots
-\end{itemize}
+
+The main strength of the module is its evidence-oriented design. Product search, policy search, context construction, and answer generation are distinct stages, so the UI can show product cards and policy sources instead of presenting an untraceable answer. The Hybrid Planner fixes the retrieval route through semantic similarity before Qwen prepares branch-specific query variants. The policy retriever combines dense semantic evidence with sparse lexical evidence through RRF; the current policy benchmark evaluates this retrieval configuration but does not compare it with dense-only or sparse-only baselines. Redis memory provides a TTL-scoped, session-isolated mechanism with bounded prompt history, without treating conversation history as a permanent customer profile.
+
+Several limitations remain. A retrieved passage can be semantically close but still omit a numerical condition or exception required by the customer. The model therefore needs a stronger evidence check and a refusal mechanism when the context does not contain the requested fact. Local LLM inference can also dominate end-to-end latency; a faster model, GPU inference, streaming, and timeout or circuit-breaker handling should be evaluated. Finally, the current Redis implementation limits the history inserted into the prompt but does not yet cap the total number of messages held in an active Redis key. Before production deployment, the service should impose a per-session message limit, implement a clear degraded response for Redis outages, and run Redis in a private network with authentication or ACLs and TLS. Conversation storage should not contain payment data or other personally identifiable information. Detailed measured outcomes are presented in Section~\ref{sec:results-assistant}.

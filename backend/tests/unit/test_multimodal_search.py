@@ -486,8 +486,10 @@ def test_multimodal_rejects_an_unknown_mode():
 def client():
     repository = FakeRepository()
     embedder = FakeEmbedder()
-    app.dependency_overrides[dependencies.get_product_repository] = lambda: repository
-    app.dependency_overrides[dependencies.get_embedding_service] = lambda: embedder
+    service = SearchService(repository, embedder)
+    # Override the top-level dependency so API tests cannot initialise optional
+    # rerankers, detector, or a real FashionSigLIP model through nested providers.
+    app.dependency_overrides[dependencies.get_search_service] = lambda: service
     with TestClient(app) as test_client:
         test_client.repository = repository  # type: ignore[attr-defined]
         yield test_client

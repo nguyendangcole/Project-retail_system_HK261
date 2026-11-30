@@ -122,7 +122,7 @@ class KnowledgeChunkResult(BaseModel):
                 {
                     "chunk_id": "moda-policy-v1::2.1#0",
                     "doc_id": "moda-policy-v1",
-                    "doc_title": "Sổ tay chính sách & dịch vụ khách hàng MODA Store",
+                    "doc_title": "Store policy handbook",
                     "source": "so_tay_chinh_sach_cua_hang.pdf",
                     "section_id": "2.1",
                     "section_title": "Thời hạn đổi trả",
@@ -183,7 +183,7 @@ class KnowledgeSearchResponse(BaseModel):
                         {
                             "chunk_id": "moda-policy-v1::10#2",
                             "doc_id": "moda-policy-v1",
-                            "doc_title": "Sổ tay chính sách & dịch vụ khách hàng MODA Store",
+                            "doc_title": "Store policy handbook",
                             "source": "so_tay_chinh_sach_cua_hang.pdf",
                             "section_id": "10",
                             "section_title": "Câu hỏi thường gặp",
@@ -206,7 +206,7 @@ class KnowledgeSearchResponse(BaseModel):
                         {
                             "citation_id": 1,
                             "doc_id": "moda-policy-v1",
-                            "doc_title": "Sổ tay chính sách & dịch vụ khách hàng MODA Store",
+                            "doc_title": "Store policy handbook",
                             "section_id": "10",
                             "section_title": "Câu hỏi thường gặp",
                             "breadcrumb": "Sổ tay chính sách > 10. Câu hỏi thường gặp",

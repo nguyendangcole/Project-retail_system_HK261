@@ -1,0 +1,29 @@
+{
+  "suite": "YODY/MODA policy acceptance",
+  "purpose": "Deterministic post-retrieval generation checks; replace this source with official YODY policy before a YODY policy claim is demoed.",
+  "cases": [
+    {
+      "id": "K01_full_price_return",
+      "query": "What is the return policy for full-price items?",
+      "expected_section": "2.1",
+      "required_terms": ["30"]
+    },
+    {
+      "id": "K02_sale_return",
+      "query": "Can sale items be returned?",
+      "expected_section": "2.1",
+      "required_terms": ["14", "50"]
+    },
+    {
+      "id": "K03_online_return",
+      "query": "Can I return an online order?",
+      "expected_section": "2.6",
+      "required_terms": ["store"]
+    },
+    {
+      "id": "K04_unknown_policy_refusal",
+      "query": "Does the store deliver to the Moon?",
+      "expected_refusal": true
+    }
+  ]
+}

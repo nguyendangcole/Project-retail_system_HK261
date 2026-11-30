@@ -23,6 +23,7 @@ from __future__ import annotations
 import base64
 import io
 import json
+import json
 import logging
 import re
 import time
@@ -153,9 +154,50 @@ def hit_to_result(hit: ProductHit) -> ProductResult:
         image_path=str(p.get("image_path", "")),
         score=round(hit.score, 4),
         description=str(p.get("description") or p.get("caption", "")),
+        price_vnd=_optional_float(p.get("price_vnd")),
+        stock_qty=_optional_int(p.get("stock_qty")),
+        stock_status=_optional_text(p.get("stock_status")),
+        stock_by_size=_stock_by_size(p.get("stock_by_size")),
         matched_image_path=str(p.get("image_path", "")),
         matched_view=str(p.get("view_id") or "s01"),
     )
+
+
+def _optional_text(value: object) -> str | None:
+    text = str(value).strip() if value is not None else ""
+    return text or None
+
+
+def _optional_float(value: object) -> float | None:
+    if value is None or str(value).strip() == "":
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _optional_int(value: object) -> int | None:
+    number = _optional_float(value)
+    return int(number) if number is not None else None
+
+
+def _stock_by_size(value: object) -> dict[str, int] | None:
+    if value is None or value == "":
+        return None
+    if isinstance(value, str):
+        try:
+            value = json.loads(value)
+        except json.JSONDecodeError:
+            return None
+    if not isinstance(value, dict):
+        return None
+    parsed: dict[str, int] = {}
+    for size, quantity in value.items():
+        number = _optional_int(quantity)
+        if str(size).strip() and number is not None:
+            parsed[str(size)] = number
+    return parsed or None
 
 
 def validate_image(

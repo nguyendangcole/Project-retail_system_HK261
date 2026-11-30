@@ -9,6 +9,7 @@ from PIL import Image
 from backend.app.api import dependencies
 from backend.app.main import app
 from backend.app.services.embedding_service import UnavailableEmbeddingService
+from backend.app.services.retrieval_service import SearchService
 from database.vector.product_repository import ProductHit
 
 DIM = 768
@@ -73,8 +74,17 @@ def hits() -> list[ProductHit]:
 def client(hits):
     embedder = FakeEmbedder()
     repo = FakeRepository(hits)
-    app.dependency_overrides[dependencies.get_embedding_service] = lambda: embedder
-    app.dependency_overrides[dependencies.get_product_repository] = lambda: repo
+
+    def build_search_service() -> SearchService:
+        embedder_factory = app.dependency_overrides.get(dependencies.get_embedding_service)
+        detector_factory = app.dependency_overrides.get(dependencies.get_grounding_dino_detector)
+        active_embedder = embedder_factory() if embedder_factory else embedder
+        detector = detector_factory() if detector_factory else None
+        return SearchService(repo, active_embedder, detector=detector)
+
+    # Keep API tests hermetic: the route must not recursively construct the
+    # FashionSigLIP encoder, optional rerankers, or Grounding DINO.
+    app.dependency_overrides[dependencies.get_search_service] = build_search_service
     test_client = TestClient(app)
     test_client.embedder = embedder  # type: ignore[attr-defined]
     test_client.repo = repo  # type: ignore[attr-defined]

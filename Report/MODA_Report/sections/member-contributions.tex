@@ -39,7 +39,7 @@
 \begin{itemize}
     \item Set up the FastAPI backend and the Qdrant vector database, defined the product collection schema, and built the retrieval layer and the search and query-understanding APIs with validation and tests.
     \item Built the knowledge-base pipeline: structure-aware chunking of the store-policy handbook and hybrid dense (multilingual-e5) and BM25 retrieval fused by Reciprocal Rank Fusion.
-    \item Implemented chat query routing with keyword rules, a semantic router and an LLM planner, and evaluated the three routers.
+    \item Implemented Hybrid Planner-based chat routing: semantic similarity to labelled route examples selects the route, and the language model prepares query variants for the selected branch.
 \end{itemize}
 
 \vspace{1cm}

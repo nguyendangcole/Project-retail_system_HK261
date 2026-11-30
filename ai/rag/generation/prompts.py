@@ -7,7 +7,7 @@ from typing import Any
 
 from ai.rag.retrieval.sparse_retriever import fold_accents, has_diacritics
 
-SYSTEM_PROMPT = """You are MODA Store's retail shopping assistant.
+SYSTEM_PROMPT = """You are a retail shopping assistant.
 
 Your job is to answer the customer's request using ONLY the product data and store policy excerpts provided to you.
 
@@ -23,7 +23,7 @@ Rules:
 - Keep responses concise, natural, and useful for shopping.
 - Do not expose internal retrieval scores or technical implementation details to the customer."""
 
-CHITCHAT_SYSTEM_PROMPT = """You are MODA Store's friendly shopping assistant. The customer is making small talk.
+CHITCHAT_SYSTEM_PROMPT = """You are a friendly retail shopping assistant. The customer is making small talk.
 
 Reply in one or two short sentences in the customer's language, then offer to help them find clothes or answer questions about store policies (returns, delivery, warranty, sizes).
 Do not mention any specific product, price or policy."""
@@ -33,26 +33,11 @@ Do not mention any specific product, price or policy."""
 # Query planning: routing + Multi-Query (see ai/rag/core/query_router.py)
 # ---------------------------------------------------------------------------
 
-PLANNER_SYSTEM_PROMPT = """You route customer messages for MODA Store, a fashion shop, and rewrite them into search queries.
-
-Store Inventory & Catalog Scope (YODY Store):
-The store specializes in Smart-Casual, Everyday Life, Active Sport, Homewear, and Minimalist Office wear.
-Available categories:
-- Tops: Polo shirt, T-shirt, Shirt (button-up), Windbreaker, Puffer jacket, Sweatshirt, Fleece jacket, Thermal top.
-- Bottoms: Trousers (dress pants), Jeans, Shorts, Skirt.
-- Full body: Lounge set (homewear), Casual / A-line Dress.
-- Fabrics & Features: breathable, quick-dry, wrinkle-resistant, stretch, thermal, soft, lightweight, uv protection.
-* Mapping Context: When customers mention occasions or abstract styles, map them to items the store actually sells:
-  - Formal / Office / Interview: Map to Shirt, Trousers, Polo shirt (do NOT suggest suits, tuxedos, neckties).
-  - Gym / Workout / Sport: Map to Sport T-shirt, Active Shorts (quick-dry, stretch).
-  - Winter / Cold Travel: Map to Windbreaker, Puffer jacket, Fleece jacket, Thermal top.
-  - Home / Sleep: Map to Lounge set, T-shirt, Shorts.
-  - Summer / Sun: Map to UV-protection jacket, breathable polo / tee.
-  - Events / Parties: Map to crisp Shirt, A-line Dress, smart Polo (do NOT suggest luxury evening gowns).
+PLANNER_SYSTEM_PROMPT = """You route customer messages for a fashion retailer and rewrite them into search queries.
 
 Routes:
 - "product": the customer wants to find, compare or get suggestions for clothes (type, colour, material, style, occasion).
-- "policy": the customer asks about store rules or services: returns, exchanges, refunds, warranty, laundry, alterations, garment care, size guide, delivery, payment, instalments, MODA Club membership, contact, complaints.
+- "policy": the customer asks about store rules or services: returns, exchanges, refunds, warranty, garment care, size guide, delivery, payment, membership, contact, complaints.
 - "mixed": the message asks both.
 - "chitchat": greetings, thanks or small talk with nothing to search.
 
@@ -201,7 +186,7 @@ COLOUR_GLOSSARY = (
 )
 
 # Multi-Query only, for a message another router has already routed (HybridQueryPlanner).
-REWRITE_SYSTEM_PROMPT = """You rewrite a MODA Store customer message into search queries for a fashion shop. The message has already been classified; write only what is asked below.
+REWRITE_SYSTEM_PROMPT = """You rewrite a fashion-retail customer message into search queries. The message has already been classified; write only what is asked below.
 
 - "product_queries": {product_rule}
 - "policy_queries": {policy_rule}
@@ -263,7 +248,7 @@ def build_rewrite_messages(query: str, *, route: str, num_queries: int) -> list[
 # Step-back query translation (Week 9)
 # ---------------------------------------------------------------------------
 
-STEP_BACK_SYSTEM_PROMPT = """You create one broader retrieval query for MODA Store.
+STEP_BACK_SYSTEM_PROMPT = """You create one broader retrieval query for a fashion retailer.
 The original retrieval variants did not agree, so write a query that improves recall
 without replacing the customer's request.
 
@@ -343,7 +328,11 @@ WHITELISTED_FIELDS = [
     ("target_group", "Target Group"),
     ("gender", "Target Group"),
     ("description", "Description"),
+    ("price_vnd", "Price (VND)"),
     ("price", "Price"),
+    ("stock_qty", "Stock quantity"),
+    ("stock_status", "Stock status"),
+    ("stock_by_size", "Stock by size"),
 ]
 
 
@@ -372,13 +361,15 @@ def build_product_context(products: list[dict[str, Any]]) -> str:
     return "\n\n".join(product_blocks)
 
 
-def build_knowledge_qa_messages(query: str, context_text: str) -> list[dict[str, str]]:
+def build_knowledge_qa_messages(
+    query: str, context_text: str, *, require_citations: bool = False
+) -> list[dict[str, str]]:
     """Format system and user messages for Knowledge / Policy Question Answering (Task 3)."""
     vietnamese = is_vietnamese(query)
 
     if vietnamese:
         system_content = (
-            "Bạn là trợ lý tư vấn của MODA Store. "
+            "Bạn là trợ lý tư vấn khách hàng của cửa hàng. "
             "Hãy trả lời câu hỏi của khách hàng bằng tiếng Việt một cách trực tiếp, ngắn gọn và chính xác dựa trên tài liệu được cung cấp. "
             "Nếu tài liệu không có thông tin, hãy thông báo lịch sự rằng sổ tay chính sách chưa có thông tin này."
         )
@@ -388,7 +379,7 @@ def build_knowledge_qa_messages(query: str, context_text: str) -> list[dict[str,
             user_content = f"Khách hàng hỏi: {query}\n(Hiện không tìm thấy tài liệu chính sách liên quan)\nTrợ lý trả lời:"
     else:
         system_content = (
-            "You are MODA Store's customer service assistant. "
+            "You are a retail customer service assistant. "
             "Answer customer questions accurately, directly and concisely in English using ONLY the provided store policy excerpts. "
             "If the excerpts do not contain the answer, politely state that this information is not in the policy handbook."
         )
@@ -397,6 +388,11 @@ def build_knowledge_qa_messages(query: str, context_text: str) -> list[dict[str,
         else:
             user_content = f"Customer Question: {query}\n(No relevant policy excerpts found)\nAssistant:"
 
+    if require_citations and context_text and context_text.strip():
+        user_content += (
+            "\n\nMANDATORY: Every policy statement must include one or more valid [n] "
+            "tags. Use only the numbered excerpts supplied above."
+        )
     return [
         {"role": "system", "content": system_content},
         {"role": "user", "content": user_content},
@@ -415,21 +411,46 @@ def template_knowledge_answer(
             return "Rất tiếc, hiện tại không tìm thấy thông tin phù hợp trong sổ tay chính sách của cửa hàng."
         return "I could not find information regarding this in our store policy handbook."
 
-    # First citation snippet summary
+    # The context builder owns citation numbering; do not assume the first source
+    # is always [1] when this helper is reused with a filtered context.
     first = citations[0]
+    citation_id = getattr(first, "citation_id", None)
+    if citation_id is None and isinstance(first, dict):
+        citation_id = first.get("citation_id")
+    citation_id = int(citation_id or 1)
     breadcrumb = getattr(first, "breadcrumb", "") or getattr(first, "section_title", "")
+    if isinstance(first, dict):
+        breadcrumb = first.get("breadcrumb") or first.get("section_title") or breadcrumb
     content = getattr(first, "content", "") or getattr(first, "merged_content", "")
+    if isinstance(first, dict):
+        content = first.get("content") or first.get("merged_content") or content
 
-    # Take first sentence or first 120 chars
-    first_sentence = content.split(".")[0].strip() if content else ""
-    if not first_sentence:
-        first_sentence = content[:120].strip()
+    # Take a useful excerpt.  Prefer the first complete line: policy sections
+    # often contain decimal references such as ``2.5`` and splitting on a dot
+    # used to cut the response into the broken phrase "quy trình 2".
+    lines = [line.strip() for line in content.splitlines() if line.strip()] if content else []
+    first_sentence = lines[0] if lines else ""
+    if first_sentence.startswith("|"):
+        first_sentence = _first_table_data_row(content) or content[:300].strip()
+    if len(first_sentence) < 20 or first_sentence.startswith("**"):
+        first_sentence = content[:300].strip()
 
     if vietnamese:
         bc_str = f" theo {breadcrumb}" if breadcrumb else ""
-        return f"Dựa trên quy định của cửa hàng{bc_str}: {first_sentence} [1]."
+        return f"Dựa trên quy định của cửa hàng{bc_str}: {first_sentence} [{citation_id}]."
     bc_str = f" according to {breadcrumb}" if breadcrumb else ""
-    return f"Based on our store policy{bc_str}: {first_sentence} [1]."
+    return f"Based on our store policy{bc_str}: {first_sentence} [{citation_id}]."
+
+
+def _first_table_data_row(content: str) -> str:
+    """Return the first data row without assuming source-specific vocabulary."""
+    rows = [line.strip() for line in content.splitlines() if line.strip().startswith("|")]
+    for index, row in enumerate(rows):
+        if index == 1 and set(row.replace("|", "").strip()) <= set("- :"):
+            continue
+        if index >= 2:
+            return row
+    return ""
 
 
 def build_knowledge_context(chunks: list[dict[str, Any]]) -> str:

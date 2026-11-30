@@ -26,6 +26,12 @@ class ChatProduct(BaseModel):
     product_type: str = Field(default="", description="Type of fashion product.")
     color: str = Field(default="", description="Primary colour.")
     material: str | None = Field(default=None, description="Material/fabric if known.")
+    price_vnd: float | None = Field(default=None, description="Current price in VND, or null when unknown.")
+    stock_qty: int | None = Field(default=None, description="Total available stock, or null when unknown.")
+    stock_status: str | None = Field(default=None, description="Availability label from the catalog, or null when unknown.")
+    stock_by_size: dict[str, int] | None = Field(
+        default=None, description="Available quantity by size, or null when the catalog has no size inventory."
+    )
     image_path: str = Field(default="", description="Relative path to product image.")
     score: float | None = Field(
         default=None,
@@ -386,6 +392,14 @@ class KnowledgeChatResponse(BaseModel):
         description="Raw retrieved knowledge chunks before deduplication/merging.",
     )
     total_chunks: int = Field(default=0, description="Number of retrieved chunks.")
+    evidence_sufficient: bool = Field(
+        default=True,
+        description="Whether retrieved evidence passed the pre-generation relevance gate.",
+    )
+    evidence_reason: str = Field(
+        default="reranked_evidence",
+        description="Auditable reason for allowing or refusing policy generation.",
+    )
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -397,7 +411,7 @@ class KnowledgeChatResponse(BaseModel):
                         {
                             "citation_id": 1,
                             "doc_id": "so-tay-chinh-sach-moda",
-                            "doc_title": "Sổ tay chính sách MODA Store",
+                            "doc_title": "Store policy handbook",
                             "section_id": "chinh-sach-doi-tra",
                             "section_title": "Chính sách đổi trả hàng",
                             "breadcrumb": "Đổi trả > Hàng khuyến mãi",

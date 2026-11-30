@@ -11,11 +11,12 @@
 \hline
 Python, FastAPI, Uvicorn, Pydantic & \tbd & REST \gls{API} for search, knowledge retrieval and chat \\
 PyTorch, Hugging Face Transformers & \tbd & Running FashionSigLIP, multilingual-e5, Grounding DINO, SAM~2 \\
-Qwen2.5 (via Ollama) & \tbd & Answer generation and query planning \\
+Qwen3-1.7B (via Ollama) & \texttt{qwen3:1.7b} & Answer generation and query planning \\
 \hline
 \multicolumn{3}{|l|}{\textit{Data}} \\
 \hline
-Qdrant & \tbd & Vector database (products, knowledge chunks) \\
+Qdrant & Unpinned development image & Vector database (products, knowledge chunks) \\
+Redis & 7-alpine & Short-term conversational-session storage with AOF persistence \\
 PostgreSQL / Supabase & \tbd & Storefront catalogue, orders, RFID tag registry \\
 Docker Compose & \tbd & Local orchestration of Qdrant and the backend \\
 \hline

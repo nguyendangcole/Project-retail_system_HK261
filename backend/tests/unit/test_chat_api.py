@@ -15,6 +15,7 @@ from backend.app.api.dependencies import (
 from backend.app.main import app
 from backend.app.schemas.knowledge import KnowledgeChunkResult, KnowledgeSearchResponse
 from backend.app.schemas.search import ProductResult, TextSearchResponse
+from backend.app.services.rag_service import _product_card, _product_context
 
 
 class DummySearchService:
@@ -140,6 +141,13 @@ def _plan(route: str, product: tuple[str, ...] = (), policy: tuple[str, ...] = (
 def override_llm_service() -> None:
     app.dependency_overrides[get_llm_service] = lambda: DummyLLMService()
     app.dependency_overrides[get_knowledge_service] = lambda: DummyKnowledgeService()
+    app.dependency_overrides[get_search_service] = lambda: DummySearchService()
+    # Unit tests must not construct the default hybrid planner, which loads the
+    # embedding model through the semantic router. Individual routing tests
+    # override this deterministic product plan where a different route matters.
+    app.dependency_overrides[get_query_planner] = lambda: _plan(
+        "product", product=("unit-test query",)
+    )
     yield
     app.dependency_overrides.clear()
 
@@ -324,6 +332,30 @@ def test_build_product_context_filters_empty_fields() -> None:
     assert "score" not in context
 
 
+def test_product_price_and_stock_are_preserved_for_chat_context_and_response() -> None:
+    product = ProductResult(
+        product_id="YODY-1",
+        article_id="",
+        name="Ocean Polo",
+        product_type="Polo shirt",
+        color="Navy",
+        target_group="Men",
+        image_path="YODY/ocean.jpg",
+        score=0.9,
+        price_vnd=49000,
+        stock_qty=18,
+        stock_status="In stock",
+        stock_by_size={"M": 12, "L": 6},
+    )
+    context = _product_context(product)
+    card = _product_card(product)
+    assert context["price_vnd"] == 49000
+    assert context["stock_qty"] == 18
+    assert context["stock_by_size"] == {"M": 12, "L": 6}
+    assert card.price_vnd == 49000
+    assert card.stock_status == "In stock"
+
+
 def test_build_knowledge_context_numbers_excerpts() -> None:
     context = build_knowledge_context(
         [
@@ -476,9 +508,9 @@ def test_mixed_route_searches_both_sources() -> None:
 
 @pytest.mark.parametrize(
     ("smalltalk", "expected"),
-    [("Chào bạn! Mình giúp gì được cho bạn?", "Chào bạn!"), ("", "MODA Store")],
+    [("Chào bạn! Mình giúp gì được cho bạn?", "Chào bạn!"), ("", None)],
 )
-def test_chitchat_skips_retrieval(smalltalk: str, expected: str) -> None:
+def test_chitchat_skips_retrieval(smalltalk: str, expected: str | None) -> None:
     search = DummySearchService([_product("SP_A")])
     knowledge = DummyKnowledgeService()
     app.dependency_overrides[get_search_service] = lambda: search
@@ -488,6 +520,9 @@ def test_chitchat_skips_retrieval(smalltalk: str, expected: str) -> None:
 
     data = TestClient(app).post("/api/v1/chat", json={"query": "chào shop"}).json()
 
-    assert expected in data["answer"]
+    if expected:
+        assert expected in data["answer"]
+    else:
+        assert data["answer"].strip()
     assert search.queries == [] and knowledge.queries == []
     assert data["products"] == [] and data["sources"] == []

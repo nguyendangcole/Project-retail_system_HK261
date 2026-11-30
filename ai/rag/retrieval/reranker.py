@@ -116,7 +116,7 @@ class UnavailableReranker:
 
 
 def build_reranker(settings: Settings | None = None) -> Reranker | None:
-    """Build the configured reranker, without loading anything when disabled."""
+    """Build the configured reranker, falling back to first-stage ranking on load failure."""
     settings = settings or get_settings()
     if not settings.knowledge_reranker_enabled:
         return None
@@ -124,7 +124,10 @@ def build_reranker(settings: Settings | None = None) -> Reranker | None:
         return CrossEncoderReranker(settings=settings)
     except Exception as exc:  # missing weights, dependency, or an invalid device
         logger.warning("Knowledge reranker %s not loaded: %s", settings.knowledge_reranker_model, exc)
-        return UnavailableReranker(f"{settings.knowledge_reranker_model}: {exc}")
+        # Reranking is an enhancement, not a reason for /search/knowledge to
+        # become unavailable.  The evidence gate decides whether policy
+        # generation may proceed when it explicitly requires reranker scores.
+        return None
 
 
 def build_product_reranker(settings: Settings | None = None) -> Reranker | None:

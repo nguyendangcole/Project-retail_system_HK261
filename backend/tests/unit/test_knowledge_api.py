@@ -265,6 +265,54 @@ def test_hybrid_reranks_rrf_candidate_pool_before_returning_top_k():
     assert response.results[0].dense_rank == 3
 
 
+def test_answer_evidence_uses_only_top_reranked_chunks():
+    class FakeReranker:
+        def rerank(self, query, documents):
+            return [10.0 if "4.5 Thoi han doi tra" in document else 1.0 for document in documents]
+
+    dense = [_hit("a", "10", 0.88), _hit("b", "2.1", 0.85), _hit("c", "4.5", 0.80)]
+    sparse = [_hit("d", "8.2", 21.0), _hit("b", "2.1", 12.0)]
+    settings = Settings(
+        knowledge_reranker_prefetch=4,
+        knowledge_evidence_gate_enabled=True,
+        knowledge_evidence_min_rerank_score=5.0,
+        knowledge_evidence_max_chunks=1,
+    )
+    service = KnowledgeSearchService(
+        FakeRepository(dense, sparse),
+        FakeEmbedder(),
+        settings=settings,
+        reranker=FakeReranker(),
+    )
+
+    response = service.search("chinh sach doi tra", top_k=2, mode="hybrid")
+    evidence = service.prepare_answer_evidence(response, expand_neighbors=False)
+
+    assert evidence.sufficient
+    assert evidence.reason == "reranked_evidence"
+    assert len(evidence.citations) == 1
+    assert evidence.citations[0].section_id == "4.5"
+
+
+def test_answer_evidence_refuses_when_reranker_is_required_but_unavailable():
+    service = KnowledgeSearchService(
+        FakeRepository([_hit("a", "2.1", 0.9)]),
+        FakeEmbedder(),
+        settings=Settings(
+            knowledge_evidence_gate_enabled=True,
+            knowledge_evidence_require_reranker=True,
+        ),
+    )
+
+    response = service.search("chinh sach doi tra", top_k=1, mode="dense")
+    evidence = service.prepare_answer_evidence(response, expand_neighbors=False)
+
+    assert not evidence.sufficient
+    assert evidence.reason == "reranker_unavailable"
+    assert evidence.context == ""
+    assert evidence.citations == []
+
+
 def test_sparse_mode_does_not_need_the_embedding_model(override):
     repository = FakeRepository([], [_hit("d", "8.2", 21.0)])
     client = override(repository, UnavailableTextEmbedder("no torch"))

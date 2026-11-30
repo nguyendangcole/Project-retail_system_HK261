@@ -42,7 +42,53 @@ D & 90 & \tbd & Ambiguous queries (clarification, step-back) \\
 \end{itemize}
 
 \subsection{Knowledge Base and Assistant Question Sets}
-\begin{itemize}
-    \item The MODA store-policy handbook: sections, tables and FAQ entries; resulting number of chunks.
-    \item Knowledge questions with gold chunks; routing set with product, policy, mixed, chit-chat and Vietnamese (accented and unaccented) messages.
-\end{itemize}
+\label{sec:assistant-dataset}
+The assistant evaluation in this project is a policy-RAG acceptance benchmark, not a
+general benchmark of every conversational-assistant capability. Its knowledge source is
+one MODA Customer Service and Policy Handbook, rather than an official YODY
+policy document. Structure-aware ingestion recognised 33 sections and produced 55
+knowledge chunks from headings, prose, tables, lists, and FAQ entries. Each chunk retains
+its handbook section identifier, which is used for section-level retrieval assessment.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|l|r|X|}
+\hline
+\textbf{Evaluation asset} & \textbf{Size} & \textbf{Construction and role} \\
+\hline
+MODA policy handbook & 1 document & Vietnamese \texttt{moda-policy-v1}, version 1.0, effective 1 October 2026; 11 top-level sections, 23 subsections, 14 tables, and 14 FAQ entries. \\
+Evaluated policy index & 55 points & 33 non-empty payload section identifiers after structure-aware chunking; 9 text, 17 table, 15 list, and 14 FAQ chunks. \\
+Supported policy cases & 230 & 23 hand-labelled policy facts, each expressed through ten controlled Vietnamese or English paraphrases. The cases contain 310 required atomic-fact groups and an expected handbook section identifier. \\
+Unsupported policy cases & 40 & Controlled out-of-scope questions with no expected handbook section; used to measure explicit refusal rather than answer recall. \\
+Redis memory checks & 8 & Archived live functional checks for connectivity, persistence, isolation, expiry, follow-up history, and clearing. They are not a semantic multi-turn QA benchmark. \\
+\hline
+\end{tabularx}
+\caption{Conversational-assistant evaluation assets}
+\label{tab:assistant-dataset}
+\end{table}
+
+The 230 supported cases contain 92 Vietnamese queries with diacritics, 46 Vietnamese
+queries without diacritics, and 92 English queries. The 40 unsupported cases use
+prompt variants tagged \texttt{mixed} by the dataset author; this tag does not establish
+that every prompt is naturally code-switched. This design measures whether the same
+policy fact remains retrievable and answerable under controlled wording and language
+changes. It does not
+represent 230 independently authored customer questions, and no train/development/test
+split is used because this is a fixed post-implementation acceptance suite. The benchmark
+therefore supports claims about coverage on this handbook and these templates, but not
+population-level estimates of performance on real YODY customers or policies.
+
+The policy facts, expected section identifiers, accepted atomic-answer terms, and
+forbidden terms are stored in
+\texttt{evaluation/rag/datasets/moda\_policy\_scale\_270.json}. The raw output for each
+request, including retrieved sections, generated answer, citations, errors, and latency,
+is retained in \texttt{policy\_scale\_270\_20261119\_rerun.json}. These artifacts make
+the reported acceptance metrics auditable, but they do not replace independent human
+annotation, a held-out user-query set, or a formal train/test split.
+
+The repository also contains a separate 38-query routing seed set (12 product, 6 policy,
+12 mixed, and 8 chit-chat messages) and a separate 22-question policy-retrieval seed
+set. Neither set is the 270-case Policy RAG benchmark, and neither is used to claim a
+current evaluation of the Hybrid Planner. They are retained as inputs for a
+future routing and retrieval evaluation with a documented split and annotation protocol.

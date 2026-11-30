@@ -3,7 +3,7 @@
 \subsection{Large Language Models}
 \begin{itemize}
     \item Decoder-only Transformers \cite{vaswani2017attention} trained for next-token prediction, then instruction-tuned.
-    \item Qwen2.5 \cite{qwen2025qwen25}: open-weight family with multilingual (incl. Vietnamese) ability; small variants can run locally.
+    \item Qwen open-weight models \cite{qwen2025qwen25}: a multilingual family for which small variants can run locally. The implemented system uses Qwen3-1.7B through Ollama (tag \texttt{qwen3:1.7b}), as specified in Section~\ref{sec:module-assistant}.
     \item Limits: hallucination, no knowledge of the store's catalogue or rules, latency.
 \end{itemize}
 
@@ -22,7 +22,7 @@
 
 \subsection{Query Understanding and Reformulation}
 \begin{itemize}
-    \item \textbf{Intent routing:} classify a message (product search, store policy, mixed, chit-chat) with keyword rules, a semantic router (similarity to labelled examples) or an \gls{LLM} planner.
+    \item \textbf{Intent routing:} the Hybrid Planner uses semantic similarity to labelled examples to assign a message to product search, store policy, mixed, or chit-chat, then uses the \gls{LLM} only to prepare query variants for the selected retrieval branch.
     \item \textbf{Slot extraction:} category, colour, gender, price range, size from free text.
     \item \textbf{Multi-query expansion and fusion:} generate several reformulations, retrieve for each, fuse with \gls{RRF}.
     \item \textbf{Step-back prompting} \cite{zheng2024stepback}: abstract a specific question to a more general one before retrieving.

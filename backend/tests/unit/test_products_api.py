@@ -5,11 +5,28 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
+from backend.app.api.routes import products as products_route
 from backend.app.main import app
 
 
 @pytest.fixture
-def client():
+def client(monkeypatch):
+    class StubEmbeddingService:
+        @staticmethod
+        def encode_image(_: bytes) -> list[float]:
+            return [0.1] * 768
+
+        @staticmethod
+        def encode_text(_: str) -> list[float]:
+            return [0.2] * 768
+
+    class StubQdrantClient:
+        def upsert(self, **_: object) -> None:
+            return None
+
+    monkeypatch.setattr(products_route, "get_embedding_service", lambda: StubEmbeddingService())
+    monkeypatch.setattr(products_route, "get_qdrant_client", lambda: StubQdrantClient())
+    monkeypatch.setattr(products_route, "create_product_collection", lambda *_args, **_kwargs: None)
     return TestClient(app)
 
 

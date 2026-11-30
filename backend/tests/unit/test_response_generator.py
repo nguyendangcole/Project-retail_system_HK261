@@ -3,8 +3,10 @@ from __future__ import annotations
 
 import pytest
 import torch
+from types import SimpleNamespace
 
 from ai.rag.generation.prompts import build_answer_messages, is_vietnamese
+from ai.rag.generation.answering import cited_knowledge_answer, validate_knowledge_answer
 from ai.rag.generation.response_generator import QwenResponseGenerator, resolve_dtype
 
 CPU = torch.device("cpu")
@@ -67,6 +69,60 @@ def test_mock_mode_answers_from_policy_excerpt() -> None:
     assert answer == "Không đổi hàng sale. [1]"
 
 
+def test_knowledge_answer_retries_then_falls_back_to_a_valid_citation() -> None:
+    llm = _generator_returning("The policy allows returns.")
+    citation = SimpleNamespace(
+        citation_id=1,
+        breadcrumb="Returns",
+        merged_content="Full-price items can be returned within 30 days.",
+    )
+    answer = llm.generate_knowledge_answer(
+        "What is the return policy?", "[1] Returns\nFull-price items can be returned within 30 days.", [citation]
+    )
+    assert "[1]" in answer
+    assert "30 days" in answer
+
+
+def test_knowledge_answer_keeps_a_valid_inline_citation() -> None:
+    llm = _generator_returning("Full-price items can be returned within 30 days [1].")
+    citation = SimpleNamespace(citation_id=1, breadcrumb="Returns", merged_content="30 days")
+    answer = llm.generate_knowledge_answer("What is the return policy?", "[1] Returns\n30 days", [citation])
+    assert answer == "Full-price items can be returned within 30 days [1]."
+
+
+def test_refusal_gate_skips_llm_when_no_citable_evidence() -> None:
+    calls = 0
+
+    def complete(_messages):
+        nonlocal calls
+        calls += 1
+        return "Invented answer [1]."
+
+    answer = cited_knowledge_answer(complete, "What is the return policy?", "", [])
+    assert calls == 0
+    assert "could not find" in answer.lower()
+
+
+def test_answer_validator_rejects_refusal_despite_evidence() -> None:
+    citation = SimpleNamespace(citation_id=1, merged_content="Returns are allowed within 30 days.")
+    verdict = validate_knowledge_answer("I could not find that information.", [citation])
+    assert not verdict.valid
+    assert verdict.reason == "refusal_despite_evidence"
+
+
+def test_answer_validator_rejects_number_absent_from_cited_source() -> None:
+    citation = SimpleNamespace(citation_id=1, merged_content="Returns are allowed within 30 days.")
+    verdict = validate_knowledge_answer("Returns are allowed within 45 days [1].", [citation])
+    assert not verdict.valid
+    assert verdict.reason == "unsupported_numeric_claim"
+
+
+def test_answer_validator_accepts_supported_number_and_non_first_citation() -> None:
+    citation = SimpleNamespace(citation_id=2, merged_content="Returns are allowed within 30 days.")
+    verdict = validate_knowledge_answer("Returns are allowed within 30 days [2].", [citation])
+    assert verdict.valid
+
+
 @pytest.mark.parametrize(
     ("text", "expected"),
     [
@@ -87,3 +143,14 @@ def test_vietnamese_question_gets_vietnamese_instruction() -> None:
     closing = messages[-1]["content"].rsplit("\n\n", 1)[-1]
     assert closing.startswith("Hãy trả lời khách bằng tiếng Việt")
     assert "ngoặc vuông" in closing
+
+
+def test_general_chat_retries_then_uses_cited_policy_fallback() -> None:
+    llm = _generator_returning("Returns are available.")
+    answer = llm.generate_answer(
+        "What is the return policy?",
+        [],
+        [{"content": "Returns are allowed within 30 days."}],
+    )
+    assert "[1]" in answer
+    assert "30 days" in answer

@@ -40,7 +40,7 @@ from .retrieval_service import SearchService
 logger = logging.getLogger(__name__)
 
 SMALLTALK_FALLBACK = (
-    "Xin chào! Mình là trợ lý mua sắm của MODA Store. Bạn cần tìm sản phẩm, hay muốn hỏi về "
+    "Xin chào! Mình là trợ lý mua sắm. Bạn cần tìm sản phẩm, hay muốn hỏi về "
     "đổi trả, giao hàng, bảo hành và chọn size?"
 )
 
@@ -493,6 +493,10 @@ def _product_context(item: ProductResult) -> dict[str, Any]:
         "color": item.color,
         "target_group": item.target_group,
         "description": item.description,
+        "price_vnd": item.price_vnd,
+        "stock_qty": item.stock_qty,
+        "stock_status": item.stock_status,
+        "stock_by_size": item.stock_by_size,
     }
 
 
@@ -503,6 +507,10 @@ def _product_card(item: ProductResult) -> ChatProduct:
         product_type=item.product_type,
         color=item.color,
         material=None,
+        price_vnd=item.price_vnd,
+        stock_qty=item.stock_qty,
+        stock_status=item.stock_status,
+        stock_by_size=item.stock_by_size,
         image_path=item.image_path,
         score=item.score,
     )

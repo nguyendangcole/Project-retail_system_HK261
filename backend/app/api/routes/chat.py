@@ -113,20 +113,26 @@ def chat_with_knowledge(
         expand_neighbors=request.expand_neighbors,
     )
 
-    context_str = search_output.context or ""
+    evidence = knowledge_service.prepare_answer_evidence(
+        search_output,
+        max_context_tokens=request.max_context_tokens,
+        expand_neighbors=request.expand_neighbors,
+    )
     answer = llm_service.generate_knowledge_answer(
         request.query,
-        context_str,
-        citations=search_output.citations,
+        evidence.context,
+        citations=evidence.citations,
     )
 
     return KnowledgeChatResponse(
         query=request.query,
         answer=answer,
-        citations=search_output.citations,
-        context_used=search_output.context,
+        citations=evidence.citations,
+        context_used=evidence.context or None,
         chunks=search_output.results,
         total_chunks=len(search_output.results),
+        evidence_sufficient=evidence.sufficient,
+        evidence_reason=evidence.reason,
     )
 
 

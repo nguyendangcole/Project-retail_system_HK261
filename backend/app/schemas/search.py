@@ -106,6 +106,12 @@ class ProductResult(BaseModel):
     image_path: str
     score: float = Field(description="Cosine similarity from Qdrant (higher is better).")
     description: str = ""
+    price_vnd: float | None = Field(default=None, description="Current price in VND, or null when unknown.")
+    stock_qty: int | None = Field(default=None, description="Total available stock, or null when unknown.")
+    stock_status: str | None = Field(default=None, description="Availability label from the catalog, or null when unknown.")
+    stock_by_size: dict[str, int] | None = Field(
+        default=None, description="Available quantity by size, or null when the catalog has no size inventory."
+    )
     matched_image_path: str | None = Field(
         default=None, description="Specific multi-view image path that achieved peak similarity."
     )

@@ -17,7 +17,7 @@ import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from ai.common.device import get_optimal_device
-from .answering import THINK_RE, grounded_answer
+from .answering import THINK_RE, cited_knowledge_answer, grounded_answer
 from .prompts import (
     SYSTEM_PROMPT,
     build_knowledge_qa_messages,
@@ -196,5 +196,4 @@ class QwenResponseGenerator:
         if self.mock_mode or self.model is None or self.tokenizer is None:
             return template_knowledge_answer(query, context_text, citations)
 
-        messages = build_knowledge_qa_messages(query, context_text)
-        return self.complete(messages)
+        return cited_knowledge_answer(self.complete, query, context_text, citations)

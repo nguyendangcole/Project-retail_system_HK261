@@ -5,14 +5,51 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
+from backend.app.api.routes import products as products_route
 from backend.app.main import app
+from backend.app.schemas.product import BulkIngestionReport, IngestionTiming, IngestionWarning
 from backend.app.utils.csv_parser import parse_products_csv
 from backend.app.utils.file_extractor import extract_and_store_images
 from backend.app.utils.text_builder import build_product_fashion_text
 
 
 @pytest.fixture
-def client():
+def client(monkeypatch):
+    class StubIngestionService:
+        async def ingest_catalog(
+            self,
+            products_csv_bytes: bytes,
+            images_zip_bytes: bytes,
+            batch_size: int = 32,
+        ) -> BulkIngestionReport:
+            del images_zip_bytes, batch_size
+            csv_text = products_csv_bytes.decode("utf-8")
+            timing = IngestionTiming(
+                extract_and_validate=0.01,
+                embedding_generation=0.02,
+                qdrant_upsert=0.01,
+                total_time=0.04,
+            )
+            if "SP002" in csv_text:
+                return BulkIngestionReport(
+                    status="partial",
+                    total_csv_rows=3,
+                    valid_products=2,
+                    upserted_points=2,
+                    skipped_or_failed=1,
+                    timing_seconds=timing,
+                    warnings=[IngestionWarning(sku="SP003", reason="No matching image")],
+                )
+            return BulkIngestionReport(
+                status="completed",
+                total_csv_rows=1,
+                valid_products=1,
+                upserted_points=3,
+                skipped_or_failed=0,
+                timing_seconds=timing,
+            )
+
+    monkeypatch.setattr(products_route, "IngestionService", StubIngestionService)
     return TestClient(app)
 
 

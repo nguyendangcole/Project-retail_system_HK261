@@ -4,11 +4,38 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
+from backend.app.api.routes import debug as debug_route
 from backend.app.main import app
 
 
 @pytest.fixture
-def client():
+def client(monkeypatch):
+    class StubEmbeddingService:
+        model_name = "Marqo/marqo-fashionSigLIP"
+        dimension = 768
+        device = "cpu"
+
+        @staticmethod
+        def encode_text(text: str) -> list[float]:
+            if not text.strip():
+                raise ValueError("Text must not be empty")
+            return [1.0] + [0.0] * 767
+
+        @staticmethod
+        def encode_image(_: bytes) -> list[float]:
+            return [1.0] + [0.0] * 767
+
+    monkeypatch.setattr(debug_route, "get_embedding_service", lambda: StubEmbeddingService())
+    monkeypatch.setattr(
+        debug_route,
+        "_sync_with_qdrant",
+        lambda **_: debug_route.QdrantSyncInfo(
+            connected=False,
+            collection_name="product_embeddings",
+            total_points_in_collection=0,
+            status_message="Qdrant skipped in unit test.",
+        ),
+    )
     return TestClient(app)
 
 

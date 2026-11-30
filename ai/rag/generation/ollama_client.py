@@ -12,6 +12,7 @@ import urllib.error
 import urllib.request
 from typing import Any
 
+from .answering import cited_knowledge_answer
 from .prompts import (
     SYSTEM_PROMPT,
     build_knowledge_qa_messages,
@@ -141,9 +142,12 @@ class OllamaResponseGenerator:
         if self.mock_mode:
             return template_knowledge_answer(query, context_text, citations)
 
-        messages = build_knowledge_qa_messages(query, context_text)
-        raw_answer = self.complete(messages)
-        return clean_knowledge_response(raw_answer)
+        return cited_knowledge_answer(
+            lambda messages: clean_knowledge_response(self.complete(messages)),
+            query,
+            context_text,
+            citations,
+        )
 
     def complete(
         self,

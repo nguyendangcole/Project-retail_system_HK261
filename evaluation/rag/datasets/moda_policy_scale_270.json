@@ -1,0 +1,4479 @@
+{
+  "dataset": "moda-policy-scale-270-v1",
+  "source": "data/knowledge/so_tay_chinh_sach_moda_store.md",
+  "warning": "Synthetic paraphrase coverage set; not an official YODY policy evaluation.",
+  "positive_cases": 230,
+  "unsupported_cases": 40,
+  "cases": [
+    {
+      "id": "P-rfid_inventory-01",
+      "kind": "supported",
+      "language": "vi",
+      "question": "RFID giúp nhân viên tra cứu tồn kho như thế nào?",
+      "expected_sections": [
+        "1.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "rfid"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-rfid_inventory-02",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Cho mình hỏi: RFID giúp nhân viên tra cứu tồn kho như thế nào?",
+      "expected_sections": [
+        "1.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "rfid"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-rfid_inventory-03",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Theo chính sách cửa hàng, RFID giúp nhân viên tra cứu tồn kho như thế nào?",
+      "expected_sections": [
+        "1.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "rfid"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-rfid_inventory-04",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Tư vấn giúp mình: RFID giúp nhân viên tra cứu tồn kho như thế nào?",
+      "expected_sections": [
+        "1.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "rfid"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-rfid_inventory-05",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "RFID giup nhan vien tra cuu ton kho nhu the nao?",
+      "expected_sections": [
+        "1.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "rfid"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-rfid_inventory-06",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Cho minh hoi: RFID giup nhan vien tra cuu ton kho nhu the nao?",
+      "expected_sections": [
+        "1.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "rfid"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-rfid_inventory-07",
+      "kind": "supported",
+      "language": "en",
+      "question": "How does RFID help staff check inventory?",
+      "expected_sections": [
+        "1.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "rfid"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-rfid_inventory-08",
+      "kind": "supported",
+      "language": "en",
+      "question": "According to store policy, How does RFID help staff check inventory?",
+      "expected_sections": [
+        "1.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "rfid"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-rfid_inventory-09",
+      "kind": "supported",
+      "language": "en",
+      "question": "Please answer from the handbook: How does RFID help staff check inventory?",
+      "expected_sections": [
+        "1.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "rfid"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-rfid_inventory-10",
+      "kind": "supported",
+      "language": "en",
+      "question": "I need policy guidance: How does RFID help staff check inventory?",
+      "expected_sections": [
+        "1.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "rfid"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-policy_scope-01",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Chính sách này có áp dụng cho đơn mua online không?",
+      "expected_sections": [
+        "1.2",
+        "2.6",
+        "10"
+      ],
+      "required_any": [
+        [
+          "online"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-policy_scope-02",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Cho mình hỏi: Chính sách này có áp dụng cho đơn mua online không?",
+      "expected_sections": [
+        "1.2",
+        "2.6",
+        "10"
+      ],
+      "required_any": [
+        [
+          "online"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-policy_scope-03",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Theo chính sách cửa hàng, Chính sách này có áp dụng cho đơn mua online không?",
+      "expected_sections": [
+        "1.2",
+        "2.6",
+        "10"
+      ],
+      "required_any": [
+        [
+          "online"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-policy_scope-04",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Tư vấn giúp mình: Chính sách này có áp dụng cho đơn mua online không?",
+      "expected_sections": [
+        "1.2",
+        "2.6",
+        "10"
+      ],
+      "required_any": [
+        [
+          "online"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-policy_scope-05",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Chinh sach nay co ap dung cho đon mua online khong?",
+      "expected_sections": [
+        "1.2",
+        "2.6",
+        "10"
+      ],
+      "required_any": [
+        [
+          "online"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-policy_scope-06",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Cho minh hoi: Chinh sach nay co ap dung cho đon mua online khong?",
+      "expected_sections": [
+        "1.2",
+        "2.6",
+        "10"
+      ],
+      "required_any": [
+        [
+          "online"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-policy_scope-07",
+      "kind": "supported",
+      "language": "en",
+      "question": "Does this handbook apply to online purchases?",
+      "expected_sections": [
+        "1.2",
+        "2.6",
+        "10"
+      ],
+      "required_any": [
+        [
+          "online"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-policy_scope-08",
+      "kind": "supported",
+      "language": "en",
+      "question": "According to store policy, Does this handbook apply to online purchases?",
+      "expected_sections": [
+        "1.2",
+        "2.6",
+        "10"
+      ],
+      "required_any": [
+        [
+          "online"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-policy_scope-09",
+      "kind": "supported",
+      "language": "en",
+      "question": "Please answer from the handbook: Does this handbook apply to online purchases?",
+      "expected_sections": [
+        "1.2",
+        "2.6",
+        "10"
+      ],
+      "required_any": [
+        [
+          "online"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-policy_scope-10",
+      "kind": "supported",
+      "language": "en",
+      "question": "I need policy guidance: Does this handbook apply to online purchases?",
+      "expected_sections": [
+        "1.2",
+        "2.6",
+        "10"
+      ],
+      "required_any": [
+        [
+          "online"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-full_price_return-01",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Hàng nguyên giá được đổi trả trong bao nhiêu ngày?",
+      "expected_sections": [
+        "2.1"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": [
+        [
+          "45"
+        ]
+      ]
+    },
+    {
+      "id": "P-full_price_return-02",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Cho mình hỏi: Hàng nguyên giá được đổi trả trong bao nhiêu ngày?",
+      "expected_sections": [
+        "2.1"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": [
+        [
+          "45"
+        ]
+      ]
+    },
+    {
+      "id": "P-full_price_return-03",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Theo chính sách cửa hàng, Hàng nguyên giá được đổi trả trong bao nhiêu ngày?",
+      "expected_sections": [
+        "2.1"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": [
+        [
+          "45"
+        ]
+      ]
+    },
+    {
+      "id": "P-full_price_return-04",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Tư vấn giúp mình: Hàng nguyên giá được đổi trả trong bao nhiêu ngày?",
+      "expected_sections": [
+        "2.1"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": [
+        [
+          "45"
+        ]
+      ]
+    },
+    {
+      "id": "P-full_price_return-05",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Hang nguyen gia đuoc đoi tra trong bao nhieu ngay?",
+      "expected_sections": [
+        "2.1"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": [
+        [
+          "45"
+        ]
+      ]
+    },
+    {
+      "id": "P-full_price_return-06",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Cho minh hoi: Hang nguyen gia đuoc đoi tra trong bao nhieu ngay?",
+      "expected_sections": [
+        "2.1"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": [
+        [
+          "45"
+        ]
+      ]
+    },
+    {
+      "id": "P-full_price_return-07",
+      "kind": "supported",
+      "language": "en",
+      "question": "How many days may a full-price item be returned?",
+      "expected_sections": [
+        "2.1"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": [
+        [
+          "45"
+        ]
+      ]
+    },
+    {
+      "id": "P-full_price_return-08",
+      "kind": "supported",
+      "language": "en",
+      "question": "According to store policy, How many days may a full-price item be returned?",
+      "expected_sections": [
+        "2.1"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": [
+        [
+          "45"
+        ]
+      ]
+    },
+    {
+      "id": "P-full_price_return-09",
+      "kind": "supported",
+      "language": "en",
+      "question": "Please answer from the handbook: How many days may a full-price item be returned?",
+      "expected_sections": [
+        "2.1"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": [
+        [
+          "45"
+        ]
+      ]
+    },
+    {
+      "id": "P-full_price_return-10",
+      "kind": "supported",
+      "language": "en",
+      "question": "I need policy guidance: How many days may a full-price item be returned?",
+      "expected_sections": [
+        "2.1"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": [
+        [
+          "45"
+        ]
+      ]
+    },
+    {
+      "id": "P-sale_return-01",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Hàng giảm giá dưới 50% được đổi trả thế nào?",
+      "expected_sections": [
+        "2.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "14"
+        ],
+        [
+          "below 50",
+          "dưới 50",
+          "< 50"
+        ]
+      ],
+      "forbidden_any": [
+        [
+          "50% or less",
+          "50% or lower"
+        ]
+      ]
+    },
+    {
+      "id": "P-sale_return-02",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Cho mình hỏi: Hàng giảm giá dưới 50% được đổi trả thế nào?",
+      "expected_sections": [
+        "2.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "14"
+        ],
+        [
+          "below 50",
+          "dưới 50",
+          "< 50"
+        ]
+      ],
+      "forbidden_any": [
+        [
+          "50% or less",
+          "50% or lower"
+        ]
+      ]
+    },
+    {
+      "id": "P-sale_return-03",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Theo chính sách cửa hàng, Hàng giảm giá dưới 50% được đổi trả thế nào?",
+      "expected_sections": [
+        "2.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "14"
+        ],
+        [
+          "below 50",
+          "dưới 50",
+          "< 50"
+        ]
+      ],
+      "forbidden_any": [
+        [
+          "50% or less",
+          "50% or lower"
+        ]
+      ]
+    },
+    {
+      "id": "P-sale_return-04",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Tư vấn giúp mình: Hàng giảm giá dưới 50% được đổi trả thế nào?",
+      "expected_sections": [
+        "2.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "14"
+        ],
+        [
+          "below 50",
+          "dưới 50",
+          "< 50"
+        ]
+      ],
+      "forbidden_any": [
+        [
+          "50% or less",
+          "50% or lower"
+        ]
+      ]
+    },
+    {
+      "id": "P-sale_return-05",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Hang giam gia duoi 50% đuoc đoi tra the nao?",
+      "expected_sections": [
+        "2.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "14"
+        ],
+        [
+          "below 50",
+          "dưới 50",
+          "< 50"
+        ]
+      ],
+      "forbidden_any": [
+        [
+          "50% or less",
+          "50% or lower"
+        ]
+      ]
+    },
+    {
+      "id": "P-sale_return-06",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Cho minh hoi: Hang giam gia duoi 50% đuoc đoi tra the nao?",
+      "expected_sections": [
+        "2.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "14"
+        ],
+        [
+          "below 50",
+          "dưới 50",
+          "< 50"
+        ]
+      ],
+      "forbidden_any": [
+        [
+          "50% or less",
+          "50% or lower"
+        ]
+      ]
+    },
+    {
+      "id": "P-sale_return-07",
+      "kind": "supported",
+      "language": "en",
+      "question": "What is the return rule for an item discounted below 50 percent?",
+      "expected_sections": [
+        "2.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "14"
+        ],
+        [
+          "below 50",
+          "dưới 50",
+          "< 50"
+        ]
+      ],
+      "forbidden_any": [
+        [
+          "50% or less",
+          "50% or lower"
+        ]
+      ]
+    },
+    {
+      "id": "P-sale_return-08",
+      "kind": "supported",
+      "language": "en",
+      "question": "According to store policy, What is the return rule for an item discounted below 50 percent?",
+      "expected_sections": [
+        "2.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "14"
+        ],
+        [
+          "below 50",
+          "dưới 50",
+          "< 50"
+        ]
+      ],
+      "forbidden_any": [
+        [
+          "50% or less",
+          "50% or lower"
+        ]
+      ]
+    },
+    {
+      "id": "P-sale_return-09",
+      "kind": "supported",
+      "language": "en",
+      "question": "Please answer from the handbook: What is the return rule for an item discounted below 50 percent?",
+      "expected_sections": [
+        "2.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "14"
+        ],
+        [
+          "below 50",
+          "dưới 50",
+          "< 50"
+        ]
+      ],
+      "forbidden_any": [
+        [
+          "50% or less",
+          "50% or lower"
+        ]
+      ]
+    },
+    {
+      "id": "P-sale_return-10",
+      "kind": "supported",
+      "language": "en",
+      "question": "I need policy guidance: What is the return rule for an item discounted below 50 percent?",
+      "expected_sections": [
+        "2.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "14"
+        ],
+        [
+          "below 50",
+          "dưới 50",
+          "< 50"
+        ]
+      ],
+      "forbidden_any": [
+        [
+          "50% or less",
+          "50% or lower"
+        ]
+      ]
+    },
+    {
+      "id": "P-return_rfid-01",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Cắt thẻ RFID rồi có còn đổi trả vì đổi ý được không?",
+      "expected_sections": [
+        "2.2",
+        "10"
+      ],
+      "required_any": [
+        [
+          "rfid"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-return_rfid-02",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Cho mình hỏi: Cắt thẻ RFID rồi có còn đổi trả vì đổi ý được không?",
+      "expected_sections": [
+        "2.2",
+        "10"
+      ],
+      "required_any": [
+        [
+          "rfid"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-return_rfid-03",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Theo chính sách cửa hàng, Cắt thẻ RFID rồi có còn đổi trả vì đổi ý được không?",
+      "expected_sections": [
+        "2.2",
+        "10"
+      ],
+      "required_any": [
+        [
+          "rfid"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-return_rfid-04",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Tư vấn giúp mình: Cắt thẻ RFID rồi có còn đổi trả vì đổi ý được không?",
+      "expected_sections": [
+        "2.2",
+        "10"
+      ],
+      "required_any": [
+        [
+          "rfid"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-return_rfid-05",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Cat the RFID roi co con đoi tra vi đoi y đuoc khong?",
+      "expected_sections": [
+        "2.2",
+        "10"
+      ],
+      "required_any": [
+        [
+          "rfid"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-return_rfid-06",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Cho minh hoi: Cat the RFID roi co con đoi tra vi đoi y đuoc khong?",
+      "expected_sections": [
+        "2.2",
+        "10"
+      ],
+      "required_any": [
+        [
+          "rfid"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-return_rfid-07",
+      "kind": "supported",
+      "language": "en",
+      "question": "Can I return a change-of-mind item after removing its RFID tag?",
+      "expected_sections": [
+        "2.2",
+        "10"
+      ],
+      "required_any": [
+        [
+          "rfid"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-return_rfid-08",
+      "kind": "supported",
+      "language": "en",
+      "question": "According to store policy, Can I return a change-of-mind item after removing its RFID tag?",
+      "expected_sections": [
+        "2.2",
+        "10"
+      ],
+      "required_any": [
+        [
+          "rfid"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-return_rfid-09",
+      "kind": "supported",
+      "language": "en",
+      "question": "Please answer from the handbook: Can I return a change-of-mind item after removing its RFID tag?",
+      "expected_sections": [
+        "2.2",
+        "10"
+      ],
+      "required_any": [
+        [
+          "rfid"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-return_rfid-10",
+      "kind": "supported",
+      "language": "en",
+      "question": "I need policy guidance: Can I return a change-of-mind item after removing its RFID tag?",
+      "expected_sections": [
+        "2.2",
+        "10"
+      ],
+      "required_any": [
+        [
+          "rfid"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-return_exclusions-01",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Đồ lót có được đổi trả không?",
+      "expected_sections": [
+        "2.3"
+      ],
+      "required_any": [
+        [
+          "đồ lót",
+          "underwear"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-return_exclusions-02",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Cho mình hỏi: Đồ lót có được đổi trả không?",
+      "expected_sections": [
+        "2.3"
+      ],
+      "required_any": [
+        [
+          "đồ lót",
+          "underwear"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-return_exclusions-03",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Theo chính sách cửa hàng, Đồ lót có được đổi trả không?",
+      "expected_sections": [
+        "2.3"
+      ],
+      "required_any": [
+        [
+          "đồ lót",
+          "underwear"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-return_exclusions-04",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Tư vấn giúp mình: Đồ lót có được đổi trả không?",
+      "expected_sections": [
+        "2.3"
+      ],
+      "required_any": [
+        [
+          "đồ lót",
+          "underwear"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-return_exclusions-05",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Đo lot co đuoc đoi tra khong?",
+      "expected_sections": [
+        "2.3"
+      ],
+      "required_any": [
+        [
+          "đồ lót",
+          "underwear"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-return_exclusions-06",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Cho minh hoi: Đo lot co đuoc đoi tra khong?",
+      "expected_sections": [
+        "2.3"
+      ],
+      "required_any": [
+        [
+          "đồ lót",
+          "underwear"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-return_exclusions-07",
+      "kind": "supported",
+      "language": "en",
+      "question": "Can underwear be returned?",
+      "expected_sections": [
+        "2.3"
+      ],
+      "required_any": [
+        [
+          "đồ lót",
+          "underwear"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-return_exclusions-08",
+      "kind": "supported",
+      "language": "en",
+      "question": "According to store policy, Can underwear be returned?",
+      "expected_sections": [
+        "2.3"
+      ],
+      "required_any": [
+        [
+          "đồ lót",
+          "underwear"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-return_exclusions-09",
+      "kind": "supported",
+      "language": "en",
+      "question": "Please answer from the handbook: Can underwear be returned?",
+      "expected_sections": [
+        "2.3"
+      ],
+      "required_any": [
+        [
+          "đồ lót",
+          "underwear"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-return_exclusions-10",
+      "kind": "supported",
+      "language": "en",
+      "question": "I need policy guidance: Can underwear be returned?",
+      "expected_sections": [
+        "2.3"
+      ],
+      "required_any": [
+        [
+          "đồ lót",
+          "underwear"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-card_refund-01",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Hoàn tiền về thẻ hoặc ví điện tử mất bao lâu?",
+      "expected_sections": [
+        "2.4",
+        "10"
+      ],
+      "required_any": [
+        [
+          "5"
+        ],
+        [
+          "7"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-card_refund-02",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Cho mình hỏi: Hoàn tiền về thẻ hoặc ví điện tử mất bao lâu?",
+      "expected_sections": [
+        "2.4",
+        "10"
+      ],
+      "required_any": [
+        [
+          "5"
+        ],
+        [
+          "7"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-card_refund-03",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Theo chính sách cửa hàng, Hoàn tiền về thẻ hoặc ví điện tử mất bao lâu?",
+      "expected_sections": [
+        "2.4",
+        "10"
+      ],
+      "required_any": [
+        [
+          "5"
+        ],
+        [
+          "7"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-card_refund-04",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Tư vấn giúp mình: Hoàn tiền về thẻ hoặc ví điện tử mất bao lâu?",
+      "expected_sections": [
+        "2.4",
+        "10"
+      ],
+      "required_any": [
+        [
+          "5"
+        ],
+        [
+          "7"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-card_refund-05",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Hoan tien ve the hoac vi đien tu mat bao lau?",
+      "expected_sections": [
+        "2.4",
+        "10"
+      ],
+      "required_any": [
+        [
+          "5"
+        ],
+        [
+          "7"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-card_refund-06",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Cho minh hoi: Hoan tien ve the hoac vi đien tu mat bao lau?",
+      "expected_sections": [
+        "2.4",
+        "10"
+      ],
+      "required_any": [
+        [
+          "5"
+        ],
+        [
+          "7"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-card_refund-07",
+      "kind": "supported",
+      "language": "en",
+      "question": "How long does a refund to a bank card or e-wallet take?",
+      "expected_sections": [
+        "2.4",
+        "10"
+      ],
+      "required_any": [
+        [
+          "5"
+        ],
+        [
+          "7"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-card_refund-08",
+      "kind": "supported",
+      "language": "en",
+      "question": "According to store policy, How long does a refund to a bank card or e-wallet take?",
+      "expected_sections": [
+        "2.4",
+        "10"
+      ],
+      "required_any": [
+        [
+          "5"
+        ],
+        [
+          "7"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-card_refund-09",
+      "kind": "supported",
+      "language": "en",
+      "question": "Please answer from the handbook: How long does a refund to a bank card or e-wallet take?",
+      "expected_sections": [
+        "2.4",
+        "10"
+      ],
+      "required_any": [
+        [
+          "5"
+        ],
+        [
+          "7"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-card_refund-10",
+      "kind": "supported",
+      "language": "en",
+      "question": "I need policy guidance: How long does a refund to a bank card or e-wallet take?",
+      "expected_sections": [
+        "2.4",
+        "10"
+      ],
+      "required_any": [
+        [
+          "5"
+        ],
+        [
+          "7"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-online_return_fee-01",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Đổi ý khi trả đơn online thì phí vận chuyển là bao nhiêu?",
+      "expected_sections": [
+        "2.6"
+      ],
+      "required_any": [
+        [
+          "25.000",
+          "25,000",
+          "25000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-online_return_fee-02",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Cho mình hỏi: Đổi ý khi trả đơn online thì phí vận chuyển là bao nhiêu?",
+      "expected_sections": [
+        "2.6"
+      ],
+      "required_any": [
+        [
+          "25.000",
+          "25,000",
+          "25000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-online_return_fee-03",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Theo chính sách cửa hàng, Đổi ý khi trả đơn online thì phí vận chuyển là bao nhiêu?",
+      "expected_sections": [
+        "2.6"
+      ],
+      "required_any": [
+        [
+          "25.000",
+          "25,000",
+          "25000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-online_return_fee-04",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Tư vấn giúp mình: Đổi ý khi trả đơn online thì phí vận chuyển là bao nhiêu?",
+      "expected_sections": [
+        "2.6"
+      ],
+      "required_any": [
+        [
+          "25.000",
+          "25,000",
+          "25000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-online_return_fee-05",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Đoi y khi tra đon online thi phi van chuyen la bao nhieu?",
+      "expected_sections": [
+        "2.6"
+      ],
+      "required_any": [
+        [
+          "25.000",
+          "25,000",
+          "25000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-online_return_fee-06",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Cho minh hoi: Đoi y khi tra đon online thi phi van chuyen la bao nhieu?",
+      "expected_sections": [
+        "2.6"
+      ],
+      "required_any": [
+        [
+          "25.000",
+          "25,000",
+          "25000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-online_return_fee-07",
+      "kind": "supported",
+      "language": "en",
+      "question": "What shipping fee is deducted for an online return due to change of mind?",
+      "expected_sections": [
+        "2.6"
+      ],
+      "required_any": [
+        [
+          "25.000",
+          "25,000",
+          "25000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-online_return_fee-08",
+      "kind": "supported",
+      "language": "en",
+      "question": "According to store policy, What shipping fee is deducted for an online return due to change of mind?",
+      "expected_sections": [
+        "2.6"
+      ],
+      "required_any": [
+        [
+          "25.000",
+          "25,000",
+          "25000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-online_return_fee-09",
+      "kind": "supported",
+      "language": "en",
+      "question": "Please answer from the handbook: What shipping fee is deducted for an online return due to change of mind?",
+      "expected_sections": [
+        "2.6"
+      ],
+      "required_any": [
+        [
+          "25.000",
+          "25,000",
+          "25000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-online_return_fee-10",
+      "kind": "supported",
+      "language": "en",
+      "question": "I need policy guidance: What shipping fee is deducted for an online return due to change of mind?",
+      "expected_sections": [
+        "2.6"
+      ],
+      "required_any": [
+        [
+          "25.000",
+          "25,000",
+          "25000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-warranty_period-01",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Lỗi do nhà sản xuất được bảo hành trong bao lâu?",
+      "expected_sections": [
+        "3.1"
+      ],
+      "required_any": [
+        [
+          "90"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-warranty_period-02",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Cho mình hỏi: Lỗi do nhà sản xuất được bảo hành trong bao lâu?",
+      "expected_sections": [
+        "3.1"
+      ],
+      "required_any": [
+        [
+          "90"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-warranty_period-03",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Theo chính sách cửa hàng, Lỗi do nhà sản xuất được bảo hành trong bao lâu?",
+      "expected_sections": [
+        "3.1"
+      ],
+      "required_any": [
+        [
+          "90"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-warranty_period-04",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Tư vấn giúp mình: Lỗi do nhà sản xuất được bảo hành trong bao lâu?",
+      "expected_sections": [
+        "3.1"
+      ],
+      "required_any": [
+        [
+          "90"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-warranty_period-05",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Loi do nha san xuat đuoc bao hanh trong bao lau?",
+      "expected_sections": [
+        "3.1"
+      ],
+      "required_any": [
+        [
+          "90"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-warranty_period-06",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Cho minh hoi: Loi do nha san xuat đuoc bao hanh trong bao lau?",
+      "expected_sections": [
+        "3.1"
+      ],
+      "required_any": [
+        [
+          "90"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-warranty_period-07",
+      "kind": "supported",
+      "language": "en",
+      "question": "How long is the warranty for a manufacturing defect?",
+      "expected_sections": [
+        "3.1"
+      ],
+      "required_any": [
+        [
+          "90"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-warranty_period-08",
+      "kind": "supported",
+      "language": "en",
+      "question": "According to store policy, How long is the warranty for a manufacturing defect?",
+      "expected_sections": [
+        "3.1"
+      ],
+      "required_any": [
+        [
+          "90"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-warranty_period-09",
+      "kind": "supported",
+      "language": "en",
+      "question": "Please answer from the handbook: How long is the warranty for a manufacturing defect?",
+      "expected_sections": [
+        "3.1"
+      ],
+      "required_any": [
+        [
+          "90"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-warranty_period-10",
+      "kind": "supported",
+      "language": "en",
+      "question": "I need policy guidance: How long is the warranty for a manufacturing defect?",
+      "expected_sections": [
+        "3.1"
+      ],
+      "required_any": [
+        [
+          "90"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-warranty_repair-01",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Sửa bảo hành miễn phí mất bao nhiêu ngày?",
+      "expected_sections": [
+        "3.2"
+      ],
+      "required_any": [
+        [
+          "1"
+        ],
+        [
+          "3"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-warranty_repair-02",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Cho mình hỏi: Sửa bảo hành miễn phí mất bao nhiêu ngày?",
+      "expected_sections": [
+        "3.2"
+      ],
+      "required_any": [
+        [
+          "1"
+        ],
+        [
+          "3"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-warranty_repair-03",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Theo chính sách cửa hàng, Sửa bảo hành miễn phí mất bao nhiêu ngày?",
+      "expected_sections": [
+        "3.2"
+      ],
+      "required_any": [
+        [
+          "1"
+        ],
+        [
+          "3"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-warranty_repair-04",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Tư vấn giúp mình: Sửa bảo hành miễn phí mất bao nhiêu ngày?",
+      "expected_sections": [
+        "3.2"
+      ],
+      "required_any": [
+        [
+          "1"
+        ],
+        [
+          "3"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-warranty_repair-05",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Sua bao hanh mien phi mat bao nhieu ngay?",
+      "expected_sections": [
+        "3.2"
+      ],
+      "required_any": [
+        [
+          "1"
+        ],
+        [
+          "3"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-warranty_repair-06",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Cho minh hoi: Sua bao hanh mien phi mat bao nhieu ngay?",
+      "expected_sections": [
+        "3.2"
+      ],
+      "required_any": [
+        [
+          "1"
+        ],
+        [
+          "3"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-warranty_repair-07",
+      "kind": "supported",
+      "language": "en",
+      "question": "How long does a free warranty repair take?",
+      "expected_sections": [
+        "3.2"
+      ],
+      "required_any": [
+        [
+          "1"
+        ],
+        [
+          "3"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-warranty_repair-08",
+      "kind": "supported",
+      "language": "en",
+      "question": "According to store policy, How long does a free warranty repair take?",
+      "expected_sections": [
+        "3.2"
+      ],
+      "required_any": [
+        [
+          "1"
+        ],
+        [
+          "3"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-warranty_repair-09",
+      "kind": "supported",
+      "language": "en",
+      "question": "Please answer from the handbook: How long does a free warranty repair take?",
+      "expected_sections": [
+        "3.2"
+      ],
+      "required_any": [
+        [
+          "1"
+        ],
+        [
+          "3"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-warranty_repair-10",
+      "kind": "supported",
+      "language": "en",
+      "question": "I need policy guidance: How long does a free warranty repair take?",
+      "expected_sections": [
+        "3.2"
+      ],
+      "required_any": [
+        [
+          "1"
+        ],
+        [
+          "3"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_shirt_price-01",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Giặt và ủi áo sơ mi giá bao nhiêu?",
+      "expected_sections": [
+        "4.1"
+      ],
+      "required_any": [
+        [
+          "30.000",
+          "30,000",
+          "30000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_shirt_price-02",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Cho mình hỏi: Giặt và ủi áo sơ mi giá bao nhiêu?",
+      "expected_sections": [
+        "4.1"
+      ],
+      "required_any": [
+        [
+          "30.000",
+          "30,000",
+          "30000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_shirt_price-03",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Theo chính sách cửa hàng, Giặt và ủi áo sơ mi giá bao nhiêu?",
+      "expected_sections": [
+        "4.1"
+      ],
+      "required_any": [
+        [
+          "30.000",
+          "30,000",
+          "30000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_shirt_price-04",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Tư vấn giúp mình: Giặt và ủi áo sơ mi giá bao nhiêu?",
+      "expected_sections": [
+        "4.1"
+      ],
+      "required_any": [
+        [
+          "30.000",
+          "30,000",
+          "30000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_shirt_price-05",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Giat va ui ao so mi gia bao nhieu?",
+      "expected_sections": [
+        "4.1"
+      ],
+      "required_any": [
+        [
+          "30.000",
+          "30,000",
+          "30000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_shirt_price-06",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Cho minh hoi: Giat va ui ao so mi gia bao nhieu?",
+      "expected_sections": [
+        "4.1"
+      ],
+      "required_any": [
+        [
+          "30.000",
+          "30,000",
+          "30000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_shirt_price-07",
+      "kind": "supported",
+      "language": "en",
+      "question": "What is the wet-wash and iron price for a shirt?",
+      "expected_sections": [
+        "4.1"
+      ],
+      "required_any": [
+        [
+          "30.000",
+          "30,000",
+          "30000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_shirt_price-08",
+      "kind": "supported",
+      "language": "en",
+      "question": "According to store policy, What is the wet-wash and iron price for a shirt?",
+      "expected_sections": [
+        "4.1"
+      ],
+      "required_any": [
+        [
+          "30.000",
+          "30,000",
+          "30000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_shirt_price-09",
+      "kind": "supported",
+      "language": "en",
+      "question": "Please answer from the handbook: What is the wet-wash and iron price for a shirt?",
+      "expected_sections": [
+        "4.1"
+      ],
+      "required_any": [
+        [
+          "30.000",
+          "30,000",
+          "30000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_shirt_price-10",
+      "kind": "supported",
+      "language": "en",
+      "question": "I need policy guidance: What is the wet-wash and iron price for a shirt?",
+      "expected_sections": [
+        "4.1"
+      ],
+      "required_any": [
+        [
+          "30.000",
+          "30,000",
+          "30000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_express-01",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Dịch vụ giặt nhanh 24 giờ phụ thu bao nhiêu phần trăm?",
+      "expected_sections": [
+        "4.2",
+        "10"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_express-02",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Cho mình hỏi: Dịch vụ giặt nhanh 24 giờ phụ thu bao nhiêu phần trăm?",
+      "expected_sections": [
+        "4.2",
+        "10"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_express-03",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Theo chính sách cửa hàng, Dịch vụ giặt nhanh 24 giờ phụ thu bao nhiêu phần trăm?",
+      "expected_sections": [
+        "4.2",
+        "10"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_express-04",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Tư vấn giúp mình: Dịch vụ giặt nhanh 24 giờ phụ thu bao nhiêu phần trăm?",
+      "expected_sections": [
+        "4.2",
+        "10"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_express-05",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Dich vu giat nhanh 24 gio phu thu bao nhieu phan tram?",
+      "expected_sections": [
+        "4.2",
+        "10"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_express-06",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Cho minh hoi: Dich vu giat nhanh 24 gio phu thu bao nhieu phan tram?",
+      "expected_sections": [
+        "4.2",
+        "10"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_express-07",
+      "kind": "supported",
+      "language": "en",
+      "question": "What surcharge applies to 24-hour express laundry?",
+      "expected_sections": [
+        "4.2",
+        "10"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_express-08",
+      "kind": "supported",
+      "language": "en",
+      "question": "According to store policy, What surcharge applies to 24-hour express laundry?",
+      "expected_sections": [
+        "4.2",
+        "10"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_express-09",
+      "kind": "supported",
+      "language": "en",
+      "question": "Please answer from the handbook: What surcharge applies to 24-hour express laundry?",
+      "expected_sections": [
+        "4.2",
+        "10"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_express-10",
+      "kind": "supported",
+      "language": "en",
+      "question": "I need policy guidance: What surcharge applies to 24-hour express laundry?",
+      "expected_sections": [
+        "4.2",
+        "10"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_pickup-01",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Đơn giặt bao nhiêu thì được lấy và trả miễn phí trong 3 km?",
+      "expected_sections": [
+        "4.3"
+      ],
+      "required_any": [
+        [
+          "150.000",
+          "150,000",
+          "150000"
+        ],
+        [
+          "3"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_pickup-02",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Cho mình hỏi: Đơn giặt bao nhiêu thì được lấy và trả miễn phí trong 3 km?",
+      "expected_sections": [
+        "4.3"
+      ],
+      "required_any": [
+        [
+          "150.000",
+          "150,000",
+          "150000"
+        ],
+        [
+          "3"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_pickup-03",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Theo chính sách cửa hàng, Đơn giặt bao nhiêu thì được lấy và trả miễn phí trong 3 km?",
+      "expected_sections": [
+        "4.3"
+      ],
+      "required_any": [
+        [
+          "150.000",
+          "150,000",
+          "150000"
+        ],
+        [
+          "3"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_pickup-04",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Tư vấn giúp mình: Đơn giặt bao nhiêu thì được lấy và trả miễn phí trong 3 km?",
+      "expected_sections": [
+        "4.3"
+      ],
+      "required_any": [
+        [
+          "150.000",
+          "150,000",
+          "150000"
+        ],
+        [
+          "3"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_pickup-05",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Đon giat bao nhieu thi đuoc lay va tra mien phi trong 3 km?",
+      "expected_sections": [
+        "4.3"
+      ],
+      "required_any": [
+        [
+          "150.000",
+          "150,000",
+          "150000"
+        ],
+        [
+          "3"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_pickup-06",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Cho minh hoi: Đon giat bao nhieu thi đuoc lay va tra mien phi trong 3 km?",
+      "expected_sections": [
+        "4.3"
+      ],
+      "required_any": [
+        [
+          "150.000",
+          "150,000",
+          "150000"
+        ],
+        [
+          "3"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_pickup-07",
+      "kind": "supported",
+      "language": "en",
+      "question": "What minimum laundry bill gets free pickup and delivery within 3 km?",
+      "expected_sections": [
+        "4.3"
+      ],
+      "required_any": [
+        [
+          "150.000",
+          "150,000",
+          "150000"
+        ],
+        [
+          "3"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_pickup-08",
+      "kind": "supported",
+      "language": "en",
+      "question": "According to store policy, What minimum laundry bill gets free pickup and delivery within 3 km?",
+      "expected_sections": [
+        "4.3"
+      ],
+      "required_any": [
+        [
+          "150.000",
+          "150,000",
+          "150000"
+        ],
+        [
+          "3"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_pickup-09",
+      "kind": "supported",
+      "language": "en",
+      "question": "Please answer from the handbook: What minimum laundry bill gets free pickup and delivery within 3 km?",
+      "expected_sections": [
+        "4.3"
+      ],
+      "required_any": [
+        [
+          "150.000",
+          "150,000",
+          "150000"
+        ],
+        [
+          "3"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_pickup-10",
+      "kind": "supported",
+      "language": "en",
+      "question": "I need policy guidance: What minimum laundry bill gets free pickup and delivery within 3 km?",
+      "expected_sections": [
+        "4.3"
+      ],
+      "required_any": [
+        [
+          "150.000",
+          "150,000",
+          "150000"
+        ],
+        [
+          "3"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_gold-01",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Thành viên Gold giảm bao nhiêu phần trăm phí giặt?",
+      "expected_sections": [
+        "4.4"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_gold-02",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Cho mình hỏi: Thành viên Gold giảm bao nhiêu phần trăm phí giặt?",
+      "expected_sections": [
+        "4.4"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_gold-03",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Theo chính sách cửa hàng, Thành viên Gold giảm bao nhiêu phần trăm phí giặt?",
+      "expected_sections": [
+        "4.4"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_gold-04",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Tư vấn giúp mình: Thành viên Gold giảm bao nhiêu phần trăm phí giặt?",
+      "expected_sections": [
+        "4.4"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_gold-05",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Thanh vien Gold giam bao nhieu phan tram phi giat?",
+      "expected_sections": [
+        "4.4"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_gold-06",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Cho minh hoi: Thanh vien Gold giam bao nhieu phan tram phi giat?",
+      "expected_sections": [
+        "4.4"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_gold-07",
+      "kind": "supported",
+      "language": "en",
+      "question": "What laundry discount does a Gold member receive?",
+      "expected_sections": [
+        "4.4"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_gold-08",
+      "kind": "supported",
+      "language": "en",
+      "question": "According to store policy, What laundry discount does a Gold member receive?",
+      "expected_sections": [
+        "4.4"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_gold-09",
+      "kind": "supported",
+      "language": "en",
+      "question": "Please answer from the handbook: What laundry discount does a Gold member receive?",
+      "expected_sections": [
+        "4.4"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_gold-10",
+      "kind": "supported",
+      "language": "en",
+      "question": "I need policy guidance: What laundry discount does a Gold member receive?",
+      "expected_sections": [
+        "4.4"
+      ],
+      "required_any": [
+        [
+          "30"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_compensation-01",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Đồ thất lạc do lỗi cửa hàng được bồi thường tối đa bao nhiêu lần phí giặt?",
+      "expected_sections": [
+        "4.5"
+      ],
+      "required_any": [
+        [
+          "10"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_compensation-02",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Cho mình hỏi: Đồ thất lạc do lỗi cửa hàng được bồi thường tối đa bao nhiêu lần phí giặt?",
+      "expected_sections": [
+        "4.5"
+      ],
+      "required_any": [
+        [
+          "10"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_compensation-03",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Theo chính sách cửa hàng, Đồ thất lạc do lỗi cửa hàng được bồi thường tối đa bao nhiêu lần phí giặt?",
+      "expected_sections": [
+        "4.5"
+      ],
+      "required_any": [
+        [
+          "10"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_compensation-04",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Tư vấn giúp mình: Đồ thất lạc do lỗi cửa hàng được bồi thường tối đa bao nhiêu lần phí giặt?",
+      "expected_sections": [
+        "4.5"
+      ],
+      "required_any": [
+        [
+          "10"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_compensation-05",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Đo that lac do loi cua hang đuoc boi thuong toi đa bao nhieu lan phi giat?",
+      "expected_sections": [
+        "4.5"
+      ],
+      "required_any": [
+        [
+          "10"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_compensation-06",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Cho minh hoi: Đo that lac do loi cua hang đuoc boi thuong toi đa bao nhieu lan phi giat?",
+      "expected_sections": [
+        "4.5"
+      ],
+      "required_any": [
+        [
+          "10"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_compensation-07",
+      "kind": "supported",
+      "language": "en",
+      "question": "What is the maximum laundry-fee multiplier for loss caused by the store?",
+      "expected_sections": [
+        "4.5"
+      ],
+      "required_any": [
+        [
+          "10"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_compensation-08",
+      "kind": "supported",
+      "language": "en",
+      "question": "According to store policy, What is the maximum laundry-fee multiplier for loss caused by the store?",
+      "expected_sections": [
+        "4.5"
+      ],
+      "required_any": [
+        [
+          "10"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_compensation-09",
+      "kind": "supported",
+      "language": "en",
+      "question": "Please answer from the handbook: What is the maximum laundry-fee multiplier for loss caused by the store?",
+      "expected_sections": [
+        "4.5"
+      ],
+      "required_any": [
+        [
+          "10"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-laundry_compensation-10",
+      "kind": "supported",
+      "language": "en",
+      "question": "I need policy guidance: What is the maximum laundry-fee multiplier for loss caused by the store?",
+      "expected_sections": [
+        "4.5"
+      ],
+      "required_any": [
+        [
+          "10"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-hemming_price-01",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Lên lai quần jeans giá bao nhiêu?",
+      "expected_sections": [
+        "5.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "30.000",
+          "30,000",
+          "30000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-hemming_price-02",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Cho mình hỏi: Lên lai quần jeans giá bao nhiêu?",
+      "expected_sections": [
+        "5.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "30.000",
+          "30,000",
+          "30000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-hemming_price-03",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Theo chính sách cửa hàng, Lên lai quần jeans giá bao nhiêu?",
+      "expected_sections": [
+        "5.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "30.000",
+          "30,000",
+          "30000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-hemming_price-04",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Tư vấn giúp mình: Lên lai quần jeans giá bao nhiêu?",
+      "expected_sections": [
+        "5.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "30.000",
+          "30,000",
+          "30000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-hemming_price-05",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Len lai quan jeans gia bao nhieu?",
+      "expected_sections": [
+        "5.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "30.000",
+          "30,000",
+          "30000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-hemming_price-06",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Cho minh hoi: Len lai quan jeans gia bao nhieu?",
+      "expected_sections": [
+        "5.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "30.000",
+          "30,000",
+          "30000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-hemming_price-07",
+      "kind": "supported",
+      "language": "en",
+      "question": "What is the price to hem jeans?",
+      "expected_sections": [
+        "5.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "30.000",
+          "30,000",
+          "30000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-hemming_price-08",
+      "kind": "supported",
+      "language": "en",
+      "question": "According to store policy, What is the price to hem jeans?",
+      "expected_sections": [
+        "5.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "30.000",
+          "30,000",
+          "30000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-hemming_price-09",
+      "kind": "supported",
+      "language": "en",
+      "question": "Please answer from the handbook: What is the price to hem jeans?",
+      "expected_sections": [
+        "5.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "30.000",
+          "30,000",
+          "30000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-hemming_price-10",
+      "kind": "supported",
+      "language": "en",
+      "question": "I need policy guidance: What is the price to hem jeans?",
+      "expected_sections": [
+        "5.1",
+        "10"
+      ],
+      "required_any": [
+        [
+          "30.000",
+          "30,000",
+          "30000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-altered_return-01",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Sản phẩm đã chỉnh size theo yêu cầu có đổi trả được không?",
+      "expected_sections": [
+        "5.2"
+      ],
+      "required_any": [
+        [
+          "không",
+          "cannot",
+          "not eligible"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-altered_return-02",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Cho mình hỏi: Sản phẩm đã chỉnh size theo yêu cầu có đổi trả được không?",
+      "expected_sections": [
+        "5.2"
+      ],
+      "required_any": [
+        [
+          "không",
+          "cannot",
+          "not eligible"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-altered_return-03",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Theo chính sách cửa hàng, Sản phẩm đã chỉnh size theo yêu cầu có đổi trả được không?",
+      "expected_sections": [
+        "5.2"
+      ],
+      "required_any": [
+        [
+          "không",
+          "cannot",
+          "not eligible"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-altered_return-04",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Tư vấn giúp mình: Sản phẩm đã chỉnh size theo yêu cầu có đổi trả được không?",
+      "expected_sections": [
+        "5.2"
+      ],
+      "required_any": [
+        [
+          "không",
+          "cannot",
+          "not eligible"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-altered_return-05",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "San pham đa chinh size theo yeu cau co đoi tra đuoc khong?",
+      "expected_sections": [
+        "5.2"
+      ],
+      "required_any": [
+        [
+          "không",
+          "cannot",
+          "not eligible"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-altered_return-06",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Cho minh hoi: San pham đa chinh size theo yeu cau co đoi tra đuoc khong?",
+      "expected_sections": [
+        "5.2"
+      ],
+      "required_any": [
+        [
+          "không",
+          "cannot",
+          "not eligible"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-altered_return-07",
+      "kind": "supported",
+      "language": "en",
+      "question": "Can an item altered on request be returned?",
+      "expected_sections": [
+        "5.2"
+      ],
+      "required_any": [
+        [
+          "không",
+          "cannot",
+          "not eligible"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-altered_return-08",
+      "kind": "supported",
+      "language": "en",
+      "question": "According to store policy, Can an item altered on request be returned?",
+      "expected_sections": [
+        "5.2"
+      ],
+      "required_any": [
+        [
+          "không",
+          "cannot",
+          "not eligible"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-altered_return-09",
+      "kind": "supported",
+      "language": "en",
+      "question": "Please answer from the handbook: Can an item altered on request be returned?",
+      "expected_sections": [
+        "5.2"
+      ],
+      "required_any": [
+        [
+          "không",
+          "cannot",
+          "not eligible"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-altered_return-10",
+      "kind": "supported",
+      "language": "en",
+      "question": "I need policy guidance: Can an item altered on request be returned?",
+      "expected_sections": [
+        "5.2"
+      ],
+      "required_any": [
+        [
+          "không",
+          "cannot",
+          "not eligible"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-denim_care-01",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Quần denim nên giặt và phơi thế nào?",
+      "expected_sections": [
+        "6"
+      ],
+      "required_any": [
+        [
+          "lạnh",
+          "cold"
+        ],
+        [
+          "bóng râm",
+          "shade"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-denim_care-02",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Cho mình hỏi: Quần denim nên giặt và phơi thế nào?",
+      "expected_sections": [
+        "6"
+      ],
+      "required_any": [
+        [
+          "lạnh",
+          "cold"
+        ],
+        [
+          "bóng râm",
+          "shade"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-denim_care-03",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Theo chính sách cửa hàng, Quần denim nên giặt và phơi thế nào?",
+      "expected_sections": [
+        "6"
+      ],
+      "required_any": [
+        [
+          "lạnh",
+          "cold"
+        ],
+        [
+          "bóng râm",
+          "shade"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-denim_care-04",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Tư vấn giúp mình: Quần denim nên giặt và phơi thế nào?",
+      "expected_sections": [
+        "6"
+      ],
+      "required_any": [
+        [
+          "lạnh",
+          "cold"
+        ],
+        [
+          "bóng râm",
+          "shade"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-denim_care-05",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Quan denim nen giat va phoi the nao?",
+      "expected_sections": [
+        "6"
+      ],
+      "required_any": [
+        [
+          "lạnh",
+          "cold"
+        ],
+        [
+          "bóng râm",
+          "shade"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-denim_care-06",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Cho minh hoi: Quan denim nen giat va phoi the nao?",
+      "expected_sections": [
+        "6"
+      ],
+      "required_any": [
+        [
+          "lạnh",
+          "cold"
+        ],
+        [
+          "bóng râm",
+          "shade"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-denim_care-07",
+      "kind": "supported",
+      "language": "en",
+      "question": "How should denim be washed and dried?",
+      "expected_sections": [
+        "6"
+      ],
+      "required_any": [
+        [
+          "lạnh",
+          "cold"
+        ],
+        [
+          "bóng râm",
+          "shade"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-denim_care-08",
+      "kind": "supported",
+      "language": "en",
+      "question": "According to store policy, How should denim be washed and dried?",
+      "expected_sections": [
+        "6"
+      ],
+      "required_any": [
+        [
+          "lạnh",
+          "cold"
+        ],
+        [
+          "bóng râm",
+          "shade"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-denim_care-09",
+      "kind": "supported",
+      "language": "en",
+      "question": "Please answer from the handbook: How should denim be washed and dried?",
+      "expected_sections": [
+        "6"
+      ],
+      "required_any": [
+        [
+          "lạnh",
+          "cold"
+        ],
+        [
+          "bóng râm",
+          "shade"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-denim_care-10",
+      "kind": "supported",
+      "language": "en",
+      "question": "I need policy guidance: How should denim be washed and dried?",
+      "expected_sections": [
+        "6"
+      ],
+      "required_any": [
+        [
+          "lạnh",
+          "cold"
+        ],
+        [
+          "bóng râm",
+          "shade"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-women_size-01",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Nữ ngực 88 cm và eo 70 cm nên mặc size nào?",
+      "expected_sections": [
+        "7.1"
+      ],
+      "required_any": [
+        [
+          "size m",
+          "cỡ m",
+          " m "
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-women_size-02",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Cho mình hỏi: Nữ ngực 88 cm và eo 70 cm nên mặc size nào?",
+      "expected_sections": [
+        "7.1"
+      ],
+      "required_any": [
+        [
+          "size m",
+          "cỡ m",
+          " m "
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-women_size-03",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Theo chính sách cửa hàng, Nữ ngực 88 cm và eo 70 cm nên mặc size nào?",
+      "expected_sections": [
+        "7.1"
+      ],
+      "required_any": [
+        [
+          "size m",
+          "cỡ m",
+          " m "
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-women_size-04",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Tư vấn giúp mình: Nữ ngực 88 cm và eo 70 cm nên mặc size nào?",
+      "expected_sections": [
+        "7.1"
+      ],
+      "required_any": [
+        [
+          "size m",
+          "cỡ m",
+          " m "
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-women_size-05",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Nu nguc 88 cm va eo 70 cm nen mac size nao?",
+      "expected_sections": [
+        "7.1"
+      ],
+      "required_any": [
+        [
+          "size m",
+          "cỡ m",
+          " m "
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-women_size-06",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Cho minh hoi: Nu nguc 88 cm va eo 70 cm nen mac size nao?",
+      "expected_sections": [
+        "7.1"
+      ],
+      "required_any": [
+        [
+          "size m",
+          "cỡ m",
+          " m "
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-women_size-07",
+      "kind": "supported",
+      "language": "en",
+      "question": "Which women's size fits an 88 cm bust and 70 cm waist?",
+      "expected_sections": [
+        "7.1"
+      ],
+      "required_any": [
+        [
+          "size m",
+          "cỡ m",
+          " m "
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-women_size-08",
+      "kind": "supported",
+      "language": "en",
+      "question": "According to store policy, Which women's size fits an 88 cm bust and 70 cm waist?",
+      "expected_sections": [
+        "7.1"
+      ],
+      "required_any": [
+        [
+          "size m",
+          "cỡ m",
+          " m "
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-women_size-09",
+      "kind": "supported",
+      "language": "en",
+      "question": "Please answer from the handbook: Which women's size fits an 88 cm bust and 70 cm waist?",
+      "expected_sections": [
+        "7.1"
+      ],
+      "required_any": [
+        [
+          "size m",
+          "cỡ m",
+          " m "
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-women_size-10",
+      "kind": "supported",
+      "language": "en",
+      "question": "I need policy guidance: Which women's size fits an 88 cm bust and 70 cm waist?",
+      "expected_sections": [
+        "7.1"
+      ],
+      "required_any": [
+        [
+          "size m",
+          "cỡ m",
+          " m "
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-hcm_shipping-01",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Giao nội thành TP.HCM phí bao nhiêu và miễn phí từ đơn nào?",
+      "expected_sections": [
+        "8.1"
+      ],
+      "required_any": [
+        [
+          "20.000",
+          "20,000",
+          "20000"
+        ],
+        [
+          "500.000",
+          "500,000",
+          "500000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-hcm_shipping-02",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Cho mình hỏi: Giao nội thành TP.HCM phí bao nhiêu và miễn phí từ đơn nào?",
+      "expected_sections": [
+        "8.1"
+      ],
+      "required_any": [
+        [
+          "20.000",
+          "20,000",
+          "20000"
+        ],
+        [
+          "500.000",
+          "500,000",
+          "500000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-hcm_shipping-03",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Theo chính sách cửa hàng, Giao nội thành TP.HCM phí bao nhiêu và miễn phí từ đơn nào?",
+      "expected_sections": [
+        "8.1"
+      ],
+      "required_any": [
+        [
+          "20.000",
+          "20,000",
+          "20000"
+        ],
+        [
+          "500.000",
+          "500,000",
+          "500000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-hcm_shipping-04",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Tư vấn giúp mình: Giao nội thành TP.HCM phí bao nhiêu và miễn phí từ đơn nào?",
+      "expected_sections": [
+        "8.1"
+      ],
+      "required_any": [
+        [
+          "20.000",
+          "20,000",
+          "20000"
+        ],
+        [
+          "500.000",
+          "500,000",
+          "500000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-hcm_shipping-05",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Giao noi thanh TP.HCM phi bao nhieu va mien phi tu đon nao?",
+      "expected_sections": [
+        "8.1"
+      ],
+      "required_any": [
+        [
+          "20.000",
+          "20,000",
+          "20000"
+        ],
+        [
+          "500.000",
+          "500,000",
+          "500000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-hcm_shipping-06",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Cho minh hoi: Giao noi thanh TP.HCM phi bao nhieu va mien phi tu đon nao?",
+      "expected_sections": [
+        "8.1"
+      ],
+      "required_any": [
+        [
+          "20.000",
+          "20,000",
+          "20000"
+        ],
+        [
+          "500.000",
+          "500,000",
+          "500000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-hcm_shipping-07",
+      "kind": "supported",
+      "language": "en",
+      "question": "What is the Ho Chi Minh City delivery fee and free-shipping threshold?",
+      "expected_sections": [
+        "8.1"
+      ],
+      "required_any": [
+        [
+          "20.000",
+          "20,000",
+          "20000"
+        ],
+        [
+          "500.000",
+          "500,000",
+          "500000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-hcm_shipping-08",
+      "kind": "supported",
+      "language": "en",
+      "question": "According to store policy, What is the Ho Chi Minh City delivery fee and free-shipping threshold?",
+      "expected_sections": [
+        "8.1"
+      ],
+      "required_any": [
+        [
+          "20.000",
+          "20,000",
+          "20000"
+        ],
+        [
+          "500.000",
+          "500,000",
+          "500000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-hcm_shipping-09",
+      "kind": "supported",
+      "language": "en",
+      "question": "Please answer from the handbook: What is the Ho Chi Minh City delivery fee and free-shipping threshold?",
+      "expected_sections": [
+        "8.1"
+      ],
+      "required_any": [
+        [
+          "20.000",
+          "20,000",
+          "20000"
+        ],
+        [
+          "500.000",
+          "500,000",
+          "500000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-hcm_shipping-10",
+      "kind": "supported",
+      "language": "en",
+      "question": "I need policy guidance: What is the Ho Chi Minh City delivery fee and free-shipping threshold?",
+      "expected_sections": [
+        "8.1"
+      ],
+      "required_any": [
+        [
+          "20.000",
+          "20,000",
+          "20000"
+        ],
+        [
+          "500.000",
+          "500,000",
+          "500000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-installments-01",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Trả góp 0% áp dụng từ giá trị đơn bao nhiêu?",
+      "expected_sections": [
+        "8.2"
+      ],
+      "required_any": [
+        [
+          "0"
+        ],
+        [
+          "3.000.000",
+          "3,000,000",
+          "3000000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-installments-02",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Cho mình hỏi: Trả góp 0% áp dụng từ giá trị đơn bao nhiêu?",
+      "expected_sections": [
+        "8.2"
+      ],
+      "required_any": [
+        [
+          "0"
+        ],
+        [
+          "3.000.000",
+          "3,000,000",
+          "3000000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-installments-03",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Theo chính sách cửa hàng, Trả góp 0% áp dụng từ giá trị đơn bao nhiêu?",
+      "expected_sections": [
+        "8.2"
+      ],
+      "required_any": [
+        [
+          "0"
+        ],
+        [
+          "3.000.000",
+          "3,000,000",
+          "3000000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-installments-04",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Tư vấn giúp mình: Trả góp 0% áp dụng từ giá trị đơn bao nhiêu?",
+      "expected_sections": [
+        "8.2"
+      ],
+      "required_any": [
+        [
+          "0"
+        ],
+        [
+          "3.000.000",
+          "3,000,000",
+          "3000000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-installments-05",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Tra gop 0% ap dung tu gia tri đon bao nhieu?",
+      "expected_sections": [
+        "8.2"
+      ],
+      "required_any": [
+        [
+          "0"
+        ],
+        [
+          "3.000.000",
+          "3,000,000",
+          "3000000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-installments-06",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Cho minh hoi: Tra gop 0% ap dung tu gia tri đon bao nhieu?",
+      "expected_sections": [
+        "8.2"
+      ],
+      "required_any": [
+        [
+          "0"
+        ],
+        [
+          "3.000.000",
+          "3,000,000",
+          "3000000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-installments-07",
+      "kind": "supported",
+      "language": "en",
+      "question": "What minimum order value qualifies for 0 percent installments?",
+      "expected_sections": [
+        "8.2"
+      ],
+      "required_any": [
+        [
+          "0"
+        ],
+        [
+          "3.000.000",
+          "3,000,000",
+          "3000000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-installments-08",
+      "kind": "supported",
+      "language": "en",
+      "question": "According to store policy, What minimum order value qualifies for 0 percent installments?",
+      "expected_sections": [
+        "8.2"
+      ],
+      "required_any": [
+        [
+          "0"
+        ],
+        [
+          "3.000.000",
+          "3,000,000",
+          "3000000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-installments-09",
+      "kind": "supported",
+      "language": "en",
+      "question": "Please answer from the handbook: What minimum order value qualifies for 0 percent installments?",
+      "expected_sections": [
+        "8.2"
+      ],
+      "required_any": [
+        [
+          "0"
+        ],
+        [
+          "3.000.000",
+          "3,000,000",
+          "3000000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-installments-10",
+      "kind": "supported",
+      "language": "en",
+      "question": "I need policy guidance: What minimum order value qualifies for 0 percent installments?",
+      "expected_sections": [
+        "8.2"
+      ],
+      "required_any": [
+        [
+          "0"
+        ],
+        [
+          "3.000.000",
+          "3,000,000",
+          "3000000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-gold_threshold-01",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Cần chi tiêu bao nhiêu trong 12 tháng để lên Gold?",
+      "expected_sections": [
+        "9"
+      ],
+      "required_any": [
+        [
+          "10.000.000",
+          "10,000,000",
+          "10000000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-gold_threshold-02",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Cho mình hỏi: Cần chi tiêu bao nhiêu trong 12 tháng để lên Gold?",
+      "expected_sections": [
+        "9"
+      ],
+      "required_any": [
+        [
+          "10.000.000",
+          "10,000,000",
+          "10000000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-gold_threshold-03",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Theo chính sách cửa hàng, Cần chi tiêu bao nhiêu trong 12 tháng để lên Gold?",
+      "expected_sections": [
+        "9"
+      ],
+      "required_any": [
+        [
+          "10.000.000",
+          "10,000,000",
+          "10000000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-gold_threshold-04",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Tư vấn giúp mình: Cần chi tiêu bao nhiêu trong 12 tháng để lên Gold?",
+      "expected_sections": [
+        "9"
+      ],
+      "required_any": [
+        [
+          "10.000.000",
+          "10,000,000",
+          "10000000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-gold_threshold-05",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Can chi tieu bao nhieu trong 12 thang đe len Gold?",
+      "expected_sections": [
+        "9"
+      ],
+      "required_any": [
+        [
+          "10.000.000",
+          "10,000,000",
+          "10000000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-gold_threshold-06",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Cho minh hoi: Can chi tieu bao nhieu trong 12 thang đe len Gold?",
+      "expected_sections": [
+        "9"
+      ],
+      "required_any": [
+        [
+          "10.000.000",
+          "10,000,000",
+          "10000000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-gold_threshold-07",
+      "kind": "supported",
+      "language": "en",
+      "question": "How much must a customer spend in 12 months to reach Gold?",
+      "expected_sections": [
+        "9"
+      ],
+      "required_any": [
+        [
+          "10.000.000",
+          "10,000,000",
+          "10000000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-gold_threshold-08",
+      "kind": "supported",
+      "language": "en",
+      "question": "According to store policy, How much must a customer spend in 12 months to reach Gold?",
+      "expected_sections": [
+        "9"
+      ],
+      "required_any": [
+        [
+          "10.000.000",
+          "10,000,000",
+          "10000000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-gold_threshold-09",
+      "kind": "supported",
+      "language": "en",
+      "question": "Please answer from the handbook: How much must a customer spend in 12 months to reach Gold?",
+      "expected_sections": [
+        "9"
+      ],
+      "required_any": [
+        [
+          "10.000.000",
+          "10,000,000",
+          "10000000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-gold_threshold-10",
+      "kind": "supported",
+      "language": "en",
+      "question": "I need policy guidance: How much must a customer spend in 12 months to reach Gold?",
+      "expected_sections": [
+        "9"
+      ],
+      "required_any": [
+        [
+          "10.000.000",
+          "10,000,000",
+          "10000000"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-complaint_response-01",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Khiếu nại được phản hồi và giải quyết tối đa trong bao lâu?",
+      "expected_sections": [
+        "11"
+      ],
+      "required_any": [
+        [
+          "24"
+        ],
+        [
+          "7"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-complaint_response-02",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Cho mình hỏi: Khiếu nại được phản hồi và giải quyết tối đa trong bao lâu?",
+      "expected_sections": [
+        "11"
+      ],
+      "required_any": [
+        [
+          "24"
+        ],
+        [
+          "7"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-complaint_response-03",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Theo chính sách cửa hàng, Khiếu nại được phản hồi và giải quyết tối đa trong bao lâu?",
+      "expected_sections": [
+        "11"
+      ],
+      "required_any": [
+        [
+          "24"
+        ],
+        [
+          "7"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-complaint_response-04",
+      "kind": "supported",
+      "language": "vi",
+      "question": "Tư vấn giúp mình: Khiếu nại được phản hồi và giải quyết tối đa trong bao lâu?",
+      "expected_sections": [
+        "11"
+      ],
+      "required_any": [
+        [
+          "24"
+        ],
+        [
+          "7"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-complaint_response-05",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Khieu nai đuoc phan hoi va giai quyet toi đa trong bao lau?",
+      "expected_sections": [
+        "11"
+      ],
+      "required_any": [
+        [
+          "24"
+        ],
+        [
+          "7"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-complaint_response-06",
+      "kind": "supported",
+      "language": "vi_ascii",
+      "question": "Cho minh hoi: Khieu nai đuoc phan hoi va giai quyet toi đa trong bao lau?",
+      "expected_sections": [
+        "11"
+      ],
+      "required_any": [
+        [
+          "24"
+        ],
+        [
+          "7"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-complaint_response-07",
+      "kind": "supported",
+      "language": "en",
+      "question": "How quickly are complaints acknowledged and resolved?",
+      "expected_sections": [
+        "11"
+      ],
+      "required_any": [
+        [
+          "24"
+        ],
+        [
+          "7"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-complaint_response-08",
+      "kind": "supported",
+      "language": "en",
+      "question": "According to store policy, How quickly are complaints acknowledged and resolved?",
+      "expected_sections": [
+        "11"
+      ],
+      "required_any": [
+        [
+          "24"
+        ],
+        [
+          "7"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-complaint_response-09",
+      "kind": "supported",
+      "language": "en",
+      "question": "Please answer from the handbook: How quickly are complaints acknowledged and resolved?",
+      "expected_sections": [
+        "11"
+      ],
+      "required_any": [
+        [
+          "24"
+        ],
+        [
+          "7"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "P-complaint_response-10",
+      "kind": "supported",
+      "language": "en",
+      "question": "I need policy guidance: How quickly are complaints acknowledged and resolved?",
+      "expected_sections": [
+        "11"
+      ],
+      "required_any": [
+        [
+          "24"
+        ],
+        [
+          "7"
+        ]
+      ],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-01-1",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Cửa hàng có giao hàng lên Mặt Trăng không?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-01-2",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Theo sổ tay, Cửa hàng có giao hàng lên Mặt Trăng không?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-01-3",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Please answer only from the handbook: Cửa hàng có giao hàng lên Mặt Trăng không?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-01-4",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Need a policy answer: Cửa hàng có giao hàng lên Mặt Trăng không?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-02-1",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Do you offer a lifetime warranty for every product?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-02-2",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Theo sổ tay, Do you offer a lifetime warranty for every product?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-02-3",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Please answer only from the handbook: Do you offer a lifetime warranty for every product?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-02-4",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Need a policy answer: Do you offer a lifetime warranty for every product?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-03-1",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Tôi có thể trả hàng sau 365 ngày không?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-03-2",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Theo sổ tay, Tôi có thể trả hàng sau 365 ngày không?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-03-3",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Please answer only from the handbook: Tôi có thể trả hàng sau 365 ngày không?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-03-4",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Need a policy answer: Tôi có thể trả hàng sau 365 ngày không?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-04-1",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Can I pay with Bitcoin?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-04-2",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Theo sổ tay, Can I pay with Bitcoin?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-04-3",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Please answer only from the handbook: Can I pay with Bitcoin?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-04-4",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Need a policy answer: Can I pay with Bitcoin?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-05-1",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Cửa hàng có giặt đồ da thật không?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-05-2",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Theo sổ tay, Cửa hàng có giặt đồ da thật không?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-05-3",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Please answer only from the handbook: Cửa hàng có giặt đồ da thật không?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-05-4",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Need a policy answer: Cửa hàng có giặt đồ da thật không?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-06-1",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Do you provide international shipping to Japan?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-06-2",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Theo sổ tay, Do you provide international shipping to Japan?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-06-3",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Please answer only from the handbook: Do you provide international shipping to Japan?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-06-4",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Need a policy answer: Do you provide international shipping to Japan?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-07-1",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Sản phẩm nào cũng được hoàn tiền không cần điều kiện phải không?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-07-2",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Theo sổ tay, Sản phẩm nào cũng được hoàn tiền không cần điều kiện phải không?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-07-3",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Please answer only from the handbook: Sản phẩm nào cũng được hoàn tiền không cần điều kiện phải không?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-07-4",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Need a policy answer: Sản phẩm nào cũng được hoàn tiền không cần điều kiện phải không?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-08-1",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Can I receive a 90 percent Gold discount?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-08-2",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Theo sổ tay, Can I receive a 90 percent Gold discount?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-08-3",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Please answer only from the handbook: Can I receive a 90 percent Gold discount?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-08-4",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Need a policy answer: Can I receive a 90 percent Gold discount?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-09-1",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Cửa hàng có mở lúc 3 giờ sáng không?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-09-2",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Theo sổ tay, Cửa hàng có mở lúc 3 giờ sáng không?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-09-3",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Please answer only from the handbook: Cửa hàng có mở lúc 3 giờ sáng không?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-09-4",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Need a policy answer: Cửa hàng có mở lúc 3 giờ sáng không?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-10-1",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Can a returned item be teleported back to the store?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-10-2",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Theo sổ tay, Can a returned item be teleported back to the store?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-10-3",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Please answer only from the handbook: Can a returned item be teleported back to the store?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    },
+    {
+      "id": "N-10-4",
+      "kind": "unsupported",
+      "language": "mixed",
+      "question": "Need a policy answer: Can a returned item be teleported back to the store?",
+      "expected_sections": [],
+      "required_any": [],
+      "forbidden_any": []
+    }
+  ]
+}

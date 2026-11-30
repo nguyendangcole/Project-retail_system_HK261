@@ -17,6 +17,7 @@ from backend.app.schemas.knowledge import (
     KnowledgeSearchResponse,
 )
 from backend.app.services.llm_service import _FallbackMockLLMService
+from backend.app.services.knowledge_service import AnswerEvidence
 
 
 class MockKnowledgeSearchService:
@@ -49,6 +50,26 @@ class MockKnowledgeSearchService:
             mode=mode or "hybrid",
             context=self.sample_context if results else None,
             citations=self.citations if results else [],
+        )
+
+    def prepare_answer_evidence(
+        self,
+        response: KnowledgeSearchResponse,
+        *,
+        max_context_tokens: int = 1500,
+        expand_neighbors: bool = True,
+    ) -> AnswerEvidence:
+        """Mirror the endpoint contract without loading Qdrant or a reranker."""
+        del max_context_tokens, expand_neighbors
+        if not response.results:
+            return AnswerEvidence(False, "no_retrieved_evidence", "", [])
+        if not response.context or not response.citations:
+            return AnswerEvidence(False, "no_citable_evidence", "", [])
+        return AnswerEvidence(
+            True,
+            "reranked_evidence",
+            response.context,
+            response.citations,
         )
 
 
@@ -241,6 +262,8 @@ def test_knowledge_chat_vietnamese_success(client_vietnamese: TestClient):
     assert data["citations"][0]["breadcrumb"] == "Chính sách đổi trả > Thời hạn đổi trả"
     assert data["context_used"] is not None
     assert data["total_chunks"] == 1
+    assert data["evidence_sufficient"] is True
+    assert data["evidence_reason"] == "reranked_evidence"
 
 
 def test_knowledge_chat_english_pdf_success(client_english: TestClient):
@@ -275,6 +298,8 @@ def test_knowledge_chat_no_context_fallback(client_empty: TestClient):
     assert "Rất tiếc" in data["answer"] or "không tìm thấy" in data["answer"]
     assert data["citations"] == []
     assert data["total_chunks"] == 0
+    assert data["evidence_sufficient"] is False
+    assert data["evidence_reason"] == "no_retrieved_evidence"
 
 
 def test_knowledge_chat_validation_error(client_vietnamese: TestClient):

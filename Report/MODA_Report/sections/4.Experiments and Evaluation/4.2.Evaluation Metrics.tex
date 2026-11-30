@@ -11,9 +11,14 @@
     R@K_{\text{macro}}=\frac{1}{M}\sum_{p=1}^{M}R@K_p
 \end{equation}
 
-\textbf{\gls{MRR}} --- position of the first relevant item:
+\textbf{\gls{MRR}} --- position of the first relevant item, with zero contribution
+when no relevant item is retrieved in the evaluated cut-off:
 \begin{equation}
-    \text{MRR}=\frac{1}{|Q|}\sum_{q\in Q}\frac{1}{\text{rank}_q}
+    \text{MRR@}K=\frac{1}{|Q|}\sum_{q\in Q}
+    \begin{cases}
+        1/\text{rank}_q, & \text{if } \text{rank}_q\leq K,\\
+        0, & \text{otherwise.}
+    \end{cases}
 \end{equation}
 
 \textbf{\gls{NDCG}@K} --- graded relevance with position discount \cite{jarvelin2002ndcg}:
@@ -24,14 +29,62 @@
 \textbf{\gls{CSR}@K} --- share of the top-$K$ results that satisfy every constraint of the query, averaged over queries. \textbf{No-Match Accuracy} --- share of unanswerable queries for which the system correctly reports that nothing matches.
 
 \subsection{Assistant Metrics}
-\begin{itemize}
-    \item Knowledge retrieval: hit rate@K, recall@K, precision@K, \gls{MRR}@K against gold chunks.
-    \item Routing: accuracy, macro-F1, per-route precision/recall, confusion matrix; \emph{coverage} (the predicted route searches every source the gold route needs); fallback rate.
-    \item Answer quality: faithfulness and relevance.
-\end{itemize}
+The completed assistant evaluation reports deterministic, black-box checks over the
+policy acceptance suite described in Section~\ref{sec:assistant-dataset}. It does not
+use an \gls{LLM}-as-a-judge or a human rating study; consequently, the following
+generation metrics are reproducible proxies and should not be interpreted as a complete
+semantic evaluation of answer quality.
+
+\textbf{Policy retrieval.} A supported request is a Hit@5 when one of the five returned
+chunks has the manually assigned expected \texttt{section\_id}; Top-1 uses the same
+criterion at rank one. MRR@5 is the mean reciprocal rank of that first expected section.
+Every supported case in this suite has one expected section identifier, so Recall@5 is
+identical to Hit@5. Precision@K and nDCG@K are appropriate for a future graded or
+multi-evidence retrieval study, but are not reported here: the current labels identify
+one expected section rather than exhaustively graded individual chunks.
+
+\textbf{Answer generation.} The reported \emph{required-term coverage} is the proportion
+of 310 hand-labelled required term groups for which the Unicode-folded answer contains at
+least one accepted substring. It is the metric previously named factual completeness in
+the raw report, but it is not a semantic correctness or completeness judgement. In
+particular, 70 term groups contain a one-character numeric term, and inline citation
+markers can create a false substring match. Citation-marker completeness is the share of
+supported answers containing at least one inline \texttt{[n]} marker. Citation-marker
+index validity requires every emitted marker to be an in-range index of the citation list
+returned by the API. Returned citation-source relevance requires that this list contain
+the expected section; it neither proves claim-level entailment nor verifies that each
+inline marker refers to that section.
+
+For supported cases, the reported groundedness proxy requires valid citation markers,
+returned citation metadata containing the expected section, and no match to a
+hand-labelled forbidden phrase. For unsupported cases, it requires a match to the fixed
+refusal-expression regular expression. The reported refusal rate and ``hallucination
+rate'' are therefore deterministic rubric scores rather than human or \gls{LLM}-judge
+measurements of refusal quality, semantic faithfulness, or answer relevance.
+
+These checks distinguish output format and benchmark-specific evidence signals from
+semantic correctness. Answer relevance, human-validated faithfulness, multilingual
+robustness beyond the controlled templates, and multi-turn reference-resolution accuracy
+remain future evaluations.
+
+\textbf{Hybrid planning and session memory.} The conversational assistant uses a
+Hybrid Planner: semantic similarity to labelled route examples selects the retrieval
+route, and the language model generates variants only for that selected route. The two
+reported test artifacts do not contain a controlled evaluation of this component. Hence
+no route accuracy, Macro-F1, route coverage, or query-rewrite quality result is claimed
+in this report. Redis memory is evaluated as a functional integration test: all specified
+operations must pass, but this does not measure whether a later natural-language answer
+correctly resolves a reference from a previous turn.
 
 \subsection{System Metrics}
 \begin{itemize}
     \item Latency P50/P95 per endpoint and per stage (encoding, search, \gls{LLM}).
     \item Memory (RAM/VRAM) per model. Kiosk: time from tag read to product screen.
 \end{itemize}
+
+For the Policy RAG run, latency is measured at the public API boundary and reported over
+successful requests as P50 and P95. The test artifacts record one completed live run but
+do not record the exact CPU, RAM, Qdrant version, Ollama version, or repeated-run
+variance. The latency values in Section~\ref{sec:results-assistant} are therefore
+descriptive measurements of the tested local deployment, not hardware-independent or
+statistically inferred performance guarantees.

@@ -17,7 +17,7 @@ from typing import Any
 
 import httpx
 
-from .answering import THINK_RE, grounded_answer
+from .answering import THINK_RE, cited_knowledge_answer, grounded_answer
 from .prompts import (
     build_knowledge_qa_messages,
     template_answer,
@@ -128,6 +128,5 @@ class OllamaResponseGenerator:
         if self.mock_mode:
             return template_knowledge_answer(query, context_text, citations)
 
-        messages = build_knowledge_qa_messages(query, context_text)
-        return self.complete(messages)
+        return cited_knowledge_answer(self.complete, query, context_text, citations)
 

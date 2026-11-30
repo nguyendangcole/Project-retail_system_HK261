@@ -18,6 +18,7 @@ from __future__ import annotations
 import importlib
 import logging
 from collections.abc import Sequence
+from dataclasses import dataclass
 
 from ai.rag.context.context_builder import ContextBuilder, ContextBuilderConfig
 from ai.rag.retrieval.hybrid_retriever import SEARCH_MODES, dense_weight_for, fuse_dense_sparse
@@ -40,6 +41,16 @@ from ..schemas.knowledge import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class AnswerEvidence:
+    """The subset of retrieved passages safe to present to policy generation."""
+
+    sufficient: bool
+    reason: str
+    context: str
+    citations: list[KnowledgeCitation]
 
 
 class UnavailableTextEmbedder:
@@ -260,31 +271,23 @@ class KnowledgeSearchService:
                 sparse_weight=settings.knowledge_sparse_weight,
                 limit=candidate_limit,
             )
-            rerank_scores = self._rerank(query, fused) if rerank_enabled else None
-            if rerank_scores is not None:
-                ranked = sorted(
-                    zip(fused, rerank_scores, strict=True),
-                    key=lambda pair: pair[1],
-                    reverse=True,
-                )[:top_k]
-            else:
-                ranked = [(entry, None) for entry in fused]
-            results = [
+            candidates = [
                 hit_to_result(
                     entry.item,
-                    # Cross-encoder scores determine the final order when reranking
-                    # is active.  Preserve the original RRF score separately so API
-                    # clients can still inspect how a candidate was retrieved.
-                    score=rerank_score if rerank_score is not None else entry.score,
+                    score=entry.score,
                     dense_rank=entry.dense_rank,
                     dense_score=entry.dense_score,
                     sparse_rank=entry.sparse_rank,
                     sparse_score=entry.sparse_score,
-                    retrieval_score=entry.score if rerank_score is not None else None,
-                    rerank_score=rerank_score,
+                    retrieval_score=entry.score if rerank_enabled else None,
                 )
-                for entry, rerank_score in ranked
+                for entry in fused
             ]
+            results = (
+                self.rerank_results(query, candidates, top_k=top_k)
+                if rerank_enabled
+                else candidates[:top_k]
+            )
 
         # Context Builder: build deduplicated, merged, citation-tagged context
         context_text: str | None = None
@@ -299,21 +302,7 @@ class KnowledgeSearchService:
                 results, repository=self._repo if expand_neighbors else None, config=cfg
             )
             context_text = built.context_text
-            citations = [
-                KnowledgeCitation(
-                    citation_id=c.citation_id,
-                    doc_id=c.doc_id,
-                    doc_title=c.doc_title,
-                    section_id=c.section_id,
-                    section_title=c.section_title,
-                    breadcrumb=c.breadcrumb,
-                    source=c.source,
-                    chunk_ids=c.chunk_ids,
-                    merged_content=c.content,
-                    score=c.score,
-                )
-                for c in built.citations
-            ]
+            citations = self._citation_models(built.citations)
 
         return KnowledgeSearchResponse(
             query=query,
@@ -324,6 +313,75 @@ class KnowledgeSearchService:
             context=context_text,
             citations=citations,
         )
+
+    @staticmethod
+    def _citation_models(citations) -> list[KnowledgeCitation]:
+        """Convert ContextBuilder provenance objects into the public response schema."""
+        return [
+            KnowledgeCitation(
+                citation_id=c.citation_id,
+                doc_id=c.doc_id,
+                doc_title=c.doc_title,
+                section_id=c.section_id,
+                section_title=c.section_title,
+                breadcrumb=c.breadcrumb,
+                source=c.source,
+                chunk_ids=c.chunk_ids,
+                merged_content=c.content,
+                score=c.score,
+            )
+            for c in citations
+        ]
+
+    def prepare_answer_evidence(
+        self,
+        response: KnowledgeSearchResponse,
+        *,
+        max_context_tokens: int = 1500,
+        expand_neighbors: bool = True,
+    ) -> AnswerEvidence:
+        """Gate policy generation on reranked evidence and build a focused context.
+
+        Retrieval always returns candidates for inspection.  Generation, however,
+        should see only the strongest cross-encoder-ranked passages.  This avoids
+        a weak FAQ at RRF rank one becoming a confident but irrelevant answer.
+        The thresholds are configuration, rather than document-specific rules.
+        """
+        if not response.results:
+            return AnswerEvidence(False, "no_retrieved_evidence", "", [])
+
+        settings = self._settings
+        first = response.results[0]
+        if settings.knowledge_evidence_gate_enabled:
+            if settings.knowledge_evidence_require_reranker and first.rerank_score is None:
+                return AnswerEvidence(False, "reranker_unavailable", "", [])
+            if (
+                first.rerank_score is not None
+                and first.rerank_score < settings.knowledge_evidence_min_rerank_score
+            ):
+                return AnswerEvidence(False, "evidence_below_relevance_threshold", "", [])
+
+        evidence_count = max(1, settings.knowledge_evidence_max_chunks)
+        evidence_hits = response.results[:evidence_count]
+        # The retrieved result remains available in ``chunks`` for debugging,
+        # but answer evidence must stay focused.  Atomic fact chunks already
+        # contain their own row/list context; expanding neighbours can prepend
+        # an unrelated FAQ and make a safe fallback answer the wrong question.
+        use_neighbors = expand_neighbors and settings.knowledge_evidence_expand_neighbors
+        cfg = ContextBuilderConfig(
+            max_tokens=max_context_tokens or 1500,
+            max_chars=max_context_tokens * 3 if max_context_tokens else 4500,
+            expand_neighbors=use_neighbors,
+        )
+        built = self._context_builder.build(
+            evidence_hits,
+            repository=self._repo if use_neighbors else None,
+            config=cfg,
+        )
+        citations = self._citation_models(built.citations)
+        if not built.context_text.strip() or not citations:
+            return AnswerEvidence(False, "no_citable_evidence", "", [])
+        return AnswerEvidence(True, "reranked_evidence", built.context_text, citations)
 
     def _rerank(self, query: str, candidates) -> list[float]:
         """Score fused candidates as query/chunk pairs and validate the plugin contract."""

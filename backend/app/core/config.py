@@ -124,6 +124,16 @@ class Settings(BaseSettings):
     knowledge_reranker_batch_size: int = 8
     knowledge_reranker_max_length: int = 512
     knowledge_reranker_prefetch: int = 20
+    # Before policy generation, keep only evidence that the cross-encoder scores
+    # as relevant.  A missing/weak score makes the policy endpoint refuse rather
+    # than asking the LLM to infer an answer from unrelated top-k chunks.
+    knowledge_evidence_gate_enabled: bool = False
+    knowledge_evidence_require_reranker: bool = True
+    knowledge_evidence_min_rerank_score: float = 0.0
+    knowledge_evidence_max_chunks: int = 2
+    # Fact chunks repeat their table/list context, so policy generation should
+    # not pull an adjacent but different FAQ into its evidence window by default.
+    knowledge_evidence_expand_neighbors: bool = False
 
     # Chunking strategy (AI-16) - see docs/architecture/rag_pipeline.md
     knowledge_chunk_max_chars: int = 900
