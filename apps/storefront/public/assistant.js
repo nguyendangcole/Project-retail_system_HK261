@@ -20,12 +20,45 @@
 (function () {
   'use strict';
 
+  var activeGlobalCleanup = null;
+  var boundRoots = typeof WeakSet === 'function' ? new WeakSet() : null;
+  var boundForms = typeof WeakSet === 'function' ? new WeakSet() : null;
+
+  function isRootBound(n) {
+    return boundRoots ? boundRoots.has(n) : !!n.__assistantInit;
+  }
+  function markRootBound(n) {
+    if (boundRoots) boundRoots.add(n);
+    else n.__assistantInit = true;
+  }
+  function isFormBound(f) {
+    return boundForms ? boundForms.has(f) : !!f.__assistantBound;
+  }
+  function markFormBound(f) {
+    if (boundForms) boundForms.add(f);
+    else f.__assistantBound = true;
+  }
+
   function bootAssistant(root) {
     if (!root) return;
     var boundForm = root.querySelector('[data-assistant-form]');
-    if (root.dataset.initialized && boundForm && boundForm.dataset.assistantBound) return;
-    root.dataset.initialized = 'true';
-    if (boundForm) boundForm.dataset.assistantBound = 'true';
+    if (isRootBound(root) && (!boundForm || isFormBound(boundForm))) return;
+    markRootBound(root);
+    if (boundForm) markFormBound(boundForm);
+
+    if (activeGlobalCleanup) {
+      try { activeGlobalCleanup(); } catch (e) {}
+      activeGlobalCleanup = null;
+    }
+    var globalListeners = [];
+    function onGlobal(target, type, fn) {
+      target.addEventListener(type, fn);
+      globalListeners.push(function () { target.removeEventListener(type, fn); });
+    }
+    activeGlobalCleanup = function () {
+      for (var i = 0; i < globalListeners.length; i++) globalListeners[i]();
+      globalListeners = [];
+    };
 
   var STORE_KEY = 'moda:assistant';
   var UI_KEY = 'moda:assistant:ui';
@@ -191,7 +224,8 @@
     window.setTimeout(function () { announcer.textContent = text; }, 60);
   }
   function setHint(text, isError) {
-    hint.textContent = text || '';
+    var next = text || '';
+    if (hint.textContent !== next) hint.textContent = next;
     hint.classList.toggle('is-error', !!isError);
   }
 
@@ -349,7 +383,7 @@
       if (entry.pause) { try { entry.pause(); } catch (e) {} }
     });
   }
-  document.addEventListener('visibilitychange', function () { if (document.hidden) pauseTools(); });
+  onGlobal(document, 'visibilitychange', function () { if (document.hidden) pauseTools(); });
 
   function dropToolNode(id) {
     var entry = toolNodes[id];
@@ -601,8 +635,8 @@
     root.classList.toggle('is-offline', offline);
     statusText.textContent = offline ? labels.offline : busy ? labels.thinking : labels.online;
   }
-  window.addEventListener('online', function () { setStatus(); sync(); });
-  window.addEventListener('offline', function () { setStatus(); sync(); });
+  onGlobal(window, 'online', function () { setStatus(); sync(); });
+  onGlobal(window, 'offline', function () { setStatus(); sync(); });
 
   function sync() {
     var len = input.value.length;
@@ -835,9 +869,12 @@
       try { data = JSON.parse(req.responseText); } catch (e) {}
       if (req.status === 200 && data && typeof data.reply === 'string') {
         if (attachment && attachment.state === 'uploading') clearAttachment(true);
-        addReply(data);
-        finish();
-        markUnread();
+        try {
+          addReply(data);
+        } finally {
+          finish();
+          markUnread();
+        }
         return;
       }
       var err = data && data.error ? data.error : {};
@@ -1073,7 +1110,7 @@
   });
 
   // "Added ✓" on the card that was added (theme.js opens the cart drawer after adding).
-  document.addEventListener('cart:open', function () {
+  onGlobal(document, 'cart:open', function () {
     if (lastQuickAdd) {
       var b = lastQuickAdd;
       lastQuickAdd = null;
@@ -1169,6 +1206,7 @@
       canvas.width = cw;
       canvas.height = ch;
       var ctx = canvas.getContext('2d');
+      if (!ctx) return Promise.reject(new Error('canvas'));
       ctx.fillStyle = '#fff'; // transparent PNGs become white, not black, as JPEG
       ctx.fillRect(0, 0, cw, ch);
       ctx.drawImage(bitmap, 0, 0, cw, ch);
@@ -1178,7 +1216,8 @@
       var ts = 96 / Math.max(cw, ch);
       t.width = Math.max(1, Math.round(cw * ts));
       t.height = Math.max(1, Math.round(ch * ts));
-      t.getContext('2d').drawImage(canvas, 0, 0, t.width, t.height);
+      var tctx = t.getContext('2d');
+      if (tctx) tctx.drawImage(canvas, 0, 0, t.width, t.height);
       var thumb = t.toDataURL('image/jpeg', 0.7);
       if (bitmap.close) bitmap.close();
 
@@ -1215,6 +1254,10 @@
     if (replacing) announce('Replaced the previous photo');
     process(file).then(function (out) {
       if (attachment !== a) return;
+      if (a.url) {
+        try { URL.revokeObjectURL(a.url); } catch (e) {}
+        a.url = null;
+      }
       a.blob = out.blob;
       a.thumb = out.thumb;
       a.color = out.color;
@@ -1321,7 +1364,10 @@
     sync();
   }
 
-  attachBtn.addEventListener('click', function () { fileInput.click(); });
+  attachBtn.addEventListener('click', function () {
+    if (busy) return;
+    fileInput.click();
+  });
   fileInput.addEventListener('change', function () {
     if (fileInput.files && fileInput.files[0]) attach(fileInput.files[0]);
     fileInput.value = '';
@@ -1542,7 +1588,7 @@
       (tag === 'INPUT' && !/^(button|submit|reset|checkbox|radio|range|color|file|image)$/i.test(node.type));
   }
 
-  document.addEventListener('keydown', function (e) {
+  onGlobal(document, 'keydown', function (e) {
     // Ctrl/⌘ + K: open the assistant and focus the composer, from anywhere.
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'k' || e.key === 'K')) {
       if (isTextField(document.activeElement)) return;
@@ -1577,7 +1623,7 @@
   /* Entry points anywhere on the page: tool buttons (product page "Find  */
   /* my size", the /assistant sidebar, chips), questions, photo search    */
   /* ------------------------------------------------------------------ */
-  document.addEventListener('click', function (e) {
+  onGlobal(document, 'click', function (e) {
     var t = e.target.closest && e.target.closest('[data-assistant-tool], [data-assistant-ask], [data-assistant-photo]');
     if (!t) return;
     e.preventDefault();
@@ -1694,23 +1740,34 @@
     for (var i = 0; i < nodes.length; i++) {
       var n = nodes[i];
       var f = n.querySelector('[data-assistant-form]');
-      if (!n.dataset.initialized || (f && !f.dataset.assistantBound)) {
+      if (!isRootBound(n) || (f && !isFormBound(f))) {
         bootAssistant(n);
-      } else {
-        n.dispatchEvent(new CustomEvent('assistant:sync'));
       }
     }
   }
 
-  if (document.readyState === 'complete') {
-    scanAndBoot();
-  } else {
+  function hasAssistantNode(node) {
+    if (!node || node.nodeType !== 1) return false;
+    if (node.hasAttribute('data-assistant') || node.hasAttribute('data-assistant-form')) return true;
+    return !!(node.querySelector && node.querySelector('[data-assistant], [data-assistant-form]'));
+  }
+
+  scanAndBoot();
+  if (document.readyState !== 'complete') {
     window.addEventListener('load', scanAndBoot);
-    document.addEventListener('DOMContentLoaded', function () {
-      window.setTimeout(scanAndBoot, 0);
-    });
+    document.addEventListener('DOMContentLoaded', scanAndBoot);
   }
   if (typeof MutationObserver === 'function' && document.documentElement) {
-    new MutationObserver(scanAndBoot).observe(document.documentElement, { childList: true, subtree: true });
+    new MutationObserver(function (mutations) {
+      for (var i = 0; i < mutations.length; i++) {
+        var added = mutations[i].addedNodes;
+        for (var j = 0; j < added.length; j++) {
+          if (hasAssistantNode(added[j])) {
+            scanAndBoot();
+            return;
+          }
+        }
+      }
+    }).observe(document.documentElement, { childList: true, subtree: true });
   }
 })();

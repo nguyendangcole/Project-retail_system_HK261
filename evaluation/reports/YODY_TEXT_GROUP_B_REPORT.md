@@ -34,6 +34,26 @@
 | **B2_style** | 60 | 25.3% | **29.8%** | 70.0% | **73.3%** | Thấu hiểu triết lý thẩm mỹ (Minimalism, Sporty, Smart-casual) thay vì chỉ nhìn vào từ vựng. |
 | **B3_sensory** | 60 | 25.8% | **24.1%** | 86.7% | **88.3%** | Bắt trọn các tính năng phi thị giác (chống nhăn, thoáng mát, êm mềm da) mà ảnh không thể hiện. |
 
+### 2.1. Mẫu Truy Vấn Đại Diện Cho Từng Nhóm (Query Samples)
+
+Trích xuất từ tập benchmark `data/evaluation/retrieval/group_b_yody_180.csv` (mỗi nhóm gồm 4 nhánh con):
+
+* **B1_occasion (Theo hoàn cảnh / sự kiện — 60 queries):**
+  * *Office & Formal (`office_formal`):* `"What should I wear to a job interview?"`, `"Polished clothes for speaking at an annual conference"`
+  * *Workout & Sports (`workout_sports`):* `"Running gear for outdoor jogging"`
+  * *Cold Weather & Travel (`cold_winter`):* `"Warm clothes for mountain trip in cold weather"`, `"Comfortable warm jacket for walking in cool weather"`
+  * *Home & Lounge (`home_lounge`):* `"Gentle sleep clothes for restful night"`
+* **B2_style (Theo phong cách & thẩm mỹ — 60 queries):**
+  * *Minimalism (`minimalism`):* `"Minimalist everyday clothing with clean silhouette"`, `"Unbranded clean aesthetic casual wear"`
+  * *Sporty & Active (`sporty_active`):* `"Versatile athleisure clothing for active lifestyle"`
+  * *Smart-Casual (`smart_casual`):* `"Smart-casual outfit for dinner date with friends"`, `"Neat and fashionable smart casual weekend look"`
+  * *Feminine & Gentle (`feminine_elegant`):* `"Floral patterned lovely dress or skirt"`
+* **B3_sensory (Theo cảm quan & tính năng chất liệu — 60 queries):**
+  * *Chống nhăn (`wrinkle_resistant`):* `"Wrinkle-resistant dress shirt that stays crisp all day"`, `"Easy care polo shirt requiring no ironing"`
+  * *Thoáng khí / Nhanh khô (`breathable_quickdry`):* `"Moisture-wicking fast-dry athletic tops"`
+  * *Mềm mại / Da nhạy cảm (`soft_sensitive_skin`):* `"Silky soft fabric gentle on sensitive skin"`, `"Gentle non-irritating warm thermal top"`
+  * *Co giãn (`stretch_mobility`):* `"High-stretch durable casual jeans for men"`
+
 ---
 
 ## 3. Đánh Giá Xác Thực Con Người (Human-in-the-Loop Validation — Gold Standard)
