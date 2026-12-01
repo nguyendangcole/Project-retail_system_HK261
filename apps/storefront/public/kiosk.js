@@ -197,6 +197,7 @@
         renderLog(); // names for the tags it shows
         if (!items.length) {
           current = null;
+          showUnknown((data.unknown || [])[0]);
           show('unknown');
           updateChat();
           return;
@@ -210,6 +211,16 @@
         toast(err && err.status === 400 ? t('unknown.title') : t('error.network'));
       })
       .then(function () { if (seq === scanSeq) reading(false); });
+  }
+
+  /* A tag we don't know: with the simulator on, offer to assign it (setting up real tags). */
+  var assignBox = q('[data-kiosk-assign]');
+  var unknownEpc = null;
+  function showUnknown(epc) {
+    unknownEpc = epc || null;
+    if (!assignBox) return;
+    assignBox.hidden = !unknownEpc;
+    q('[data-kiosk-unknown-epc]').textContent = unknownEpc ? t('assign.epc', { epc: unknownEpc }) : '';
   }
 
   function showScanned(index, keepView) {
@@ -458,6 +469,7 @@
       return show('idle');
     }
     if (target.hasAttribute('data-kiosk-open-chat')) return openChat(true);
+    if (target.hasAttribute('data-kiosk-assign-open')) return openSimSheet(unknownEpc);
     var action = target.getAttribute('data-action');
     if (!v || !action) return;
     if (action === 'size') {
@@ -586,6 +598,7 @@
     renderPrompts();
     renderSimMode();
     renderLog();
+    if (unknownEpc) showUnknown(unknownEpc);
     if (changed && refetch) refresh();
     else updateChat();
   }
@@ -987,7 +1000,9 @@
   function renderSimMode() {
     qa('[data-kiosk-sim-mode]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-kiosk-sim-mode') === simMode)); });
     var lead = q('[data-kiosk-sim-lead]');
-    if (lead) lead.textContent = t(simMode === 'place' ? 'sim.lead' : 'sim.lead.' + simMode);
+    if (lead) lead.textContent = assignEpc ? t('assign.lead', { id: assignEpc.slice(-6) }) : t(simMode === 'place' ? 'sim.lead' : 'sim.lead.' + simMode);
+    // Assigning a tag: only the product list (and its search) is needed.
+    qa('.kiosk-sim__modes, [data-kiosk-sim-epc], [data-kiosk-sim-unknown], [data-kiosk-sim-clear]').forEach(function (n) { n.hidden = !!assignEpc; });
   }
   qa('[data-kiosk-sim-mode]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -1010,12 +1025,13 @@
       body.appendChild(el('span', 'kiosk-sim__sku', p.sku));
       var sizes = el('div', 'kiosk-sim__sizes');
       p.sizes.forEach(function (s) {
+        if (assignEpc) return sizes.appendChild(button(null, s.size, { 'data-sim-sku': s.sku || '' }));
         var b = button(null, s.size, simAttrs(s.epc));
         if (!s.epc) b.disabled = true;
         sizes.appendChild(b);
       });
       var first = p.sizes[0];
-      if (first) sizes.appendChild(button('is-sold', t('sim.sold'), simAttrs(first.sold)));
+      if (first && !assignEpc) sizes.appendChild(button('is-sold', t('sim.sold'), simAttrs(first.sold)));
       body.appendChild(sizes);
       li.appendChild(body);
       simList.appendChild(li);
@@ -1052,15 +1068,42 @@
     if (close) closeSheets(true); // so the screen and the reader log are in view
   }
 
+  /* The sheet, normally or to assign an unknown tag (assign = its EPC). */
+  var assignEpc = null;
   var simOpen = q('[data-kiosk-sim-open]');
+  function openSimSheet(assign) {
+    if (!simOpen) return;
+    assignEpc = assign || null;
+    openSheet('sim');
+    renderSimMode();
+    if (simData) return renderSim();
+    api('/api/kiosk/simulator').then(function (data) { simData = data.products || []; indexSim(); renderSim(); }).catch(function () { toast(t('error.network')); });
+  }
+
+  var assigning = false;
+  function assignTo(b) {
+    var sku = b.getAttribute('data-sim-sku');
+    if (!sku || !assignEpc || assigning) return;
+    assigning = true;
+    var epc = assignEpc;
+    var row = b.closest('.kiosk-sim__item');
+    var name = (row ? row.querySelector('.kiosk-sim__title').textContent : sku) + ' · ' + b.textContent;
+    api('/api/kiosk/tags', { epc: epc, sku: sku })
+      .then(function () {
+        assignEpc = null;
+        closeSheets(true);
+        toast(t('assign.done', { item: name }));
+        if (tray.indexOf(epc) >= 0) scan(tray.slice(), epc); // still on the tray: show it now
+      })
+      .catch(function () { toast(t('assign.failed')); })
+      .then(function () { assigning = false; });
+  }
+
   if (simOpen) {
-    simOpen.addEventListener('click', function () {
-      openSheet('sim');
-      renderSimMode();
-      if (simData) return renderSim();
-      api('/api/kiosk/simulator').then(function (data) { simData = data.products || []; indexSim(); renderSim(); }).catch(function () { toast(t('error.network')); });
-    });
+    simOpen.addEventListener('click', function () { openSimSheet(null); });
     simList.addEventListener('click', function (e) {
+      var a = e.target.closest('[data-sim-sku]');
+      if (a && assignEpc) return assignTo(a);
       var b = e.target.closest('[data-sim-epc]');
       if (b && !b.disabled) simAct(b.getAttribute('data-sim-epc'));
     });

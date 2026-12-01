@@ -114,6 +114,11 @@ export const KIOSK_STRINGS = {
     'log.weak.why': 'Tín hiệu yếu ({rssi} dBm): hàng ở xa khay.',
     'log.lifted': 'Đã lấy ra',
     'log.lifted.why': 'Không còn trên khay.',
+    'assign.epc': 'Mã thẻ: {epc}',
+    'assign.open': 'Gán thẻ này cho một sản phẩm',
+    'assign.lead': 'Chạm vào size của sản phẩm muốn gán cho thẻ …{id}.',
+    'assign.done': 'Đã gán thẻ cho {item}.',
+    'assign.failed': 'Chưa gán được thẻ. Bạn thử lại nhé.',
     'error.network': 'Không tải được thông tin. Kiểm tra kết nối mạng rồi thử lại.',
   },
   en: {
@@ -220,6 +225,11 @@ export const KIOSK_STRINGS = {
     'log.weak.why': 'Weak signal ({rssi} dBm): stock away from the tray.',
     'log.lifted': 'Lifted',
     'log.lifted.why': 'No longer on the tray.',
+    'assign.epc': 'Tag code: {epc}',
+    'assign.open': 'Assign this tag to a product',
+    'assign.lead': 'Tap the size of the product to assign tag …{id} to.',
+    'assign.done': 'Tag assigned to {item}.',
+    'assign.failed': 'Couldn’t assign the tag. Please try again.',
     'error.network': 'Couldn’t load the details. Check the connection and try again.',
   },
 } satisfies Record<KioskLang, Record<string, string>>;

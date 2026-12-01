@@ -202,6 +202,16 @@ export default async function KioskPage() {
                 <T k="top.staff" />
               </button>
             </div>
+            {/* Setting up a demo: give a real tag (factory EPC) a product. */}
+            {config.simulator ? (
+              <div className="kiosk-assign" data-kiosk-assign="" hidden>
+                <p className="kiosk-assign__epc" data-kiosk-unknown-epc="" />
+                <button type="button" className="kiosk-btn kiosk-btn--dashed" data-kiosk-assign-open="">
+                  {ICON.tag}
+                  <T k="assign.open" />
+                </button>
+              </div>
+            ) : null}
           </div>
 
           {/* The product screen (spec § 7.2), drawn by kiosk.js. */}
