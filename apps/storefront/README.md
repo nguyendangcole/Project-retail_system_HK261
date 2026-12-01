@@ -237,8 +237,10 @@ are tested on recorded frames only, not yet on the Nextwaves reader.
 
 **Real tags.** A tag that still carries its factory EPC shows *We couldn't
 recognise this item*; with the simulator on, that screen offers *Assign this
-tag to a product*: tap a size and the kiosk shows it from then on. Assignments
-are kept in `.data/rfid_tags.json` (git-ignored).
+tag to a product*: tap a size and the kiosk shows it from then on. The tag is
+registered like one from `/kiosk/reader` (below). Tags assigned this way before
+the registry existed, in `.data/rfid_tags.json`, are registered on first use
+and the file is renamed to `rfid_tags.imported.json`.
 
 **Tags.** Registered pieces live in the `rfid_tags` table (supabase/schema.sql)
 when it exists, otherwise in `.data/rfid-tags.json` (`lib/rfid-tags.ts`). Once

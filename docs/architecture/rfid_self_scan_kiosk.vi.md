@@ -147,7 +147,7 @@ UHF có thể đọc thẻ cách vài mét, nên kiosk dễ "thấy" hàng treo 
 5. **Nhiều thẻ:** nếu có > 1 EPC ổn định, hiển thị tất cả (tối đa 4) dưới dạng thẻ chọn; nếu > 4, hiển thị "Vui lòng đặt tối đa 4 sản phẩm".
 6. **Loại trừ:** EPC có trạng thái không phải hàng bán (thẻ của móc treo, thẻ thử nghiệm) bị bỏ qua.
 
-Các ngưỡng nằm trong một khối hằng số đầu `public/kiosk.js` và trong `.env` của cầu nối, để hiệu chỉnh khi lắp đặt. Quy tắc 2–4 áp dụng cho mọi nguồn gửi lần đọc liên tục (cầu nối, và bộ giả lập — có thể giả lập cả quẹt ngang qua và hàng treo gần); đầu đọc chế độ bàn phím (HID) không báo cường độ tín hiệu lẫn lúc lấy ra, nên chỉ dựa vào lớp 1. Nhật ký đầu đọc (`/kiosk?log=1`, hoặc trong bảng giả lập) hiển thị từng quyết định để demo.
+Các ngưỡng nằm trong một khối hằng số đầu `public/kiosk.js` và trong `.env` của cầu nối, để hiệu chỉnh khi lắp đặt. Quy tắc 2–4 áp dụng cho mọi nguồn gửi lần đọc liên tục (relay từ `/kiosk/reader`, máy cầm tay NHR qua Web Bluetooth, cầu nối, và bộ giả lập — có thể giả lập cả quẹt ngang qua và hàng treo gần); trong lúc đầu đọc đang kết nối lại, việc không có lần đọc không bị coi là lấy ra hay quẹt ngang; đầu đọc chế độ bàn phím (HID) không báo cường độ tín hiệu lẫn lúc lấy ra, nên chỉ dựa vào lớp 1. Nhật ký đầu đọc (`/kiosk?log=1`, hoặc trong bảng giả lập) hiển thị từng quyết định để demo.
 
 ### 4.4 Mã hoá thẻ (EPC)
 
