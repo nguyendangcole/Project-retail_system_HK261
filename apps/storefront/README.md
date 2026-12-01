@@ -196,6 +196,14 @@ which item it is. Spec, in English and Vietnamese:
 4. Tap **Simulate scan** (top bar) and tap a size to "place" that piece on the
    tray. *Sold tag* and *Unknown tag* show the other screens.
 
+**Accidental reads.** The kiosk takes an item only when it *rests* on the tray
+(read for ≥ 0.5 s with a strong signal), so an item swept past the tray or
+stock hanging nearby changes nothing (spec § 4.3). To show it, pick *Swiping
+past* or *Hanging nearby* in the simulator before tapping a size, and turn on
+**Reader log**: a panel lists what the reader saw and whether the kiosk accepted
+or ignored it. With a real reader on the bridge, open `/kiosk?bridge=1&log=1`.
+Demo script: [docs/demo/rfid_anti_misread_demo.vi.md](../../docs/demo/rfid_anti_misread_demo.vi.md).
+
 It works in landscape (1180 × 820: product | chat) and portrait (820 × 1180:
 product over a chat sheet). With no activity for 90 seconds the screen asks
 "Are you still there?", then clears the conversation and returns to the start.

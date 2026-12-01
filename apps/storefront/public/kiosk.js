@@ -9,6 +9,10 @@
  *           (/kiosk?bridge=1 → ws://127.0.0.1:8765, or ?bridge=ws://host:port)
  *   sim     the simulator sheet (KIOSK_SIMULATOR, on by default)
  *
+ * The bridge and the simulator stream raw reads through one filter (feed /
+ * settle), so stock hanging nearby and an item swept past the tray change
+ * nothing. The reader log (simulator sheet, or ?log=1) shows each decision.
+ *
  * The chat is the shop's assistant in kiosk mode (public/assistant.js,
  * window.modaAssistant): every message carries the products on the tray.
  *
@@ -32,10 +36,11 @@
   /* Reader tuning (spec § 4.3) — calibrate on site. */
   var HID_GAP_MS = 35;      // a reader types faster than this between keys
   var HID_BATCH_MS = 700;   // reads this close together are one tray
-  var STABLE_HITS = 2;      // bridge: reads needed …
-  var STABLE_MS = 500;      // … within this window to count as "on the tray"
-  var LIFT_MS = 2000;       // bridge: not read for this long → lifted
-  var RSSI_MIN = -55;       // bridge: weaker reads are stock hanging nearby
+  var RSSI_MIN = -55;       // weaker reads are stock hanging nearby
+  var DWELL_MS = 500;       // a tag must stay on the tray this long …
+  var DWELL_HITS = 3;       // … and be read this often: a swipe across the tray is not a scan
+  var GAP_MS = 600;         // a pause longer than this starts the count again
+  var LIFT_MS = 2000;       // not read for this long → lifted
   var MAX_ON_TRAY = 4;
   var EPC_RE = /^[0-9A-F]{24}$/;
   var TOKEN_KEY = 'moda:kiosk:token';
@@ -189,6 +194,7 @@
       .then(function (data) {
         if (seq !== scanSeq) return;
         items = data.items || [];
+        renderLog(); // names for the tags it shows
         if (!items.length) {
           current = null;
           show('unknown');
@@ -578,6 +584,8 @@
     setReader(readerStatus);
     chatCopy();
     renderPrompts();
+    renderSimMode();
+    renderLog();
     if (changed && refetch) refresh();
     else updateChat();
   }
@@ -705,7 +713,11 @@
     dirty = false;
     lastNoted = null;
     session = newSession();
-    simTray = [];
+    simPlaced = [];
+    simNearby = [];
+    forgetReads();
+    logEntries = [];
+    renderLog();
     renderSim();
     setChat(false);
     setLang(DEFAULT_LANG, false);
@@ -787,16 +799,134 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* Reader log: what the reader saw and what the kiosk did with it      */
+  /* ------------------------------------------------------------------ */
+  // For demonstrations — opened from the simulator sheet, or with ?log=1 on a
+  // real reader — to show that a swipe or stock hanging nearby changes nothing.
+  var logPanel = q('[data-kiosk-log]');
+  var logList = q('[data-kiosk-log-list]');
+  var logRule = q('[data-kiosk-log-rule]');
+  var logEntries = [];
+  var LOG_MAX = 4;          // keeps the panel off most of the product photo
+
+  function logRead(kind, epc, extra) {
+    logEntries.unshift(Object.assign({ kind: kind, epc: epc }, extra || {}));
+    if (logEntries.length > LOG_MAX) logEntries.length = LOG_MAX;
+    renderLog();
+  }
+
+  function seconds(ms) {
+    var s = (Math.max(ms, 100) / 1000).toFixed(1);
+    return lang === 'vi' ? s.replace('.', ',') : s;
+  }
+
+  function labelOf(epc) {
+    var sim = simIndex && simIndex[epc];
+    if (sim) return sim.title + ' · ' + (sim.sold ? t('sim.sold') : sim.size);
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].epc === epc) return items[i].product.title + (items[i].held.size ? ' · ' + items[i].held.size : '');
+    }
+    return t('log.tag', { id: epc.slice(-6) });
+  }
+
+  function renderLog() {
+    if (!logPanel || logPanel.hidden) return;
+    logRule.textContent = t('log.rule', { s: seconds(DWELL_MS), rssi: RSSI_MIN });
+    logList.textContent = '';
+    if (!logEntries.length) logList.appendChild(el('li', 'kiosk-log__empty', t('log.empty')));
+    logEntries.forEach(function (e) {
+      var li = el('li', 'kiosk-log__item');
+      li.setAttribute('data-kind', e.kind);
+      li.appendChild(el('span', 'kiosk-log__verdict', t('log.' + e.kind)));
+      li.appendChild(el('span', 'kiosk-log__what', labelOf(e.epc)));
+      li.appendChild(el('span', 'kiosk-log__why', t('log.' + e.kind + '.why', { s: e.ms != null ? seconds(e.ms) : '', rssi: e.rssi })));
+      logList.appendChild(li);
+    });
+  }
+
+  function showLog(on) {
+    if (!logPanel) return;
+    logPanel.hidden = !on;
+    qa('[data-kiosk-log-toggle]').forEach(function (b) { if (b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', String(on)); });
+    renderLog();
+  }
+  qa('[data-kiosk-log-toggle]').forEach(function (b) {
+    b.addEventListener('click', function () { showLog(logPanel.hidden); });
+  });
+  try { if (new URLSearchParams(window.location.search).get('log') === '1') showLog(true); } catch (e) {}
+
+  /* ------------------------------------------------------------------ */
+  /* Reads with signal strength → the tray (spec § 4.3)                  */
+  /* ------------------------------------------------------------------ */
+  // The bridge and the simulator stream raw reads into feed(). A tag counts as
+  // on the tray only when it is read strongly and keeps being read for
+  // DWELL_MS: stock hanging nearby is weak, and an item swept past the tray is
+  // strong but brief. settle() hands the tray to setTray() only when it changes,
+  // so a shopper browsing another product is not pulled back every tick and
+  // the idle reset still runs.
+  var seen = {};      // epc → { first, last, hits, on, weakAt } (ms)
+  var onTray = [];    // the set last handed to setTray()
+  var settleTimer = null;
+
+  function feed(tags) {
+    var now = Date.now();
+    tags.forEach(function (tag) {
+      var epc = String(tag.epc || '').toUpperCase();
+      if (!EPC_RE.test(epc)) return;
+      var s = seen[epc] || (seen[epc] = { first: 0, last: 0, hits: 0, on: false, weakAt: 0 });
+      if (typeof tag.rssi === 'number' && tag.rssi < RSSI_MIN) {
+        if (!s.on && now - s.weakAt > 3000) logRead('weak', epc, { rssi: Math.round(tag.rssi) });
+        s.weakAt = now;
+        return;
+      }
+      if (now - s.last > GAP_MS) { s.first = now; s.hits = 0; }
+      s.hits++;
+      s.last = now;
+    });
+  }
+
+  function settle() {
+    var now = Date.now();
+    var on = [];
+    Object.keys(seen).forEach(function (epc) {
+      var s = seen[epc];
+      if (!s.on && s.hits >= DWELL_HITS && s.last - s.first >= DWELL_MS) {
+        s.on = true;
+        logRead('placed', epc, { ms: s.last - s.first });
+      } else if (!s.on && s.hits && now - s.last > GAP_MS) {
+        logRead('swipe', epc, { ms: s.last - s.first });
+        s.hits = 0;
+      } else if (s.on && now - s.last > LIFT_MS) {
+        s.on = false;
+        s.hits = 0;
+        logRead('lifted', epc);
+      }
+      if (s.on) on.push(epc);
+      else if (now - Math.max(s.last, s.weakAt) > LIFT_MS * 5) delete seen[epc];
+    });
+    if (sameSet(on, onTray)) return;
+    onTray = on;
+    setTray(on.slice(), 'reader');
+  }
+
+  function startReader() {
+    if (!settleTimer) settleTimer = window.setInterval(settle, 250);
+  }
+  function forgetReads() {
+    seen = {};
+    onTray = [];
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Source 2 — bridge: reads with RSSI over a local WebSocket           */
   /* ------------------------------------------------------------------ */
-  var seen = {}; // epc → { hits: [ms], last: ms, rssi }
   (function bridge() {
     var param = null;
     try { param = new URLSearchParams(window.location.search).get('bridge'); } catch (e) {}
     if (!param || !window.WebSocket) return;
     var url = /^wss?:\/\//.test(param) ? param : 'ws://127.0.0.1:8765';
-    var ws = null;
     function connect() {
+      var ws;
       try { ws = new WebSocket(url); } catch (e) { return window.setTimeout(connect, 3000); }
       ws.onopen = function () { setReader('ready'); ws.send(JSON.stringify({ type: 'start' })); };
       ws.onclose = function () { setReader('off'); window.setTimeout(connect, 3000); };
@@ -804,41 +934,67 @@
         var data;
         try { data = JSON.parse(msg.data); } catch (e) { return; }
         if (data.type === 'status') setReader(data.reader === 'connected' ? 'ready' : 'off');
-        if (data.type !== 'tags' || !Array.isArray(data.tags)) return;
-        var now = Date.now();
-        data.tags.forEach(function (tag) {
-          var epc = String(tag.epc || '').toUpperCase();
-          if (!EPC_RE.test(epc)) return;
-          if (typeof tag.rssi === 'number' && tag.rssi < RSSI_MIN) return;
-          var s = seen[epc] || (seen[epc] = { hits: [], last: 0, on: false });
-          s.hits.push(now);
-          s.last = now;
-        });
+        if (data.type === 'tags' && Array.isArray(data.tags)) feed(data.tags);
       };
     }
+    startReader();
     connect();
-    window.setInterval(function () {
-      var now = Date.now();
-      var on = [];
-      Object.keys(seen).forEach(function (epc) {
-        var s = seen[epc];
-        s.hits = s.hits.filter(function (h) { return now - h <= STABLE_MS; });
-        if (!s.on && s.hits.length >= STABLE_HITS) s.on = true;
-        if (s.on && now - s.last > LIFT_MS) s.on = false;
-        if (s.on) on.push(epc);
-        else if (now - s.last > LIFT_MS * 5) delete seen[epc];
-      });
-      setTray(on, 'bridge');
-    }, 250);
   })();
 
   /* ------------------------------------------------------------------ */
   /* Source 3 — simulator                                                */
   /* ------------------------------------------------------------------ */
-  var simTray = [];
+  // It plays a reader: pieces on the tray are read strongly ~8 times a second,
+  // pieces on a rail near the kiosk weakly, and a swipe is four strong reads in
+  // 0.3 s. All of it goes through feed(), like the bridge.
+  var simPlaced = [];   // on the tray
+  var simNearby = [];   // on a rail about 1 m away
+  var simMode = 'place';
   var simData = null;
+  var simIndex = {};    // epc → { title, size, sold }, for the reader log
   var simList = q('[data-kiosk-sim-list]');
   var simSearch = q('[data-kiosk-sim-search]');
+
+  function jitter(base, spread) { return base + Math.round((Math.random() * 2 - 1) * spread); }
+
+  if (CFG.simulator) {
+    startReader();
+    var simTick = 0;
+    window.setInterval(function () {
+      simTick++;
+      var reads = simPlaced.map(function (epc) { return { epc: epc, rssi: jitter(-41, 4) }; });
+      if (simTick % 2 === 0) reads = reads.concat(simNearby.map(function (epc) { return { epc: epc, rssi: jitter(-70, 3) }; }));
+      if (reads.length) feed(reads);
+    }, 120);
+  }
+
+  function simSwipe(epc) {
+    [0, 100, 200, 300].forEach(function (at) {
+      window.setTimeout(function () { feed([{ epc: epc, rssi: jitter(-45, 3) }]); }, at);
+    });
+  }
+
+  function indexSim() {
+    simIndex = {};
+    simData.forEach(function (p) {
+      p.sizes.forEach(function (s) {
+        if (s.epc) simIndex[s.epc] = { title: p.title, size: s.size };
+        if (s.sold) simIndex[s.sold] = { title: p.title, size: s.size, sold: true };
+      });
+    });
+  }
+
+  function renderSimMode() {
+    qa('[data-kiosk-sim-mode]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-kiosk-sim-mode') === simMode)); });
+    var lead = q('[data-kiosk-sim-lead]');
+    if (lead) lead.textContent = t(simMode === 'place' ? 'sim.lead' : 'sim.lead.' + simMode);
+  }
+  qa('[data-kiosk-sim-mode]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      simMode = b.getAttribute('data-kiosk-sim-mode');
+      renderSimMode();
+    });
+  });
 
   function renderSim() {
     if (!simList || !simData) return;
@@ -854,61 +1010,77 @@
       body.appendChild(el('span', 'kiosk-sim__sku', p.sku));
       var sizes = el('div', 'kiosk-sim__sizes');
       p.sizes.forEach(function (s) {
-        var b = button(null, s.size, { 'data-sim-epc': s.epc || '', 'aria-pressed': String(!!s.epc && simTray.indexOf(s.epc) >= 0) });
+        var b = button(null, s.size, simAttrs(s.epc));
         if (!s.epc) b.disabled = true;
         sizes.appendChild(b);
       });
       var first = p.sizes[0];
-      if (first) {
-        var sold = button('is-sold', t('sim.sold'), { 'data-sim-epc': first.sold, 'aria-pressed': String(simTray.indexOf(first.sold) >= 0) });
-        sizes.appendChild(sold);
-      }
+      if (first) sizes.appendChild(button('is-sold', t('sim.sold'), simAttrs(first.sold)));
       body.appendChild(sizes);
       li.appendChild(body);
       simList.appendChild(li);
     });
   }
 
-  function simToggle(epc) {
+  function simAttrs(epc) {
+    return {
+      'data-sim-epc': epc || '',
+      'aria-pressed': String(!!epc && simPlaced.indexOf(epc) >= 0),
+      'data-sim-nearby': String(!!epc && simNearby.indexOf(epc) >= 0),
+    };
+  }
+
+  /* One tap, by mode: place / lift, swipe past once, hang nearby / take away. */
+  function simAct(epc) {
     epc = String(epc || '').trim().toUpperCase();
     if (!EPC_RE.test(epc)) return;
-    var i = simTray.indexOf(epc);
-    if (i >= 0) simTray.splice(i, 1);
-    else simTray.push(epc);
-    setTray(simTray.slice(), 'sim');
+    var placed = simPlaced.indexOf(epc);
+    var nearby = simNearby.indexOf(epc);
+    var close = true;
+    if (simMode === 'swipe') {
+      simSwipe(epc);
+    } else if (simMode === 'nearby') {
+      if (placed >= 0) simPlaced.splice(placed, 1);
+      if (nearby >= 0) { simNearby.splice(nearby, 1); close = false; }
+      else simNearby.push(epc);
+    } else {
+      if (nearby >= 0) simNearby.splice(nearby, 1);
+      if (placed >= 0) { simPlaced.splice(placed, 1); close = false; }
+      else simPlaced.push(epc);
+    }
     renderSim();
-    if (i < 0) closeSheets(true);
+    if (close) closeSheets(true); // so the screen and the reader log are in view
   }
 
   var simOpen = q('[data-kiosk-sim-open]');
   if (simOpen) {
     simOpen.addEventListener('click', function () {
       openSheet('sim');
+      renderSimMode();
       if (simData) return renderSim();
-      api('/api/kiosk/simulator').then(function (data) { simData = data.products || []; renderSim(); }).catch(function () { toast(t('error.network')); });
+      api('/api/kiosk/simulator').then(function (data) { simData = data.products || []; indexSim(); renderSim(); }).catch(function () { toast(t('error.network')); });
     });
     simList.addEventListener('click', function (e) {
       var b = e.target.closest('[data-sim-epc]');
-      if (b && !b.disabled) simToggle(b.getAttribute('data-sim-epc'));
+      if (b && !b.disabled) simAct(b.getAttribute('data-sim-epc'));
     });
     simSearch.addEventListener('input', renderSim);
     q('[data-kiosk-sim-epc]').addEventListener('submit', function (e) {
       e.preventDefault();
       var input = e.target.querySelector('input');
-      simToggle(input.value);
+      simAct(input.value);
       input.value = '';
     });
     q('[data-kiosk-sim-clear]').addEventListener('click', function () {
-      simTray = [];
-      setTray([], 'sim');
+      simPlaced = [];
+      simNearby = [];
       renderSim();
       closeSheets(true);
     });
     q('[data-kiosk-sim-unknown]').addEventListener('click', function () {
       var hex = 'E2';
       for (var i = 0; i < 22; i++) hex += '0123456789ABCDEF'[Math.floor(Math.random() * 16)];
-      simTray = [hex];
-      setTray(simTray.slice(), 'sim');
+      simPlaced = [hex];
       renderSim();
       closeSheets(true);
     });
