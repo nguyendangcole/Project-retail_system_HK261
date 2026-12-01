@@ -202,6 +202,16 @@ export default async function KioskPage() {
                 <T k="top.staff" />
               </button>
             </div>
+            {/* Setting up a demo: give a real tag (factory EPC) a product. */}
+            {config.simulator ? (
+              <div className="kiosk-assign" data-kiosk-assign="" hidden>
+                <p className="kiosk-assign__epc" data-kiosk-unknown-epc="" />
+                <button type="button" className="kiosk-btn kiosk-btn--dashed" data-kiosk-assign-open="">
+                  {ICON.tag}
+                  <T k="assign.open" />
+                </button>
+              </div>
+            ) : null}
           </div>
 
           {/* The product screen (spec § 7.2), drawn by kiosk.js. */}
@@ -286,12 +296,28 @@ export default async function KioskPage() {
                 <h2 id="KioskSimTitle" data-k="sim.title">
                   {t('sim.title')}
                 </h2>
-                <p className="kiosk-sheet__lead" data-k="sim.lead">
+                <p className="kiosk-sheet__lead" data-kiosk-sim-lead="">
                   {t('sim.lead')}
                 </p>
               </div>
               <button type="button" className="kiosk-icon-btn" data-kiosk-close="" aria-label={t('action.close')} data-k-label="action.close">
                 {ICON.close}
+              </button>
+            </div>
+            {/* How the piece reaches the reader: the mis-read cases a demo needs (spec § 4.3). */}
+            <div className="kiosk-sim__modes">
+              <span className="kiosk-sim__modes-label" id="KioskSimMode" data-k="sim.mode">
+                {t('sim.mode')}
+              </span>
+              <div className="kiosk-seg" role="group" aria-labelledby="KioskSimMode">
+                {(['place', 'swipe', 'nearby'] as const).map((m) => (
+                  <button key={m} type="button" data-kiosk-sim-mode={m} aria-pressed={m === 'place'}>
+                    <T k={`sim.mode.${m}` as KioskKey} />
+                  </button>
+                ))}
+              </div>
+              <button type="button" className="kiosk-btn kiosk-btn--quiet" data-kiosk-log-toggle="" aria-pressed="false">
+                <T k="log.toggle" />
               </button>
             </div>
             <div className="kiosk-sim__bar">
@@ -313,6 +339,20 @@ export default async function KioskPage() {
           </div>
         </>
       ) : null}
+
+      {/* Reader log for demonstrations: simulator sheet, or /kiosk?log=1 with a real reader. */}
+      <aside className="kiosk-log" data-kiosk-log="" aria-labelledby="KioskLogTitle" hidden>
+        <div className="kiosk-log__head">
+          <h2 id="KioskLogTitle" data-k="log.title">
+            {t('log.title')}
+          </h2>
+          <button type="button" className="kiosk-icon-btn" data-kiosk-log-toggle="" aria-label={t('action.close')} data-k-label="action.close">
+            {ICON.close}
+          </button>
+        </div>
+        <p className="kiosk-log__rule" data-kiosk-log-rule="" />
+        <ol className="kiosk-log__list" data-kiosk-log-list="" aria-live="polite" />
+      </aside>
 
       <div className="kiosk-toast" data-kiosk-toast="" role="status" hidden />
 

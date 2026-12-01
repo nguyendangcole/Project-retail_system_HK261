@@ -1,5 +1,7 @@
 import 'server-only';
 import { timingSafeEqual } from 'node:crypto';
+import fs from 'node:fs/promises';
+import path from 'node:path';
 import QRCode from 'qrcode';
 import type { NextRequest } from 'next/server';
 import type { Catalog, Product, Variant } from './types';
@@ -58,6 +60,44 @@ function registry(catalog: Catalog): Map<string, Tag> {
   }
   registries.set(catalog, tags);
   return tags;
+}
+
+/*
+ * Real tags still carrying their factory EPC are assigned to a variant from the
+ * kiosk (unknown-tag screen → "Assign this tag", simulator on) and kept in
+ * .data/rfid_tags.json (git-ignored), { "<EPC>": "<variant SKU>" }, until the
+ * rfid_tags table exists. Keyed by SKU so it survives a catalogue reload.
+ */
+const TAG_FILE = path.join(process.cwd(), '.data/rfid_tags.json');
+let tagQueue: Promise<unknown> = Promise.resolve();
+
+async function assignedTags(): Promise<Record<string, string>> {
+  try {
+    const data = JSON.parse(await fs.readFile(TAG_FILE, 'utf8'));
+    return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
+  } catch {
+    return {};
+  }
+}
+
+function findSku(catalog: Catalog, sku: string): { product: Product; variant: Variant } | null {
+  for (const product of catalog.products) {
+    for (const variant of product.variants) if (variant.sku === sku) return { product, variant };
+  }
+  return null;
+}
+
+/** Assigns a tag to the variant with this SKU; false when no variant has it. */
+export async function assignTag(epc: string, sku: string): Promise<boolean> {
+  if (!findSku(await getCatalog(), sku)) return false;
+  const run = tagQueue.then(async () => {
+    const tags = { ...(await assignedTags()), [epc]: sku };
+    await fs.mkdir(path.dirname(TAG_FILE), { recursive: true });
+    await fs.writeFile(TAG_FILE, JSON.stringify(tags, null, 2) + '\n');
+  });
+  tagQueue = run.catch(() => undefined);
+  await run;
+  return true;
 }
 
 /* ------------------------------------------------------------------ */
@@ -335,10 +375,13 @@ export function cleanEpcs(list: unknown, max = 20): string[] {
 export async function lookupTags(epcs: string[], lang: KioskLang, origin: string): Promise<{ items: ScannedItem[]; unknown: string[] }> {
   const catalog = await getCatalog();
   const tags = registry(catalog);
+  const assigned = await assignedTags();
   const items: ScannedItem[] = [];
   const unknown: string[] = [];
   for (const epc of epcs) {
-    const tag = tags.get(epc);
+    let tag = tags.get(epc);
+    const hit = !tag && assigned[epc] ? findSku(catalog, assigned[epc]) : null;
+    if (hit) tag = { epc, status: 'in_store', ...hit };
     if (!tag) {
       unknown.push(epc);
       continue;

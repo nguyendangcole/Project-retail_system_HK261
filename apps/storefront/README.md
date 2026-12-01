@@ -196,6 +196,14 @@ which item it is. Spec, in English and Vietnamese:
 4. Tap **Simulate scan** (top bar) and tap a size to "place" that piece on the
    tray. *Sold tag* and *Unknown tag* show the other screens.
 
+**Accidental reads.** The kiosk takes an item only when it *rests* on the tray
+(read for ≥ 0.5 s with a strong signal), so an item swept past the tray or
+stock hanging nearby changes nothing (spec § 4.3). To show it, pick *Swiping
+past* or *Hanging nearby* in the simulator before tapping a size, and turn on
+**Reader log**: a panel lists what the reader saw and whether the kiosk accepted
+or ignored it. With a real reader on the bridge, open `/kiosk?bridge=1&log=1`.
+Demo script: [docs/demo/rfid_anti_misread_demo.vi.md](../../docs/demo/rfid_anti_misread_demo.vi.md).
+
 It works in landscape (1180 × 820: product | chat) and portrait (820 × 1180:
 product over a chat sheet). With no activity for 90 seconds the screen asks
 "Are you still there?", then clears the conversation and returns to the start.
@@ -206,7 +214,16 @@ there — even while the chat box has focus. While such a reader is paired, iPad
 hides the on-screen keyboard (it counts as a keyboard); the keyboard button in
 the shortcut bar brings it back. A reader with an SDK can stream reads with
 signal strength through a small local bridge: `/kiosk?bridge=1` connects to
-`ws://127.0.0.1:8765` (spec § 6.3).
+`ws://127.0.0.1:8765` (spec § 6.3). `scripts/rfid_bridge.py` is that bridge
+for serial readers (`pip install pyserial`, then `python
+scripts/rfid_bridge.py`): it finds a CP210x USB-UART reader, tries three
+common UHF reader protocols and only ever sends read commands. Its protocols
+are tested on recorded frames only, not yet on the Nextwaves reader.
+
+**Real tags.** A tag that still carries its factory EPC shows *We couldn't
+recognise this item*; with the simulator on, that screen offers *Assign this
+tag to a product*: tap a size and the kiosk shows it from then on. Assignments
+are kept in `.data/rfid_tags.json` (git-ignored).
 
 **Tags.** Until the `rfid_tags` table exists, every variant gets demo tags
 built from the catalogue (`lib/kiosk.ts`): one per piece in stock, so the

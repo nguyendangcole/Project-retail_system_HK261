@@ -798,6 +798,93 @@ body.template-kiosk {
 .kiosk-sim__sizes button[aria-pressed="true"] { border-color: var(--kiosk-accent); background: var(--kiosk-accent); color: #fff; }
 .kiosk-sim__sizes button:disabled { opacity: 0.35; cursor: default; }
 .kiosk-sim__sizes button.is-sold { border-style: dashed; color: var(--kiosk-muted); font-weight: 500; }
+.kiosk-sim__sizes button[data-sim-nearby="true"] { border-color: #6366F1; background: rgba(99, 102, 241, 0.1); color: #4338CA; }
+.kiosk-sim__modes { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.kiosk-sim__modes-label { color: var(--kiosk-muted); font-size: 14px; font-weight: 600; }
+.kiosk-sim__modes .kiosk-btn { margin-left: auto; }
+.kiosk-seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(17, 17, 17, 0.06);
+}
+.kiosk-seg button {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--kiosk-muted);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.kiosk-seg button[aria-pressed="true"] { background: var(--kiosk-bg); color: var(--kiosk-ink); box-shadow: 0 1px 3px rgba(17, 17, 17, 0.15); }
+
+/* ---- Assigning a real tag (unknown-tag screen, simulator on) ---- */
+.kiosk-assign { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; margin-top: 1.75rem; }
+.kiosk-assign__epc {
+  margin: 0;
+  color: var(--kiosk-muted);
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 14px;
+  word-break: break-all;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* ---- Reader log (demonstrations): above the action bar, under the sheets ---- */
+.kiosk-log {
+  position: fixed;
+  left: calc(12px + env(safe-area-inset-left));
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  width: min(330px, calc(100vw - 24px));
+  padding: 0.7rem 0.8rem 0.8rem;
+  border: 1px solid var(--kiosk-line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 12px 32px rgba(17, 17, 17, 0.18);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.kiosk-log__head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.kiosk-log__head h2 { margin: 0; font-size: 15px; font-weight: 700; }
+.kiosk-log__head .kiosk-icon-btn { width: 40px; height: 40px; }
+.kiosk-log__head .kiosk-icon-btn svg { width: 18px; height: 18px; }
+.kiosk-log__rule { margin: 0; color: var(--kiosk-muted); font-size: 12px; }
+.kiosk-log__list { display: flex; flex-direction: column; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+.kiosk-log__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "verdict what" "verdict why";
+  column-gap: 0.55rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 10px;
+  background: var(--kiosk-surface);
+  animation: kiosk-in 0.2s ease both;
+}
+.kiosk-log__verdict {
+  grid-area: verdict;
+  align-self: start;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--kiosk-ok);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.kiosk-log__item:is([data-kind="swipe"], [data-kind="weak"]) .kiosk-log__verdict { background: var(--kiosk-low); }
+.kiosk-log__item[data-kind="lifted"] .kiosk-log__verdict { background: #6B7280; }
+.kiosk-log__what { grid-area: what; overflow: hidden; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.kiosk-log__why { grid-area: why; color: var(--kiosk-muted); }
+.kiosk-log__empty { color: var(--kiosk-muted); }
 
 .kiosk-toast {
   position: fixed;
@@ -845,6 +932,8 @@ body.template-kiosk {
   .kiosk-steps li { font-size: 14px; }
   .kiosk-btn[data-kiosk-home] span { display: none; }
   .kiosk-btn[data-kiosk-home] { padding: 0 0.9rem; }
+  .kiosk-log { bottom: calc(var(--kiosk-chat-h) + 90px + env(safe-area-inset-bottom)); }
+  .kiosk[data-chat="open"] .kiosk-log { display: none; }
 }
 @media (max-width: 700px) {
   .kiosk-product { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tray" "media" "info" "pairs" "bar"; }

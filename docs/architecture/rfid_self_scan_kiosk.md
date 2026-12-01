@@ -93,7 +93,7 @@ One scan, end to end:
 ```
 Shopper places a jacket on the tray
   → the reader reads the EPC (several times a second)
-  → kiosk.js filters noise; the read is stable after ~300 ms (§ 4.3)
+  → kiosk.js filters noise; the item counts as placed after ~0.5 s (§ 4.3)
   → POST /api/kiosk/scan { epcs }
   → server: rfid_tags → variant → product + in-store stock
   → product screen is shown (target: < 1 s from placing the item)
@@ -143,12 +143,13 @@ Chromium browsers can also read a reader directly through Web Serial / WebHID wi
 UHF can read tags several metres away, so the kiosk can easily "see" stock hanging nearby. The defences, in order:
 
 1. **Physical:** a tray or pocket lined with metal on the base and sides, antenna facing up; the lowest transmit power that still reads tags in the tray reliably.
-2. **Stability:** an EPC counts as "present" only when it is read ≥ 2 times within 500 ms and (if RSSI is available) is stronger than `KIOSK_RSSI_MIN` (starting at −55 dBm, calibrated on site).
-3. **Removal:** an EPC counts as "lifted" when it has not been read for 2 seconds.
-4. **Several tags:** if > 1 EPC is stable, show them all (up to 4) as cards to choose from; if > 4, show "Please place up to 4 items".
-5. **Exclusion:** EPCs whose status is not a sellable item (hanger tags, test tags) are ignored.
+2. **Signal strength:** reads weaker than `KIOSK_RSSI_MIN` (starting at −55 dBm, calibrated on site) are stock hanging nearby and are ignored.
+3. **Dwell (no accidental swipes):** an EPC counts as "present" only when it keeps being read for ≥ 500 ms, at least 3 times, with no pause longer than 600 ms. An item swept across the tray is read strongly but for only a fraction of a second, so it does not change the screen.
+4. **Removal:** an EPC counts as "lifted" when it has not been read for 2 seconds; lifting and replacing an item within that time does not change the screen.
+5. **Several tags:** if > 1 EPC is stable, show them all (up to 4) as cards to choose from; if > 4, show "Please place up to 4 items".
+6. **Exclusion:** EPCs whose status is not a sellable item (hanger tags, test tags) are ignored.
 
-The thresholds live in a constants block at the top of `public/kiosk.js` and in the bridge's `.env`, so they can be tuned during installation.
+The thresholds live in a constants block at the top of `public/kiosk.js` and in the bridge's `.env`, so they can be tuned during installation. Rules 2–4 apply to every reader that streams reads (the bridge, and the simulator, which can also play a swipe and stock hanging nearby); a keyboard-mode (HID) reader reports neither signal strength nor removal, so it relies on rule 1. The reader log (`/kiosk?log=1`, or the simulator sheet) shows each decision for demonstrations.
 
 ### 4.4 Tag encoding (EPC)
 
