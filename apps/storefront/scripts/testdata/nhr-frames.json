@@ -1,0 +1,113 @@
+{
+  "binary_live_tags": [
+    {
+      "name": "two items, V12.x",
+      "hex": "4E480101070000000 20CE28011700000020A1B2C3D4E800300 0A00000004AABBCCDDC8010001000000",
+      "expect": {
+        "seq": 7,
+        "tags": [
+          { "epc": "E28011700000020A1B2C3D4E", "rssi": -65, "count": 3, "total": 10 },
+          { "epc": "AABBCCDD", "rssi": -45, "count": 1, "total": 1 }
+        ]
+      }
+    },
+    {
+      "name": "zero items",
+      "hex": "4E4801010100000000",
+      "expect": { "seq": 1, "tags": [] }
+    },
+    { "name": "wrong version", "hex": "4E4802010700000001 04AABBCCDD C8010001000000", "expect": null },
+    { "name": "wrong type", "hex": "4E4801020700000001 04AABBCCDD C8010001000000", "expect": null },
+    { "name": "truncated item", "hex": "4E4801010700000001 04AABBCCDD C801", "expect": null },
+    { "name": "zero-length epc", "hex": "4E4801010700000001 00C8010001000000", "expect": null },
+    { "name": "header too short", "hex": "4E48010107", "expect": null }
+  ],
+  "json_frames": [
+    {
+      "name": "V12.x live_tags",
+      "json": "{\"cmd\":\"live_tags\",\"d\":[[\"e28011700000020a1b2c3d4e\",128,3,10],[\"AABBCCDD\",200]]}",
+      "expect": {
+        "type": "live_tags",
+        "tags": [
+          { "epc": "E28011700000020A1B2C3D4E", "rssi": -65, "count": 3, "total": 10, "antenna": 1 },
+          { "epc": "AABBCCDD", "rssi": -45, "count": 1, "total": 0, "antenna": 1 }
+        ]
+      }
+    },
+    {
+      "name": "legacy live_tags",
+      "json": "{\"cmd\":\"live_tags\",\"tags\":[{\"e\":\"e2801170\",\"r\":-60,\"a\":2},{\"e\":\"\"},{\"r\":-50}]}",
+      "expect": {
+        "type": "live_tags",
+        "tags": [{ "epc": "E2801170", "rssi": -60, "count": 1, "total": 0, "antenna": 2 }]
+      }
+    },
+    {
+      "name": "start ack",
+      "json": "{\"cmd\":\"S\",\"status\":\"started\"}",
+      "expect": { "type": "scan_state", "running": true, "batch": false, "ok": true }
+    },
+    {
+      "name": "batch start ack without status",
+      "json": "{\"cmd\":\"SB\"}",
+      "expect": { "type": "scan_state", "running": true, "batch": true, "ok": true }
+    },
+    {
+      "name": "stop ack",
+      "json": "{\"cmd\":\"X\",\"state\":\"Stopped \"}",
+      "expect": { "type": "scan_state", "running": false, "batch": false, "ok": true }
+    },
+    {
+      "name": "batch stop ack",
+      "json": "{\"cmd\":\"XB\",\"val\":\"done\"}",
+      "expect": { "type": "scan_state", "running": false, "batch": true, "ok": true }
+    },
+    {
+      "name": "start ack with error code",
+      "json": "{\"cmd\":\"S\",\"status\":\"started\",\"err\":3}",
+      "expect": { "type": "scan_state", "running": true, "batch": false, "ok": false }
+    },
+    {
+      "name": "start ack with failure word",
+      "json": "{\"cmd\":\"S\",\"status\":\"busy\"}",
+      "expect": { "type": "scan_state", "running": true, "batch": false, "ok": false }
+    },
+    {
+      "name": "unspecified frame passes through",
+      "json": "{\"cmd\":\"DI\",\"fw\":\"V12.3\"}",
+      "expect": { "type": "other", "cmd": "DI" }
+    }
+  ],
+  "unknown": [
+    { "name": "empty", "hex": "" },
+    { "name": "garbage", "hex": "0102030405" },
+    { "name": "bad json", "hex": "7B6E6F74" },
+    { "name": "json array", "hex": "5B5D" }
+  ],
+  "commands": [
+    { "name": "start", "command": { "cmd": "S" }, "wire": "{\"cmd\":\"S\"}" },
+    { "name": "stop", "command": { "cmd": "X" }, "wire": "{\"cmd\":\"X\"}" },
+    { "name": "start batch", "command": { "cmd": "SB" }, "wire": "{\"cmd\":\"SB\"}" },
+    { "name": "stop batch", "command": { "cmd": "XB" }, "wire": "{\"cmd\":\"XB\"}" },
+    { "name": "power 20", "command": { "cmd": "SP", "val": 20 }, "wire": "{\"cmd\":\"SP\",\"val\":20}" }
+  ],
+  "power_clamp": [
+    { "in": -5, "out": 0 },
+    { "in": 0, "out": 0 },
+    { "in": 12.6, "out": 13 },
+    { "in": 30, "out": 30 },
+    { "in": 33, "out": 30 }
+  ],
+  "rssi": [
+    { "raw": 0, "dbm": -100 },
+    { "raw": 128, "dbm": -65 },
+    { "raw": 180, "dbm": -51 },
+    { "raw": 200, "dbm": -45 },
+    { "raw": 220, "dbm": -40 },
+    { "raw": 255, "dbm": -30 },
+    { "raw": 300, "dbm": -30 },
+    { "raw": -60, "dbm": -60 },
+    { "raw": -120, "dbm": -100 },
+    { "raw": -10, "dbm": -30 }
+  ]
+}

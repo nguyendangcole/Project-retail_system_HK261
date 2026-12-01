@@ -596,6 +596,13 @@
     var req = new XMLHttpRequest();
     xhr = req;
     req.open('POST', '/api/assistant');
+    // The kiosk's token (saved by kiosk.js from /kiosk?token=): without it the server ignores the tray context.
+    if (kiosk) {
+      try {
+        var kioskToken = window.localStorage.getItem('moda:kiosk:token');
+        if (kioskToken) req.setRequestHeader('Authorization', 'Kiosk ' + kioskToken);
+      } catch (e) {}
+    }
     req.responseType = 'text';
     req.timeout = 60000;
     var bodyData;

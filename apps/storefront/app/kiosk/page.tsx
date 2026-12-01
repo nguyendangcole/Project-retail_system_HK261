@@ -33,7 +33,8 @@ export const viewport: Viewport = {
  * Spec: docs/architecture/rfid_self_scan_kiosk.md § 7.
  *
  * The server renders the frame in the default language; public/kiosk.js runs
- * it: tag input (HID reader, local bridge or the simulator), the product
+ * it: tag input (the NHR reader directly or relayed from /kiosk/reader, a HID
+ * reader, a local bridge or the simulator), the product
  * screen, language switch, staff call, QR and the idle reset. The chat on the
  * right is the shop's assistant in kiosk mode (ContactBubble `kiosk`).
  */
@@ -108,6 +109,11 @@ export default async function KioskPage() {
           </span>
         </div>
         <div className="kiosk-top__actions">
+          {/* Shown by kiosk.js when this browser can reach the NHR reader over Web Bluetooth. */}
+          <button type="button" className="kiosk-btn kiosk-btn--primary" data-kiosk-reader-connect="" hidden>
+            {ICON.tag}
+            <T k="reader.connectBtn" />
+          </button>
           {config.simulator ? (
             <button type="button" className="kiosk-btn kiosk-btn--dashed" data-kiosk-sim-open="">
               {ICON.scan}
@@ -317,6 +323,7 @@ export default async function KioskPage() {
       <div className="kiosk-toast" data-kiosk-toast="" role="status" hidden />
 
       <script dangerouslySetInnerHTML={{ __html: `window.MODA_KIOSK = ${json(config)};` }} />
+      <script src="/nhr-reader.js" defer />
       <script src="/kiosk.js" defer />
     </main>
   );

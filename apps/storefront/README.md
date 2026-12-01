@@ -200,27 +200,52 @@ It works in landscape (1180 × 820: product | chat) and portrait (820 × 1180:
 product over a chat sheet). With no activity for 90 seconds the screen asks
 "Are you still there?", then clears the conversation and returns to the start.
 
-**Readers.** Any UHF reader in keyboard (HID) mode works with no setup, iPad
-included over Bluetooth: it types the EPC and Enter, and the kiosk takes it from
-there — even while the chat box has focus. While such a reader is paired, iPadOS
-hides the on-screen keyboard (it counts as a keyboard); the keyboard button in
-the shortcut bar brings it back. A reader with an SDK can stream reads with
+**Nextwaves readers (`/kiosk/reader`).** The shop's own control page, in
+Chrome or Edge on the computer next to the tray, at `http://localhost:3000/kiosk/reader`:
+connect the **near-field desktop pad** over USB (Web Serial,
+`public/nrn-reader.js` — reads and **writes** tags) or the **NHR-10 handheld**
+over Bluetooth (Web Bluetooth, `public/nhr-reader.js` — reads), set the power
+and signal threshold, see every tag read, register tags as a product/size or
+write a new EPC onto a blank tag, and relay the reads to kiosk screens on
+other devices. The iPad opens `/kiosk?relay=default` (QR code on the page): its
+Safari has no Web Bluetooth/Serial, so it gets the reads from the computer over
+Server-Sent Events (`lib/kiosk-relay.ts`). Nothing goes through the vendor's
+Sense Inventory. Step-by-step setup and troubleshooting (Vietnamese):
+[docs/architecture/rfid_reader_setup.vi.md](../../docs/architecture/rfid_reader_setup.vi.md).
+`npm run test:rfid` checks both drivers against the vendor's test vectors and
+an emulated USB reader; "Dùng đầu đọc giả lập" on the page tries the whole flow
+without hardware.
+
+**Other readers.** Any UHF reader in keyboard (HID) mode works with no setup:
+it types the EPC and Enter, and the kiosk takes it from there — even while the
+chat box has focus. While such a reader is paired, iPadOS hides the on-screen
+keyboard (it counts as a keyboard). A reader with an SDK can stream reads with
 signal strength through a small local bridge: `/kiosk?bridge=1` connects to
 `ws://127.0.0.1:8765` (spec § 6.3).
 
-**Tags.** Until the `rfid_tags` table exists, every variant gets demo tags
-built from the catalogue (`lib/kiosk.ts`): one per piece in stock, so the
-sizes "in this store" equal `inventory_quantity`, plus one already-sold piece.
+**Tags.** Registered pieces live in the `rfid_tags` table (supabase/schema.sql)
+when it exists, otherwise in `.data/rfid-tags.json` (`lib/rfid-tags.ts`). Once
+any tag is registered, the sizes "in this store" count the registered pieces;
+before that they are `inventory_quantity`. The simulator keeps its demo tags
+built from the catalogue (`lib/kiosk.ts`): one per piece in stock plus one
+already-sold piece. Tags this project writes are
+`4D4F4441` ("MODA") · variant id · serial, 96 bits.
 
 | Variable | Default | |
 | --- | --- | --- |
 | `KIOSK_ENABLED` | on in development | `1` turns `/kiosk` on in production |
-| `KIOSK_TOKEN` | none | Requires `Authorization: Kiosk <token>`; open `/kiosk?token=…` once on the tablet |
+| `KIOSK_TOKEN` | none | Requires `Authorization: Kiosk <token>`; open `/kiosk?token=…` once on the tablet. In production, managing tags and relaying reads need it. |
 | `KIOSK_SIMULATOR` | on | `0` hides the simulator |
+| `RFID_TAGS_STORE` | auto | `file` or `database` forces where tags are kept |
+| `KIOSK_STOCK` | auto | `tags` or `catalog` forces what "sizes in this store" count |
+| `KIOSK_DEMO_TAGS` | on | `0` turns off the simulator's demo EPCs |
 
 Server: `POST /api/kiosk/scan`, `GET /api/kiosk/product/<handle>`,
 `POST /api/kiosk/staff` (saved as a contact message), `GET /api/kiosk/qr`,
-`GET /api/kiosk/simulator`; `POST /api/assistant` takes a `kiosk` field
+`GET /api/kiosk/simulator`; for `/kiosk/reader`: `GET|POST /api/kiosk/tags`,
+`GET /api/kiosk/tags/catalog`, `POST /api/kiosk/reader/events`,
+`GET /api/kiosk/reader/stream` (SSE), `GET /api/kiosk/reader/info`;
+`POST /api/assistant` takes a `kiosk` field
 (`{ scanned, viewing, lang }`) and answers questions about the item on the tray
 (stock here, colours, pairing, fabric and care, price, size finder, in-store
 returns and RFID tag policy) in Vietnamese or English. Other answers, and the

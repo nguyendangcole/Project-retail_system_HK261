@@ -355,6 +355,13 @@ R0–R2 làm được ngay trên máy phát triển, nên không bị chặn b�
 
 **Trạng thái (23/10/2026):** giao diện R1–R2 đã chạy được trong storefront tại `/kiosk`, tối ưu cho iPad Air 11" (xem `apps/storefront/README.md`, mục *In-store kiosk*). Phần R0 dùng tạm bộ thẻ demo sinh từ catalogue (`lib/kiosk.ts`) thay cho bảng `rfid_tags`. Chế độ `hid` đã có sẵn, nên R3 chỉ cần ghép một reader ở chế độ bàn phím. Mã token kiosk (`KIOSK_TOKEN`) là tuỳ chọn.
 
+**Cập nhật (06/11/2026), chuẩn bị R3 với phần cứng Nextwaves:**
+
+- Trang `/kiosk/reader` (Chrome trên máy tính) kết nối máy để bàn trường gần qua USB (đọc và **ghi** thẻ) và máy cầm tay NHR-10 qua Bluetooth. Trang dùng để hiệu chỉnh, gán thẻ hoặc ghi mã mới, rồi chuyển tiếp lượt đọc tới kiosk trên iPad (`/kiosk?relay=…`, SSE).
+- Bảng `rfid_tags` (hoặc `.data/rfid-tags.json`) thay cho thẻ demo khi đã gán thẻ.
+- Không dùng phần mềm Sense Inventory của nhà cung cấp.
+- Hướng dẫn chạy thử: [rfid_reader_setup.vi.md](rfid_reader_setup.vi.md).
+
 ---
 
 ## 11. Hướng mở rộng sau này

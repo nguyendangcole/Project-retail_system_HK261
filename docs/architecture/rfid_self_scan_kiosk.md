@@ -357,6 +357,13 @@ R0–R2 can be built on a development machine right away, so the work is not blo
 
 **Status (2026-10-23):** the R1–R2 screens run in the storefront at `/kiosk`, tuned for an 11" iPad Air (see `apps/storefront/README.md`, *In-store kiosk*). R0 uses a demo tag registry built from the catalogue (`lib/kiosk.ts`) instead of the `rfid_tags` table. The `hid` mode is in place, so R3 only needs a reader in keyboard mode paired with the device. The kiosk token (`KIOSK_TOKEN`) is optional.
 
+**Update (2026-11-06), getting R3 ready for the Nextwaves hardware:**
+
+- `/kiosk/reader` (Chrome on a computer) connects the near-field desktop pad over USB (reads and **writes** tags) and the NHR-10 handheld over Bluetooth. The page is used to calibrate, register tags or write new EPCs, and relay the reads to the iPad kiosk (`/kiosk?relay=…`, SSE).
+- The `rfid_tags` table (or `.data/rfid-tags.json`) replaces the demo tags once tags are registered.
+- The vendor's Sense Inventory software is not used.
+- Setup guide (Vietnamese): [rfid_reader_setup.vi.md](rfid_reader_setup.vi.md).
+
 ---
 
 ## 11. Later

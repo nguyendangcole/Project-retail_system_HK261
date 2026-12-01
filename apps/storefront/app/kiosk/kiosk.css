@@ -172,6 +172,9 @@ body.template-kiosk {
 .kiosk-reader[data-status="off"] .kiosk-reader__dot { background: var(--kiosk-low); color: var(--kiosk-low); }
 .kiosk-reader[data-status="offline"] .kiosk-reader__dot { background: #B42318; color: #B42318; }
 .kiosk-reader[data-status="offline"] { background: #FEF3F2; color: #B42318; }
+.kiosk-reader[data-status="connect"] .kiosk-reader__dot,
+.kiosk-reader[data-status="none"] .kiosk-reader__dot { background: var(--kiosk-out); color: var(--kiosk-out); }
+.kiosk-reader[data-status="wait"] .kiosk-reader__dot { background: var(--kiosk-low); color: var(--kiosk-low); }
 
 .kiosk-top__actions { display: flex; align-items: center; gap: 0.6rem; }
 .kiosk-lang {

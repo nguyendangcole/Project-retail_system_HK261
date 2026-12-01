@@ -9,20 +9,27 @@ import { imgUrl, money } from './liquid';
 import { swatchColor } from './swatch-color';
 import { sizeOptionIndex } from './size-guide';
 import { KIOSK_STRINGS, type KioskLang } from './kiosk-i18n';
+import { allTags, type RfidStatus } from './rfid-tags';
 
 /**
  * The in-store RFID self-scan kiosk (spec: docs/architecture/rfid_self_scan_kiosk.md).
  *
- * Tags → products. Until the `rfid_tags` table exists (spec § 5, phase R0),
- * every variant gets a demo tag registry built from the catalogue: one EPC per
- * piece in stock (status in_store) plus one already-sold piece. EPCs are
- * SGTIN-96 shaped, 24 hex characters:
+ * Tags → products, from two registries:
  *
- *   3034 · variant id (12 hex) · serial (8 hex)      serial 0 = the sold piece
+ *   real  pieces registered on /kiosk/reader (lib/rfid-tags.ts: the
+ *         `rfid_tags` table or .data/rfid-tags.json)
+ *   demo  built from the catalogue for the simulator: one EPC per piece in
+ *         stock (status in_store) plus one already-sold piece, SGTIN-96 shaped:
+ *           3034 · variant id (12 hex) · serial (8 hex)   serial 0 = the sold piece
+ *         Off with KIOSK_DEMO_TAGS=0.
  *
- * so "in-store stock" (count of in_store tags) equals inventory_quantity here.
+ * A real registration wins over a demo EPC. "Sizes in this store" count the
+ * real in_store tags as soon as at least one tag is registered (KIOSK_STOCK=tags
+ * or =catalog forces one); before that they are the catalogue's
+ * inventory_quantity, so the simulator still shows a full shop.
  */
 
+/** What the kiosk shows for a piece: on sale here, or already sold (spec § 5.2). */
 export type TagStatus = 'in_store' | 'sold';
 
 interface Tag {
@@ -30,19 +37,22 @@ interface Tag {
   status: TagStatus;
   product: Product;
   variant: Variant;
+  /** Registered on /kiosk/reader, not a demo EPC. */
+  real: boolean;
 }
 
 const MAX_PIECES = 20;
-const EPC = /^[0-9A-F]{24}$/;
+/** Any Gen2 EPC: 32 to 256 bits, in 16-bit words (8–64 hex characters). EPC-96 is 24. */
+export const EPC = /^(?:[0-9A-F]{4}){2,16}$/;
 
 export function demoEpc(variantId: number, serial: number): string {
   return '3034' + variantId.toString(16).toUpperCase().padStart(12, '0') + serial.toString(16).toUpperCase().padStart(8, '0');
 }
 
-const registries = new WeakMap<Catalog, Map<string, Tag>>();
+const demoRegistries = new WeakMap<Catalog, Map<string, Tag>>();
 
-function registry(catalog: Catalog): Map<string, Tag> {
-  let tags = registries.get(catalog);
+function demoRegistry(catalog: Catalog): Map<string, Tag> {
+  let tags = demoRegistries.get(catalog);
   if (tags) return tags;
   tags = new Map();
   for (const product of catalog.products) {
@@ -50,14 +60,65 @@ function registry(catalog: Catalog): Map<string, Tag> {
       const pieces = Math.min(Math.max(variant.inventory_quantity, 0), MAX_PIECES);
       for (let serial = 1; serial <= pieces; serial++) {
         const epc = demoEpc(variant.id, serial);
-        tags.set(epc, { epc, status: 'in_store', product, variant });
+        tags.set(epc, { epc, status: 'in_store', product, variant, real: false });
       }
       const sold = demoEpc(variant.id, 0);
-      tags.set(sold, { epc: sold, status: 'sold', product, variant });
+      tags.set(sold, { epc: sold, status: 'sold', product, variant, real: false });
     }
   }
-  registries.set(catalog, tags);
+  demoRegistries.set(catalog, tags);
   return tags;
+}
+
+const demoTagsOn = () => process.env.KIOSK_DEMO_TAGS !== '0';
+
+/** Registry status → what the kiosk does with the piece. Void tags (test tags, hanger tags) are ignored (§ 4.3). */
+function kioskStatus(s: RfidStatus): TagStatus | null {
+  if (s === 'void') return null;
+  return s === 'sold' ? 'sold' : 'in_store';
+}
+
+function variantIndex(catalog: Catalog): Map<number, { product: Product; variant: Variant }> {
+  const out = new Map<number, { product: Product; variant: Variant }>();
+  for (const product of catalog.products) for (const variant of product.variants) out.set(variant.id, { product, variant });
+  return out;
+}
+
+export interface TagIndex {
+  /** EPC → piece, real registrations over demo EPCs. */
+  byEpc: Map<string, Tag>;
+  /** variant id → pieces on the shop floor. */
+  counts: Map<number, number>;
+  stock: 'tags' | 'catalog';
+  /** Registered tags whose variant is no longer in the catalogue. */
+  orphans: number;
+  real: number;
+}
+
+export async function tagIndex(catalog: Catalog): Promise<TagIndex> {
+  const variants = variantIndex(catalog);
+  const rows = await allTags();
+  const byEpc = new Map(demoTagsOn() ? demoRegistry(catalog) : []);
+  const realCounts = new Map<number, number>();
+  let orphans = 0;
+  for (const row of rows) {
+    const hit = variants.get(row.variant_id);
+    if (!hit) {
+      orphans++;
+      continue;
+    }
+    if (row.status === 'in_store') realCounts.set(row.variant_id, (realCounts.get(row.variant_id) ?? 0) + 1);
+    const status = kioskStatus(row.status);
+    if (status) byEpc.set(row.epc, { epc: row.epc, status, product: hit.product, variant: hit.variant, real: true });
+    else byEpc.delete(row.epc);
+  }
+  const forced = process.env.KIOSK_STOCK?.trim();
+  const stock: 'tags' | 'catalog' = forced === 'tags' || forced === 'catalog' ? forced : rows.length > orphans ? 'tags' : 'catalog';
+  const counts =
+    stock === 'tags'
+      ? realCounts
+      : new Map([...variants.values()].map(({ variant }) => [variant.id, Math.max(variant.inventory_quantity, 0)] as [number, number]));
+  return { byEpc, counts, stock, orphans, real: rows.length };
 }
 
 /* ------------------------------------------------------------------ */
@@ -74,14 +135,27 @@ export function simulatorEnabled(): boolean {
   return process.env.KIOSK_SIMULATOR !== '0';
 }
 
-/** With KIOSK_TOKEN set, every kiosk call needs `Authorization: Kiosk <token>` (spec § 6.1). */
-export function kioskAuthorized(req: NextRequest): boolean {
+/**
+ * With KIOSK_TOKEN set, every kiosk call needs `Authorization: Kiosk <token>` (spec § 6.1).
+ * `queryToken`: also accept `?token=` (EventSource cannot send headers).
+ */
+export function kioskAuthorized(req: NextRequest, queryToken = false): boolean {
   const token = process.env.KIOSK_TOKEN?.trim();
   if (!token) return true;
-  const sent = req.headers.get('authorization')?.replace(/^Kiosk\s+/i, '').trim() ?? '';
+  const header = req.headers.get('authorization')?.replace(/^Kiosk\s+/i, '').trim() ?? '';
+  const sent = header || (queryToken ? req.nextUrl.searchParams.get('token')?.trim() ?? '' : '');
   const a = Buffer.from(sent);
   const b = Buffer.from(token);
   return a.length === b.length && timingSafeEqual(a, b);
+}
+
+/**
+ * Changing tags (register, status, remove) and feeding reads to other screens:
+ * open in development; in production only with a KIOSK_TOKEN (and that token).
+ */
+export function kioskAdminAllowed(req: NextRequest): boolean {
+  if (!kioskAuthorized(req)) return false;
+  return process.env.NODE_ENV !== 'production' || !!process.env.KIOSK_TOKEN?.trim();
 }
 
 /* ------------------------------------------------------------------ */
@@ -117,11 +191,8 @@ export interface SizeStock {
   count: number;
 }
 
-/** Pieces of each size on the shop floor (count of in_store tags), in the product's size order. */
-export function stockHere(p: Product, catalog: Catalog): SizeStock[] {
-  const tags = registry(catalog);
-  const counts = new Map<number, number>();
-  for (const t of tags.values()) if (t.product.id === p.id && t.status === 'in_store') counts.set(t.variant.id, (counts.get(t.variant.id) ?? 0) + 1);
+/** Pieces of each size on the shop floor (`counts` from tagIndex), in the product's size order. */
+export function stockHere(p: Product, counts: Map<number, number>): SizeStock[] {
   return p.variants.map((v) => ({ variant_id: v.id, sku: v.sku, size: sizeOf(p, v) ?? v.title, count: counts.get(v.id) ?? 0 }));
 }
 
@@ -291,8 +362,16 @@ async function qr(url: string): Promise<string> {
   return QRCode.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#111111', light: '#FFFFFF' } });
 }
 
-export async function kioskProduct(p: Product, catalog: Catalog, lang: KioskLang, origin: string, variantId: number | null = null): Promise<KioskProduct> {
+export async function kioskProduct(
+  p: Product,
+  catalog: Catalog,
+  lang: KioskLang,
+  origin: string,
+  variantId: number | null = null,
+  counts?: Map<number, number>,
+): Promise<KioskProduct> {
   const fmt = catalog.shop.money_format;
+  counts ??= (await tagIndex(catalog)).counts;
   const colour = colourOf(p);
   const link = `${origin}${p.url}?${variantId ? `variant=${variantId}&` : ''}utm_source=kiosk`;
   return {
@@ -307,7 +386,7 @@ export async function kioskProduct(p: Product, catalog: Catalog, lang: KioskLang
     compare_at_price: p.compare_at_price > p.price ? money(p.compare_at_price, fmt) : null,
     colour,
     swatch: colour ? swatchColor(colour) : null,
-    sizes: stockHere(p, catalog),
+    sizes: stockHere(p, counts),
     online: p.available,
     summary: p.summary,
     details: detailsOf(p, lang),
@@ -334,11 +413,11 @@ export function cleanEpcs(list: unknown, max = 20): string[] {
 /** POST /api/kiosk/scan: EPCs on the tray → products. Sold tags show the product, never the sale. */
 export async function lookupTags(epcs: string[], lang: KioskLang, origin: string): Promise<{ items: ScannedItem[]; unknown: string[] }> {
   const catalog = await getCatalog();
-  const tags = registry(catalog);
+  const index = await tagIndex(catalog);
   const items: ScannedItem[] = [];
   const unknown: string[] = [];
   for (const epc of epcs) {
-    const tag = tags.get(epc);
+    const tag = index.byEpc.get(epc);
     if (!tag) {
       unknown.push(epc);
       continue;
@@ -347,10 +426,64 @@ export async function lookupTags(epcs: string[], lang: KioskLang, origin: string
       epc,
       status: tag.status,
       held: { variant_id: tag.variant.id, sku: tag.variant.sku, size: sizeOf(tag.product, tag.variant), colour: colourOf(tag.product, tag.variant) },
-      product: await kioskProduct(tag.product, catalog, lang, origin, tag.variant.id),
+      product: await kioskProduct(tag.product, catalog, lang, origin, tag.variant.id, index.counts),
     });
   }
   return { items, unknown };
+}
+
+/* ------------------------------------------------------------------ */
+/* The reader page (/kiosk/reader): what a tag is, and registering it  */
+/* ------------------------------------------------------------------ */
+
+export interface TagInfo {
+  epc: string;
+  /** real: registered on /kiosk/reader · demo: a simulator EPC · none: unknown */
+  source: 'real' | 'demo' | 'none';
+  status: RfidStatus | null;
+  variant: { id: number; sku: string | null; size: string | null; colour: string | null } | null;
+  product: { handle: string; title: string; image: string | null } | null;
+  updated_at: string | null;
+}
+
+/** For each EPC: registered piece, demo EPC or unknown. `epcs` empty → every registered tag. */
+export async function describeTags(epcs: string[]): Promise<{ tags: TagInfo[]; stock: 'tags' | 'catalog'; registered: number; orphans: number }> {
+  const catalog = await getCatalog();
+  const variants = variantIndex(catalog);
+  const rows = await allTags();
+  const real = new Map(rows.map((r) => [r.epc, r]));
+  const index = await tagIndex(catalog);
+  const demo = demoTagsOn() ? demoRegistry(catalog) : new Map<string, Tag>();
+  const piece = (product: Product, variant: Variant) => ({
+    variant: { id: variant.id, sku: variant.sku, size: sizeOf(product, variant), colour: colourOf(product, variant) },
+    product: { handle: product.handle, title: product.title, image: product.featured_image ? imgUrl(product.featured_image, 'small') : null },
+  });
+  const list = epcs.length ? epcs : rows.map((r) => r.epc);
+  const tags = list.map((epc): TagInfo => {
+    const row = real.get(epc);
+    if (row) {
+      const hit = variants.get(row.variant_id);
+      return { epc, source: 'real', status: row.status, updated_at: row.updated_at, ...(hit ? piece(hit.product, hit.variant) : { variant: null, product: null }) };
+    }
+    const d = demo.get(epc);
+    if (d) return { epc, source: 'demo', status: d.status, updated_at: null, ...piece(d.product, d.variant) };
+    return { epc, source: 'none', status: null, variant: null, product: null, updated_at: null };
+  });
+  return { tags, stock: index.stock, registered: rows.length, orphans: index.orphans };
+}
+
+/** Every product with its variants, for picking what a tag is (and the shop-floor counts). */
+export async function assignCatalogue() {
+  const catalog = await getCatalog();
+  const { counts } = await tagIndex(catalog);
+  return catalog.products.map((p) => ({
+    handle: p.handle,
+    title: p.title,
+    sku: p.variants[0]?.sku?.replace(/-[^-]+$/, '') ?? '',
+    image: p.featured_image ? imgUrl(p.featured_image, 'small') : null,
+    colour: colourOf(p),
+    variants: p.variants.map((v) => ({ id: v.id, sku: v.sku, size: sizeOf(p, v) ?? v.title, here: counts.get(v.id) ?? 0, online: v.inventory_quantity })),
+  }));
 }
 
 /** The simulator's list (spec § 4.2): every product, one tag per size, plus a sold one. */
@@ -483,7 +616,7 @@ export async function kioskAnswer(text: string, chat: KioskChat, card: (p: Produ
   }
 
   if (RE.stock.test(text)) {
-    const sizes = stockHere(p, catalog);
+    const sizes = stockHere(p, (await tagIndex(catalog)).counts);
     const have = sizes.filter((x) => x.count > 0);
     const out = sizes.filter((x) => x.count === 0);
     const asked = text.match(/\b(xxs|xs|s|m|l|xl|xxl|xxxl)\b/i)?.[1]?.toUpperCase();

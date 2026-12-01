@@ -283,6 +283,25 @@ create table if not exists contact_messages (
 );
 
 -- ---------------------------------------------------------------------------
+-- In-store RFID (docs/architecture/rfid_self_scan_kiosk.md § 5): one row per
+-- physical piece, registered or written on /kiosk/reader (lib/rfid-tags.ts).
+-- Without this table the tags are kept in .data/rfid-tags.json.
+-- ---------------------------------------------------------------------------
+create table if not exists rfid_tags (
+  epc         text primary key,               -- upper-case hex
+  variant_id  bigint not null references variants(id) on delete cascade,
+  store_id    text,
+  status      text not null default 'in_store'
+              check (status in ('in_store', 'sold', 'returned', 'transfer', 'void')),
+  note        text,
+  encoded_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  sold_at     timestamptz,
+  order_id    bigint references orders(id) on delete set null
+);
+create index if not exists rfid_tags_variant_idx on rfid_tags (variant_id, status);
+
+-- ---------------------------------------------------------------------------
 -- Row level security: server-only access through the service-role key.
 -- ---------------------------------------------------------------------------
 do $$
@@ -292,7 +311,7 @@ begin
     'store_settings','products','product_images','variants','collections',
     'collection_products','menus','menu_links','pages','blogs','articles',
     'article_comments','customers','customer_addresses','orders',
-    'order_line_items','newsletter_subscribers','contact_messages'
+    'order_line_items','newsletter_subscribers','contact_messages','rfid_tags'
   ] loop
     execute format('alter table %I enable row level security', t);
   end loop;

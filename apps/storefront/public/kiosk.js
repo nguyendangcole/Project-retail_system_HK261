@@ -2,12 +2,19 @@
  * MODA in-store kiosk — runs the screen rendered by app/kiosk/page.tsx.
  * Spec: docs/architecture/rfid_self_scan_kiosk.md (§ 4 reading tags, § 7 screens).
  *
- * Tags reach setTray() from three sources (§ 4.2), all the same to the rest:
- *   hid     a reader in keyboard mode "types" the EPC and Enter (a Bluetooth
- *           reader paired with the iPad works this way)
+ * Tags reach setTray() from these sources (§ 4.2), all the same to the rest:
+ *   relay   reads from the Nextwaves NHR reader connected to another computer's
+ *           /kiosk/reader page, over Server-Sent Events (/kiosk?relay=<channel>;
+ *           the way to use an iPad, whose Safari has no Web Bluetooth)
+ *   nhr     the NHR reader connected to this browser over Web Bluetooth
+ *           (public/nhr-reader.js; Chrome/Edge, Bluefy) — "Connect reader" button
  *   bridge  a local process streams reads with RSSI over a WebSocket
  *           (/kiosk?bridge=1 → ws://127.0.0.1:8765, or ?bridge=ws://host:port)
+ *   hid     a reader in keyboard mode "types" the EPC and Enter
  *   sim     the simulator sheet (KIOSK_SIMULATOR, on by default)
+ * relay, nhr and bridge carry RSSI and go through the same filter: stable
+ * after STABLE_HITS reads in STABLE_MS above RSSI_MIN, lifted after LIFT_MS.
+ * Docs: docs/architecture/rfid_reader_setup.vi.md
  *
  * The chat is the shop's assistant in kiosk mode (public/assistant.js,
  * window.modaAssistant): every message carries the products on the tray.
@@ -29,15 +36,23 @@
   var IDLE_MS = CFG.idleMs || 90000;
   var WARN_MS = CFG.warnMs || 10000;
 
-  /* Reader tuning (spec § 4.3) — calibrate on site. */
+  /* Reader tuning (spec § 4.3) — calibrate on site (/kiosk/reader). */
+  var PARAMS = (function () { try { return new URLSearchParams(window.location.search); } catch (e) { return { get: function () { return null; } }; } })();
+  function stored(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
+  function numParam(v, min, max) { var n = Number(v); return v != null && v !== '' && isFinite(n) ? Math.max(min, Math.min(max, n)) : null; }
   var HID_GAP_MS = 35;      // a reader types faster than this between keys
   var HID_BATCH_MS = 700;   // reads this close together are one tray
-  var STABLE_HITS = 2;      // bridge: reads needed …
+  var STABLE_HITS = 2;      // RSSI sources: reads needed …
   var STABLE_MS = 500;      // … within this window to count as "on the tray"
-  var LIFT_MS = 2000;       // bridge: not read for this long → lifted
-  var RSSI_MIN = -55;       // bridge: weaker reads are stock hanging nearby
+  var LIFT_MS = 2000;       // not read for this long → lifted
+  var HOLD_MS = 6000;       // the reader is reconnecting (the NHR drops its link every ~44 s): don't lift meanwhile
+  // Weaker reads are stock hanging nearby. ?rssi=-60, the value saved on /kiosk/reader, or the relay's.
+  var RSSI_MIN = numParam(PARAMS.get('rssi'), -100, -20) || numParam(stored('moda:rfid:rssi'), -100, -20) || -55;
+  var NHR_POWER = numParam(PARAMS.get('power'), 0, 30);
+  if (NHR_POWER == null) NHR_POWER = numParam(stored('moda:rfid:power'), 0, 30);
+  if (NHR_POWER == null) NHR_POWER = 10;
   var MAX_ON_TRAY = 4;
-  var EPC_RE = /^[0-9A-F]{24}$/;
+  var EPC_RE = /^(?:[0-9A-F]{4}){2,16}$/; // any Gen2 EPC, 8–64 hex characters (EPC-96: 24)
   var TOKEN_KEY = 'moda:kiosk:token';
 
   function q(sel, scope) { return (scope || app).querySelector(sel); }
@@ -161,19 +176,28 @@
   /* ------------------------------------------------------------------ */
   /* Tray → products                                                     */
   /* ------------------------------------------------------------------ */
+  var trayAt = 0; // last time anything was on the tray
+  var manyShown = 0;
   function setTray(epcs, source) {
     epcs = unique(epcs.map(function (e) { return String(e).trim().toUpperCase(); }).filter(function (e) { return EPC_RE.test(e); }));
-    touch();
     if (epcs.length > MAX_ON_TRAY) {
-      toast(t('tray.many'));
+      if (Date.now() - manyShown > 5000) { toast(t('tray.many')); manyShown = Date.now(); }
       epcs = epcs.slice(0, MAX_ON_TRAY);
     }
+    var lastAt = trayAt;
+    if (epcs.length) trayAt = Date.now();
     trayLive = source !== 'hid' && epcs.length > 0;
     if (sameSet(epcs, tray)) {
-      // The same piece again: bring it back if the shopper was browsing something else.
-      if (epcs.length && items.length && (!current || current.kind !== 'scan')) showScanned(0);
+      // A keyboard reader can't report lifting: the same piece read again after a pause was put back,
+      // so bring it back if the shopper was browsing something else. (RSSI sources report the lift.)
+      if (source === 'hid' && epcs.length && items.length && trayAt - lastAt > LIFT_MS && (!current || current.kind !== 'scan')) {
+        touch();
+        showScanned(0);
+      }
       return;
     }
+    // Only a change counts as activity: a reader repeating the same set must not hold off the idle reset.
+    touch();
     var before = tray;
     tray = epcs;
     // Lifted: the screen stays on the product (spec § 7.1) until another scan or the idle reset.
@@ -721,11 +745,15 @@
   var readerNode = q('[data-kiosk-reader]');
   var readerText = q('[data-kiosk-reader-text]');
   var readerStatus = CFG.simulator ? 'sim' : 'ready';
-  function setReader(status) {
+  /* ready · sim · off (paused) · offline · connect (not connected yet) · wait (reconnecting) · none (relay: no reader page) */
+  var READER_TEXT = { ready: 'reader.ready', sim: 'reader.sim', off: 'reader.off', offline: 'reader.offline', connect: 'reader.connect', wait: 'reader.reconnecting', none: 'reader.none' };
+  var readerName = '';
+  function setReader(status, name) {
     readerStatus = status;
+    if (name !== undefined) readerName = name || '';
     var shown = navigator.onLine === false ? 'offline' : status;
     readerNode.setAttribute('data-status', shown);
-    readerText.textContent = t({ ready: 'reader.ready', sim: 'reader.sim', off: 'reader.off', offline: 'reader.offline' }[shown]);
+    readerText.textContent = t(READER_TEXT[shown]) + (shown === 'ready' && readerName ? ' · ' + readerName : '');
   }
   window.addEventListener('online', function () { setReader(readerStatus); });
   window.addEventListener('offline', function () { setReader(readerStatus); });
@@ -761,7 +789,7 @@
     }
     if (e.key && e.key.length === 1 && /[0-9a-f]/i.test(e.key)) {
       if (gap > HID_GAP_MS) { hidBuf = ''; hidFast = 0; } else hidFast++;
-      hidBuf = (hidBuf + e.key).slice(-32);
+      hidBuf = (hidBuf + e.key).slice(-64);
     } else if (e.key !== 'Shift') {
       hidBuf = '';
       hidFast = 0;
@@ -787,12 +815,98 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Source 2 — bridge: reads with RSSI over a local WebSocket           */
+  /* Reads with RSSI (relay, nhr, bridge): one stability filter (§ 4.3)  */
   /* ------------------------------------------------------------------ */
-  var seen = {}; // epc → { hits: [ms], last: ms, rssi }
+  var seen = {};        // epc → { hits: [ms], last: ms, on }
+  var streamSource = null;
+  var streamTimer = null;
+  var streamOn = [];
+  var holdUntil = 0;    // reader reconnecting: keep what is on the tray until then
+
+  function ingest(source, tags) {
+    if (!Array.isArray(tags)) return;
+    streamSource = source;
+    var now = Date.now();
+    tags.forEach(function (tag) {
+      var epc = String((tag && tag.epc) || '').toUpperCase();
+      if (!EPC_RE.test(epc)) return;
+      if (typeof tag.rssi === 'number' && tag.rssi < RSSI_MIN) return;
+      var s = seen[epc] || (seen[epc] = { hits: [], last: 0, on: false });
+      // Batched reads (the NHR SDK coalesces ~100 ms) count as several hits.
+      var n = Math.max(1, Math.min(3, Number(tag.count) || 1));
+      for (var i = 0; i < n; i++) s.hits.push(now);
+      s.last = now;
+    });
+    if (!streamTimer) streamTimer = window.setInterval(streamTick, 250);
+  }
+
+  function streamTick() {
+    var now = Date.now();
+    var holding = now < holdUntil;
+    var on = [];
+    Object.keys(seen).forEach(function (epc) {
+      var s = seen[epc];
+      s.hits = s.hits.filter(function (h) { return now - h <= STABLE_MS; });
+      if (!s.on && s.hits.length >= STABLE_HITS) s.on = true;
+      if (s.on && !holding && now - s.last > LIFT_MS) s.on = false;
+      if (s.on) on.push(epc);
+      else if (now - s.last > LIFT_MS * 5) delete seen[epc];
+    });
+    // Only changes reach the tray (a reader repeating the same set is not activity).
+    if (!sameSet(on, streamOn)) {
+      streamOn = on;
+      setTray(on, streamSource || 'bridge');
+    }
+  }
+
+  /* The reader is down for a moment (link drop, relay reconnecting): don't take it as a lift. */
+  function holdTray(ms) { holdUntil = Math.max(holdUntil, Date.now() + ms); }
+
+  /* A status message from the bridge or the relay. */
+  function streamStatus(data) {
+    if (typeof data.rssi_min === 'number' && !PARAMS.get('rssi')) RSSI_MIN = data.rssi_min;
+    if (data.reader === 'connected') {
+      setReader('ready', data.name);
+      holdTray(1500);
+    } else if (data.reader === 'reconnecting') {
+      setReader('wait');
+      holdTray(HOLD_MS);
+    } else if (data.reader === 'none') {
+      setReader('none');
+    } else {
+      setReader('off');
+    }
+  }
+
+  /* Source 2 — relay: /kiosk?relay=<channel> (lib/kiosk-relay.ts) */
+  var relayChannel = (function () {
+    var v = PARAMS.get('relay');
+    if (v == null) return null;
+    v = String(v).trim().toLowerCase();
+    return /^[a-z0-9-]{1,40}$/.test(v) && v !== '1' ? v : 'default';
+  })();
+  (function relay() {
+    if (!relayChannel) return;
+    if (!window.EventSource) return setReader('off');
+    setReader('none');
+    var url = '/api/kiosk/reader/stream?channel=' + encodeURIComponent(relayChannel) + (token ? '&token=' + encodeURIComponent(token) : '');
+    var es = new EventSource(url);
+    es.onmessage = function (msg) {
+      var data;
+      try { data = JSON.parse(msg.data); } catch (e) { return; }
+      if (data.type === 'tags') ingest('relay', data.tags);
+      else if (data.type === 'status') streamStatus(data);
+    };
+    // EventSource reconnects by itself (retry: 2000).
+    es.onerror = function () {
+      holdTray(HOLD_MS);
+      setReader('wait');
+    };
+  })();
+
+  /* Source 3 — bridge: a local process over a WebSocket (spec § 6.3) */
   (function bridge() {
-    var param = null;
-    try { param = new URLSearchParams(window.location.search).get('bridge'); } catch (e) {}
+    var param = PARAMS.get('bridge');
     if (!param || !window.WebSocket) return;
     var url = /^wss?:\/\//.test(param) ? param : 'ws://127.0.0.1:8765';
     var ws = null;
@@ -803,33 +917,65 @@
       ws.onmessage = function (msg) {
         var data;
         try { data = JSON.parse(msg.data); } catch (e) { return; }
-        if (data.type === 'status') setReader(data.reader === 'connected' ? 'ready' : 'off');
-        if (data.type !== 'tags' || !Array.isArray(data.tags)) return;
-        var now = Date.now();
-        data.tags.forEach(function (tag) {
-          var epc = String(tag.epc || '').toUpperCase();
-          if (!EPC_RE.test(epc)) return;
-          if (typeof tag.rssi === 'number' && tag.rssi < RSSI_MIN) return;
-          var s = seen[epc] || (seen[epc] = { hits: [], last: 0, on: false });
-          s.hits.push(now);
-          s.last = now;
-        });
+        if (data.type === 'status') streamStatus(data);
+        else if (data.type === 'tags') ingest('bridge', data.tags);
       };
     }
     connect();
-    window.setInterval(function () {
-      var now = Date.now();
-      var on = [];
-      Object.keys(seen).forEach(function (epc) {
-        var s = seen[epc];
-        s.hits = s.hits.filter(function (h) { return now - h <= STABLE_MS; });
-        if (!s.on && s.hits.length >= STABLE_HITS) s.on = true;
-        if (s.on && now - s.last > LIFT_MS) s.on = false;
-        if (s.on) on.push(epc);
-        else if (now - s.last > LIFT_MS * 5) delete seen[epc];
-      });
-      setTray(on, 'bridge');
-    }, 250);
+  })();
+
+  /* Source 4 — nhr: the Nextwaves NHR reader on this browser (public/nhr-reader.js) */
+  (function nhr() {
+    var btn = q('[data-kiosk-reader-connect]');
+    var Sdk = window.NhrSdk;
+    if (!btn || relayChannel || PARAMS.get('bridge') || !Sdk) return;
+    var fake = PARAMS.get('fake') === '1';
+    if (!fake && !Sdk.NhrReader.isSupported()) return; // Safari: use ?relay= with /kiosk/reader on a computer
+    var reader = fake ? new Sdk.FakeReader({ power: NHR_POWER }) : new Sdk.NhrReader({ power: NHR_POWER, batchIntervalMs: 100 });
+    var NAME_KEY = 'moda:rfid:device';
+    btn.hidden = false;
+    setReader('connect');
+
+    reader.on('tags', function (tags) { ingest('nhr', tags); });
+    reader.on('connection', function (c) {
+      if (c.connected) {
+        setReader('ready', c.deviceName);
+        holdTray(1500);
+        btn.hidden = true;
+      } else if (c.reconnecting) {
+        setReader('wait');
+        holdTray(HOLD_MS);
+      } else {
+        setReader('connect');
+        btn.hidden = false;
+        if (c.error) toast(t('reader.lost'));
+      }
+    });
+    // The trigger stops the reader's scan on release; the kiosk reads all the time.
+    reader.on('scanState', function (s) {
+      if (!s.running && s.origin === 'device' && reader.connected) window.setTimeout(function () { reader.startInventory().catch(function () {}); }, 300);
+    });
+
+    btn.addEventListener('click', function () {
+      touch();
+      btn.disabled = true;
+      setReader('wait');
+      reader.connect({ preferredDeviceName: stored(NAME_KEY) || undefined })
+        .then(function (r) {
+          try { window.localStorage.setItem(NAME_KEY, r.deviceName); } catch (e) {}
+          return reader.startInventory({ power: NHR_POWER });
+        })
+        .catch(function (err) {
+          setReader('connect');
+          // Closing the chooser is not an error worth a toast.
+          if (!/cancel/i.test(String((err && err.name) || '') + String((err && err.message) || ''))) toast(t('reader.failed'));
+        })
+        .then(function () { btn.disabled = false; });
+    });
+    if (fake) {
+      // ?fake=1: no hardware — the simulator's EPCs reach this reader instead of the tray.
+      window.modaFakeReader = reader;
+    }
   })();
 
   /* ------------------------------------------------------------------ */
@@ -869,13 +1015,24 @@
     });
   }
 
+  /* The simulator places pieces on the tray — or, with ?fake=1, in front of the fake reader. */
+  function simApply() {
+    var fake = window.modaFakeReader;
+    if (fake && fake.connected) {
+      fake.clear();
+      simTray.forEach(function (e) { fake.place(e, 'near'); });
+      return;
+    }
+    setTray(simTray.slice(), 'sim');
+  }
+
   function simToggle(epc) {
     epc = String(epc || '').trim().toUpperCase();
     if (!EPC_RE.test(epc)) return;
     var i = simTray.indexOf(epc);
     if (i >= 0) simTray.splice(i, 1);
     else simTray.push(epc);
-    setTray(simTray.slice(), 'sim');
+    simApply();
     renderSim();
     if (i < 0) closeSheets(true);
   }
@@ -900,7 +1057,7 @@
     });
     q('[data-kiosk-sim-clear]').addEventListener('click', function () {
       simTray = [];
-      setTray([], 'sim');
+      simApply();
       renderSim();
       closeSheets(true);
     });
@@ -908,7 +1065,7 @@
       var hex = 'E2';
       for (var i = 0; i < 22; i++) hex += '0123456789ABCDEF'[Math.floor(Math.random() * 16)];
       simTray = [hex];
-      setTray(simTray.slice(), 'sim');
+      simApply();
       renderSim();
       closeSheets(true);
     });
