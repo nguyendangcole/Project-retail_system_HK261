@@ -54,9 +54,18 @@ window.theme = window.theme || {};
   };
 
   /** Insert a Haravan CDN size suffix before the file extension. */
+  // Client twin of imgUrl() in lib/liquid.ts. Only Haravan's CDN resizes by a
+  // filename suffix; photos uploaded with a w480 copy swap /w1000/ for /w480/
+  // at small sizes; any other URL is returned as it is.
+  var SMALL_SIZES = ['pico', 'icon', 'thumb', 'small', 'compact', 'medium', 'large'];
+  var W1000 = /\/w1000\/(?=[^?#]+\.webp(?:[?#]|$))/;
   theme.imageSize = function (url, size) {
     if (!url) return '';
-    return url.replace(/(\.(jpg|jpeg|gif|png|webp))(\?.*)?$/i, '_' + size + '$1$3');
+    if (/(^|\/\/)[^/]*hstatic\.net\//.test(url)) {
+      return url.replace(/(\.(jpg|jpeg|gif|png|webp))(\?.*)?$/i, '_' + size + '$1$3');
+    }
+    if (SMALL_SIZES.indexOf(size) !== -1 && W1000.test(url)) return url.replace(W1000, '/w480/');
+    return url;
   };
 
   /* ---------------------------------------------------------------------- */

@@ -20,9 +20,45 @@
 (function () {
   'use strict';
 
-  var root = document.querySelector('[data-assistant]');
-  if (!root || root.dataset.initialized) return;
-  root.dataset.initialized = 'true';
+  var activeGlobalCleanup = null;
+  var boundRoots = typeof WeakSet === 'function' ? new WeakSet() : null;
+  var boundForms = typeof WeakSet === 'function' ? new WeakSet() : null;
+
+  function isRootBound(n) {
+    return boundRoots ? boundRoots.has(n) : !!n.__assistantInit;
+  }
+  function markRootBound(n) {
+    if (boundRoots) boundRoots.add(n);
+    else n.__assistantInit = true;
+  }
+  function isFormBound(f) {
+    return boundForms ? boundForms.has(f) : !!f.__assistantBound;
+  }
+  function markFormBound(f) {
+    if (boundForms) boundForms.add(f);
+    else f.__assistantBound = true;
+  }
+
+  function bootAssistant(root) {
+    if (!root) return;
+    var boundForm = root.querySelector('[data-assistant-form]');
+    if (isRootBound(root) && (!boundForm || isFormBound(boundForm))) return;
+    markRootBound(root);
+    if (boundForm) markFormBound(boundForm);
+
+    if (activeGlobalCleanup) {
+      try { activeGlobalCleanup(); } catch (e) {}
+      activeGlobalCleanup = null;
+    }
+    var globalListeners = [];
+    function onGlobal(target, type, fn) {
+      target.addEventListener(type, fn);
+      globalListeners.push(function () { target.removeEventListener(type, fn); });
+    }
+    activeGlobalCleanup = function () {
+      for (var i = 0; i < globalListeners.length; i++) globalListeners[i]();
+      globalListeners = [];
+    };
 
   var STORE_KEY = 'moda:assistant';
   var UI_KEY = 'moda:assistant:ui';
@@ -45,6 +81,11 @@
   var kiosk = root.hasAttribute('data-kiosk');
   var KIOSK_TOOLS = ['size'];
   var kioskCtx = null;
+  /* The kiosk's token (saved by kiosk.js from /kiosk?token=): without it the server ignores the tray context. */
+  function kioskAuth() {
+    if (!kiosk) return null;
+    try { var t = window.localStorage.getItem('moda:kiosk:token'); return t ? 'Kiosk ' + t : null; } catch (e) { return null; }
+  }
   /* Copy kiosk.js can translate (setLabels). */
   var labels = {
     online: 'Online · replies instantly', thinking: 'Thinking…', offline: 'Offline — check your connection',
@@ -95,6 +136,8 @@
 
   var history = readJSON('sessionStorage', STORE_KEY, []);
   if (!Array.isArray(history)) history = [];
+  var sessionId = readJSON('sessionStorage', STORE_KEY + ':session', null);
+  if (typeof sessionId !== 'string') sessionId = null;
   var ui = readJSON('localStorage', UI_KEY, {});
   if (!ui || typeof ui !== 'object') ui = {};
 
@@ -186,7 +229,8 @@
     window.setTimeout(function () { announcer.textContent = text; }, 60);
   }
   function setHint(text, isError) {
-    hint.textContent = text || '';
+    var next = text || '';
+    if (hint.textContent !== next) hint.textContent = next;
     hint.classList.toggle('is-error', !!isError);
   }
 
@@ -344,13 +388,81 @@
       if (entry.pause) { try { entry.pause(); } catch (e) {} }
     });
   }
-  document.addEventListener('visibilitychange', function () { if (document.hidden) pauseTools(); });
+  onGlobal(document, 'visibilitychange', function () { if (document.hidden) pauseTools(); });
 
   function dropToolNode(id) {
     var entry = toolNodes[id];
     if (!entry) return;
     delete toolNodes[id];
     if (entry.destroy) { try { entry.destroy(); } catch (e) {} }
+  }
+
+  function appendInline(parent, str) {
+    var re = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+    var last = 0;
+    var match;
+    while ((match = re.exec(str)) !== null) {
+      if (match.index > last) parent.appendChild(document.createTextNode(str.slice(last, match.index)));
+      var token = match[0];
+      if (token.indexOf('**') === 0) {
+        var strong = document.createElement('strong');
+        strong.textContent = token.slice(2, -2);
+        parent.appendChild(strong);
+      } else {
+        var code = document.createElement('code');
+        code.textContent = token.slice(1, -1);
+        parent.appendChild(code);
+      }
+      last = re.lastIndex;
+    }
+    if (last < str.length) parent.appendChild(document.createTextNode(str.slice(last)));
+  }
+
+  function renderFormattedText(container, text) {
+    container.textContent = '';
+    var lines = String(text || '').split(/\r?\n/);
+    var list = null;
+    function flushList() {
+      if (list) {
+        container.appendChild(list);
+        list = null;
+      }
+    }
+    lines.forEach(function (raw) {
+      var line = raw.trim();
+      if (!line) {
+        flushList();
+        return;
+      }
+      var bullet = line.match(/^[-*•]\s+(.*)$/);
+      var ordered = !bullet ? line.match(/^(\d+)\.\s+(.*)$/) : null;
+      if (bullet || ordered) {
+        if (!list) {
+          list = document.createElement(bullet ? 'ul' : 'ol');
+          list.style.margin = '6px 0';
+          list.style.paddingLeft = '18px';
+        }
+        var li = document.createElement('li');
+        li.style.margin = '3px 0';
+        appendInline(li, bullet ? bullet[1] : ordered[2]);
+        list.appendChild(li);
+        return;
+      }
+      flushList();
+      var heading = line.match(/^#{1,4}\s+(.*)$/);
+      var p = document.createElement('p');
+      p.style.margin = '4px 0';
+      if (heading) {
+        var strong = document.createElement('strong');
+        appendInline(strong, heading[1]);
+        p.appendChild(strong);
+      } else {
+        appendInline(p, line);
+      }
+      container.appendChild(p);
+    });
+    flushList();
+    if (!container.childNodes.length && text) container.textContent = text;
   }
 
   function message(m) {
@@ -379,7 +491,12 @@
     if (m.text || m.role !== 'user') {
       var bubble = el('div', 'assistant-msg__bubble' + (m.error ? ' is-error' : ''));
       if (m.error) bubble.appendChild(svg(ICON_ALERT, 16));
-      bubble.appendChild(el('span', null, m.text));
+      if (m.role === 'user') bubble.appendChild(el('span', null, m.text));
+      else {
+        var bodySpan = el('span', null, '');
+        renderFormattedText(bodySpan, m.text);
+        bubble.appendChild(bodySpan);
+      }
       content.appendChild(bubble);
     }
 
@@ -523,8 +640,8 @@
     root.classList.toggle('is-offline', offline);
     statusText.textContent = offline ? labels.offline : busy ? labels.thinking : labels.online;
   }
-  window.addEventListener('online', function () { setStatus(); sync(); });
-  window.addEventListener('offline', function () { setStatus(); sync(); });
+  onGlobal(window, 'online', function () { setStatus(); sync(); });
+  onGlobal(window, 'offline', function () { setStatus(); sync(); });
 
   function sync() {
     var len = input.value.length;
@@ -593,37 +710,6 @@
     setBusy(true);
     pendingTimer = window.setTimeout(showTyping, 150);
 
-    var req = new XMLHttpRequest();
-    xhr = req;
-    req.open('POST', '/api/assistant');
-    // The kiosk's token (saved by kiosk.js from /kiosk?token=): without it the server ignores the tray context.
-    if (kiosk) {
-      try {
-        var kioskToken = window.localStorage.getItem('moda:kiosk:token');
-        if (kioskToken) req.setRequestHeader('Authorization', 'Kiosk ' + kioskToken);
-      } catch (e) {}
-    }
-    req.responseType = 'text';
-    req.timeout = 60000;
-    var bodyData;
-    if (opts.photo) {
-      bodyData = new FormData();
-      bodyData.append('message', text);
-      bodyData.append('image', opts.photo.blob, opts.photo.name);
-      if (opts.photo.color) bodyData.append('image_color', opts.photo.color);
-      bodyData.append('history', JSON.stringify(payloadHistory));
-      if (profileForServer()) bodyData.append('profile', JSON.stringify(profileForServer()));
-      if (attachment && attachment.state === 'uploading') {
-        req.upload.onprogress = function (e) {
-          if (e.lengthComputable && attachment) setChip('uploading', 'Uploading ' + Math.round((e.loaded / e.total) * 100) + ' %');
-        };
-        req.upload.onload = function () { clearAttachment(true); };
-      }
-    } else {
-      req.setRequestHeader('Content-Type', 'application/json');
-      bodyData = JSON.stringify({ message: text, history: payloadHistory, similar: opts.similar || undefined, profile: profileForServer() || undefined, kiosk: kiosk && kioskCtx ? kioskCtx : undefined });
-    }
-
     function finish() {
       xhr = null;
       hideTyping();
@@ -638,14 +724,163 @@
       markUnread();
     }
 
+    if (!opts.photo && !opts.similar && typeof window.fetch === 'function' && typeof window.ReadableStream === 'function') {
+      var controller = typeof window.AbortController === 'function' ? new window.AbortController() : null;
+      xhr = controller ? { abort: function () { controller.abort(); } } : null;
+
+      var streamRow = null;
+      var streamSpan = null;
+      var streamText = '';
+      var removeStreamRow = function () {
+        if (streamRow && streamRow.parentNode) streamRow.parentNode.removeChild(streamRow);
+        streamRow = null;
+        streamSpan = null;
+      };
+
+      window.fetch('/api/assistant?stream=1', {
+        method: 'POST',
+        headers: Object.assign({ 'Content-Type': 'application/json', 'Accept': 'text/event-stream' }, kioskAuth() ? { Authorization: kioskAuth() } : {}),
+        body: JSON.stringify({ message: text, history: payloadHistory, session_id: sessionId || undefined, profile: profileForServer() || undefined, kiosk: kiosk && kioskCtx ? kioskCtx : undefined }),
+        signal: controller ? controller.signal : undefined
+      }).then(function (res) {
+        var ct = res.headers.get('content-type') || '';
+        if (!res.ok) {
+          return res.json().catch(function () { return {}; }).then(function (d) {
+            var err = d && d.error ? d.error : {};
+            if (res.status === 429) return fail('Too many messages — try again in a moment.', true);
+            fail(err.message || 'Sorry — I couldn’t reach the assistant just now.', true);
+          });
+        }
+        if (ct.indexOf('text/event-stream') < 0 || !res.body) {
+          return res.json().then(function (data) {
+            if (data && typeof data.reply === 'string') {
+              addReply(data);
+              finish();
+              markUnread();
+            } else {
+              fail('Sorry — I couldn’t reach the assistant just now.', true);
+            }
+          });
+        }
+
+        var reader = res.body.getReader();
+        var decoder = new TextDecoder();
+        var buf = '';
+        var handledDone = false;
+
+        function onBlock(block) {
+          var evt = 'message';
+          var dataLines = [];
+          block.split('\n').forEach(function (raw) {
+            var line = raw.replace(/\r$/, '');
+            if (line.indexOf('event:') === 0) evt = line.slice(6).trim();
+            else if (line.indexOf('data:') === 0) dataLines.push(line.slice(5).trim());
+          });
+          if (!dataLines.length) return;
+          var payload = null;
+          try { payload = JSON.parse(dataLines.join('\n')); } catch (e) { return; }
+          if (evt === 'delta' && payload && typeof payload.text === 'string') {
+            hideTyping();
+            if (!streamRow) {
+              streamRow = el('div', 'assistant-msg assistant-msg--bot');
+              streamRow.appendChild(avatar());
+              var content = el('div', 'assistant-msg__content');
+              var bubble = el('div', 'assistant-msg__bubble');
+              streamSpan = el('span', null, '');
+              bubble.appendChild(streamSpan);
+              content.appendChild(bubble);
+              streamRow.appendChild(content);
+              chips.hidden = true;
+              log.appendChild(streamRow);
+            }
+            streamText += payload.text;
+            renderFormattedText(streamSpan, streamText);
+            scrollDown(true);
+          } else if (evt === 'done' && payload && typeof payload.reply === 'string') {
+            handledDone = true;
+            removeStreamRow();
+            addReply(payload);
+            finish();
+            markUnread();
+          }
+        }
+
+        function pump() {
+          return reader.read().then(function (step) {
+            if (step.done) {
+              if (buf.trim()) onBlock(buf);
+              if (!handledDone) {
+                removeStreamRow();
+                if (streamText) addReply({ reply: streamText, products: [], links: [], followups: [], tools: [] });
+                else fail('Sorry — I couldn’t reach the assistant just now.', true);
+                finish();
+              }
+              return;
+            }
+            buf += decoder.decode(step.value, { stream: true });
+            var parts = buf.split('\n\n');
+            buf = parts.pop();
+            parts.forEach(function (p) { if (p.trim()) onBlock(p); });
+            return pump();
+          });
+        }
+        return pump();
+      }).catch(function (err) {
+        removeStreamRow();
+        if (err && err.name === 'AbortError') {
+          if (mine) {
+            history = history.filter(function (h) { return h !== mine; });
+            save();
+            input.value = mine.text;
+            grow();
+          }
+          renderHistory();
+          finish();
+          announce('Message cancelled');
+          return;
+        }
+        fail(navigator.onLine === false ? 'You’re offline. Check your connection and try again.' : 'Sorry — I couldn’t reach the assistant just now.', true);
+      });
+      return;
+    }
+
+    var req = new XMLHttpRequest();
+    xhr = req;
+    req.open('POST', '/api/assistant');
+    if (kioskAuth()) req.setRequestHeader('Authorization', kioskAuth());
+    req.responseType = 'text';
+    req.timeout = 60000;
+    var bodyData;
+    if (opts.photo) {
+      bodyData = new FormData();
+      bodyData.append('message', text);
+      bodyData.append('image', opts.photo.blob, opts.photo.name);
+      if (opts.photo.color) bodyData.append('image_color', opts.photo.color);
+      bodyData.append('history', JSON.stringify(payloadHistory));
+      if (sessionId) bodyData.append('session_id', sessionId);
+      if (profileForServer()) bodyData.append('profile', JSON.stringify(profileForServer()));
+      if (attachment && attachment.state === 'uploading') {
+        req.upload.onprogress = function (e) {
+          if (e.lengthComputable && attachment) setChip('uploading', 'Uploading ' + Math.round((e.loaded / e.total) * 100) + ' %');
+        };
+        req.upload.onload = function () { clearAttachment(true); };
+      }
+    } else {
+      req.setRequestHeader('Content-Type', 'application/json');
+      bodyData = JSON.stringify({ message: text, history: payloadHistory, session_id: sessionId || undefined, similar: opts.similar || undefined, profile: profileForServer() || undefined, kiosk: kiosk && kioskCtx ? kioskCtx : undefined });
+    }
+
     req.onload = function () {
       var data = null;
       try { data = JSON.parse(req.responseText); } catch (e) {}
       if (req.status === 200 && data && typeof data.reply === 'string') {
         if (attachment && attachment.state === 'uploading') clearAttachment(true);
-        addReply(data);
-        finish();
-        markUnread();
+        try {
+          addReply(data);
+        } finally {
+          finish();
+          markUnread();
+        }
         return;
       }
       var err = data && data.error ? data.error : {};
@@ -678,6 +913,10 @@
 
   /* A reply from /api/assistant (or a tool that answers with products) into the conversation. */
   function addReply(data, fromTool) {
+    if (typeof data.session_id === 'string' && data.session_id) {
+      sessionId = data.session_id;
+      try { window.sessionStorage.setItem(STORE_KEY + ':session', JSON.stringify(sessionId)); } catch (e) {}
+    }
     if (data.notice) append({ id: uid(), role: 'system', text: String(data.notice) });
     var reply = {
       id: uid(),
@@ -685,6 +924,7 @@
       text: String(data.reply || ''),
       products: Array.isArray(data.products) ? data.products : [],
       links: Array.isArray(data.links) ? data.links : [],
+      sources: Array.isArray(data.sources) ? data.sources : [],
       followups: Array.isArray(data.followups) ? data.followups.slice(0, 4) : [],
       tools: Array.isArray(data.tools) ? data.tools.slice(0, 3) : [],
       blocks: Array.isArray(data.blocks) ? data.blocks : [],
@@ -846,6 +1086,9 @@
     sync();
   }
   input.addEventListener('input', grow);
+  input.addEventListener('focus', sync);
+  input.addEventListener('change', grow);
+  root.addEventListener('assistant:sync', sync);
 
   log.addEventListener('click', function (e) {
     if (kiosk) {
@@ -873,7 +1116,7 @@
   });
 
   // "Added ✓" on the card that was added (theme.js opens the cart drawer after adding).
-  document.addEventListener('cart:open', function () {
+  onGlobal(document, 'cart:open', function () {
     if (lastQuickAdd) {
       var b = lastQuickAdd;
       lastQuickAdd = null;
@@ -895,6 +1138,8 @@
   function resetChat() {
     if (busy && xhr) xhr.abort();
     history = [];
+    sessionId = null;
+    try { window.sessionStorage.removeItem(STORE_KEY + ':session'); } catch (e) {}
     sentPhotos = {};
     editing = null;
     Object.keys(toolNodes).forEach(dropToolNode);
@@ -967,6 +1212,7 @@
       canvas.width = cw;
       canvas.height = ch;
       var ctx = canvas.getContext('2d');
+      if (!ctx) return Promise.reject(new Error('canvas'));
       ctx.fillStyle = '#fff'; // transparent PNGs become white, not black, as JPEG
       ctx.fillRect(0, 0, cw, ch);
       ctx.drawImage(bitmap, 0, 0, cw, ch);
@@ -976,7 +1222,8 @@
       var ts = 96 / Math.max(cw, ch);
       t.width = Math.max(1, Math.round(cw * ts));
       t.height = Math.max(1, Math.round(ch * ts));
-      t.getContext('2d').drawImage(canvas, 0, 0, t.width, t.height);
+      var tctx = t.getContext('2d');
+      if (tctx) tctx.drawImage(canvas, 0, 0, t.width, t.height);
       var thumb = t.toDataURL('image/jpeg', 0.7);
       if (bitmap.close) bitmap.close();
 
@@ -1013,6 +1260,10 @@
     if (replacing) announce('Replaced the previous photo');
     process(file).then(function (out) {
       if (attachment !== a) return;
+      if (a.url) {
+        try { URL.revokeObjectURL(a.url); } catch (e) {}
+        a.url = null;
+      }
       a.blob = out.blob;
       a.thumb = out.thumb;
       a.color = out.color;
@@ -1119,7 +1370,10 @@
     sync();
   }
 
-  attachBtn.addEventListener('click', function () { fileInput.click(); });
+  attachBtn.addEventListener('click', function () {
+    if (busy) return;
+    fileInput.click();
+  });
   fileInput.addEventListener('change', function () {
     if (fileInput.files && fileInput.files[0]) attach(fileInput.files[0]);
     fileInput.value = '';
@@ -1340,7 +1594,7 @@
       (tag === 'INPUT' && !/^(button|submit|reset|checkbox|radio|range|color|file|image)$/i.test(node.type));
   }
 
-  document.addEventListener('keydown', function (e) {
+  onGlobal(document, 'keydown', function (e) {
     // Ctrl/⌘ + K: open the assistant and focus the composer, from anywhere.
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'k' || e.key === 'K')) {
       if (isTextField(document.activeElement)) return;
@@ -1375,7 +1629,7 @@
   /* Entry points anywhere on the page: tool buttons (product page "Find  */
   /* my size", the /assistant sidebar, chips), questions, photo search    */
   /* ------------------------------------------------------------------ */
-  document.addEventListener('click', function (e) {
+  onGlobal(document, 'click', function (e) {
     var t = e.target.closest && e.target.closest('[data-assistant-tool], [data-assistant-ask], [data-assistant-photo]');
     if (!t) return;
     e.preventDefault();
@@ -1479,10 +1733,47 @@
       }
     }
   }
-  // Deferred scripts run while readyState is already 'interactive', before DOMContentLoaded.
-  if (document.readyState === 'complete') start();
-  else {
-    document.addEventListener('DOMContentLoaded', start);
-    window.addEventListener('load', start);
+    if (document.readyState === 'complete') start();
+    else if (document.readyState === 'interactive') window.setTimeout(start, 0);
+    else {
+      document.addEventListener('DOMContentLoaded', start);
+      window.addEventListener('load', start);
+    }
+  }
+
+  function scanAndBoot() {
+    var nodes = document.querySelectorAll('[data-assistant]');
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      var f = n.querySelector('[data-assistant-form]');
+      if (!isRootBound(n) || (f && !isFormBound(f))) {
+        bootAssistant(n);
+      }
+    }
+  }
+
+  function hasAssistantNode(node) {
+    if (!node || node.nodeType !== 1) return false;
+    if (node.hasAttribute('data-assistant') || node.hasAttribute('data-assistant-form')) return true;
+    return !!(node.querySelector && node.querySelector('[data-assistant], [data-assistant-form]'));
+  }
+
+  scanAndBoot();
+  if (document.readyState !== 'complete') {
+    window.addEventListener('load', scanAndBoot);
+    document.addEventListener('DOMContentLoaded', scanAndBoot);
+  }
+  if (typeof MutationObserver === 'function' && document.documentElement) {
+    new MutationObserver(function (mutations) {
+      for (var i = 0; i < mutations.length; i++) {
+        var added = mutations[i].addedNodes;
+        for (var j = 0; j < added.length; j++) {
+          if (hasAssistantNode(added[j])) {
+            scanAndBoot();
+            return;
+          }
+        }
+      }
+    }).observe(document.documentElement, { childList: true, subtree: true });
   }
 })();

@@ -12,9 +12,12 @@
  *           (/kiosk?bridge=1 → ws://127.0.0.1:8765, or ?bridge=ws://host:port)
  *   hid     a reader in keyboard mode "types" the EPC and Enter
  *   sim     the simulator sheet (KIOSK_SIMULATOR, on by default)
- * relay, nhr and bridge carry RSSI and go through the same filter: stable
- * after STABLE_HITS reads in STABLE_MS above RSSI_MIN, lifted after LIFT_MS.
- * Docs: docs/architecture/rfid_reader_setup.vi.md
+ * relay, nhr, bridge and the simulator stream raw reads with RSSI through one
+ * filter (feed / settle): on the tray after DWELL_HITS reads over DWELL_MS
+ * above RSSI_MIN, lifted after LIFT_MS, so stock hanging nearby and an item
+ * swept past the tray change nothing. The reader log (simulator sheet, or
+ * ?log=1) shows each decision.
+ * Docs: docs/architecture/rfid_reader_setup.vi.md, docs/demo/rfid_anti_misread_demo.vi.md
  *
  * The chat is the shop's assistant in kiosk mode (public/assistant.js,
  * window.modaAssistant): every message carries the products on the tray.
@@ -42,12 +45,13 @@
   function numParam(v, min, max) { var n = Number(v); return v != null && v !== '' && isFinite(n) ? Math.max(min, Math.min(max, n)) : null; }
   var HID_GAP_MS = 35;      // a reader types faster than this between keys
   var HID_BATCH_MS = 700;   // reads this close together are one tray
-  var STABLE_HITS = 2;      // RSSI sources: reads needed …
-  var STABLE_MS = 500;      // … within this window to count as "on the tray"
-  var LIFT_MS = 2000;       // not read for this long → lifted
-  var HOLD_MS = 6000;       // the reader is reconnecting (the NHR drops its link every ~44 s): don't lift meanwhile
   // Weaker reads are stock hanging nearby. ?rssi=-60, the value saved on /kiosk/reader, or the relay's.
   var RSSI_MIN = numParam(PARAMS.get('rssi'), -100, -20) || numParam(stored('moda:rfid:rssi'), -100, -20) || -55;
+  var DWELL_MS = 500;       // a tag must stay on the tray this long …
+  var DWELL_HITS = 3;       // … and be read this often: a swipe across the tray is not a scan
+  var GAP_MS = 600;         // a pause longer than this starts the count again
+  var LIFT_MS = 2000;       // not read for this long → lifted
+  var HOLD_MS = 6000;       // the reader is reconnecting (the NHR drops its link every ~44 s): don't lift meanwhile
   var NHR_POWER = numParam(PARAMS.get('power'), 0, 30);
   if (NHR_POWER == null) NHR_POWER = numParam(stored('moda:rfid:power'), 0, 30);
   if (NHR_POWER == null) NHR_POWER = 10;
@@ -213,8 +217,10 @@
       .then(function (data) {
         if (seq !== scanSeq) return;
         items = data.items || [];
+        renderLog(); // names for the tags it shows
         if (!items.length) {
           current = null;
+          showUnknown((data.unknown || [])[0]);
           show('unknown');
           updateChat();
           return;
@@ -228,6 +234,16 @@
         toast(err && err.status === 400 ? t('unknown.title') : t('error.network'));
       })
       .then(function () { if (seq === scanSeq) reading(false); });
+  }
+
+  /* A tag we don't know: with the simulator on, offer to assign it (setting up real tags). */
+  var assignBox = q('[data-kiosk-assign]');
+  var unknownEpc = null;
+  function showUnknown(epc) {
+    unknownEpc = epc || null;
+    if (!assignBox) return;
+    assignBox.hidden = !unknownEpc;
+    q('[data-kiosk-unknown-epc]').textContent = unknownEpc ? t('assign.epc', { epc: unknownEpc }) : '';
   }
 
   function showScanned(index, keepView) {
@@ -476,6 +492,7 @@
       return show('idle');
     }
     if (target.hasAttribute('data-kiosk-open-chat')) return openChat(true);
+    if (target.hasAttribute('data-kiosk-assign-open')) return openSimSheet(unknownEpc);
     var action = target.getAttribute('data-action');
     if (!v || !action) return;
     if (action === 'size') {
@@ -602,6 +619,9 @@
     setReader(readerStatus);
     chatCopy();
     renderPrompts();
+    renderSimMode();
+    renderLog();
+    if (unknownEpc) showUnknown(unknownEpc);
     if (changed && refetch) refresh();
     else updateChat();
   }
@@ -729,7 +749,12 @@
     dirty = false;
     lastNoted = null;
     session = newSession();
-    simTray = [];
+    simPlaced = [];
+    simNearby = [];
+    simSync();
+    forgetReads();
+    logEntries = [];
+    renderLog();
     renderSim();
     setChat(false);
     setLang(DEFAULT_LANG, false);
@@ -815,48 +840,132 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Reads with RSSI (relay, nhr, bridge): one stability filter (§ 4.3)  */
+  /* Reader log: what the reader saw and what the kiosk did with it      */
   /* ------------------------------------------------------------------ */
-  var seen = {};        // epc → { hits: [ms], last: ms, on }
-  var streamSource = null;
-  var streamTimer = null;
-  var streamOn = [];
-  var holdUntil = 0;    // reader reconnecting: keep what is on the tray until then
+  // For demonstrations — opened from the simulator sheet, or with ?log=1 on a
+  // real reader — to show that a swipe or stock hanging nearby changes nothing.
+  var logPanel = q('[data-kiosk-log]');
+  var logList = q('[data-kiosk-log-list]');
+  var logRule = q('[data-kiosk-log-rule]');
+  var logEntries = [];
+  var LOG_MAX = 4;          // keeps the panel off most of the product photo
 
-  function ingest(source, tags) {
+  function logRead(kind, epc, extra) {
+    logEntries.unshift(Object.assign({ kind: kind, epc: epc }, extra || {}));
+    if (logEntries.length > LOG_MAX) logEntries.length = LOG_MAX;
+    renderLog();
+  }
+
+  function seconds(ms) {
+    var s = (Math.max(ms, 100) / 1000).toFixed(1);
+    return lang === 'vi' ? s.replace('.', ',') : s;
+  }
+
+  function labelOf(epc) {
+    var sim = simIndex && simIndex[epc];
+    if (sim) return sim.title + ' · ' + (sim.sold ? t('sim.sold') : sim.size);
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].epc === epc) return items[i].product.title + (items[i].held.size ? ' · ' + items[i].held.size : '');
+    }
+    return t('log.tag', { id: epc.slice(-6) });
+  }
+
+  function renderLog() {
+    if (!logPanel || logPanel.hidden) return;
+    logRule.textContent = t('log.rule', { s: seconds(DWELL_MS), rssi: RSSI_MIN });
+    logList.textContent = '';
+    if (!logEntries.length) logList.appendChild(el('li', 'kiosk-log__empty', t('log.empty')));
+    logEntries.forEach(function (e) {
+      var li = el('li', 'kiosk-log__item');
+      li.setAttribute('data-kind', e.kind);
+      li.appendChild(el('span', 'kiosk-log__verdict', t('log.' + e.kind)));
+      li.appendChild(el('span', 'kiosk-log__what', labelOf(e.epc)));
+      li.appendChild(el('span', 'kiosk-log__why', t('log.' + e.kind + '.why', { s: e.ms != null ? seconds(e.ms) : '', rssi: e.rssi })));
+      logList.appendChild(li);
+    });
+  }
+
+  function showLog(on) {
+    if (!logPanel) return;
+    logPanel.hidden = !on;
+    qa('[data-kiosk-log-toggle]').forEach(function (b) { if (b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', String(on)); });
+    renderLog();
+  }
+  qa('[data-kiosk-log-toggle]').forEach(function (b) {
+    b.addEventListener('click', function () { showLog(logPanel.hidden); });
+  });
+  if (PARAMS.get('log') === '1') showLog(true);
+
+  /* ------------------------------------------------------------------ */
+  /* Reads with signal strength → the tray (spec § 4.3)                  */
+  /* ------------------------------------------------------------------ */
+  // The relay, the NHR reader, the bridge and the simulator stream raw reads
+  // into feed(). A tag counts as on the tray only when it is read strongly and
+  // keeps being read for DWELL_MS: stock hanging nearby is weak, and an item
+  // swept past the tray is strong but brief. settle() hands the tray to
+  // setTray() only when it changes, so a shopper browsing another product is
+  // not pulled back every tick and the idle reset still runs. While the reader
+  // reconnects (holdTray), missing reads are neither a lift nor a swipe.
+  var seen = {};      // epc → { first, last, hits, on, weakAt } (ms)
+  var onTray = [];    // the set last handed to setTray()
+  var settleTimer = null;
+  var feedSource = 'reader';
+  var holdUntil = 0;
+
+  function feed(tags, source) {
     if (!Array.isArray(tags)) return;
-    streamSource = source;
+    if (source) feedSource = source;
+    startReader();
     var now = Date.now();
     tags.forEach(function (tag) {
       var epc = String((tag && tag.epc) || '').toUpperCase();
       if (!EPC_RE.test(epc)) return;
-      if (typeof tag.rssi === 'number' && tag.rssi < RSSI_MIN) return;
-      var s = seen[epc] || (seen[epc] = { hits: [], last: 0, on: false });
+      var s = seen[epc] || (seen[epc] = { first: 0, last: 0, hits: 0, on: false, weakAt: 0 });
+      if (typeof tag.rssi === 'number' && tag.rssi < RSSI_MIN) {
+        if (!s.on && now - s.weakAt > 3000) logRead('weak', epc, { rssi: Math.round(tag.rssi) });
+        s.weakAt = now;
+        return;
+      }
+      if (now - s.last > GAP_MS) { s.first = now; s.hits = 0; }
       // Batched reads (the NHR SDK coalesces ~100 ms) count as several hits.
-      var n = Math.max(1, Math.min(3, Number(tag.count) || 1));
-      for (var i = 0; i < n; i++) s.hits.push(now);
+      s.hits += Math.max(1, Math.min(3, Number(tag.count) || 1));
       s.last = now;
     });
-    if (!streamTimer) streamTimer = window.setInterval(streamTick, 250);
   }
 
-  function streamTick() {
+  function settle() {
     var now = Date.now();
     var holding = now < holdUntil;
     var on = [];
     Object.keys(seen).forEach(function (epc) {
       var s = seen[epc];
-      s.hits = s.hits.filter(function (h) { return now - h <= STABLE_MS; });
-      if (!s.on && s.hits.length >= STABLE_HITS) s.on = true;
-      if (s.on && !holding && now - s.last > LIFT_MS) s.on = false;
+      if (!s.on && s.hits >= DWELL_HITS && s.last - s.first >= DWELL_MS) {
+        s.on = true;
+        logRead('placed', epc, { ms: s.last - s.first });
+      } else if (holding) {
+        // no reads because the reader is down: wait
+      } else if (!s.on && s.hits && now - s.last > GAP_MS) {
+        logRead('swipe', epc, { ms: s.last - s.first });
+        s.hits = 0;
+      } else if (s.on && now - s.last > LIFT_MS) {
+        s.on = false;
+        s.hits = 0;
+        logRead('lifted', epc);
+      }
       if (s.on) on.push(epc);
-      else if (now - s.last > LIFT_MS * 5) delete seen[epc];
+      else if (!holding && now - Math.max(s.last, s.weakAt) > LIFT_MS * 5) delete seen[epc];
     });
-    // Only changes reach the tray (a reader repeating the same set is not activity).
-    if (!sameSet(on, streamOn)) {
-      streamOn = on;
-      setTray(on, streamSource || 'bridge');
-    }
+    if (sameSet(on, onTray)) return;
+    onTray = on;
+    setTray(on.slice(), feedSource);
+  }
+
+  function startReader() {
+    if (!settleTimer) settleTimer = window.setInterval(settle, 250);
+  }
+  function forgetReads() {
+    seen = {};
+    onTray = [];
   }
 
   /* The reader is down for a moment (link drop, relay reconnecting): don't take it as a lift. */
@@ -866,7 +975,7 @@
   function streamStatus(data) {
     if (typeof data.rssi_min === 'number' && !PARAMS.get('rssi')) RSSI_MIN = data.rssi_min;
     if (data.reader === 'connected') {
-      setReader('ready', data.name);
+      setReader('ready', data.name || data.model);
       holdTray(1500);
     } else if (data.reader === 'reconnecting') {
       setReader('wait');
@@ -878,7 +987,9 @@
     }
   }
 
-  /* Source 2 — relay: /kiosk?relay=<channel> (lib/kiosk-relay.ts) */
+  /* ------------------------------------------------------------------ */
+  /* Source 2 — relay: /kiosk?relay=<channel> (lib/kiosk-relay.ts)       */
+  /* ------------------------------------------------------------------ */
   var relayChannel = (function () {
     var v = PARAMS.get('relay');
     if (v == null) return null;
@@ -894,7 +1005,7 @@
     es.onmessage = function (msg) {
       var data;
       try { data = JSON.parse(msg.data); } catch (e) { return; }
-      if (data.type === 'tags') ingest('relay', data.tags);
+      if (data.type === 'tags') feed(data.tags, 'relay');
       else if (data.type === 'status') streamStatus(data);
     };
     // EventSource reconnects by itself (retry: 2000).
@@ -904,13 +1015,15 @@
     };
   })();
 
-  /* Source 3 — bridge: a local process over a WebSocket (spec § 6.3) */
+  /* ------------------------------------------------------------------ */
+  /* Source 3 — bridge: a local process over a WebSocket (spec § 6.3)   */
+  /* ------------------------------------------------------------------ */
   (function bridge() {
     var param = PARAMS.get('bridge');
     if (!param || !window.WebSocket) return;
     var url = /^wss?:\/\//.test(param) ? param : 'ws://127.0.0.1:8765';
-    var ws = null;
     function connect() {
+      var ws;
       try { ws = new WebSocket(url); } catch (e) { return window.setTimeout(connect, 3000); }
       ws.onopen = function () { setReader('ready'); ws.send(JSON.stringify({ type: 'start' })); };
       ws.onclose = function () { setReader('off'); window.setTimeout(connect, 3000); };
@@ -918,9 +1031,10 @@
         var data;
         try { data = JSON.parse(msg.data); } catch (e) { return; }
         if (data.type === 'status') streamStatus(data);
-        else if (data.type === 'tags') ingest('bridge', data.tags);
+        else if (data.type === 'tags') feed(data.tags, 'bridge');
       };
     }
+    startReader();
     connect();
   })();
 
@@ -936,7 +1050,7 @@
     btn.hidden = false;
     setReader('connect');
 
-    reader.on('tags', function (tags) { ingest('nhr', tags); });
+    reader.on('tags', function (tags) { feed(tags, 'nhr'); });
     reader.on('connection', function (c) {
       if (c.connected) {
         setReader('ready', c.deviceName);
@@ -973,7 +1087,7 @@
         .then(function () { btn.disabled = false; });
     });
     if (fake) {
-      // ?fake=1: no hardware — the simulator's EPCs reach this reader instead of the tray.
+      // ?fake=1: no hardware — the simulator's pieces go in front of this reader (simSync).
       window.modaFakeReader = reader;
     }
   })();
@@ -981,10 +1095,60 @@
   /* ------------------------------------------------------------------ */
   /* Source 3 — simulator                                                */
   /* ------------------------------------------------------------------ */
-  var simTray = [];
+  // It plays a reader: pieces on the tray are read strongly ~8 times a second,
+  // pieces on a rail near the kiosk weakly, and a swipe is four strong reads in
+  // 0.3 s. All of it goes through feed(), like a real reader.
+  var simPlaced = [];   // on the tray
+  var simNearby = [];   // on a rail about 1 m away
+  var simMode = 'place';
   var simData = null;
+  var simIndex = {};    // epc → { title, size, sold }, for the reader log
   var simList = q('[data-kiosk-sim-list]');
   var simSearch = q('[data-kiosk-sim-search]');
+
+  function jitter(base, spread) { return base + Math.round((Math.random() * 2 - 1) * spread); }
+
+  if (CFG.simulator) {
+    startReader();
+    var simTick = 0;
+    window.setInterval(function () {
+      simTick++;
+      if (fakeReader()) return; // ?fake=1: the fake reader reads them (simSync)
+      var reads = simPlaced.map(function (epc) { return { epc: epc, rssi: jitter(-41, 4) }; });
+      if (simTick % 2 === 0) reads = reads.concat(simNearby.map(function (epc) { return { epc: epc, rssi: jitter(-70, 3) }; }));
+      if (reads.length) feed(reads, 'sim');
+    }, 120);
+  }
+
+  function simSwipe(epc) {
+    [0, 100, 200, 300].forEach(function (at) {
+      window.setTimeout(function () { feed([{ epc: epc, rssi: jitter(-45, 3) }], 'sim'); }, at);
+    });
+  }
+
+  function indexSim() {
+    simIndex = {};
+    simData.forEach(function (p) {
+      p.sizes.forEach(function (s) {
+        if (s.epc) simIndex[s.epc] = { title: p.title, size: s.size };
+        if (s.sold) simIndex[s.sold] = { title: p.title, size: s.size, sold: true };
+      });
+    });
+  }
+
+  function renderSimMode() {
+    qa('[data-kiosk-sim-mode]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-kiosk-sim-mode') === simMode)); });
+    var lead = q('[data-kiosk-sim-lead]');
+    if (lead) lead.textContent = assignEpc ? t('assign.lead', { id: assignEpc.slice(-6) }) : t(simMode === 'place' ? 'sim.lead' : 'sim.lead.' + simMode);
+    // Assigning a tag: only the product list (and its search) is needed.
+    qa('.kiosk-sim__modes, [data-kiosk-sim-epc], [data-kiosk-sim-unknown], [data-kiosk-sim-clear]').forEach(function (n) { n.hidden = !!assignEpc; });
+  }
+  qa('[data-kiosk-sim-mode]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      simMode = b.getAttribute('data-kiosk-sim-mode');
+      renderSimMode();
+    });
+  });
 
   function renderSim() {
     if (!simList || !simData) return;
@@ -1000,72 +1164,122 @@
       body.appendChild(el('span', 'kiosk-sim__sku', p.sku));
       var sizes = el('div', 'kiosk-sim__sizes');
       p.sizes.forEach(function (s) {
-        var b = button(null, s.size, { 'data-sim-epc': s.epc || '', 'aria-pressed': String(!!s.epc && simTray.indexOf(s.epc) >= 0) });
+        if (assignEpc) return sizes.appendChild(button(null, s.size, { 'data-sim-sku': s.sku || '' }));
+        var b = button(null, s.size, simAttrs(s.epc));
         if (!s.epc) b.disabled = true;
         sizes.appendChild(b);
       });
       var first = p.sizes[0];
-      if (first) {
-        var sold = button('is-sold', t('sim.sold'), { 'data-sim-epc': first.sold, 'aria-pressed': String(simTray.indexOf(first.sold) >= 0) });
-        sizes.appendChild(sold);
-      }
+      if (first && !assignEpc) sizes.appendChild(button('is-sold', t('sim.sold'), simAttrs(first.sold)));
       body.appendChild(sizes);
       li.appendChild(body);
       simList.appendChild(li);
     });
   }
 
-  /* The simulator places pieces on the tray — or, with ?fake=1, in front of the fake reader. */
-  function simApply() {
-    var fake = window.modaFakeReader;
-    if (fake && fake.connected) {
-      fake.clear();
-      simTray.forEach(function (e) { fake.place(e, 'near'); });
-      return;
-    }
-    setTray(simTray.slice(), 'sim');
+  /* ?fake=1 with the fake NHR reader connected: the simulator's pieces go in front of it instead (public/nhr-reader.js). */
+  function fakeReader() {
+    var f = window.modaFakeReader;
+    return f && f.connected ? f : null;
+  }
+  function simSync() {
+    var fake = fakeReader();
+    if (!fake) return;
+    fake.clear();
+    simPlaced.forEach(function (e) { fake.place(e, 'near'); });
+    simNearby.forEach(function (e) { fake.place(e, 'far'); });
   }
 
-  function simToggle(epc) {
+  function simAttrs(epc) {
+    return {
+      'data-sim-epc': epc || '',
+      'aria-pressed': String(!!epc && simPlaced.indexOf(epc) >= 0),
+      'data-sim-nearby': String(!!epc && simNearby.indexOf(epc) >= 0),
+    };
+  }
+
+  /* One tap, by mode: place / lift, swipe past once, hang nearby / take away. */
+  function simAct(epc) {
     epc = String(epc || '').trim().toUpperCase();
     if (!EPC_RE.test(epc)) return;
-    var i = simTray.indexOf(epc);
-    if (i >= 0) simTray.splice(i, 1);
-    else simTray.push(epc);
-    simApply();
+    var placed = simPlaced.indexOf(epc);
+    var nearby = simNearby.indexOf(epc);
+    var close = true;
+    if (simMode === 'swipe') {
+      simSwipe(epc);
+    } else if (simMode === 'nearby') {
+      if (placed >= 0) simPlaced.splice(placed, 1);
+      if (nearby >= 0) { simNearby.splice(nearby, 1); close = false; }
+      else simNearby.push(epc);
+    } else {
+      if (nearby >= 0) simNearby.splice(nearby, 1);
+      if (placed >= 0) { simPlaced.splice(placed, 1); close = false; }
+      else simPlaced.push(epc);
+    }
+    simSync();
     renderSim();
-    if (i < 0) closeSheets(true);
+    if (close) closeSheets(true); // so the screen and the reader log are in view
   }
 
+  /* The sheet, normally or to assign an unknown tag (assign = its EPC). */
+  var assignEpc = null;
   var simOpen = q('[data-kiosk-sim-open]');
+  function openSimSheet(assign) {
+    if (!simOpen) return;
+    assignEpc = assign || null;
+    openSheet('sim');
+    renderSimMode();
+    if (simData) return renderSim();
+    api('/api/kiosk/simulator').then(function (data) { simData = data.products || []; indexSim(); renderSim(); }).catch(function () { toast(t('error.network')); });
+  }
+
+  var assigning = false;
+  function assignTo(b) {
+    var sku = b.getAttribute('data-sim-sku');
+    if (!sku || !assignEpc || assigning) return;
+    assigning = true;
+    var epc = assignEpc;
+    var row = b.closest('.kiosk-sim__item');
+    var name = (row ? row.querySelector('.kiosk-sim__title').textContent : sku) + ' · ' + b.textContent;
+    api('/api/kiosk/tags', { epc: epc, sku: sku })
+      .then(function () {
+        assignEpc = null;
+        closeSheets(true);
+        toast(t('assign.done', { item: name }));
+        if (tray.indexOf(epc) >= 0) scan(tray.slice(), epc); // still on the tray: show it now
+      })
+      .catch(function () { toast(t('assign.failed')); })
+      .then(function () { assigning = false; });
+  }
+
   if (simOpen) {
-    simOpen.addEventListener('click', function () {
-      openSheet('sim');
-      if (simData) return renderSim();
-      api('/api/kiosk/simulator').then(function (data) { simData = data.products || []; renderSim(); }).catch(function () { toast(t('error.network')); });
-    });
+    simOpen.addEventListener('click', function () { openSimSheet(null); });
     simList.addEventListener('click', function (e) {
+      var a = e.target.closest('[data-sim-sku]');
+      if (a && assignEpc) return assignTo(a);
       var b = e.target.closest('[data-sim-epc]');
-      if (b && !b.disabled) simToggle(b.getAttribute('data-sim-epc'));
+      if (b && !b.disabled) simAct(b.getAttribute('data-sim-epc'));
     });
     simSearch.addEventListener('input', renderSim);
     q('[data-kiosk-sim-epc]').addEventListener('submit', function (e) {
       e.preventDefault();
       var input = e.target.querySelector('input');
-      simToggle(input.value);
+      simAct(input.value);
       input.value = '';
     });
     q('[data-kiosk-sim-clear]').addEventListener('click', function () {
-      simTray = [];
-      simApply();
+      simPlaced = [];
+      simNearby = [];
+      simSync();
       renderSim();
       closeSheets(true);
     });
     q('[data-kiosk-sim-unknown]').addEventListener('click', function () {
       var hex = 'E2';
       for (var i = 0; i < 22; i++) hex += '0123456789ABCDEF'[Math.floor(Math.random() * 16)];
-      simTray = [hex];
-      simApply();
+      simPlaced = [hex];
+      simNearby = [];
+      simSync();
       renderSim();
       closeSheets(true);
     });

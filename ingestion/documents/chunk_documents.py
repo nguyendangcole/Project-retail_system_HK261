@@ -14,17 +14,22 @@ top-down instead:
    of them.
 2. **Split a section into blocks**: paragraph, markdown table, bullet/numbered list, FAQ
    item. Never split *inside* a table row or a list item.
-3. **Pack blocks up to `max_chars`.** A short section stays one chunk; a long one is split
+3. **Keep structured facts atomic.** Each table row is emitted with its table header and
+   each list item / numbered step is emitted on its own.  This means a retrieved piece
+   contains both the condition and the value (for example, ``Gold -> 45 days``), rather
+   than relying on the LLM to join evidence from neighbouring rows.
+4. **Pack prose blocks up to `max_chars`.** A short section stays one chunk; a long one is split
    at block -> sentence/row/item boundaries, with `overlap_chars` of semantic overlap
    (whole sentences or items, never half a word) so a fact on a seam is not lost.
-4. **Repeat the table header** in each piece of a split table, so every price row keeps its
+5. **Repeat the table header** in each piece of a split table, so every price row keeps its
    column meaning.
-5. **Keep FAQ entries atomic** - one question + answer = one chunk.
-6. **Prepend the breadcrumb** ("So tay ... > 4. Dich vu giat ui > 4.1 Bang gia") to the
+6. **Keep FAQ entries atomic** - one question + answer = one chunk.
+7. **Prepend the breadcrumb** ("So tay ... > 4. Dich vu giat ui > 4.1 Bang gia") to the
    embedded text (`KnowledgeChunkPayload.embedding_text`). This is the "giu section
    context" requirement: an isolated price row still embeds as laundry pricing. The
    breadcrumb is *not* baked into `content`, so the LLM answer layer can show clean text.
-7. **Absorb runt chunks** (< `min_chars`) into their neighbour inside the same section.
+8. **Absorb prose runts** (< `min_chars`) into their neighbour inside the same section.
+   Structured facts are deliberately never merged.
 
 Defaults (`ChunkingConfig`): max 900 chars / min 200 / overlap 120. For Vietnamese, 1
 token is roughly 3 characters with a multilingual tokenizer, so 900 chars is about 300
@@ -68,6 +73,7 @@ class ChunkingConfig:
     include_breadcrumb: bool = True
     faq_atomic: bool = True
     repeat_table_header: bool = True
+    fact_atomic: bool = True
     merge_tolerance: float = 1.3  # a merged runt may exceed max_chars by this factor
 
 
@@ -288,6 +294,42 @@ def split_block(block: Block, config: ChunkingConfig) -> list[str]:
     return _pack_units(sentences, config, joiner=" ")
 
 
+def _table_facts(block: Block, config: ChunkingConfig) -> list[str]:
+    """Return self-contained table facts: header + one data row per piece.
+
+    A policy table often encodes several mutually exclusive rules.  Leaving all rows
+    in one vector dilutes an exact condition such as ``Gold`` or ``sale < 50%``.  The
+    header is repeated so the isolated row still states what its values mean.
+    """
+    lines = [line.strip() for line in block.text.split("\n") if line.strip()]
+    if len(lines) < 3:
+        return [block.text]
+
+    header: list[str] = []
+    data_start = 0
+    if set(lines[1].replace("|", "").strip()) <= set("- :"):
+        header = lines[:2] if config.repeat_table_header else []
+        data_start = 2
+
+    # Only markdown tables with a recognised header are decomposed.  Other formats
+    # retain their original block so ingestion remains conservative for new sources.
+    if not header:
+        return [block.text]
+    prefix = "\n".join(header)
+    return [f"{prefix}\n{row}" for row in lines[data_start:]]
+
+
+def _structured_facts(block: Block, config: ChunkingConfig) -> list[str]:
+    """Split table rows and list steps into retrievable, complete evidence units."""
+    if not config.fact_atomic:
+        return [block.text]
+    if block.kind == "table":
+        return _table_facts(block, config)
+    if block.kind == "list":
+        return [line.strip() for line in block.text.split("\n") if line.strip()]
+    return [block.text]
+
+
 def chunk_section(section: Section, config: ChunkingConfig) -> list[tuple[str, ContentType]]:
     """Turn one section into (text, content_type) chunks."""
     blocks = split_blocks(section)
@@ -306,6 +348,35 @@ def chunk_section(section: Section, config: ChunkingConfig) -> list[tuple[str, C
 
     for block in blocks:
         atomic_faq = config.faq_atomic and block.kind == "faq"
+        structured_facts = _structured_facts(block, config)
+
+        # A short lead-in ending in ':' scopes the bullets that follow (for example
+        # "Apply the highest discount, do not combine").  Repeat it in each emitted
+        # fact rather than leaving it as a detached chunk that retrieval may miss.
+        # Restricting this to a short colon-terminated prose block avoids copying an
+        # arbitrary previous paragraph into unrelated evidence.
+        list_prefix = ""
+        if (
+            block.kind == "list"
+            and len(structured_facts) > 1
+            and buffer
+            and buffer[-1].kind == "text"
+            and len(buffer[-1].text) <= 240
+            and buffer[-1].text.rstrip().endswith(":")
+        ):
+            list_prefix = buffer[-1].text.strip()
+            buffer.pop()
+        if list_prefix:
+            structured_facts = [f"{list_prefix}\n{fact}" for fact in structured_facts]
+
+        # Apply fact decomposition before the size check.  A large price/condition
+        # table must not silently fall back to multi-row chunks merely because it is
+        # larger than ``max_chars``.
+        if not atomic_faq and len(structured_facts) > 1:
+            flush()
+            chunks.extend((fact, block.kind) for fact in structured_facts)
+            continue
+
         too_big = len(block) > config.max_chars
         fits = sum(len(b) + 2 for b in buffer) + len(block) <= config.max_chars
 
@@ -315,6 +386,7 @@ def chunk_section(section: Section, config: ChunkingConfig) -> list[tuple[str, C
             for piece in split_block(block, config):
                 chunks.append((piece, block.kind))
             continue
+
         buffer.append(block)
     flush()
 
@@ -343,9 +415,12 @@ def _merge_runts(
     merged: list[tuple[str, ContentType]] = []
     limit = int(config.max_chars * config.merge_tolerance)
     for text, kind in chunks:
-        if merged and len(text) < config.min_chars and kind != "faq":
+        # A short list item or a table row is still a complete policy fact.  Joining it
+        # with a neighbouring fact would make one embedding represent incompatible
+        # conditions again, so only prose is eligible for runt merging.
+        if merged and len(text) < config.min_chars and kind == "text":
             prev_text, prev_kind = merged[-1]
-            if prev_kind != "faq" and len(prev_text) + len(text) + 2 <= limit:
+            if prev_kind == "text" and len(prev_text) + len(text) + 2 <= limit:
                 merged[-1] = (f"{prev_text}\n\n{text}", prev_kind if prev_kind != "text" else kind)
                 continue
         merged.append((text, kind))

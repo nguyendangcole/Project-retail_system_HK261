@@ -1,0 +1,90 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{array,booktabs,float,tabularx}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{hyperref}
+
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\tablelayout}{%
+    \small
+    \setlength{\tabcolsep}{4pt}%
+    \renewcommand{\arraystretch}{1.15}%
+}
+
+\title{\textbf{Stage 1 Benchmark: Comparative Evaluation of Multimodal Encoders}\\
+       \large Generic CLIP vs. Generic SigLIP vs. Domain-Specific FashionSigLIP (YODY Catalog)}
+\author{Retail AI Engineering Research Group}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+To justify the selection of our foundation multimodal backbone, we conduct a controlled comparative evaluation across three vision-language architectures on the YODY fashion catalog (1182 SKUs): (1) \texttt{openai/clip-vit-base-patch32} (Generic CLIP), (2) \texttt{google/siglip-base-patch16-224} (Generic SigLIP), and (3) \texttt{Marqo/marqo-fashionSigLIP} (Domain-Specific FashionSigLIP).
+Evaluated across both Image-to-Product retrieval (300 in-the-wild model queries) and Text-to-Product attribute retrieval (250 Group A queries), FashionSigLIP substantially outperforms both generic baselines, validating its role as the foundation encoder for downstream retrieval optimization.
+\end{abstract}
+
+\section{Image-to-Product Retrieval Comparison}
+
+\begin{table}[H]
+\centering
+\tablelayout
+\caption{Image-to-Product retrieval performance (300 model-image queries against 1182 studio SKUs).}
+\label{tab:encoder_img2img}
+\begin{tabularx}{\linewidth}{@{}Lcccccc@{}}
+\toprule
+\textbf{Encoder Model} & \textbf{Dim} & \textbf{Hit@1} & \textbf{Hit@5} & \textbf{Hit@10} & \textbf{MRR@10} & \textbf{Latency} \\
+\midrule
+OpenAI CLIP (ViT-B/32) & 512 & 9.00\% & 20.67\% & 28.00\% & 14.36\% & 29.45 ms \\
+Google SigLIP (ViT-B/16) & 768 & 36.33\% & 55.67\% & 69.00\% & 44.94\% & 43.63 ms \\
+\textbf{Marqo FashionSigLIP (Proposed)} & 768 & \textbf{39.33\%} & \textbf{61.33\%} & \textbf{73.33\%} & \textbf{49.63\%} & 51.16 ms \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Text-to-Product Retrieval Comparison (Group A)}
+
+\begin{table}[H]
+\centering
+\tablelayout
+\caption{Text-to-Product retrieval performance (250 Group A attribute/material queries against 1182 studio SKUs).}
+\label{tab:encoder_txt2img}
+\begin{tabularx}{\linewidth}{@{}Lccccccc@{}}
+\toprule
+\textbf{Encoder Model} & \textbf{Dim} & \textbf{Hit@1} & \textbf{Hit@5} & \textbf{Hit@10} & \textbf{MRR@10} & \textbf{Recall@10} & \textbf{Latency} \\
+\midrule
+OpenAI CLIP (ViT-B/32) & 512 & 3.60\% & 9.20\% & 12.80\% & 5.86\% & 1.06\% & 0.99 ms \\
+Google SigLIP (ViT-B/16) & 768 & 56.00\% & 88.80\% & 96.00\% & 69.87\% & 28.24\% & 5.16 ms \\
+\textbf{Marqo FashionSigLIP (Proposed)} & 768 & \textbf{62.00\%} & \textbf{91.20\%} & \textbf{97.60\%} & \textbf{74.86\%} & \textbf{30.37\%} & 6.73 ms \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Scenario Breakdown on Group A Text Queries}
+
+\begin{table}[H]
+\centering
+\tablelayout
+\caption{Hit@10 and MRR@10 breakdown across Group A scenarios (50 queries per scenario).}
+\label{tab:encoder_groupa_breakdown}
+\begin{tabularx}{\linewidth}{@{}Lccccccc@{}}
+\toprule
+\textbf{Scenario} & \textbf{N} & \textbf{CLIP H@10} & \textbf{SigLIP H@10} & \textbf{Fashion H@10} & \textbf{CLIP MRR} & \textbf{SigLIP MRR} & \textbf{Fashion MRR} \\
+\midrule
+\texttt{S1\_category} & 50 & 14.00\% & 100.00\% & \textbf{100.00\%} & 3.78\% & 73.82\% & \textbf{82.90\%} \\
+\texttt{S2\_attribute} & 50 & 20.00\% & 92.00\% & \textbf{94.00\%} & 11.35\% & 63.68\% & \textbf{64.05\%} \\
+\texttt{S3\_multi\_attribute} & 50 & 14.00\% & 98.00\% & \textbf{100.00\%} & 7.39\% & 66.50\% & \textbf{69.58\%} \\
+\texttt{S4\_color} & 50 & 6.00\% & 100.00\% & \textbf{100.00\%} & 2.65\% & 86.33\% & \textbf{92.67\%} \\
+\texttt{S5\_material} & 50 & 10.00\% & 90.00\% & \textbf{94.00\%} & 4.12\% & 58.99\% & \textbf{65.10\%} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}

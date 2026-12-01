@@ -172,10 +172,16 @@ class Settings(BaseSettings):
     detection_box_padding: float = 0.10
     detection_device: str = "auto"
 
+    # Supabase live catalog enrichment (price, availability, sizes)
+    supabase_url: str | None = None
+    supabase_service_role_key: str | None = None
+
     # Qdrant
     qdrant_host: str = "localhost"
     qdrant_port: int = 6333
     qdrant_grpc_port: int = 6334
+    qdrant_cloud_url: str | None = None
+    qdrant_api_key: str | None = None
     qdrant_collection_name: str = "product_embeddings"
     qdrant_image_vector_name: str = "image"
     qdrant_text_vector_name: str = "fashion_text"
@@ -189,6 +195,8 @@ class Settings(BaseSettings):
 
     @property
     def qdrant_url(self) -> str:
+        if self.qdrant_cloud_url:
+            return self.qdrant_cloud_url.rstrip("/")
         return f"http://{self.qdrant_host}:{self.qdrant_port}"
 
 

@@ -91,7 +91,7 @@ Luồng một lần quét:
 ```
 Khách đặt áo lên khay
   → reader đọc EPC (vài lần/giây)
-  → kiosk.js lọc nhiễu, ổn định sau ~300 ms (§ 4.3)
+  → kiosk.js lọc nhiễu, coi là đã đặt lên sau ~0,5 giây (§ 4.3)
   → POST /api/kiosk/scan { epcs }
   → máy chủ: rfid_tags → variant → product + tồn kho tại cửa hàng
   → màn hình sản phẩm hiển thị (mục tiêu < 1 s từ lúc đặt lên)
@@ -141,12 +141,13 @@ Trên trình duyệt Chromium còn có Web Serial/WebHID để đọc reader tr�
 UHF có thể đọc thẻ cách vài mét, nên kiosk dễ "thấy" hàng treo gần đó. Các lớp chống nhiễu, theo thứ tự:
 
 1. **Vật lý:** khay hoặc hộc có lót kim loại ở đáy và vách, ăng-ten hướng lên; công suất phát thấp nhất mà vẫn đọc ổn định thẻ trong khay.
-2. **Ổn định:** một EPC chỉ được coi là "có mặt" khi đọc được ≥ 2 lần trong 500 ms và (nếu có RSSI) mạnh hơn ngưỡng `KIOSK_RSSI_MIN` (khởi điểm −55 dBm, hiệu chỉnh tại chỗ).
-3. **Rời đi:** EPC được coi là "đã lấy ra" khi không đọc lại trong 2 giây.
-4. **Nhiều thẻ:** nếu có > 1 EPC ổn định, hiển thị tất cả (tối đa 4) dưới dạng thẻ chọn; nếu > 4, hiển thị "Vui lòng đặt tối đa 4 sản phẩm".
-5. **Loại trừ:** EPC có trạng thái không phải hàng bán (thẻ của móc treo, thẻ thử nghiệm) bị bỏ qua.
+2. **Cường độ tín hiệu:** lần đọc yếu hơn ngưỡng `KIOSK_RSSI_MIN` (khởi điểm −55 dBm, hiệu chỉnh tại chỗ) là hàng treo gần đó và bị bỏ qua.
+3. **Nằm yên (chống quẹt nhầm):** một EPC chỉ được coi là "có mặt" khi được đọc liên tục ≥ 500 ms, ít nhất 3 lần, không ngắt quãng quá 600 ms. Món đồ lướt ngang qua khay được đọc mạnh nhưng chỉ trong tích tắc, nên không làm đổi màn hình.
+4. **Rời đi:** EPC được coi là "đã lấy ra" khi không đọc lại trong 2 giây; nhấc lên rồi đặt lại trong khoảng đó thì màn hình giữ nguyên.
+5. **Nhiều thẻ:** nếu có > 1 EPC ổn định, hiển thị tất cả (tối đa 4) dưới dạng thẻ chọn; nếu > 4, hiển thị "Vui lòng đặt tối đa 4 sản phẩm".
+6. **Loại trừ:** EPC có trạng thái không phải hàng bán (thẻ của móc treo, thẻ thử nghiệm) bị bỏ qua.
 
-Các ngưỡng nằm trong một khối hằng số đầu `public/kiosk.js` và trong `.env` của cầu nối, để hiệu chỉnh khi lắp đặt.
+Các ngưỡng nằm trong một khối hằng số đầu `public/kiosk.js` và trong `.env` của cầu nối, để hiệu chỉnh khi lắp đặt. Quy tắc 2–4 áp dụng cho mọi nguồn gửi lần đọc liên tục (cầu nối, và bộ giả lập — có thể giả lập cả quẹt ngang qua và hàng treo gần); đầu đọc chế độ bàn phím (HID) không báo cường độ tín hiệu lẫn lúc lấy ra, nên chỉ dựa vào lớp 1. Nhật ký đầu đọc (`/kiosk?log=1`, hoặc trong bảng giả lập) hiển thị từng quyết định để demo.
 
 ### 4.4 Mã hoá thẻ (EPC)
 

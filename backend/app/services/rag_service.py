@@ -33,6 +33,7 @@ from ..core.config import Settings, get_settings
 from ..schemas.chat import ChatClarification, ChatPlan, ChatProduct, ChatResponse, ChatSource
 from ..schemas.knowledge import KnowledgeChunkResult
 from ..schemas.search import ProductResult
+from .catalog_enrichment import enrich_products_with_supabase, extract_price_ceiling_vnd
 from .knowledge_service import KnowledgeSearchService
 from .llm_service import LLMService
 from .retrieval_service import SearchService
@@ -84,13 +85,13 @@ class RAGChatService:
         self._settings = settings or get_settings()
         self._memory = memory
 
-    def chat(
+    def _prepare_chat(
         self,
         query: str,
         *,
         top_k: int,
         session_id: str | None = None,
-    ) -> ChatResponse:
+    ) -> dict[str, Any]:
         started = time.perf_counter()
         active_session_id = session_id or str(uuid4()) if self._memory else None
         contextual_query = (
@@ -103,19 +104,21 @@ class RAGChatService:
 
         if plan.route == CHITCHAT:
             answer = self._smalltalk(query)
-            self._record_memory(active_session_id, query, answer)
-            return ChatResponse(
-                query=query,
-                session_id=active_session_id,
-                answer=answer,
-                plan=_plan_info(plan),
-            )
+            return {
+                "started": started,
+                "planned": planned,
+                "retrieved": planned,
+                "active_session_id": active_session_id,
+                "contextual_query": contextual_query,
+                "plan": plan,
+                "chitchat_answer": answer,
+                "clarification": None,
+                "products": [],
+                "chunks": [],
+            }
 
         clarification = self._clarification_for(contextual_query, plan)
         if clarification is not None:
-            # The LLM may have invented a more specific rewrite, but there is no
-            # customer-provided constraint to ground a product recommendation on.
-            # Do not retrieve nearest neighbours in this case.
             clarification_plan = replace(
                 plan,
                 product_queries=(),
@@ -123,14 +126,18 @@ class RAGChatService:
                 planner=f"{plan.planner}+clarification_gate",
             )
             logger.info("Clarification Gate triggered: %s", clarification.missing_constraints)
-            self._record_memory(active_session_id, query, clarification.question)
-            return ChatResponse(
-                query=query,
-                session_id=active_session_id,
-                answer=clarification.question,
-                plan=_plan_info(clarification_plan),
-                clarification=clarification,
-            )
+            return {
+                "started": started,
+                "planned": planned,
+                "retrieved": planned,
+                "active_session_id": active_session_id,
+                "contextual_query": contextual_query,
+                "plan": clarification_plan,
+                "chitchat_answer": None,
+                "clarification": clarification,
+                "products": [],
+                "chunks": [],
+            }
 
         product_attempt = (
             self._search_products(plan.product_queries, top_k) if plan.searches_products else None
@@ -139,9 +146,6 @@ class RAGChatService:
             self._search_policy(query, plan.policy_queries) if plan.searches_policy else None
         )
 
-        # Gate 2 uses the actual ranked evidence, not a fixed list of vague words.
-        # The existing rankings are preserved and reused; only the new Step-back query
-        # makes one extra retrieval call, as required by the Week 9 flow.
         if self._settings.rag_step_back_enabled:
             product_weak = bool(product_attempt and product_attempt.quality.needs_step_back)
             policy_weak = bool(policy_attempt and policy_attempt.quality.needs_step_back)
@@ -181,11 +185,70 @@ class RAGChatService:
 
         products = product_attempt.results if product_attempt is not None else []
         chunks = policy_attempt.results if policy_attempt is not None else []
-        retrieved = time.perf_counter()
+        enrichment = enrich_products_with_supabase(products, self._settings) if products else {}
+        ceiling_vnd = extract_price_ceiling_vnd(contextual_query)
+        if ceiling_vnd is not None and enrichment:
+            under_ceiling = [
+                p for p in products
+                if (enrichment.get(p.product_id.upper(), {}).get("min_price_vnd") or 0) <= ceiling_vnd
+                and enrichment.get(p.product_id.upper(), {}).get("min_price_vnd") is not None
+            ]
+            if under_ceiling:
+                products = under_ceiling
 
+        retrieved = time.perf_counter()
+        return {
+            "started": started,
+            "planned": planned,
+            "retrieved": retrieved,
+            "active_session_id": active_session_id,
+            "contextual_query": contextual_query,
+            "plan": plan,
+            "chitchat_answer": None,
+            "clarification": None,
+            "products": products,
+            "enrichment": enrichment,
+            "chunks": chunks,
+        }
+
+    def chat(
+        self,
+        query: str,
+        *,
+        top_k: int,
+        session_id: str | None = None,
+    ) -> ChatResponse:
+        prep = self._prepare_chat(query, top_k=top_k, session_id=session_id)
+        active_session_id = prep["active_session_id"]
+        plan = prep["plan"]
+
+        if prep["chitchat_answer"] is not None:
+            answer = prep["chitchat_answer"]
+            self._record_memory(active_session_id, query, answer)
+            return ChatResponse(
+                query=query,
+                session_id=active_session_id,
+                answer=answer,
+                plan=_plan_info(plan),
+            )
+
+        if prep["clarification"] is not None:
+            clarification = prep["clarification"]
+            self._record_memory(active_session_id, query, clarification.question)
+            return ChatResponse(
+                query=query,
+                session_id=active_session_id,
+                answer=clarification.question,
+                plan=_plan_info(plan),
+                clarification=clarification,
+            )
+
+        products = prep["products"]
+        enrichment = prep.get("enrichment", {})
+        chunks = prep["chunks"]
         answer = self._llm.generate_answer(
-            contextual_query,
-            [_product_context(p) for p in products],
+            prep["contextual_query"],
+            [_product_context(p, enrichment.get(p.product_id.upper())) for p in products],
             [_chunk_context(c) for c in chunks],
         )
         logger.info(
@@ -196,9 +259,9 @@ class RAGChatService:
             len(plan.policy_queries),
             len(plan.step_back_product_queries),
             len(plan.step_back_policy_queries),
-            planned - started,
-            retrieved - planned,
-            time.perf_counter() - retrieved,
+            prep["planned"] - prep["started"],
+            prep["retrieved"] - prep["planned"],
+            time.perf_counter() - prep["retrieved"],
         )
 
         response = ChatResponse(
@@ -211,6 +274,98 @@ class RAGChatService:
         )
         self._record_memory(active_session_id, query, answer)
         return response
+
+    def chat_stream(
+        self,
+        query: str,
+        *,
+        top_k: int,
+        session_id: str | None = None,
+    ):
+        """Yield SSE-ready event dicts: meta, delta (text tokens), and done (ChatResponse)."""
+        prep = self._prepare_chat(query, top_k=top_k, session_id=session_id)
+        active_session_id = prep["active_session_id"]
+        plan = prep["plan"]
+
+        if prep["chitchat_answer"] is not None:
+            answer = prep["chitchat_answer"]
+            self._record_memory(active_session_id, query, answer)
+            resp = ChatResponse(
+                query=query,
+                session_id=active_session_id,
+                answer=answer,
+                plan=_plan_info(plan),
+            )
+            yield {"event": "delta", "data": {"text": answer}}
+            yield {"event": "done", "data": resp.model_dump()}
+            return
+
+        if prep["clarification"] is not None:
+            clarification = prep["clarification"]
+            self._record_memory(active_session_id, query, clarification.question)
+            resp = ChatResponse(
+                query=query,
+                session_id=active_session_id,
+                answer=clarification.question,
+                plan=_plan_info(plan),
+                clarification=clarification,
+            )
+            yield {"event": "delta", "data": {"text": clarification.question}}
+            yield {"event": "done", "data": resp.model_dump()}
+            return
+
+        products = prep["products"]
+        enrichment = prep.get("enrichment", {})
+        chunks = prep["chunks"]
+        product_cards = [_product_card(p) for p in products]
+        sources = [_source(c) for c in chunks]
+        plan_info = _plan_info(plan)
+
+        yield {
+            "event": "meta",
+            "data": {
+                "session_id": active_session_id,
+                "plan": plan_info.model_dump(),
+                "products": [c.model_dump() for c in product_cards],
+                "sources": [s.model_dump() for s in sources],
+            },
+        }
+
+        stream_fn = getattr(self._llm, "stream_answer", None)
+        if callable(stream_fn):
+            token_iter = stream_fn(
+                prep["contextual_query"],
+                [_product_context(p, enrichment.get(p.product_id.upper())) for p in products],
+                [_chunk_context(c) for c in chunks],
+            )
+        else:
+            token_iter = iter(
+                [
+                    self._llm.generate_answer(
+                        prep["contextual_query"],
+                        [_product_context(p, enrichment.get(p.product_id.upper())) for p in products],
+                        [_chunk_context(c) for c in chunks],
+                    )
+                ]
+            )
+
+        parts: list[str] = []
+        for piece in token_iter:
+            if piece:
+                parts.append(piece)
+                yield {"event": "delta", "data": {"text": piece}}
+
+        full_answer = "".join(parts).strip()
+        self._record_memory(active_session_id, query, full_answer)
+        resp = ChatResponse(
+            query=query,
+            session_id=active_session_id,
+            answer=full_answer,
+            plan=plan_info,
+            products=product_cards,
+            sources=sources,
+        )
+        yield {"event": "done", "data": resp.model_dump()}
 
     def clear_session(self, session_id: str) -> bool:
         """Forget short-term context for one customer conversation."""
@@ -370,13 +525,28 @@ class RAGChatService:
         if data.get("needs_clarification") is not True:
             return None
 
+        known_slots = _clean_known_slots(data.get("known_slots"))
+        searchable_slots = {
+            "product_type",
+            "occasion",
+            "style",
+            "material",
+            "colour",
+            "color",
+            "fit",
+            "budget",
+            "target_customer",
+        }
+        if any(k in searchable_slots for k in known_slots):
+            return None
+
         question = _clean_clarification_question(data.get("question"))
         if not question:
             logger.warning("Clarification slot extraction omitted a usable follow-up question")
             return None
         return ChatClarification(
             reason="missing_product_constraints",
-            known_slots=_clean_known_slots(data.get("known_slots")),
+            known_slots=known_slots,
             missing_constraints=_clean_missing_constraints(data.get("missing_slots")),
             question=question,
         )
@@ -484,9 +654,9 @@ def _plan_info(plan: QueryPlan) -> ChatPlan:
     )
 
 
-def _product_context(item: ProductResult) -> dict[str, Any]:
+def _product_context(item: ProductResult, live: dict[str, Any] | None = None) -> dict[str, Any]:
     """Only non-sensitive metadata goes into the prompt (no scores, no vectors)."""
-    return {
+    ctx: dict[str, Any] = {
         "sku": item.product_id,
         "name": item.name,
         "product_type": item.product_type,
@@ -494,6 +664,14 @@ def _product_context(item: ProductResult) -> dict[str, Any]:
         "target_group": item.target_group,
         "description": item.description,
     }
+    if live:
+        if live.get("price"):
+            ctx["price"] = live["price"]
+        if live.get("availability"):
+            ctx["availability"] = live["availability"]
+        if live.get("available_sizes"):
+            ctx["available_sizes"] = live["available_sizes"]
+    return ctx
 
 
 def _product_card(item: ProductResult) -> ChatProduct:

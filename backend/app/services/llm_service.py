@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib
 import logging
+from collections.abc import Iterator
 from typing import Any, Protocol
 
 from ai.rag.generation.prompts import template_answer, template_knowledge_answer
@@ -46,6 +47,14 @@ class LLMService(Protocol):
     ) -> str:
         ...
 
+    def stream_answer(
+        self,
+        query: str,
+        products: list[dict[str, Any]],
+        knowledge: list[dict[str, Any]] | None = None,
+    ) -> Iterator[str]:
+        ...
+
 
 class _FallbackMockLLMService:
     """Mock service used when mock mode is requested or during lightweight testing."""
@@ -57,6 +66,14 @@ class _FallbackMockLLMService:
         knowledge: list[dict[str, Any]] | None = None,
     ) -> str:
         return template_answer(query, products, knowledge)
+
+    def stream_answer(
+        self,
+        query: str,
+        products: list[dict[str, Any]],
+        knowledge: list[dict[str, Any]] | None = None,
+    ) -> Iterator[str]:
+        yield template_answer(query, products, knowledge)
 
     def complete(
         self,

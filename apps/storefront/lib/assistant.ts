@@ -66,6 +66,14 @@ export interface AssistantLink {
   url: string;
 }
 
+export interface AssistantSource {
+  chunk_id: string;
+  section_id: string;
+  breadcrumb: string;
+  content: string;
+  score?: number | null;
+}
+
 /** What a product reply was about, echoed back by the client with the next message. */
 export interface Turn {
   categories: string[];
@@ -93,10 +101,12 @@ export interface AssistantReply {
   reply: string;
   products: AssistantCard[];
   links: AssistantLink[];
+  sources?: AssistantSource[];
   /** Short follow-up prompts shown as chips under the reply. */
   followups: string[];
   source: 'ai' | 'store' | 'image';
   turn: Turn | null;
+  session_id?: string | null;
   /** A one-line system note shown above the reply, e.g. "Photo search is unavailable right now". */
   notice: string | null;
   /** Tools offered as chips under the reply. */
@@ -112,6 +122,7 @@ export interface HistoryItem {
 export interface AssistantInput {
   message: string;
   history?: HistoryItem[];
+  session_id?: string | null;
   image?: Blob | null;
   imageName?: string;
   /** The photo's main colour, named on the client: the fallback when photo search is unavailable. */
@@ -187,11 +198,11 @@ export async function answer(input: AssistantInput): Promise<AssistantReply> {
   const message = input.kiosk ? await kioskRewrite(input.message.trim(), input.kiosk) : input.message.trim();
   const text = message.toLowerCase().normalize('NFC');
 
-  if (input.image) return imageAnswer(input.image, input.imageName || 'photo.jpg', input.imageColor ?? null, text, ctx);
+  if (input.image) return imageAnswer(input.image, input.imageName || 'photo.jpg', input.imageColor ?? null, message, text, ctx, input.session_id ?? null);
 
   if (input.similar) {
     const anchor = ctx.products.find((p) => p.url === input.similar);
-    if (anchor) return productAnswer(similarTo(anchor, prev), message, input.history, ctx);
+    if (anchor) return productAnswer(similarTo(anchor, prev), message, input.history, ctx, true, input.session_id ?? null);
   }
 
   if (MY_COLOURS.test(text)) {
@@ -200,12 +211,18 @@ export async function answer(input: AssistantInput): Promise<AssistantReply> {
     const r = resolve(text.replace(MY_COLOURS, ' '), null, ctx.products);
     r.req.season = season;
     r.req.colors = [];
-    return productAnswer(r, message, input.history, ctx);
+    return productAnswer(r, message, input.history, ctx, true, input.session_id ?? null);
+  }
+
+  const backend = backendUrl();
+  if (backend) {
+    const aiReply = await tryBackendChatAnswer(backend, message, text, prev, catalog, ctx, input.session_id ?? null);
+    if (aiReply) return aiReply;
   }
 
   const store = storeAnswer(text, catalog.settings, ctx.fmt, catalog.shop.phone, catalog.shop.email);
   if (store) return store;
-  return productAnswer(resolve(text, prev, ctx.products), message, input.history, ctx);
+  return productAnswer(resolve(text, prev, ctx.products), message, input.history, ctx, false, input.session_id ?? null);
 }
 
 /**
@@ -527,7 +544,14 @@ function similarTo(anchor: Product, prev: Turn | null): Resolved {
 // Product replies
 // ---------------------------------------------------------------------------
 
-async function productAnswer(r: Resolved, message: string, history: HistoryItem[] | undefined, ctx: Ctx, useBackend = true): Promise<AssistantReply> {
+async function productAnswer(
+  r: Resolved,
+  message: string,
+  _history: HistoryItem[] | undefined,
+  ctx: Ctx,
+  useBackend = true,
+  sessionId: string | null = null
+): Promise<AssistantReply> {
   const { products, fmt } = ctx;
   const notShown = (p: Product) => !r.exclude.includes(p.id);
 
@@ -546,10 +570,25 @@ async function productAnswer(r: Resolved, message: string, history: HistoryItem[
 
   let source: AssistantReply['source'] = 'store';
   let aiText: string | null = null;
+  let nextSessionId: string | null = sessionId;
   const backend = useBackend ? backendUrl() : null;
   if (backend) {
     try {
-      const data = await backendChat(backend, backendQuery(r, message, fmt), history);
+      const data = await backendChat(backend, backendQuery(r, message, fmt), sessionId);
+      nextSessionId = data.session_id ?? nextSessionId;
+      if (data.clarification) {
+        return {
+          reply: data.clarification.question?.trim() || data.answer,
+          products: [],
+          links: [],
+          followups: [],
+          source: 'ai',
+          turn: null,
+          session_id: nextSessionId,
+          notice: 'Clarification needed',
+          tools: [],
+        };
+      }
       const season = r.req.season;
       const matched = storeProductsFor(data.products ?? [], products).filter(
         (p) => notShown(p) && (!r.req.ceiling || p.price / 100 <= r.req.ceiling) && (!season || productFit(p, season))
@@ -591,6 +630,7 @@ async function productAnswer(r: Resolved, message: string, history: HistoryItem[
     followups,
     source,
     turn: count ? { ...r.req, shown: [...r.shownBefore, ...ids], cards: ids, cheapest, image: r.image } : null,
+    session_id: nextSessionId,
     notice: r.req.season && count ? `In your colours · ${PALETTES[r.req.season].name}` : null,
     tools: [],
   };
@@ -671,34 +711,306 @@ function backendQuery(r: Resolved, message: string, fmt: string): string {
   return query || message;
 }
 
-async function backendChat(backend: string, query: string, history: HistoryItem[] | undefined) {
+interface BackendChatResponse {
+  session_id?: string | null;
+  answer?: string;
+  plan?: { route?: string } | null;
+  clarification?: {
+    reason?: string;
+    known_slots?: Record<string, string>;
+    missing_constraints?: string[];
+    question?: string;
+  } | null;
+  products?: { product_id?: string }[];
+  sources?: AssistantSource[];
+}
+
+async function backendChat(backend: string, query: string, sessionId: string | null) {
   const res = await fetch(`${backend}/api/v1/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    // `history` is ignored by today's backend; it is sent so multi-turn works the day it is read.
     body: JSON.stringify({
       query: query.slice(0, 500),
       top_k: BACKEND_TOP_K,
-      history: (history ?? []).slice(-6).map((h) => ({ role: h.role === 'user' ? 'user' : 'assistant', content: h.text.slice(0, 500) })),
+      ...(sessionId ? { session_id: sessionId } : {}),
     }),
     signal: backendSignal(),
     cache: 'no-store',
   });
   if (!res.ok) throw new Error(`AI backend responded ${res.status}`);
-  const data = (await res.json()) as { answer?: string; products?: { product_id?: string }[] };
-  if (!data.answer?.trim()) throw new Error('AI backend returned an empty answer');
-  return { answer: data.answer.trim(), products: data.products };
+  const data = (await res.json()) as BackendChatResponse;
+  const answerText = data.clarification?.question?.trim() || data.answer?.trim();
+  if (!answerText) throw new Error('AI backend returned an empty answer');
+  return {
+    session_id: data.session_id ?? sessionId,
+    answer: answerText,
+    route: data.plan?.route ?? null,
+    clarification: data.clarification ?? null,
+    products: Array.isArray(data.products) ? data.products : [],
+    sources: Array.isArray(data.sources) ? data.sources : [],
+  };
+}
+
+function intentToolsFor(text: string): ToolName[] {
+  switch (detectIntent(text)) {
+    case 'returns':
+      return ['request'];
+    case 'size':
+      return ['size'];
+    case 'order':
+      return ['order'];
+    case 'contact':
+      return ['contact'];
+    default:
+      return [];
+  }
+}
+
+function buildBackendChatReply(
+  data: {
+    session_id?: string | null;
+    answer: string;
+    route: string | null;
+    clarification: BackendChatResponse['clarification'] | null;
+    products: { product_id?: string }[];
+    sources: AssistantSource[];
+  },
+  text: string,
+  r: Resolved,
+  ctx: Ctx
+): AssistantReply {
+  const tools = intentToolsFor(text);
+
+  if (data.clarification) {
+    return {
+      reply: data.clarification.question?.trim() || data.answer,
+      products: [],
+      links: [],
+      followups: [],
+      source: 'ai',
+      turn: null,
+      session_id: data.session_id,
+      notice: 'Clarification needed',
+      tools,
+    };
+  }
+
+  const matched = storeProductsFor(data.products, ctx.products).filter(
+    (p) => !r.req.ceiling || p.price / 100 <= r.req.ceiling
+  );
+  const ordered = selectMentionedOrAll(matched, data.answer);
+  const shown = ordered.slice(0, MAX_CARDS);
+  const ids = shown.map((p) => p.id);
+  const cheapest = shown.length ? Math.min(...shown.map((p) => p.price / 100)) : null;
+  const noteSeason = r.req.season ?? (!r.req.colors.length ? (ctx.profile?.season ?? null) : null);
+
+  const followups: string[] = [];
+  if (shown.length) {
+    if (cheapest && ordered.some((p) => p.price / 100 < cheapest)) followups.push('Cheaper');
+    followups.push('Other colours');
+    if (ordered.length > shown.length) followups.push('Show more');
+  }
+
+  const links: AssistantLink[] = [];
+  if (data.route === 'policy' || data.route === 'mixed') {
+    const intent = detectIntent(text);
+    if (intent === 'returns' || intent === 'shipping') {
+      links.push({ label: 'Shipping & returns policy', url: '/pages/returns-policy' });
+    }
+    if (intent === 'order') links.push({ label: 'My account', url: '/account' });
+    if (intent === 'contact') links.push({ label: 'Contact page', url: '/pages/contact' });
+    if (intent === 'discount') links.push({ label: 'Shop the sale', url: '/collections/sale' });
+    if (intent === 'payment') links.push({ label: 'Go to cart', url: '/cart' });
+    if (!links.length) links.push({ label: 'Customer support & contact', url: '/pages/contact' });
+  }
+
+  const cleanReply = data.answer.replace(/\s*\[\d+\]/g, '').trim();
+
+  return {
+    reply: cleanReply,
+    products: shown.map((p) => toCard(p, ctx.fmt, seasonNote(p, noteSeason) ?? skuNote(p))),
+    links,
+    followups,
+    source: 'ai',
+    turn: shown.length ? { ...r.req, shown: [...r.shownBefore, ...ids], cards: ids, cheapest, image: r.image } : null,
+    session_id: data.session_id,
+    notice: null,
+    tools,
+  };
+}
+
+async function tryBackendChatAnswer(
+  backend: string,
+  message: string,
+  text: string,
+  prev: Turn | null,
+  _catalog: Awaited<ReturnType<typeof getCatalog>>,
+  ctx: Ctx,
+  sessionId: string | null
+): Promise<AssistantReply | null> {
+  const r = resolve(text, prev, ctx.products);
+  const queryText = sessionId || r.kind === 'new' ? message : backendQuery(r, message, ctx.fmt);
+
+  try {
+    const data = await backendChat(backend, queryText, sessionId);
+    return buildBackendChatReply(data, text, r, ctx);
+  } catch (err) {
+    console.warn('[assistant] AI backend unavailable, using the built-in assistant:', (err as Error).message);
+    return null;
+  }
+}
+
+export async function answerStream(input: AssistantInput): Promise<ReadableStream<Uint8Array> | null> {
+  if (input.image || input.similar || input.kiosk) return null;
+  const backend = backendUrl();
+  if (!backend) return null;
+
+  const message = input.message.trim();
+  const text = message.toLowerCase().normalize('NFC');
+  if (!message || MY_COLOURS.test(text)) return null;
+
+  const catalog = await getCatalog();
+  const ctx: Ctx = { products: catalog.products, fmt: catalog.shop.money_format, profile: input.profile ?? null };
+  const prev = lastTurn(input.history);
+  const r = resolve(text, prev, ctx.products);
+  const sessionId = input.session_id ?? null;
+  const queryText = sessionId || r.kind === 'new' ? message : backendQuery(r, message, ctx.fmt);
+
+  let backendRes: Response;
+  try {
+    backendRes = await fetch(`${backend}/api/v1/chat/stream`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        query: queryText.slice(0, 500),
+        top_k: BACKEND_TOP_K,
+        ...(sessionId ? { session_id: sessionId } : {}),
+      }),
+      signal: backendSignal(),
+      cache: 'no-store',
+    });
+  } catch (err) {
+    console.warn('[assistant] AI stream unavailable, falling back:', (err as Error).message);
+    return null;
+  }
+
+  if (!backendRes.ok || !backendRes.body) return null;
+
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder();
+  const reader = backendRes.body.getReader();
+
+  let closed = false;
+  return new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const emit = (event: string, payload: unknown) => {
+        if (closed) return;
+        try {
+          controller.enqueue(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(payload)}\n\n`));
+        } catch {
+          closed = true;
+        }
+      };
+      let buffer = '';
+      let emittedDone = false;
+
+      const handleBlock = (block: string) => {
+        let event = 'message';
+        const dataLines: string[] = [];
+        for (const rawLine of block.split('\n')) {
+          const line = rawLine.replace(/\r$/, '');
+          if (line.startsWith('event:')) event = line.slice(6).trim();
+          else if (line.startsWith('data:')) dataLines.push(line.slice(5).trim());
+        }
+        if (!dataLines.length) return;
+        let parsed: Record<string, unknown>;
+        try {
+          parsed = JSON.parse(dataLines.join('\n')) as Record<string, unknown>;
+        } catch {
+          return;
+        }
+        if (event === 'delta' && typeof parsed.text === 'string') {
+          emit('delta', { text: parsed.text });
+        } else if (event === 'done') {
+          const raw = parsed as BackendChatResponse;
+          const replyObj = buildBackendChatReply(
+            {
+              session_id: raw.session_id ?? sessionId,
+              answer: raw.clarification?.question?.trim() || raw.answer?.trim() || '',
+              route: raw.plan?.route ?? null,
+              clarification: raw.clarification ?? null,
+              products: Array.isArray(raw.products) ? raw.products : [],
+              sources: Array.isArray(raw.sources) ? raw.sources : [],
+            },
+            text,
+            r,
+            ctx
+          );
+          emittedDone = true;
+          emit('done', replyObj);
+        }
+      };
+
+      try {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const parts = buffer.split('\n\n');
+          buffer = parts.pop() ?? '';
+          for (const part of parts) {
+            if (part.trim()) handleBlock(part);
+          }
+        }
+        if (buffer.trim()) handleBlock(buffer);
+        if (!emittedDone && !closed) {
+          const fallback = await answer(input);
+          emit('done', fallback);
+        }
+      } catch (err) {
+        if (!closed) {
+          console.warn('[assistant] Stream interrupted, sending fallback:', (err as Error).message);
+          if (!emittedDone) {
+            const fallback = await answer(input);
+            emit('done', fallback);
+          }
+        }
+      } finally {
+        if (!closed) {
+          closed = true;
+          try {
+            controller.close();
+          } catch {
+            // Stream already closed by client abort.
+          }
+        }
+      }
+    },
+    cancel() {
+      closed = true;
+      reader.cancel().catch(() => {});
+    },
+  });
 }
 
 // ---------------------------------------------------------------------------
 // Photo search
 // ---------------------------------------------------------------------------
 
-async function imageAnswer(image: Blob, name: string, colorHint: string | null, text: string, ctx: Ctx): Promise<AssistantReply> {
+async function imageAnswer(
+  image: Blob,
+  name: string,
+  colorHint: string | null,
+  message: string,
+  text: string,
+  ctx: Ctx,
+  sessionId: string | null = null
+): Promise<AssistantReply> {
   if (!IMAGE_TYPES.includes(image.type)) throw new AssistantInputError('invalid_image', 'Only JPEG, PNG or WebP photos.');
   if (image.size > MAX_IMAGE_BYTES) throw new AssistantInputError('invalid_image', 'That photo is too large (max 5 MB).');
   const { products, fmt } = ctx;
   const asked = parse(text, products);
+  const rawMessage = message.trim();
 
   const backend = backendUrl();
   if (backend) {
@@ -706,13 +1018,30 @@ async function imageAnswer(image: Blob, name: string, colorHint: string | null, 
       const form = new FormData();
       form.append('file', image, name);
       form.append('top_k', String(BACKEND_TOP_K));
-      const res = await fetch(`${backend}/api/v1/search/image`, { method: 'POST', body: form, signal: backendSignal(), cache: 'no-store' });
+      form.append('use_detection', 'true');
+
+      const isMultimodal = rawMessage.length > 0;
+      if (isMultimodal) {
+        form.append('query', rawMessage);
+        form.append('mode', 'auto');
+      }
+
+      const endpoint = isMultimodal ? `${backend}/api/v1/search/multimodal` : `${backend}/api/v1/search/image`;
+      const res = await fetch(endpoint, { method: 'POST', body: form, signal: backendSignal(), cache: 'no-store' });
       if (res.status === 400 || res.status === 422) throw new AssistantInputError('invalid_image', 'The photo couldn’t be read. Try another one.');
       if (!res.ok) throw new Error(`AI backend responded ${res.status}`);
-      const data = (await res.json()) as { results?: { product_id?: string }[] };
-      // Photo search ignores text, so what the shopper typed re-ranks the results.
-      const list = rerank(storeProductsFor(data.results ?? [], products), asked);
-      return photoReply(list, asked, ctx, list.length ? null : 'none', null);
+      const data = (await res.json()) as { results?: { product_id?: string }[]; mode_used?: string; alpha_used?: number | null };
+      const matched = storeProductsFor(data.results ?? [], products);
+      // For pure image search, re-rank if asked has constraints; for multimodal, trust the fused backend ranking.
+      const list = isMultimodal ? matched.filter((p) => !asked.ceiling || p.price / 100 <= asked.ceiling) : rerank(matched, asked);
+      const shown = list.slice(0, MAX_CARDS);
+      const genQuery = rawMessage
+        ? `Visual search already matched these ${shown.length} products from the shopper's uploaded image. Reply in the same language as the shopper's request and recommend the best matches from these products (do not ask for the image again). Shopper's request: "${rawMessage.slice(0, 240)}"`
+        : 'Visual search matched these products from the shopper’s photo. Introduce and compare these visually similar products concisely for the shopper.';
+      const aiAnswer = shown.length ? await backendGenerateForProducts(backend, genQuery, shown, fmt) : null;
+      const reply = photoReply(list, asked, ctx, list.length ? null : 'none', null, isMultimodal ? data.mode_used ?? 'auto' : null, aiAnswer);
+      reply.session_id = sessionId;
+      return reply;
     } catch (err) {
       if (err instanceof AssistantInputError) throw err;
       console.warn('[assistant] Photo search unavailable, matching by colour:', (err as Error).message);
@@ -723,7 +1052,43 @@ async function imageAnswer(image: Blob, name: string, colorHint: string | null, 
   const color = colorHint && COLOR_WORDS.has(colorHint) ? (colorHint === 'grey' ? 'gray' : colorHint) : null;
   const req: Request = { ...asked, colors: asked.colors.length ? asked.colors : color ? [color] : [] };
   const list = recommend(products, req).products;
-  return photoReply(list, req, ctx, 'fallback', color);
+  const reply = photoReply(list, req, ctx, 'fallback', color);
+  reply.session_id = sessionId;
+  return reply;
+}
+
+async function backendGenerateForProducts(
+  backend: string,
+  query: string,
+  items: Product[],
+  fmt: string
+): Promise<string | null> {
+  try {
+    const payloadProducts = items.map((p) => ({
+      sku: p.variants[0]?.sku?.split('-')[0] || String(p.id),
+      name: p.title,
+      product_type: p.type,
+      price: money(p.price, fmt),
+      color: colourValuesOf(p).join(', '),
+      description: p.summary,
+    }));
+    const res = await fetch(`${backend}/api/v1/chat/generate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        query: query.slice(0, 500),
+        products: payloadProducts,
+      }),
+      signal: backendSignal(),
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { answer?: string };
+    return data.answer?.trim() || null;
+  } catch (err) {
+    console.warn('[assistant] /chat/generate unavailable for photo reply:', (err as Error).message);
+    return null;
+  }
 }
 
 /** Text-matching results first; the backend's similarity order otherwise. */
@@ -734,7 +1099,15 @@ function rerank(list: Product[], req: Request): Product[] {
   return fits.map((p, i) => ({ p, i, s: score(p) })).sort((a, b) => b.s - a.s || a.i - b.i).map((x) => x.p);
 }
 
-function photoReply(list: Product[], asked: Request, ctx: Ctx, mode: 'none' | 'fallback' | null, color: string | null): AssistantReply {
+function photoReply(
+  list: Product[],
+  asked: Request,
+  ctx: Ctx,
+  mode: 'none' | 'fallback' | null,
+  color: string | null,
+  multimodalMode: string | null = null,
+  aiAnswer: string | null = null
+): AssistantReply {
   const shown = list.slice(0, MAX_CARDS);
   const count = shown.length;
   const ids = shown.map((p) => p.id);
@@ -749,6 +1122,10 @@ function photoReply(list: Product[], asked: Request, ctx: Ctx, mode: 'none' | 'f
       : 'I can’t search by photo right now. Tell me what you’re looking for in words — a colour, a category or a budget — and I’ll find it.';
   } else if (mode === 'none') {
     reply = 'I couldn’t find anything in the shop that looks like that photo. Try another photo, or describe what you’re after.';
+  } else if (aiAnswer) {
+    reply = aiAnswer;
+  } else if (multimodalMode) {
+    reply = `Here ${count === 1 ? 'is 1 piece' : `are ${count} pieces`} matching your photo and description${budget}:`;
   } else {
     reply = `Here ${count === 1 ? 'is 1 piece' : `are ${count} pieces`} similar to your photo${budget}:`;
   }
@@ -768,6 +1145,13 @@ function photoReply(list: Product[], asked: Request, ctx: Ctx, mode: 'none' | 'f
     if (list.length > count) followups.push('Show more');
   }
 
+  const noticeLabel =
+    mode === 'fallback'
+      ? 'Photo search is unavailable right now'
+      : multimodalMode
+        ? `Multimodal search (${multimodalMode}) · ${count === 1 ? '1 match' : `${count} matches`}`
+        : `Photo search · ${count === 1 ? '1 similar piece' : `${count} similar pieces`}`;
+
   return {
     reply,
     products: shown.map((p) => toCard(p, ctx.fmt)),
@@ -775,7 +1159,7 @@ function photoReply(list: Product[], asked: Request, ctx: Ctx, mode: 'none' | 'f
     followups,
     source: mode === 'fallback' ? 'store' : 'image',
     turn: count ? { ...turnReq, shown: ids, cards: ids, cheapest, image: true } : null,
-    notice: mode === 'fallback' ? 'Photo search is unavailable right now' : `Photo search · ${count === 1 ? '1 similar piece' : `${count} similar pieces`}`,
+    notice: noticeLabel,
     tools: [],
   };
 }
@@ -783,6 +1167,37 @@ function photoReply(list: Product[], asked: Request, ctx: Ctx, mode: 'none' | 'f
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
+
+function skuOf(p: Product): string | null {
+  for (const v of p.variants) {
+    const code = v.sku?.split('-')[0]?.trim().toUpperCase();
+    if (code) return code;
+  }
+  return null;
+}
+
+function skuNote(p: Product): string | null {
+  const code = skuOf(p);
+  return code ? `SKU: ${code}` : null;
+}
+
+/**
+ * When Qwen names specific SKUs in its answer, show only those products (in order of
+ * mention) so cards never contradict the LLM's own filtering; otherwise keep all matches.
+ */
+function selectMentionedOrAll(matched: Product[], answerText: string): Product[] {
+  if (!matched.length || !answerText) return matched;
+  const upper = answerText.toUpperCase();
+  const mentioned: { p: Product; pos: number }[] = [];
+  for (const p of matched) {
+    const code = skuOf(p);
+    const pos = code ? upper.indexOf(code) : -1;
+    if (pos >= 0) mentioned.push({ p, pos });
+  }
+  if (!mentioned.length) return matched;
+  mentioned.sort((a, b) => a.pos - b.pos);
+  return mentioned.map((m) => m.p);
+}
 
 /** The backend's products (by SKU, in its ranking order) that this store sells and has in stock. */
 function storeProductsFor(found: { product_id?: string }[], products: Product[]): Product[] {

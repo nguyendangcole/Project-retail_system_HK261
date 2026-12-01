@@ -1,5 +1,7 @@
 import 'server-only';
 import { timingSafeEqual } from 'node:crypto';
+import fs from 'node:fs/promises';
+import path from 'node:path';
 import QRCode from 'qrcode';
 import type { NextRequest } from 'next/server';
 import type { Catalog, Product, Variant } from './types';
@@ -9,7 +11,7 @@ import { imgUrl, money } from './liquid';
 import { swatchColor } from './swatch-color';
 import { sizeOptionIndex } from './size-guide';
 import { KIOSK_STRINGS, type KioskLang } from './kiosk-i18n';
-import { allTags, type RfidStatus } from './rfid-tags';
+import { allTags, assignTags, type RfidStatus } from './rfid-tags';
 
 /**
  * The in-store RFID self-scan kiosk (spec: docs/architecture/rfid_self_scan_kiosk.md).
@@ -96,6 +98,7 @@ export interface TagIndex {
 }
 
 export async function tagIndex(catalog: Catalog): Promise<TagIndex> {
+  await importLegacyTags(catalog);
   const variants = variantIndex(catalog);
   const rows = await allTags();
   const byEpc = new Map(demoTagsOn() ? demoRegistry(catalog) : []);
@@ -119,6 +122,53 @@ export async function tagIndex(catalog: Catalog): Promise<TagIndex> {
       ? realCounts
       : new Map([...variants.values()].map(({ variant }) => [variant.id, Math.max(variant.inventory_quantity, 0)] as [number, number]));
   return { byEpc, counts, stock, orphans, real: rows.length };
+}
+
+function findSku(catalog: Catalog, sku: string): { product: Product; variant: Variant } | null {
+  for (const product of catalog.products) {
+    for (const variant of product.variants) if (variant.sku === sku) return { product, variant };
+  }
+  return null;
+}
+
+/** "Assign this tag" on the kiosk's unknown-tag screen: registers the piece to the variant with this SKU; false when no variant has it. */
+export async function assignTag(epc: string, sku: string): Promise<boolean> {
+  const hit = findSku(await getCatalog(), sku);
+  if (!hit) return false;
+  await assignTags([epc], hit.variant.id);
+  return true;
+}
+
+/*
+ * Before the registry, tags assigned from the kiosk were kept in
+ * .data/rfid_tags.json as { "<EPC>": "<variant SKU>" }. The first time tags are
+ * read, those not registered yet are registered (in_store) and the file is
+ * renamed to rfid_tags.imported.json.
+ */
+const LEGACY_TAG_FILE = path.join(process.cwd(), '.data/rfid_tags.json');
+let legacyImport: Promise<void> | null = null;
+
+function importLegacyTags(catalog: Catalog): Promise<void> {
+  legacyImport ??= (async () => {
+    let data: unknown;
+    try {
+      data = JSON.parse(await fs.readFile(LEGACY_TAG_FILE, 'utf8'));
+    } catch {
+      return; // no file
+    }
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return;
+    const registered = new Set((await allTags()).map((t) => t.epc));
+    const byVariant = new Map<number, string[]>();
+    for (const [raw, sku] of Object.entries(data as Record<string, unknown>)) {
+      const epc = raw.trim().toUpperCase();
+      const hit = typeof sku === 'string' && EPC.test(epc) && !registered.has(epc) ? findSku(catalog, sku) : null;
+      if (hit) byVariant.set(hit.variant.id, [...(byVariant.get(hit.variant.id) ?? []), epc]);
+    }
+    for (const [variantId, epcs] of byVariant) await assignTags(epcs, variantId);
+    await fs.rename(LEGACY_TAG_FILE, LEGACY_TAG_FILE.replace(/\.json$/, '.imported.json'));
+    console.info(`[rfid] registered ${[...byVariant.values()].flat().length} tag(s) from .data/rfid_tags.json`);
+  })().catch((err) => console.warn('[rfid] could not import .data/rfid_tags.json:', err));
+  return legacyImport;
 }
 
 /* ------------------------------------------------------------------ */
@@ -450,9 +500,9 @@ export interface TagInfo {
 export async function describeTags(epcs: string[]): Promise<{ tags: TagInfo[]; stock: 'tags' | 'catalog'; registered: number; orphans: number }> {
   const catalog = await getCatalog();
   const variants = variantIndex(catalog);
+  const index = await tagIndex(catalog);
   const rows = await allTags();
   const real = new Map(rows.map((r) => [r.epc, r]));
-  const index = await tagIndex(catalog);
   const demo = demoTagsOn() ? demoRegistry(catalog) : new Map<string, Tag>();
   const piece = (product: Product, variant: Variant) => ({
     variant: { id: variant.id, sku: variant.sku, size: sizeOf(product, variant), colour: colourOf(product, variant) },

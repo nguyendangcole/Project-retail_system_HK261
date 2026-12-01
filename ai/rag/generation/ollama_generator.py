@@ -12,14 +12,18 @@ so the API (and its Docker container) only sends HTTP requests.
 """
 from __future__ import annotations
 
+import json
 import logging
+from collections.abc import Iterator
 from typing import Any
 
 import httpx
 
-from .answering import THINK_RE, grounded_answer
+from .answering import THINK_RE, grounded_answer, has_words
 from .prompts import (
+    build_answer_messages,
     build_knowledge_qa_messages,
+    no_result_answer,
     template_answer,
     template_knowledge_answer,
 )
@@ -108,6 +112,46 @@ class OllamaResponseGenerator:
         content = response.json().get("message", {}).get("content", "")
         return THINK_RE.sub("", content).strip()
 
+    def stream_complete(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        max_new_tokens: int | None = None,
+        temperature: float | None = None,
+    ) -> Iterator[str]:
+        """Stream chat completion tokens from Ollama."""
+        if self.mock_mode:
+            return
+        temperature = self.temperature if temperature is None else temperature
+        options: dict[str, Any] = {
+            "num_predict": max_new_tokens or self.max_new_tokens,
+            "temperature": temperature,
+        }
+        if temperature > 0:
+            options.update(top_p=0.8, top_k=20)
+        with self._client.stream(
+            "POST",
+            "/api/chat",
+            json={
+                "model": self.model_name,
+                "messages": messages,
+                "stream": True,
+                "think": False,
+                "options": options,
+                "keep_alive": "30m",
+            },
+        ) as response:
+            response.raise_for_status()
+            for line in response.iter_lines():
+                if not line:
+                    continue
+                payload = json.loads(line)
+                piece = payload.get("message", {}).get("content", "")
+                if piece:
+                    yield piece
+                if payload.get("done"):
+                    break
+
     def generate_answer(
         self,
         query: str,
@@ -117,6 +161,27 @@ class OllamaResponseGenerator:
         if self.mock_mode:
             return template_answer(query, products, knowledge)
         return grounded_answer(self.complete, query, products, knowledge)
+
+    def stream_answer(
+        self,
+        query: str,
+        products: list[dict[str, Any]],
+        knowledge: list[dict[str, Any]] | None = None,
+    ) -> Iterator[str]:
+        """Stream grounded answer tokens, falling back to template text if empty."""
+        if self.mock_mode:
+            yield template_answer(query, products, knowledge)
+            return
+        if not products and not knowledge:
+            yield no_result_answer(query)
+            return
+        messages = build_answer_messages(query, products, knowledge)
+        chunks: list[str] = []
+        for piece in self.stream_complete(messages):
+            chunks.append(piece)
+            yield piece
+        if not has_words("".join(chunks)):
+            yield template_answer(query, products, knowledge)
 
     def generate_knowledge_answer(
         self,

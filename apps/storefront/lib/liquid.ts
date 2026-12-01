@@ -47,23 +47,34 @@ export type ImgSize =
   | 'grande' | '1024x1024' | '2048x2048' | 'master';
 
 /**
- * `| img_url: size`. Haravan's CDN resized by filename suffix; our images can
- * live anywhere (Supabase Storage, the CDN from the import file, Pexels), so the
- * size is ignored and the original URL returned. Change this one function to
- * plug in a resizing CDN (e.g. Supabase image transforms) later.
+ * Product photos uploaded by scripts/upload-yody-images.mjs exist at two
+ * widths, …/w1000/<SKU>/… and …/w480/<SKU>/… (WebP); the database stores the
+ * w1000 URL.
  */
-export function imgUrl(image: Image | string | null | undefined, _size: ImgSize = 'grande'): string {
+const W1000 = /\/w1000\/(?=[^?#]+\.webp(?:[?#]|$))/;
+const SMALL_SIZES = new Set<ImgSize>(['pico', 'icon', 'thumb', 'small', 'compact', 'medium', 'large']);
+
+/**
+ * `| img_url: size`. Haravan's CDN resized by filename suffix; our images can
+ * live anywhere (Supabase Storage, the CDN from the import file, Pexels). Photos
+ * with a w480 copy (see W1000) return it for sizes up to `large`; every other
+ * image returns its original URL whatever the size.
+ */
+export function imgUrl(image: Image | string | null | undefined, size: ImgSize = 'grande'): string {
   if (!image) return '';
-  return typeof image === 'string' ? image : image.src;
+  const src = typeof image === 'string' ? image : image.src;
+  return SMALL_SIZES.has(size) && W1000.test(src) ? src.replace(W1000, '/w480/') : src;
 }
 
 /**
- * snippets/image-srcset.liquid. Every candidate is the same URL today (see
- * imgUrl), so the ladder collapses to one entry; kept as a function so a
- * resizing CDN restores the full ladder in one place.
+ * snippets/image-srcset.liquid. Photos with two widths (see W1000) list both;
+ * any other image is a single un-resized source, so the ladder collapses to one
+ * entry.
  */
 export function imageSrcset(image: Image | string | null | undefined, ratioW = 3, ratioH = 4): string {
   if (!image) return '';
+  const src = typeof image === 'string' ? image : image.src;
+  if (W1000.test(src)) return `${src.replace(W1000, '/w480/')} 480w, ${src} 1000w`;
   let rw = ratioW;
   const rh = ratioH;
   if (rw > rh) rw = rh;
