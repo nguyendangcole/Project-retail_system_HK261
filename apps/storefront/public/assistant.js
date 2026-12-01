@@ -81,6 +81,11 @@
   var kiosk = root.hasAttribute('data-kiosk');
   var KIOSK_TOOLS = ['size'];
   var kioskCtx = null;
+  /* The kiosk's token (saved by kiosk.js from /kiosk?token=): without it the server ignores the tray context. */
+  function kioskAuth() {
+    if (!kiosk) return null;
+    try { var t = window.localStorage.getItem('moda:kiosk:token'); return t ? 'Kiosk ' + t : null; } catch (e) { return null; }
+  }
   /* Copy kiosk.js can translate (setLabels). */
   var labels = {
     online: 'Online · replies instantly', thinking: 'Thinking…', offline: 'Offline — check your connection',
@@ -734,7 +739,7 @@
 
       window.fetch('/api/assistant?stream=1', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'text/event-stream' },
+        headers: Object.assign({ 'Content-Type': 'application/json', 'Accept': 'text/event-stream' }, kioskAuth() ? { Authorization: kioskAuth() } : {}),
         body: JSON.stringify({ message: text, history: payloadHistory, session_id: sessionId || undefined, profile: profileForServer() || undefined, kiosk: kiosk && kioskCtx ? kioskCtx : undefined }),
         signal: controller ? controller.signal : undefined
       }).then(function (res) {
@@ -842,6 +847,7 @@
     var req = new XMLHttpRequest();
     xhr = req;
     req.open('POST', '/api/assistant');
+    if (kioskAuth()) req.setRequestHeader('Authorization', kioskAuth());
     req.responseType = 'text';
     req.timeout = 60000;
     var bodyData;

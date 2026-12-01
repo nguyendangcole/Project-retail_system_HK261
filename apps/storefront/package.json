@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start -p 3000",
     "lint": "tsc --noEmit",
+    "test:rfid": "node scripts/test-rfid.mjs",
     "seed:build": "node scripts/build-seed.mjs",
     "seed:build:moda": "node scripts/build-moda-seed.mjs",
     "images:upload:yody": "node scripts/upload-yody-images.mjs",

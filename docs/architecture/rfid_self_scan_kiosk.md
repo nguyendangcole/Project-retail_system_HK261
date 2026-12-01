@@ -149,7 +149,7 @@ UHF can read tags several metres away, so the kiosk can easily "see" stock hangi
 5. **Several tags:** if > 1 EPC is stable, show them all (up to 4) as cards to choose from; if > 4, show "Please place up to 4 items".
 6. **Exclusion:** EPCs whose status is not a sellable item (hanger tags, test tags) are ignored.
 
-The thresholds live in a constants block at the top of `public/kiosk.js` and in the bridge's `.env`, so they can be tuned during installation. Rules 2–4 apply to every reader that streams reads (the bridge, and the simulator, which can also play a swipe and stock hanging nearby); a keyboard-mode (HID) reader reports neither signal strength nor removal, so it relies on rule 1. The reader log (`/kiosk?log=1`, or the simulator sheet) shows each decision for demonstrations.
+The thresholds live in a constants block at the top of `public/kiosk.js` and in the bridge's `.env`, so they can be tuned during installation. Rules 2–4 apply to every reader that streams reads (the relay from `/kiosk/reader`, the NHR reader over Web Bluetooth, the bridge, and the simulator, which can also play a swipe and stock hanging nearby); while a reader reconnects, missing reads count as neither a lift nor a swipe; a keyboard-mode (HID) reader reports neither signal strength nor removal, so it relies on rule 1. The reader log (`/kiosk?log=1`, or the simulator sheet) shows each decision for demonstrations.
 
 ### 4.4 Tag encoding (EPC)
 
@@ -357,6 +357,13 @@ up from the bottom (collapsed to just the input + suggestion chips).
 R0–R2 can be built on a development machine right away, so the work is not blocked on buying hardware.
 
 **Status (2026-10-23):** the R1–R2 screens run in the storefront at `/kiosk`, tuned for an 11" iPad Air (see `apps/storefront/README.md`, *In-store kiosk*). R0 uses a demo tag registry built from the catalogue (`lib/kiosk.ts`) instead of the `rfid_tags` table. The `hid` mode is in place, so R3 only needs a reader in keyboard mode paired with the device. The kiosk token (`KIOSK_TOKEN`) is optional.
+
+**Update (2026-11-06), getting R3 ready for the Nextwaves hardware:**
+
+- `/kiosk/reader` (Chrome on a computer) connects the near-field desktop pad over USB (reads and **writes** tags) and the NHR-10 handheld over Bluetooth. The page is used to calibrate, register tags or write new EPCs, and relay the reads to the iPad kiosk (`/kiosk?relay=…`, SSE).
+- The `rfid_tags` table (or `.data/rfid-tags.json`) replaces the demo tags once tags are registered.
+- The vendor's Sense Inventory software is not used.
+- Setup guide (Vietnamese): [rfid_reader_setup.vi.md](rfid_reader_setup.vi.md).
 
 ---
 

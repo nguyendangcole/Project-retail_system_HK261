@@ -147,7 +147,7 @@ UHF có thể đọc thẻ cách vài mét, nên kiosk dễ "thấy" hàng treo 
 5. **Nhiều thẻ:** nếu có > 1 EPC ổn định, hiển thị tất cả (tối đa 4) dưới dạng thẻ chọn; nếu > 4, hiển thị "Vui lòng đặt tối đa 4 sản phẩm".
 6. **Loại trừ:** EPC có trạng thái không phải hàng bán (thẻ của móc treo, thẻ thử nghiệm) bị bỏ qua.
 
-Các ngưỡng nằm trong một khối hằng số đầu `public/kiosk.js` và trong `.env` của cầu nối, để hiệu chỉnh khi lắp đặt. Quy tắc 2–4 áp dụng cho mọi nguồn gửi lần đọc liên tục (cầu nối, và bộ giả lập — có thể giả lập cả quẹt ngang qua và hàng treo gần); đầu đọc chế độ bàn phím (HID) không báo cường độ tín hiệu lẫn lúc lấy ra, nên chỉ dựa vào lớp 1. Nhật ký đầu đọc (`/kiosk?log=1`, hoặc trong bảng giả lập) hiển thị từng quyết định để demo.
+Các ngưỡng nằm trong một khối hằng số đầu `public/kiosk.js` và trong `.env` của cầu nối, để hiệu chỉnh khi lắp đặt. Quy tắc 2–4 áp dụng cho mọi nguồn gửi lần đọc liên tục (relay từ `/kiosk/reader`, máy cầm tay NHR qua Web Bluetooth, cầu nối, và bộ giả lập — có thể giả lập cả quẹt ngang qua và hàng treo gần); trong lúc đầu đọc đang kết nối lại, việc không có lần đọc không bị coi là lấy ra hay quẹt ngang; đầu đọc chế độ bàn phím (HID) không báo cường độ tín hiệu lẫn lúc lấy ra, nên chỉ dựa vào lớp 1. Nhật ký đầu đọc (`/kiosk?log=1`, hoặc trong bảng giả lập) hiển thị từng quyết định để demo.
 
 ### 4.4 Mã hoá thẻ (EPC)
 
@@ -355,6 +355,13 @@ Tablet dọc (< 900 px): sản phẩm ở trên; trợ lý là một tấm kéo 
 R0–R2 làm được ngay trên máy phát triển, nên không bị chặn bởi việc mua phần cứng.
 
 **Trạng thái (23/10/2026):** giao diện R1–R2 đã chạy được trong storefront tại `/kiosk`, tối ưu cho iPad Air 11" (xem `apps/storefront/README.md`, mục *In-store kiosk*). Phần R0 dùng tạm bộ thẻ demo sinh từ catalogue (`lib/kiosk.ts`) thay cho bảng `rfid_tags`. Chế độ `hid` đã có sẵn, nên R3 chỉ cần ghép một reader ở chế độ bàn phím. Mã token kiosk (`KIOSK_TOKEN`) là tuỳ chọn.
+
+**Cập nhật (06/11/2026), chuẩn bị R3 với phần cứng Nextwaves:**
+
+- Trang `/kiosk/reader` (Chrome trên máy tính) kết nối máy để bàn trường gần qua USB (đọc và **ghi** thẻ) và máy cầm tay NHR-10 qua Bluetooth. Trang dùng để hiệu chỉnh, gán thẻ hoặc ghi mã mới, rồi chuyển tiếp lượt đọc tới kiosk trên iPad (`/kiosk?relay=…`, SSE).
+- Bảng `rfid_tags` (hoặc `.data/rfid-tags.json`) thay cho thẻ demo khi đã gán thẻ.
+- Không dùng phần mềm Sense Inventory của nhà cung cấp.
+- Hướng dẫn chạy thử: [rfid_reader_setup.vi.md](rfid_reader_setup.vi.md).
 
 ---
 
