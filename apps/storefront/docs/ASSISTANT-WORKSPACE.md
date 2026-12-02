@@ -405,6 +405,9 @@ Data Protection Law (in force from 1 January 2026).
   *Clear profile*.
 - The quiz is always available, so no one has to use the camera.
 - Order lookups return no address or payment data.
+- Saved chats (§ 11) are for signed-in customers only, never include
+  photos, are kept for 180 days and can be deleted one by one or all at
+  once. Signing out takes the saved chat off the screen.
 
 **Accessibility.**
 
@@ -439,12 +442,136 @@ Data Protection Law (in force from 1 January 2026).
 Still open: calibrating the colour thresholds (§ 5.1), and a *Select* button
 for the nearest size when the recommended one isn't made in a product.
 
+**December 2026:** phase 4a, saved chats (§ 11), is built.
+
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 3a | `/assistant` page and page mode; header, panel and product-page entry points; tool-card framework; style profile; `tools` in replies | built |
 | 3b | Size finder (size-guide parsing, product binding, *Select size*) | built |
 | 3c | Track order, return / exchange / cancellation requests, message our team; `findOrderByNumber` | built |
 | 3d | Colour match: quiz, MediaPipe camera / photo analysis, palettes, product matching, ranking by profile | built |
-| 4 | Saved conversations for signed-in customers; server-side profile | later |
+| 4a | Saved conversations for signed-in customers (§ 11) | built |
+| 4b | Server-side style profile | later |
 | 5 | Virtual try-on (beta) | needs a GPU / API budget |
 | 6 | AR accessories | needs accessories and 3D models |
+
+---
+
+## 11. Saved chats
+
+Signed in, every chat with the assistant is saved to the customer's account
+and can be picked up again later, on any device. A guest's chat stays in the
+browser tab as before (ASSISTANT-UX.md § 6). The kiosk never saves chats.
+
+### 11.1 Experience
+
+- **Your chats** (clock icon) sits in the chat header, in the bubble and on
+  `/assistant`. It opens a layer over the conversation; *Back to chat* or
+  Esc closes it.
+- Signed in, the layer lists the saved chats, newest first. Each one shows a
+  title (the first question, cut at a word), when it was last used and how
+  many messages it has. The chat on screen is marked *Open now*. A click
+  opens a chat, the bin deletes it (after asking), and *Delete all chats*
+  deletes every one. *Start a new chat* is at the top.
+- Saving is automatic, about 0.7 s after every change. There is no Save
+  button. Signed in, *New chat* no longer asks first, because the chat it
+  replaces stays in Your chats.
+- A guest sees why to sign in, with *Sign in* (which comes back to the same
+  page, `/account/login?checkout_url=…`) and *Create an account*. A chat
+  started as a guest is saved to the account once the shopper signs in.
+- Signing out, or signing in as someone else in the same tab, takes the
+  saved chat off the screen. Someone using a shared computer next does not
+  see it.
+- An opened chat carries on where it stopped: the next message sends its
+  last turns as `history`, so "cheaper" or "the second one" still work. The
+  server's short-term memory (`session_id`) starts again. Product cards show
+  the prices and stock of that day; the product page has the current ones.
+
+### 11.2 What is stored
+
+Table `assistant_conversations` (`supabase/schema.sql`): `id`,
+`customer_id` (deleted with the customer), `title`, `messages` (jsonb),
+`message_count`, `created_at` and `updated_at`. Until the table exists, chats
+are kept in `.data/assistant-chats.json`. `ASSISTANT_CHATS_STORE=file |
+database` forces one. The choice is made once per server process, so restart
+the server after creating the table.
+
+Every message is checked field by field on the server (`lib/assistant-chats.ts`):
+
+| Kept | Never kept |
+| --- | --- |
+| The text of every message (customer 500, assistant 4,000 characters) | Photos: a photo message keeps only its file name |
+| Product cards: title, link, image URL (https only), price, availability | Failed replies ("couldn't reach the assistant") |
+| Links (same-site paths only), follow-up chips, offered tools | Tool cards still being filled in, and what was typed into them |
+| Finished tool notes, rich blocks (palette, order status, size), the reply's `turn` | The policy excerpts behind an answer (`sources`) |
+
+Limits: 40 messages and 200 KB per chat, 50 chats per customer (saving one
+more deletes the oldest), and 180 days. Chats older than that are hidden and
+deleted at the customer's next save. For customers who never come back, a
+daily `delete … where updated_at < now() - interval '180 days'` (in the
+schema comments) does the rest.
+
+### 11.3 API
+
+| Request | Response |
+| --- | --- |
+| `GET /api/assistant/chats` | `{ owner, chats: [{ id, title, message_count, created_at, updated_at }] }`, newest first |
+| `DELETE /api/assistant/chats` | `204`: every chat deleted |
+| `GET /api/assistant/chats/<id>` | `{ chat: { …summary, messages } }` |
+| `PUT /api/assistant/chats/<id>` `{ messages }` | `{ chat: summary }`: the whole chat, created or replaced |
+| `DELETE /api/assistant/chats/<id>` | `204`, also when there was no such chat |
+
+Errors: `{ error: { code, message } }` with `400 invalid | empty`,
+`401 signed_out`, `404 not_found`, `409 id_taken`, `413 too_large`,
+`429 rate_limited` (120 calls a minute) and `503 unavailable`.
+
+- The customer always comes from the session cookie. A chat that belongs to
+  someone else answers `404` to a read and `409` to a write, so it can be
+  neither read nor overwritten.
+- The browser makes the chat id (128 random bits). A save that is sent twice
+  (a retry, a page closing) replaces the same chat and never makes a copy.
+- Writes use only `PUT` and `DELETE`. A page on another site cannot send
+  these with the shopper's cookie: the browser asks first (CORS preflight),
+  and the storefront does not answer.
+- `owner` is an HMAC tag of the customer id (`AUTH_SECRET`). The browser can
+  tell that its chat belongs to another account without learning the id.
+
+### 11.4 Saving in the browser
+
+`public/assistant.js`, section *Saved chats*:
+
+- `sessionStorage['moda:assistant:sync']` holds `{ id, owner, rev, done }`.
+  `rev` counts changes and `done` is the last one saved.
+- Saves and deletes go out one at a time, in order. A save that is still
+  waiting is replaced by a newer save of the same chat. An older save never
+  lands after a newer one or after a delete.
+- Every link is a full page load, so a page that closes with an unsaved
+  change sends it with `keepalive` (up to 60 KB). If that fails, the next
+  page in the tab saves it (`rev > done`).
+- The sign-in check (`GET /api/assistant/chats`) runs only when the chat is
+  in view, or when the tab holds a chat (to save it, or to drop it after a
+  sign-out). A visitor who never opens the chat costs nothing.
+- While a message is being edited, the chat is not saved, because it is cut
+  short. It is saved once the message is sent or the edit is cancelled.
+
+### 11.5 Tests
+
+`npm run test:chats` runs the field check: photos dropped, links and images
+kept inside the shop, errors and open tool cards left out, length and size
+limits, titles.
+
+Checked end to end on the dev server (December 2026), in headless Chrome
+and with direct API calls:
+
+- save, list, open and delete;
+- a second account cannot read, overwrite or delete the first one's chats;
+- sign-out, and another account signing in on the same tab;
+- a guest chat kept after signing in;
+- the panel on a 1440 px screen and a 390 px phone.
+
+### 11.6 Known limits
+
+- The same chat open in two tabs or on two devices at once: the last save
+  wins.
+- Not built yet: renaming chats, searching them, and a server-side style
+  profile (phase 4b).

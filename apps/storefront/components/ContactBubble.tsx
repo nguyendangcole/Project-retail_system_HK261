@@ -93,6 +93,23 @@ export default async function ContactBubble({ embedded = false, kiosk = null }: 
               </p>
             </div>
             <div className="assistant__tools">
+              {kiosk ? null : (
+                // "Your chats": saved chats of a signed-in customer (docs/ASSISTANT-WORKSPACE.md § 11).
+                <button
+                  type="button"
+                  className="assistant__icon-btn"
+                  data-assistant-past-btn=""
+                  aria-expanded="false"
+                  aria-controls="AssistantPast"
+                  aria-label="Your chats"
+                  title="Your chats"
+                >
+                  <svg {...icon}>
+                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                    <path d="M3 3v5h5M12 7v5l3 2" />
+                  </svg>
+                </button>
+              )}
               <button type="button" className="assistant__icon-btn" data-assistant-reset="" aria-label="Start a new chat" title="New chat">
                 <svg {...icon}>
                   <path d="M12 20h9" />
@@ -198,6 +215,21 @@ export default async function ContactBubble({ embedded = false, kiosk = null }: 
               </form>
               <p className="assistant__hint" id="AssistantHint" data-assistant-hint="" />
             </div>
+
+            {kiosk ? null : (
+              // Filled in by public/assistant.js: the saved chats, or how to keep them (sign in).
+              <div className="assistant__past" id="AssistantPast" data-assistant-past="" role="region" aria-labelledby="AssistantPastTitle" hidden>
+                <div className="assistant__past-head">
+                  <h3 className="assistant__past-title" id="AssistantPastTitle">
+                    Your chats
+                  </h3>
+                  <button type="button" className="assistant-link assistant-link--quiet" data-assistant-past-close="">
+                    Back to chat
+                  </button>
+                </div>
+                <div className="assistant__past-body" data-assistant-past-body="" />
+              </div>
+            )}
 
             <div className="assistant__drop" data-assistant-drop="" hidden>
               <div className="assistant__drop-inner">

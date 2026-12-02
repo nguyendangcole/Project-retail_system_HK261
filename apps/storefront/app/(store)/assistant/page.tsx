@@ -162,7 +162,7 @@ export default async function AssistantPage() {
           </div>
         </section>
         <p className="assistant-page__privacy">
-          Colour match runs on your device: photos and camera frames are never uploaded or saved. Your profile is kept in this browser only, and you can clear it at any time.
+          Colour match runs on your device: photos and camera frames are never uploaded or saved. Your profile is kept in this browser only, and you can clear it at any time. When you’re signed in, your chats are saved to your account (without photos) for 180 days; delete them any time from Your chats.
         </p>
       </aside>
     </div>
