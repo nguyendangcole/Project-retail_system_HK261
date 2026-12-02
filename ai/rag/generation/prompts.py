@@ -20,8 +20,8 @@ Rules:
 - Do not claim that a product perfectly matches every requirement unless the provided data supports it.
 - When multiple products are provided, briefly compare the most relevant options.
 - Skip any candidate product whose product type, target group, or key requirement clearly does not match what the customer asked for (for example, do not recommend a jacket when the customer asked for a dress, or women's items when they asked for men's).
-- Refer to products by their product name and SKU (for example: "Men's stretch polo shirt (MCPO25S045)"), never by internal labels like "Product 1" or "Product 3".
-- Reply in the same language as the customer.
+- Refer to products by their exact English product name and SKU from the provided data (for example: "Men's stretch polo shirt (MCPO25S045)"), never translate product names into Vietnamese and never use internal labels like "Product 1" or "Product 3".
+- Reply in the same language as the customer (keep only the product names in English).
 - Keep responses concise, natural, and useful for shopping.
 - Do not expose internal retrieval scores or technical implementation details to the customer."""
 
@@ -379,6 +379,15 @@ _CLARIFICATION_EXAMPLES: tuple[tuple[str, dict[str, Any]], ...] = (
         {
             "needs_clarification": False,
             "known_slots": {"occasion": "summer", "material": "breathable"},
+            "missing_slots": [],
+            "question": "",
+        },
+    ),
+    (
+        "Mình cần tìm đồ mặc đi du lịch, cắm trại cuối tuần",
+        {
+            "needs_clarification": False,
+            "known_slots": {"occasion": "du lịch, cắm trại"},
             "missing_slots": [],
             "question": "",
         },
