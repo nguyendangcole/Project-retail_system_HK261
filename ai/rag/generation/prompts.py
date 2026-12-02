@@ -384,6 +384,15 @@ _CLARIFICATION_EXAMPLES: tuple[tuple[str, dict[str, Any]], ...] = (
         },
     ),
     (
+        "Mình cần tìm đồ mặc đi du lịch, cắm trại cuối tuần",
+        {
+            "needs_clarification": False,
+            "known_slots": {"occasion": "du lịch, cắm trại"},
+            "missing_slots": [],
+            "question": "",
+        },
+    ),
+    (
         "I want to look better",
         {
             "needs_clarification": True,
