@@ -564,6 +564,7 @@
       a.setLabels({
         online: t('chat.status'), thinking: t('chat.thinking'), offline: t('reader.offline'),
         view: t('chat.show'), similar: t('chat.similar'), soldOut: t('chat.soldOut'), edit: t('chat.edit'), retry: t('chat.retry'),
+        seeAll: t('chat.seeAll'), showMore: t('chat.showMore'),
         tools: { size: t('action.size') }
       });
     }

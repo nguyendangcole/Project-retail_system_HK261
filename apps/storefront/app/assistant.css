@@ -818,6 +818,63 @@ html.assistant-docked .assistant :is(.assistant-card__action, .assistant-card__s
   .assistant-page__chat { grid-row: 1; }
 }
 
+/* ---- Wide screens: replies with product cards get the full width ---- */
+/* assistant.js sets .has-cards (a reply in the conversation has cards) and .is-wide (the side
+   columns are tucked away: each new reply with cards does it; the header's Tools button undoes
+   it) on .assistant-page. A reply with cards has three parts, text · cards · links, chips and
+   actions; they read top to bottom (display: contents) until .is-wide puts the cards on the right. */
+.assistant-msg__main,
+.assistant-msg__aside,
+.assistant-msg__foot { display: contents; }
+.assistant__sides-btn { display: none; }
+@media (min-width: 1024px) {
+  .assistant-page.has-cards .assistant__sides-btn { display: inline-flex; }
+  .assistant-page .assistant__sides-btn[aria-expanded="true"] { background: rgba(17, 17, 17, 0.08); }
+  /* The columns clip what they hold while they close, at a fixed width so it doesn't rewrap;
+     the 6px padding keeps focus rings inside the clip. */
+  .assistant-page__side,
+  .assistant-page__aside { min-width: 0; margin: -6px; padding: 6px; overflow: hidden; }
+  .assistant-page__side > *,
+  .assistant-page__aside > * { min-width: 220px; }
+  .assistant-page.is-wide { grid-template-columns: 0px minmax(0, 1fr); column-gap: 0; }
+  .assistant-page.is-wide :is(.assistant-page__side, .assistant-page__aside) { max-height: 0; opacity: 0; visibility: hidden; }
+
+  .assistant-page.is-wide .assistant-msg--cards .assistant-msg__content {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(240px, 30%) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "main cards" "foot cards";
+    gap: 0.55rem 1.5rem;
+    align-items: start;
+    max-width: none;
+  }
+  .assistant-page.is-wide .assistant-msg--cards :is(.assistant-msg__main, .assistant-msg__aside, .assistant-msg__foot) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    min-width: 0;
+  }
+  .assistant-page.is-wide .assistant-msg__main { grid-area: main; align-items: flex-start; }
+  .assistant-page.is-wide .assistant-msg__aside { grid-area: cards; }
+  .assistant-page.is-wide .assistant-msg__foot { grid-area: foot; }
+  /* A reply's four cards in one row (143 px each at 1024 px, 215 px at 1440 px); more wrap under them. */
+  .assistant-page.is-wide .assistant-msg--cards .assistant-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1280px) {
+  .assistant-page.is-wide { grid-template-columns: 0px minmax(0, 1fr) 0px; }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  /* .is-animated: not on the first layout, so a reload doesn't replay the slide. */
+  .assistant-page.is-animated { transition: grid-template-columns 0.28s ease, column-gap 0.28s ease; }
+  .assistant-page.is-animated :is(.assistant-page__side, .assistant-page__aside) { transition: opacity 0.2s ease; }
+  /* Closing: fade, then hide and drop the height once the column has closed. */
+  .assistant-page.is-animated.is-wide :is(.assistant-page__side, .assistant-page__aside) {
+    transition: opacity 0.15s ease, visibility 0s linear 0.28s, max-height 0s linear 0.28s;
+    transition-behavior: normal, normal, allow-discrete;
+  }
+}
+
 /* ---- The profile, in the page column and as a line in the panel ---- */
 .assistant-profile { display: grid; gap: 0.1rem; margin: 0 0 0.75rem; }
 .assistant-profile__row {
