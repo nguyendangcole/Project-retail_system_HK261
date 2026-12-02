@@ -105,6 +105,47 @@ above the conversation; the profile and "talk to us" sections follow it.
 - The sidebar buttons carry `data-assistant-tool="…"`; one click handler
   starts the tool in the conversation and scrolls it into view.
 
+#### Replies with product cards (≥ 1024 px)
+
+Most shoppers browse on a landscape screen, so a reply with cards uses the
+width instead of stacking its cards under the text:
+
+```
+≥ 1024 px, after a reply with cards
+┌──────────────────────────────────────────────────────────────────────────┐
+│  MODA Assistant · Online                                  [▥] [New]      │
+│ ──────────────────────────────────────────────────────────────────────── │
+│                                         Black dresses under 800k  (you)  │
+│  ✦ Here are 4 black dresses   ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐        │
+│    under 800,000₫ …           │ img  │ │ img  │ │ img  │ │ img  │        │
+│                               │ name │ │ name │ │ name │ │ name │        │
+│    [Cheaper] [Other colours]  │ price│ │ price│ │ price│ │ price│        │
+│    Copy · Retry               └──────┘ └──────┘ └──────┘ └──────┘        │
+│                               [See all 9]                                │
+│  [📎] [Ask about styles, sizes…]                                    [➤]  │
+└──────────────────────────────────────────────────────────────────────────┘
+   text column: 30 %, min 240 px      cards: 4 columns, so a reply's 4 cards
+                                      are one row (more wrap under them)
+```
+
+- **When:** each new reply with product cards (a question, a follow-up, a
+  photo search, a tool that answers with products) tucks both side columns
+  away. They slide closed (0.28 s; no motion with reduced motion) and the
+  conversation takes the full width. Before the first such reply the page
+  keeps its three columns.
+- **The reply:** its text, then links, follow-up chips and actions on the
+  left; its cards (and *See all N*) on the right. Replies without cards,
+  your messages and tool cards keep their usual width.
+- **Getting the columns back:** the header gets a *Tools and profile*
+  button (`aria-expanded`, `aria-controls` = both columns) once a reply has
+  cards. It shows or hides them; the next reply with cards hides them
+  again. *New chat* brings back the three columns.
+- Focus on a sidebar button that is being hidden moves to the composer.
+- A reload with cards in the conversation opens straight in the wide
+  layout, without the slide.
+- Below 1024 px nothing changes: the page is one column, and replies stack
+  their cards under the text, as in the panel.
+
 ### 3.3 Page mode in `assistant.js`
 
 The page renders the same panel markup as the bubble (one component,

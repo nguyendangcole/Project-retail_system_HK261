@@ -204,6 +204,13 @@ The status text is a polite live region of its own.
 - **States:** default · hover (border `ink`) · adding (button
   `is-loading`, theme spinner) · added (button text "Added ✓" for 2 s) ·
   sold out (action disabled, "Sold out").
+- **More cards:** a reply shows 4 cards and loads up to 12. When it holds
+  more back, a button under the cards reads *See all N* (every match is
+  loaded) or *Show N more* (there are more than 12). It adds the cards to
+  the same reply, with no new message and no page load, and focus moves to
+  the first new card. After that the *Show more* chip asks for the next
+  ones. The button does not link to `/search`: the store's search ranks
+  differently and would show other products than the count promised.
 
 ### 4.5 Composer
 
@@ -321,7 +328,8 @@ the storefront side for now.
    colour, gender, size, budget, last image).
    - "cheaper" → same slots, budget = 80 % of the cheapest price shown.
    - "in black" → same category, colour = black.
-   - "show more" → same query, the next 4 results.
+   - "show more" → same query, the next 4 results (it skips every card
+     shown, including the ones revealed with *See all*).
    - "like the second one" → the second card's product id becomes the
      anchor for an image-similarity search.
 3. **Backend (proposed change, owned by the backend team):** accept
@@ -358,15 +366,19 @@ Response `200`:
   "reply": "Here are 4 pieces similar to your photo:",
   "products": [{ "title": "…", "url": "/products/…", "image": "…", "price": "459,000₫",
                  "compare_at_price": null, "available": true, "variant_id": 100001 }],
-  "links": [{ "label": "See all 9", "url": "/search?…" }],
-  "followups": ["Cheaper", "Other colours", "Show more"],
+  "links": [],
+  "followups": ["Cheaper", "Other colours"],
   "source": "ai | store | image",
-  "turn": { "category": "dress", "color": "black", "ceiling": 800000, "image_id": null }
+  "turn": { "category": "dress", "color": "black", "ceiling": 800000, "image_id": null },
+  "more": { "products": ["… up to 8 more cards"], "total": 9,
+            "turn": { "…": "the turn once every card shows" }, "followups": ["Cheaper", "Other colours"] }
 }
 ```
 
 `turn` is echoed back in the next request's history, so slot carry-over (§ 6)
-needs no server-side session.
+needs no server-side session. `more` (§ 4.4) holds the cards behind *See all
+N*: when the shopper reveals them, the client swaps in `more.turn` and
+`more.followups`, so the next "show more" starts after them.
 
 Errors use one shape, `{ "error": { "code", "message" } }`:
 

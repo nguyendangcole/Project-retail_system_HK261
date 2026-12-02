@@ -244,11 +244,10 @@ class RAGChatService:
             )
 
         products = prep["products"]
-        enrichment = prep.get("enrichment", {})
         chunks = prep["chunks"]
         answer = self._llm.generate_answer(
             prep["contextual_query"],
-            [_product_context(p, enrichment.get(p.product_id.upper())) for p in products],
+            self._answer_products(prep),
             [_chunk_context(c) for c in chunks],
         )
         logger.info(
@@ -315,8 +314,8 @@ class RAGChatService:
             return
 
         products = prep["products"]
-        enrichment = prep.get("enrichment", {})
         chunks = prep["chunks"]
+        answer_products = self._answer_products(prep)
         product_cards = [_product_card(p) for p in products]
         sources = [_source(c) for c in chunks]
         plan_info = _plan_info(plan)
@@ -335,7 +334,7 @@ class RAGChatService:
         if callable(stream_fn):
             token_iter = stream_fn(
                 prep["contextual_query"],
-                [_product_context(p, enrichment.get(p.product_id.upper())) for p in products],
+                answer_products,
                 [_chunk_context(c) for c in chunks],
             )
         else:
@@ -343,7 +342,7 @@ class RAGChatService:
                 [
                     self._llm.generate_answer(
                         prep["contextual_query"],
-                        [_product_context(p, enrichment.get(p.product_id.upper())) for p in products],
+                        answer_products,
                         [_chunk_context(c) for c in chunks],
                     )
                 ]
@@ -366,6 +365,12 @@ class RAGChatService:
             sources=sources,
         )
         yield {"event": "done", "data": resp.model_dump()}
+
+    def _answer_products(self, prep: dict[str, Any]) -> list[dict[str, Any]]:
+        """The top products the LLM writes about; the response still lists every one as a card."""
+        enrichment = prep.get("enrichment", {})
+        top = prep["products"][: max(1, self._settings.rag_answer_max_products)]
+        return [_product_context(p, enrichment.get(p.product_id.upper())) for p in top]
 
     def clear_session(self, session_id: str) -> bool:
         """Forget short-term context for one customer conversation."""
