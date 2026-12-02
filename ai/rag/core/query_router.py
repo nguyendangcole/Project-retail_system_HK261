@@ -81,6 +81,7 @@ class QueryPlan:
     # can make the fallback visible to the UI and evaluation scripts.
     step_back_product_queries: tuple[str, ...] = ()
     step_back_policy_queries: tuple[str, ...] = ()
+    focus_sku: str | None = None
     planner: str = "rules"  # "llm" | "semantic" | "rules" | "semantic+llm"
 
     @property
@@ -251,11 +252,20 @@ def plan_from_output(query: str, data: dict[str, Any], *, num_queries: int) -> Q
             data.get("policy_queries"), limit=max(num_queries, 0), seed=(query,)
         )
 
+    focus_sku: str | None = None
+    if route in (PRODUCT, MIXED):
+        raw_sku = data.get("focus_sku")
+        if isinstance(raw_sku, str):
+            candidate = raw_sku.strip().upper()
+            if candidate and candidate.lower() not in {"null", "none", "n/a"} and " " not in candidate:
+                focus_sku = candidate
+
     return QueryPlan(
         query=query,
         route=route,
         product_queries=product_queries,
         policy_queries=policy_queries,
+        focus_sku=focus_sku,
         planner="llm",
     )
 

@@ -119,6 +119,10 @@ class ChatPlan(BaseModel):
         default_factory=list,
         description="Broader Vietnamese query added by Gate 2 when policy retrieval is weak.",
     )
+    focus_sku: str | None = Field(
+        default=None,
+        description="Specific product SKU when the customer asks a follow-up detail about one product.",
+    )
 
 
 class ChatSource(BaseModel):

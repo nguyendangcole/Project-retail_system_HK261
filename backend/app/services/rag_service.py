@@ -12,6 +12,7 @@ products into the prompt and a product question never pays for a handbook search
 from __future__ import annotations
 
 import logging
+import re
 import time
 from collections import Counter
 from dataclasses import dataclass, replace
@@ -117,7 +118,26 @@ class RAGChatService:
                 "chunks": [],
             }
 
-        clarification = self._clarification_for(contextual_query, plan)
+        if plan.searches_products and not plan.focus_sku:
+            explicit_sku = _extract_single_sku(query)
+            if explicit_sku:
+                plan = replace(plan, focus_sku=explicit_sku)
+
+        focused_product: ProductResult | None = None
+        if plan.searches_products and plan.focus_sku:
+            find_fn = getattr(self._search, "find_by_product_id", None)
+            if callable(find_fn):
+                try:
+                    focused_product = find_fn(plan.focus_sku)
+                except Exception as exc:
+                    logger.warning("Focused SKU lookup failed for %s: %s", plan.focus_sku, exc)
+            if focused_product is not None:
+                plan = replace(plan, planner=f"{plan.planner}+focus_sku")
+            else:
+                # Unknown SKU: clear focus_sku so normal retrieval handles the turn.
+                plan = replace(plan, focus_sku=None)
+
+        clarification = None if focused_product is not None else self._clarification_for(contextual_query, plan)
         if clarification is not None:
             clarification_plan = replace(
                 plan,
@@ -140,7 +160,9 @@ class RAGChatService:
             }
 
         product_attempt = (
-            self._search_products(plan.product_queries, top_k) if plan.searches_products else None
+            None
+            if focused_product is not None or not plan.searches_products
+            else self._search_products(plan.product_queries, top_k)
         )
         policy_attempt = (
             self._search_policy(query, plan.policy_queries) if plan.searches_policy else None
@@ -183,7 +205,18 @@ class RAGChatService:
                         planner=f"{plan.planner}+step_back_gate2",
                     )
 
-        products = product_attempt.results if product_attempt is not None else []
+        products = [focused_product] if focused_product is not None else (
+            product_attempt.results if product_attempt is not None else []
+        )
+        if focused_product is None and products:
+            named = _match_product_by_name(query, products)
+            if named is not None:
+                products = [named]
+                plan = replace(
+                    plan,
+                    focus_sku=named.product_id,
+                    planner=f"{plan.planner}+focus_name",
+                )
         chunks = policy_attempt.results if policy_attempt is not None else []
         enrichment = enrich_products_with_supabase(products, self._settings) if products else {}
         ceiling_vnd = extract_price_ceiling_vnd(contextual_query)
@@ -224,7 +257,12 @@ class RAGChatService:
 
         if prep["chitchat_answer"] is not None:
             answer = prep["chitchat_answer"]
-            self._record_memory(active_session_id, query, answer)
+            self._record_memory(
+            active_session_id,
+            query,
+            answer,
+            product_skus=[p.product_id for p in products],
+        )
             return ChatResponse(
                 query=query,
                 session_id=active_session_id,
@@ -271,7 +309,12 @@ class RAGChatService:
             products=[_product_card(p) for p in products],
             sources=[_source(c) for c in chunks],
         )
-        self._record_memory(active_session_id, query, answer)
+        self._record_memory(
+            active_session_id,
+            query,
+            answer,
+            product_skus=[p.product_id for p in products],
+        )
         return response
 
     def chat_stream(
@@ -288,7 +331,12 @@ class RAGChatService:
 
         if prep["chitchat_answer"] is not None:
             answer = prep["chitchat_answer"]
-            self._record_memory(active_session_id, query, answer)
+            self._record_memory(
+            active_session_id,
+            query,
+            answer,
+            product_skus=[p.product_id for p in products],
+        )
             resp = ChatResponse(
                 query=query,
                 session_id=active_session_id,
@@ -355,7 +403,12 @@ class RAGChatService:
                 yield {"event": "delta", "data": {"text": piece}}
 
         full_answer = "".join(parts).strip()
-        self._record_memory(active_session_id, query, full_answer)
+        self._record_memory(
+            active_session_id,
+            query,
+            full_answer,
+            product_skus=[p.product_id for p in products],
+        )
         resp = ChatResponse(
             query=query,
             session_id=active_session_id,
@@ -376,9 +429,16 @@ class RAGChatService:
         """Forget short-term context for one customer conversation."""
         return self._memory.clear(session_id) if self._memory is not None else False
 
-    def _record_memory(self, session_id: str | None, query: str, answer: str) -> None:
+    def _record_memory(
+        self,
+        session_id: str | None,
+        query: str,
+        answer: str,
+        *,
+        product_skus: Sequence[str] = (),
+    ) -> None:
         if self._memory is not None and session_id is not None:
-            self._memory.record(session_id, query, answer)
+            self._memory.record(session_id, query, answer, product_skus=product_skus)
 
     # --- RAG-Fusion ---------------------------------------------------------------
 
@@ -648,6 +708,27 @@ def _clean_step_back_query(value: Any, existing: Sequence[str]) -> tuple[str, ..
     return (query,)
 
 
+_SKU_RE = re.compile(r"\b(?:[A-Z]{3,6}\d{2,}[A-Z0-9]*|[A-Z]{2,6}\d{3,}[A-Z0-9]*)\b")
+
+
+def _extract_single_sku(query: str) -> str | None:
+    """Return the SKU when the customer's message names exactly one product code."""
+    matches = list(dict.fromkeys(_SKU_RE.findall((query or "").upper())))
+    return matches[0] if len(matches) == 1 else None
+
+
+def _match_product_by_name(query: str, products: Sequence[ProductResult]) -> ProductResult | None:
+    """Return the top-ranked product when the customer's message includes its full name."""
+    norm_query = " ".join((query or "").lower().split())
+    if not norm_query:
+        return None
+    for item in products[:4]:
+        norm_name = " ".join((item.name or "").lower().split())
+        if len(norm_name.split()) >= 3 and norm_name in norm_query:
+            return item
+    return None
+
+
 def _plan_info(plan: QueryPlan) -> ChatPlan:
     return ChatPlan(
         route=plan.route,
@@ -656,6 +737,7 @@ def _plan_info(plan: QueryPlan) -> ChatPlan:
         policy_queries=list(plan.policy_queries),
         step_back_product_queries=list(plan.step_back_product_queries),
         step_back_policy_queries=list(plan.step_back_policy_queries),
+        focus_sku=plan.focus_sku,
     )
 
 

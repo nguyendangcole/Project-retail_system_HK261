@@ -657,13 +657,11 @@ function paged(
   const shown = list.slice(0, MAX_CARDS);
   if (!shown.length) return { products: [], followups: [], turn: null, more: null };
   const now = state(shown);
-  const loaded = list.slice(0, MAX_LOADED);
-  if (loaded.length === shown.length) return { products: shown.map(card), ...now, more: null };
   return {
     products: shown.map(card),
     followups: now.followups.filter((f) => f !== SHOW_MORE),
     turn: now.turn,
-    more: { products: loaded.slice(shown.length).map(card), total: list.length, ...state(loaded) },
+    more: null,
   };
 }
 
@@ -745,7 +743,7 @@ function backendQuery(r: Resolved, message: string, fmt: string): string {
 interface BackendChatResponse {
   session_id?: string | null;
   answer?: string;
-  plan?: { route?: string } | null;
+  plan?: { route?: string; focus_sku?: string | null } | null;
   clarification?: {
     reason?: string;
     known_slots?: Record<string, string>;
@@ -776,6 +774,7 @@ async function backendChat(backend: string, query: string, sessionId: string | n
     session_id: data.session_id ?? sessionId,
     answer: answerText,
     route: data.plan?.route ?? null,
+    focus_sku: data.plan?.focus_sku ?? null,
     clarification: data.clarification ?? null,
     products: Array.isArray(data.products) ? data.products : [],
     sources: Array.isArray(data.sources) ? data.sources : [],
@@ -802,6 +801,7 @@ function buildBackendChatReply(
     session_id?: string | null;
     answer: string;
     route: string | null;
+    focus_sku?: string | null;
     clarification: BackendChatResponse['clarification'] | null;
     products: { product_id?: string }[];
     sources: AssistantSource[];
@@ -827,19 +827,31 @@ function buildBackendChatReply(
   }
 
   const found = storeProductsFor(data.products, ctx.products);
-  // A follow-up ("show more", "cheaper" …) never repeats the cards already shown.
-  const matched = found.filter((p) => !r.exclude.includes(p.id) && (!r.req.ceiling || p.price / 100 <= r.req.ceiling));
+  const focused = Boolean(data.focus_sku) && found.length === 1;
+  // A follow-up ("show more", "cheaper" …) never repeats the cards already shown,
+  // except when the customer explicitly asks a detail question about one focused product.
+  const matched = focused
+    ? found
+    : found.filter((p) => !r.exclude.includes(p.id) && (!r.req.ceiling || p.price / 100 <= r.req.ceiling));
   // The backend only had products the shopper has seen: the built-in assistant looks further.
-  if (r.kind !== 'new' && r.kind !== 'refine' && found.length && !matched.length) return null;
+  if (!focused && r.kind !== 'new' && r.kind !== 'refine' && found.length && !matched.length) return null;
   const ordered = selectMentionedOrAll(matched, data.answer);
   const noteSeason = r.req.season ?? (!r.req.colors.length ? (ctx.profile?.season ?? null) : null);
-  const page = paged(ordered, (p) => toCard(p, ctx.fmt, seasonNote(p, noteSeason) ?? skuNote(p)), (cards) => {
-    const cheapest = Math.min(...cards.map((p) => p.price / 100));
-    const ids = cards.map((p) => p.id);
-    const followups: string[] = [];
-    if (ordered.length > cards.length) followups.push(SHOW_MORE);
-    return { followups, turn: { ...r.req, shown: [...r.shownBefore, ...ids], cards: ids, cheapest, image: r.image } };
-  });
+  const focusedCards = focused ? colorVariantCards(ordered[0], ctx.fmt) : null;
+  const page = focusedCards
+    ? {
+        products: focusedCards,
+        followups: [] as string[],
+        turn: { ...r.req, shown: [...r.shownBefore, ordered[0].id], cards: [ordered[0].id], cheapest: ordered[0].price / 100, image: r.image },
+        more: null,
+      }
+    : paged(ordered, (p) => toCard(p, ctx.fmt, seasonNote(p, noteSeason) ?? skuNote(p)), (cards) => {
+        const cheapest = Math.min(...cards.map((p) => p.price / 100));
+        const ids = cards.map((p) => p.id);
+        const followups: string[] = [];
+        if (ordered.length > cards.length) followups.push(SHOW_MORE);
+        return { followups, turn: { ...r.req, shown: [...r.shownBefore, ...ids], cards: ids, cheapest, image: r.image } };
+      });
 
   const links: AssistantLink[] = [];
   if (data.route === 'policy' || data.route === 'mixed') {
@@ -972,6 +984,7 @@ export async function answerStream(input: AssistantInput): Promise<ReadableStrea
               session_id: raw.session_id ?? sessionId,
               answer: raw.clarification?.question?.trim() || raw.answer?.trim() || '',
               route: raw.plan?.route ?? null,
+              focus_sku: raw.plan?.focus_sku ?? null,
               clarification: raw.clarification ?? null,
               products: Array.isArray(raw.products) ? raw.products : [],
               sources: Array.isArray(raw.sources) ? raw.sources : [],
@@ -1261,6 +1274,45 @@ export function toCard(p: Product, moneyFormat: string, note: string | null = nu
     variant_id: p.variants.length === 1 && p.variants[0].available ? p.variants[0].id : null,
     note,
   };
+}
+
+/** Expand a focused product into one card per distinct colour variant (using each colour's image). */
+function colorVariantCards(p: Product, moneyFormat: string): AssistantCard[] {
+  const colorIdx = Math.max(
+    0,
+    p.options.findIndex((opt) => /colou?r|màu/i.test(opt))
+  );
+  const byColor = new Map<string, Product['variants'][number]>();
+  for (const v of p.variants) {
+    const color = (v.options[colorIdx] || v.option1 || '').trim();
+    if (!color) continue;
+    const key = color.toLowerCase();
+    const prev = byColor.get(key);
+    const hasImg = Boolean(v.featured_image || v.image);
+    const prevImg = Boolean(prev?.featured_image || prev?.image);
+    if (!prev || (!prevImg && hasImg) || (!prev.available && v.available)) {
+      byColor.set(key, v);
+    }
+  }
+  if (byColor.size <= 1) return [toCard(p, moneyFormat, skuNote(p))];
+  const sku = skuOf(p);
+  return [...byColor.values()].slice(0, MAX_CARDS).map((v) => {
+    const color = (v.options[colorIdx] || v.option1 || '').trim();
+    const img = v.featured_image || v.image || p.featured_image;
+    const onSale = v.compare_at_price > v.price;
+    return {
+      product_id: p.id,
+      title: p.title,
+      url: `${p.url}?variant=${v.id}`,
+      image: img ? imgUrl(img, 'medium') : null,
+      vendor: p.vendor,
+      price: money(v.price, moneyFormat),
+      compare_at_price: onSale ? money(v.compare_at_price, moneyFormat) : null,
+      available: v.available,
+      variant_id: v.available ? v.id : null,
+      note: sku ? `${color} · ${sku}` : color,
+    };
+  });
 }
 
 /** The most recent bot turn in the history the client sent, checked field by field (it is client input). */

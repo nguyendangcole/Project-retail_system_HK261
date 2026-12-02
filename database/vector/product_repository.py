@@ -271,6 +271,53 @@ class ProductVectorRepository:
             for point in response.points
         ]
 
+    def get_by_product_id(self, product_id: str) -> ProductHit | None:
+        """Exact payload lookup by product SKU/ID, skipping vector search."""
+        sku = product_id.strip()
+        if not sku:
+            return None
+        for candidate in dict.fromkeys((sku.upper(), sku)):
+            scroll_filter = models.Filter(
+                must=[
+                    models.FieldCondition(
+                        key="product_id",
+                        match=models.MatchValue(value=candidate),
+                    )
+                ]
+            )
+            try:
+                points, _ = self._client.scroll(
+                    collection_name=self.collection_name,
+                    scroll_filter=scroll_filter,
+                    limit=1,
+                    with_payload=True,
+                    with_vectors=False,
+                )
+            except Exception as exc:
+                if "Index required" not in str(exc):
+                    raise
+                self._client.create_payload_index(
+                    collection_name=self.collection_name,
+                    field_name="product_id",
+                    field_schema=models.PayloadSchemaType.KEYWORD,
+                    wait=True,
+                )
+                points, _ = self._client.scroll(
+                    collection_name=self.collection_name,
+                    scroll_filter=scroll_filter,
+                    limit=1,
+                    with_payload=True,
+                    with_vectors=False,
+                )
+            if points:
+                point = points[0]
+                return ProductHit(
+                    point_id=int(point.id),
+                    score=1.0,
+                    payload=point.payload or {},
+                )
+        return None
+
     def count(self) -> int:
         return self._client.count(collection_name=self.collection_name, exact=True).count
 
