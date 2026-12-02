@@ -46,7 +46,7 @@ class OllamaResponseGenerator:
         self,
         model_name: str = "qwen3:1.7b",
         device: str = "auto",  # noqa: ARG002 - Ollama chooses the device itself
-        max_new_tokens: int = 384,
+        max_new_tokens: int = 768,
         temperature: float = 0.2,
         mock_mode: bool = False,
         dtype: str = "auto",  # noqa: ARG002 - the quantisation is part of the model tag
