@@ -111,6 +111,17 @@ export interface AssistantReply {
   notice: string | null;
   /** Tools offered as chips under the reply. */
   tools: ToolName[];
+  /** Matching cards held back behind "See all N" / "Show N more", which the client reveals in place. */
+  more?: AssistantMore | null;
+}
+
+/** The rest of a product reply's loaded cards, and the reply's state once they are shown too. */
+export interface AssistantMore {
+  products: AssistantCard[];
+  /** Products that matched in all: the button reads "See all N" when every one of them is loaded. */
+  total: number;
+  turn: Turn;
+  followups: string[];
 }
 
 export interface HistoryItem {
@@ -175,7 +186,10 @@ export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 /** The backend's limit; the client downscales well below it. */
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const MAX_CARDS = 4;
+/** Cards a product reply loads: MAX_CARDS show, the rest wait behind the reveal button. */
+const MAX_LOADED = 12;
 const BACKEND_TOP_K = 12;
+const SHOW_MORE = 'Show more';
 
 function backendUrl(): string | null {
   return process.env.AI_BACKEND_URL?.trim().replace(/\/$/, '') || null;
@@ -237,7 +251,9 @@ export async function seasonPicks(season: Season, gender: 'mens' | 'womens' | nu
   r.req.season = season;
   r.req.gender = gender;
   const reply = await productAnswer(r, '', [], ctx, false);
-  if (reply.products.length) reply.followups = ['Dresses in my colours', 'Tops in my colours', ...reply.followups].slice(0, 4);
+  const ours = (followups: string[]) => ['Dresses in my colours', 'Tops in my colours', ...followups].slice(0, 4);
+  if (reply.products.length) reply.followups = ours(reply.followups);
+  if (reply.more) reply.more.followups = ours(reply.more.followups);
   return reply;
 }
 
@@ -601,38 +617,59 @@ async function productAnswer(
     }
   }
 
-  const shown = list.slice(0, MAX_CARDS);
-  const count = shown.length;
   const budget = r.req.ceiling ? ` under ${money(r.req.ceiling * 100, fmt)}` : '';
-  const cheapest = count ? Math.min(...shown.map((p) => p.price / 100)) : null;
-  const ids = shown.map((p) => p.id);
   const noteSeason = r.req.season ?? (!r.req.colors.length ? (ctx.profile?.season ?? null) : null);
-
-  const followups: string[] = [];
-  if (count) {
+  const req = r.req;
+  const page = paged(list, (p) => toCard(p, fmt, seasonNote(p, noteSeason)), (cards) => {
+    const cheapest = Math.min(...cards.map((p) => p.price / 100));
+    const ids = cards.map((p) => p.id);
+    const followups: string[] = [];
     if (cheapest && pick.products.some((p) => p.price / 100 < cheapest)) followups.push('Cheaper');
-    if (r.req.colors.length || r.kind === 'similar') followups.push('Other colours');
-    if (list.length > count) followups.push('Show more');
-  }
+    if (req.colors.length || r.kind === 'similar') followups.push('Other colours');
+    if (list.length > cards.length) followups.push(SHOW_MORE);
+    return { followups, turn: { ...req, shown: [...r.shownBefore, ...ids], cards: ids, cheapest, image: r.image } };
+  });
+  const count = page.products.length;
 
-  const links: AssistantLink[] = [];
-  if (!count) {
-    links.push({ label: 'New arrivals', url: '/collections/new-arrivals' }, { label: 'All products', url: '/collections/all' });
-  } else if ((r.kind === 'new' || r.kind === 'refine') && list.length > MAX_CARDS && !r.image && !r.req.season) {
-    const q = r.req.words.join(' ') || message;
-    links.push({ label: `See all ${list.length}`, url: `/search?type=product&q=${encodeURIComponent(q)}` });
-  }
+  // "See all" is the in-place reveal (page.more): the store's search ranks differently and would show other products.
+  const links: AssistantLink[] = count
+    ? []
+    : [{ label: 'New arrivals', url: '/collections/new-arrivals' }, { label: 'All products', url: '/collections/all' }];
 
   return {
     reply: aiText ?? builtInText(r, pick.relaxed, count, list.length, budget),
-    products: shown.map((p) => toCard(p, fmt, seasonNote(p, noteSeason))),
+    products: page.products,
     links,
-    followups,
+    followups: page.followups,
     source,
-    turn: count ? { ...r.req, shown: [...r.shownBefore, ...ids], cards: ids, cheapest, image: r.image } : null,
+    turn: page.turn,
     session_id: nextSessionId,
-    notice: r.req.season && count ? `In your colours · ${PALETTES[r.req.season].name}` : null,
+    notice: req.season && count ? `In your colours · ${PALETTES[req.season].name}` : null,
     tools: [],
+    more: page.more,
+  };
+}
+
+/**
+ * A product reply's cards from its ranked list: the first MAX_CARDS show, and the next ones (up to
+ * MAX_LOADED) go in `more` for the client to reveal in place. `state` gives the follow-ups and turn
+ * for the cards on screen; while cards are held back, the reveal button stands in for "Show more".
+ */
+function paged(
+  list: Product[],
+  card: (p: Product) => AssistantCard,
+  state: (cards: Product[]) => { followups: string[]; turn: Turn }
+): { products: AssistantCard[]; followups: string[]; turn: Turn | null; more: AssistantMore | null } {
+  const shown = list.slice(0, MAX_CARDS);
+  if (!shown.length) return { products: [], followups: [], turn: null, more: null };
+  const now = state(shown);
+  const loaded = list.slice(0, MAX_LOADED);
+  if (loaded.length === shown.length) return { products: shown.map(card), ...now, more: null };
+  return {
+    products: shown.map(card),
+    followups: now.followups.filter((f) => f !== SHOW_MORE),
+    turn: now.turn,
+    more: { products: loaded.slice(shown.length).map(card), total: list.length, ...state(loaded) },
   };
 }
 
@@ -778,7 +815,7 @@ function buildBackendChatReply(
   text: string,
   r: Resolved,
   ctx: Ctx
-): AssistantReply {
+): AssistantReply | null {
   const tools = intentToolsFor(text);
 
   if (data.clarification) {
@@ -795,21 +832,22 @@ function buildBackendChatReply(
     };
   }
 
-  const matched = storeProductsFor(data.products, ctx.products).filter(
-    (p) => !r.req.ceiling || p.price / 100 <= r.req.ceiling
-  );
+  const found = storeProductsFor(data.products, ctx.products);
+  // A follow-up ("show more", "cheaper" …) never repeats the cards already shown.
+  const matched = found.filter((p) => !r.exclude.includes(p.id) && (!r.req.ceiling || p.price / 100 <= r.req.ceiling));
+  // The backend only had products the shopper has seen: the built-in assistant looks further.
+  if (r.kind !== 'new' && r.kind !== 'refine' && found.length && !matched.length) return null;
   const ordered = selectMentionedOrAll(matched, data.answer);
-  const shown = ordered.slice(0, MAX_CARDS);
-  const ids = shown.map((p) => p.id);
-  const cheapest = shown.length ? Math.min(...shown.map((p) => p.price / 100)) : null;
   const noteSeason = r.req.season ?? (!r.req.colors.length ? (ctx.profile?.season ?? null) : null);
-
-  const followups: string[] = [];
-  if (shown.length) {
+  const page = paged(ordered, (p) => toCard(p, ctx.fmt, seasonNote(p, noteSeason) ?? skuNote(p)), (cards) => {
+    const cheapest = Math.min(...cards.map((p) => p.price / 100));
+    const ids = cards.map((p) => p.id);
+    const followups: string[] = [];
     if (cheapest && ordered.some((p) => p.price / 100 < cheapest)) followups.push('Cheaper');
     followups.push('Other colours');
-    if (ordered.length > shown.length) followups.push('Show more');
-  }
+    if (ordered.length > cards.length) followups.push(SHOW_MORE);
+    return { followups, turn: { ...r.req, shown: [...r.shownBefore, ...ids], cards: ids, cheapest, image: r.image } };
+  });
 
   const links: AssistantLink[] = [];
   if (data.route === 'policy' || data.route === 'mixed') {
@@ -828,14 +866,15 @@ function buildBackendChatReply(
 
   return {
     reply: cleanReply,
-    products: shown.map((p) => toCard(p, ctx.fmt, seasonNote(p, noteSeason) ?? skuNote(p))),
+    products: page.products,
     links,
-    followups,
+    followups: page.followups,
     source: 'ai',
-    turn: shown.length ? { ...r.req, shown: [...r.shownBefore, ...ids], cards: ids, cheapest, image: r.image } : null,
+    turn: page.turn,
     session_id: data.session_id,
     notice: null,
     tools,
+    more: page.more,
   };
 }
 
@@ -913,6 +952,9 @@ export async function answerStream(input: AssistantInput): Promise<ReadableStrea
       };
       let buffer = '';
       let emittedDone = false;
+      // The backend's products were all shown already: the built-in assistant answers the follow-up.
+      let seenOnly = false;
+      const fallback = () => (seenOnly ? productAnswer(r, message, input.history, ctx, false, sessionId) : answer(input));
 
       const handleBlock = (block: string) => {
         let event = 'message';
@@ -946,6 +988,10 @@ export async function answerStream(input: AssistantInput): Promise<ReadableStrea
             r,
             ctx
           );
+          if (!replyObj) {
+            seenOnly = true;
+            return;
+          }
           emittedDone = true;
           emit('done', replyObj);
         }
@@ -963,17 +1009,11 @@ export async function answerStream(input: AssistantInput): Promise<ReadableStrea
           }
         }
         if (buffer.trim()) handleBlock(buffer);
-        if (!emittedDone && !closed) {
-          const fallback = await answer(input);
-          emit('done', fallback);
-        }
+        if (!emittedDone && !closed) emit('done', await fallback());
       } catch (err) {
         if (!closed) {
           console.warn('[assistant] Stream interrupted, sending fallback:', (err as Error).message);
-          if (!emittedDone) {
-            const fallback = await answer(input);
-            emit('done', fallback);
-          }
+          if (!emittedDone) emit('done', await fallback());
         }
       } finally {
         if (!closed) {
@@ -1108,11 +1148,8 @@ function photoReply(
   multimodalMode: string | null = null,
   aiAnswer: string | null = null
 ): AssistantReply {
-  const shown = list.slice(0, MAX_CARDS);
-  const count = shown.length;
-  const ids = shown.map((p) => p.id);
-  const top = shown[0];
-  const cheapest = count ? Math.min(...shown.map((p) => p.price / 100)) : null;
+  const count = Math.min(list.length, MAX_CARDS);
+  const top = list[0];
   const budget = asked.ceiling ? ` under ${money(asked.ceiling * 100, ctx.fmt)}` : '';
 
   let reply: string;
@@ -1138,12 +1175,15 @@ function photoReply(
         colors: asked.colors.length ? asked.colors : colourValuesOf(top).slice(0, 1),
       }
     : asked;
-  const followups: string[] = [];
-  if (count) {
+  const page = paged(list, (p) => toCard(p, ctx.fmt), (cards) => {
+    const cheapest = Math.min(...cards.map((p) => p.price / 100));
+    const ids = cards.map((p) => p.id);
+    const followups: string[] = [];
     if (cheapest && list.some((p) => p.price / 100 < cheapest)) followups.push('Cheaper');
     followups.push('Other colours');
-    if (list.length > count) followups.push('Show more');
-  }
+    if (list.length > cards.length) followups.push(SHOW_MORE);
+    return { followups, turn: { ...turnReq, shown: ids, cards: ids, cheapest, image: true } };
+  });
 
   const noticeLabel =
     mode === 'fallback'
@@ -1154,13 +1194,14 @@ function photoReply(
 
   return {
     reply,
-    products: shown.map((p) => toCard(p, ctx.fmt)),
+    products: page.products,
     links: count ? [] : [{ label: 'New arrivals', url: '/collections/new-arrivals' }],
-    followups,
+    followups: page.followups,
     source: mode === 'fallback' ? 'store' : 'image',
-    turn: count ? { ...turnReq, shown: ids, cards: ids, cheapest, image: true } : null,
+    turn: page.turn,
     notice: noticeLabel,
     tools: [],
+    more: page.more,
   };
 }
 
@@ -1182,8 +1223,9 @@ function skuNote(p: Product): string | null {
 }
 
 /**
- * When Qwen names specific SKUs in its answer, show only those products (in order of
- * mention) so cards never contradict the LLM's own filtering; otherwise keep all matches.
+ * The products Qwen names by SKU in its answer come first (in order of mention), so the cards
+ * on screen match the text; the other matches follow. The backend gives Qwen only the top few
+ * products and asks for its 2-3 best picks, so leaving out the rest would hide most results.
  */
 function selectMentionedOrAll(matched: Product[], answerText: string): Product[] {
   if (!matched.length || !answerText) return matched;
@@ -1196,7 +1238,8 @@ function selectMentionedOrAll(matched: Product[], answerText: string): Product[]
   }
   if (!mentioned.length) return matched;
   mentioned.sort((a, b) => a.pos - b.pos);
-  return mentioned.map((m) => m.p);
+  const first = mentioned.map((m) => m.p);
+  return [...first, ...matched.filter((p) => !first.includes(p))];
 }
 
 /** The backend's products (by SKU, in its ranking order) that this store sells and has in stock. */

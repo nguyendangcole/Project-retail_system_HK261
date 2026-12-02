@@ -94,6 +94,35 @@ cuộc trò chuyện; phần hồ sơ và liên hệ nằm bên dưới cuộc t
 - Ở chế độ trang, khung chat là một vùng thường (`role="region"`, đặt nhãn bằng tiêu đề), không phải hộp thoại. Các nút Đóng, Mở rộng và Dock bị ẩn; trang này không hiển thị nút chat nổi.
 - Các nút ở thanh bên mang `data-assistant-tool="…"`. Một trình xử lý click duy nhất khởi động công cụ trong cuộc trò chuyện rồi cuộn tới thẻ đó.
 
+#### Câu trả lời có thẻ sản phẩm (≥ 1024 px)
+
+Phần lớn khách xem trên màn hình ngang, nên câu trả lời có thẻ dùng hết chiều rộng thay vì xếp thẻ bên dưới phần chữ:
+
+```
+≥ 1024 px, sau một câu trả lời có thẻ
+┌──────────────────────────────────────────────────────────────────────────┐
+│  MODA Assistant · Online                                  [▥] [Mới]      │
+│ ──────────────────────────────────────────────────────────────────────── │
+│                                        Váy đen dưới 800k  (khách)        │
+│  ✦ Đây là 4 mẫu váy đen       ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐        │
+│    dưới 800.000₫ …            │ ảnh  │ │ ảnh  │ │ ảnh  │ │ ảnh  │        │
+│                               │ tên  │ │ tên  │ │ tên  │ │ tên  │        │
+│    [Rẻ hơn] [Màu khác]        │ giá  │ │ giá  │ │ giá  │ │ giá  │        │
+│    Sao chép · Thử lại         └──────┘ └──────┘ └──────┘ └──────┘        │
+│                               [Xem tất cả 9]                             │
+│  [📎] [Hỏi về kiểu dáng, size…]                                     [➤]  │
+└──────────────────────────────────────────────────────────────────────────┘
+   cột chữ: 30 %, tối thiểu 240 px    thẻ: 4 cột, 4 thẻ của một câu trả lời
+                                      nằm trên một hàng (thêm thẻ thì xuống hàng)
+```
+
+- **Khi nào:** mỗi câu trả lời mới có thẻ sản phẩm (câu hỏi, câu hỏi tiếp, tìm bằng ảnh, công cụ trả về sản phẩm) sẽ thu gọn cả hai cột bên. Hai cột trượt vào (0,28 giây; không chuyển động nếu bật giảm chuyển động) và cuộc trò chuyện chiếm hết chiều rộng. Trước câu trả lời có thẻ đầu tiên, trang giữ nguyên ba cột.
+- **Câu trả lời:** phần chữ, rồi liên kết, chip gợi ý và nút thao tác ở bên trái; các thẻ (và *Xem tất cả N*) ở bên phải. Câu trả lời không có thẻ, tin nhắn của khách và thẻ công cụ giữ chiều rộng như cũ.
+- **Mở lại hai cột:** khi đã có câu trả lời có thẻ, header có thêm nút *Công cụ và hồ sơ* (`aria-expanded`, `aria-controls` = hai cột) để hiện hoặc ẩn hai cột; câu trả lời có thẻ tiếp theo lại ẩn chúng. *Chat mới* đưa trang về ba cột.
+- Nếu đang focus vào một nút ở cột bên khi cột bị ẩn, focus chuyển về ô nhập.
+- Tải lại trang khi cuộc trò chuyện đã có thẻ thì mở thẳng bố cục rộng, không trượt.
+- Dưới 1024 px không đổi gì: trang một cột, thẻ nằm dưới phần chữ như trong khung chat nổi.
+
 ### 3.3 Chế độ trang trong `assistant.js`
 
 Trang render cùng markup khung chat với nút chat: một component duy nhất là `ContactBubble`, bật thuộc tính `embedded`, và gắn thêm `data-embedded` lên phần tử gốc. Khi đó `mode()` trả về `'page'`, và script xử lý như sau:

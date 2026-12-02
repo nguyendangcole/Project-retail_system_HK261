@@ -93,6 +93,23 @@ export default async function ContactBubble({ embedded = false, kiosk = null }: 
               </p>
             </div>
             <div className="assistant__tools">
+              {embedded && !kiosk ? (
+                // The /assistant page: brings back the side columns a reply with cards tucked away (CSS shows it then).
+                <button
+                  type="button"
+                  className="assistant__icon-btn assistant__sides-btn"
+                  data-assistant-sides=""
+                  aria-expanded="true"
+                  aria-controls="AssistantSide AssistantAside"
+                  aria-label="Tools and profile"
+                  title="Hide tools and profile"
+                >
+                  <svg {...icon}>
+                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                    <path d="M8.5 4v16M15.5 4v16" />
+                  </svg>
+                </button>
+              ) : null}
               <button type="button" className="assistant__icon-btn" data-assistant-reset="" aria-label="Start a new chat" title="New chat">
                 <svg {...icon}>
                   <path d="M12 20h9" />

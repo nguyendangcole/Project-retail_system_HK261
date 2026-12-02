@@ -19,7 +19,13 @@ from typing import Any
 
 import httpx
 
-from .answering import THINK_RE, grounded_answer, has_words
+from .answering import (
+    THINK_RE,
+    finished_part,
+    grounded_answer,
+    has_words,
+    stream_finished_sentences,
+)
 from .prompts import (
     build_answer_messages,
     build_knowledge_qa_messages,
@@ -90,6 +96,16 @@ class OllamaResponseGenerator:
         """One chat completion ("" in mock mode). `temperature=0` decodes greedily."""
         if self.mock_mode:
             return ""
+        return self._chat(messages, max_new_tokens=max_new_tokens, temperature=temperature)[0]
+
+    def _request(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        stream: bool,
+        max_new_tokens: int | None,
+        temperature: float | None,
+    ) -> dict[str, Any]:
         temperature = self.temperature if temperature is None else temperature
         options: dict[str, Any] = {
             "num_predict": max_new_tokens or self.max_new_tokens,
@@ -97,20 +113,67 @@ class OllamaResponseGenerator:
         }
         if temperature > 0:
             options.update(top_p=0.8, top_k=20)
+        return {
+            "model": self.model_name,
+            "messages": messages,
+            "stream": stream,
+            "think": False,  # Qwen3 would otherwise reason before every answer
+            "options": options,
+            "keep_alive": "30m",  # keep the weights loaded between customer messages
+        }
+
+    def _chat(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        max_new_tokens: int | None = None,
+        temperature: float | None = None,
+    ) -> tuple[str, str]:
+        """(text, done_reason): done_reason is "length" when the token limit stopped the model."""
         response = self._client.post(
             "/api/chat",
-            json={
-                "model": self.model_name,
-                "messages": messages,
-                "stream": False,
-                "think": False,  # Qwen3 would otherwise reason before every answer
-                "options": options,
-                "keep_alive": "30m",  # keep the weights loaded between customer messages
-            },
+            json=self._request(
+                messages, stream=False, max_new_tokens=max_new_tokens, temperature=temperature
+            ),
         )
         response.raise_for_status()
-        content = response.json().get("message", {}).get("content", "")
-        return THINK_RE.sub("", content).strip()
+        data = response.json()
+        content = data.get("message", {}).get("content", "")
+        return THINK_RE.sub("", content).strip(), data.get("done_reason") or "stop"
+
+    def _complete_answer(self, messages: list[dict[str, str]]) -> str:
+        """A customer-facing completion: when the token limit cut it, its finished sentences."""
+        text, done_reason = self._chat(messages)
+        if done_reason == "length":
+            logger.info("LLM answer hit its token limit; kept the finished sentences.")
+            return finished_part(text)
+        return text
+
+    def _chat_stream(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        max_new_tokens: int | None = None,
+        temperature: float | None = None,
+    ) -> Iterator[tuple[str, str | None]]:
+        """(text, done_reason) per streamed chunk; done_reason is set on the last one only."""
+        with self._client.stream(
+            "POST",
+            "/api/chat",
+            json=self._request(
+                messages, stream=True, max_new_tokens=max_new_tokens, temperature=temperature
+            ),
+        ) as response:
+            response.raise_for_status()
+            for line in response.iter_lines():
+                if not line:
+                    continue
+                payload = json.loads(line)
+                piece = payload.get("message", {}).get("content", "")
+                if payload.get("done"):
+                    yield piece, payload.get("done_reason") or "stop"
+                    break
+                yield piece, None
 
     def stream_complete(
         self,
@@ -122,35 +185,11 @@ class OllamaResponseGenerator:
         """Stream chat completion tokens from Ollama."""
         if self.mock_mode:
             return
-        temperature = self.temperature if temperature is None else temperature
-        options: dict[str, Any] = {
-            "num_predict": max_new_tokens or self.max_new_tokens,
-            "temperature": temperature,
-        }
-        if temperature > 0:
-            options.update(top_p=0.8, top_k=20)
-        with self._client.stream(
-            "POST",
-            "/api/chat",
-            json={
-                "model": self.model_name,
-                "messages": messages,
-                "stream": True,
-                "think": False,
-                "options": options,
-                "keep_alive": "30m",
-            },
-        ) as response:
-            response.raise_for_status()
-            for line in response.iter_lines():
-                if not line:
-                    continue
-                payload = json.loads(line)
-                piece = payload.get("message", {}).get("content", "")
-                if piece:
-                    yield piece
-                if payload.get("done"):
-                    break
+        for piece, _ in self._chat_stream(
+            messages, max_new_tokens=max_new_tokens, temperature=temperature
+        ):
+            if piece:
+                yield piece
 
     def generate_answer(
         self,
@@ -160,7 +199,7 @@ class OllamaResponseGenerator:
     ) -> str:
         if self.mock_mode:
             return template_answer(query, products, knowledge)
-        return grounded_answer(self.complete, query, products, knowledge)
+        return grounded_answer(self._complete_answer, query, products, knowledge)
 
     def stream_answer(
         self,
@@ -177,7 +216,7 @@ class OllamaResponseGenerator:
             return
         messages = build_answer_messages(query, products, knowledge)
         chunks: list[str] = []
-        for piece in self.stream_complete(messages):
+        for piece in stream_finished_sentences(self._chat_stream(messages)):
             chunks.append(piece)
             yield piece
         if not has_words("".join(chunks)):
@@ -194,5 +233,5 @@ class OllamaResponseGenerator:
             return template_knowledge_answer(query, context_text, citations)
 
         messages = build_knowledge_qa_messages(query, context_text)
-        return self.complete(messages)
+        return self._complete_answer(messages)
 

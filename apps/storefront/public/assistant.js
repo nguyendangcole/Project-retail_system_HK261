@@ -21,6 +21,16 @@
   'use strict';
 
   var activeGlobalCleanup = null;
+  /*
+   * A request outlives the chat that sent it when the page's body is rebuilt (React re-renders
+   * StaticBody from its saved markup: in development every server-file change refreshes the page
+   * this way). The observer at the end boots a new chat on the new root, but the reply still comes
+   * back to the old one, whose DOM is gone: it was saved, so it showed only after a reload. So the
+   * chat on the root in the page now is `live`, and `pending` is the request in flight, whichever
+   * chat sent it: a detached chat hands its reply to `live`, which shows "thinking" until then.
+   */
+  var live = null;
+  var pending = null;
   var boundRoots = typeof WeakSet === 'function' ? new WeakSet() : null;
   var boundForms = typeof WeakSet === 'function' ? new WeakSet() : null;
 
@@ -89,7 +99,8 @@
   /* Copy kiosk.js can translate (setLabels). */
   var labels = {
     online: 'Online · replies instantly', thinking: 'Thinking…', offline: 'Offline — check your connection',
-    view: 'View', similar: 'Similar', soldOut: 'Sold out', edit: 'Edit', retry: 'Retry', tools: {}
+    view: 'View', similar: 'Similar', soldOut: 'Sold out', edit: 'Edit', retry: 'Retry',
+    seeAll: 'See all {n}', showMore: 'Show {n} more', tools: {}
   };
 
   function q(sel) { return root.querySelector(sel); }
@@ -476,6 +487,19 @@
     row.setAttribute('data-id', m.id);
     if (m.role !== 'user') row.appendChild(avatar());
     var content = el('div', 'assistant-msg__content');
+    /* A reply with cards comes in three parts: text, cards, then links, chips and actions. They
+       read top to bottom as before, except on the wide /assistant page, which puts the cards to
+       the right of the rest (docs/ASSISTANT-WORKSPACE.md § 3.2). */
+    var main = content, aside = content, foot = content;
+    var withCards = m.role !== 'user' && m.products && m.products.length;
+    if (withCards) {
+      row.classList.add('assistant-msg--cards');
+      main = el('div', 'assistant-msg__main');
+      aside = el('div', 'assistant-msg__aside');
+      foot = el('div', 'assistant-msg__foot');
+      content.appendChild(main);
+      content.appendChild(aside);
+    }
 
     if (m.image) {
       var thumb = safeImage(m.image.thumb);
@@ -483,9 +507,9 @@
         var photo = el('img', 'assistant-msg__photo');
         photo.src = thumb;
         photo.alt = 'Your photo: ' + (m.image.name || 'photo');
-        content.appendChild(photo);
+        main.appendChild(photo);
       } else {
-        content.appendChild(el('span', 'assistant-system', 'Photo: ' + (m.image.name || 'photo')));
+        main.appendChild(el('span', 'assistant-system', 'Photo: ' + (m.image.name || 'photo')));
       }
     }
     if (m.text || m.role !== 'user') {
@@ -497,7 +521,7 @@
         renderFormattedText(bodySpan, m.text);
         bubble.appendChild(bodySpan);
       }
-      content.appendChild(bubble);
+      main.appendChild(bubble);
     }
 
     (m.blocks || []).forEach(function (b) {
@@ -505,7 +529,7 @@
       if (!render) return;
       try {
         var node = render(b.data || {}, m, api);
-        if (node) content.appendChild(node);
+        if (node) main.appendChild(node);
       } catch (e) {}
     });
 
@@ -516,7 +540,17 @@
         var c = card(p);
         if (c) list.appendChild(c);
       });
-      content.appendChild(list);
+      aside.appendChild(list);
+      if (m.more) {
+        var all = m.products.length + m.more.products.length >= m.more.total;
+        var reveal = el('div', 'assistant-links');
+        var revealBtn = el('button', 'assistant-link', (all ? labels.seeAll : labels.showMore)
+          .replace('{n}', String(all ? m.more.total : m.more.products.length)));
+        revealBtn.type = 'button';
+        revealBtn.addEventListener('click', function () { revealMore(m); });
+        reveal.appendChild(revealBtn);
+        aside.appendChild(reveal);
+      }
     }
     if ((m.links && m.links.length) || m.error) {
       var links = el('div', 'assistant-links');
@@ -533,7 +567,7 @@
         retry.addEventListener('click', function () { retryFrom(m); });
         links.appendChild(retry);
       }
-      content.appendChild(links);
+      foot.appendChild(links);
     }
     if (m.role === 'bot' && !m.error && isLastBot(m) && m.followups && m.followups.length) {
       var fu = el('div', 'assistant-followups');
@@ -544,7 +578,7 @@
         chip.setAttribute('data-assistant-prompt', f);
         fu.appendChild(chip);
       });
-      content.appendChild(fu);
+      foot.appendChild(fu);
     }
     if (m.role === 'bot' && !m.error && isLastBot(m) && m.tools && m.tools.length) {
       var offers = el('div', 'assistant-followups');
@@ -556,7 +590,7 @@
         chip.setAttribute('data-assistant-tool', t);
         offers.appendChild(chip);
       });
-      content.appendChild(offers);
+      foot.appendChild(offers);
     }
 
     var tools = el('div', 'assistant-msg__actions');
@@ -578,7 +612,8 @@
       if (copy) tools.appendChild(copy);
       if (isLastBot(m) && !m.fromTool) tools.appendChild(actionButton(labels.retry, ICON_RETRY, function () { retryFrom(m); }));
     }
-    if (tools.childNodes.length) content.appendChild(tools);
+    if (tools.childNodes.length) foot.appendChild(tools);
+    if (foot !== content && foot.childNodes.length) content.appendChild(foot);
 
     row.appendChild(content);
     return row;
@@ -594,6 +629,46 @@
     if (typingRow) log.appendChild(typingRow);
     chips.hidden = history.length > 0;
     scrollDown(true);
+    syncWorkspace();
+  }
+
+  /* The /assistant page's side columns (docs/ASSISTANT-WORKSPACE.md § 3.2): each new reply with
+     product cards tucks them away so the conversation gets the full width; the header's Tools
+     button brings them back until the next one. A new chat brings back the three columns. */
+  var workspace = embedded && !kiosk && root.closest ? root.closest('.assistant-page') : null;
+  var sidesBtn = q('[data-assistant-sides]');
+  var sidesOpen = false;
+  var workspaceSynced = false;
+  function syncWorkspace() {
+    if (!workspace) return;
+    // No slide on the first layout (a reload with cards in the conversation).
+    if (workspaceSynced) workspace.classList.add('is-animated');
+    workspaceSynced = true;
+    var cards = history.some(function (m) { return m.role === 'bot' && m.products && m.products.length; });
+    var wide = cards && !sidesOpen;
+    workspace.classList.toggle('has-cards', cards);
+    if (sidesBtn) {
+      sidesBtn.setAttribute('aria-expanded', String(!wide));
+      sidesBtn.title = wide ? 'Show tools and profile' : 'Hide tools and profile';
+    }
+    if (wide === workspace.classList.contains('is-wide')) return;
+    var pinned = nearBottom();
+    if (wide && mqWide.matches) {
+      // Focus never stays on a button that is being hidden.
+      var hiding = workspace.querySelectorAll('.assistant-page__side, .assistant-page__aside');
+      Array.prototype.forEach.call(hiding, function (n) {
+        if (n.contains(document.activeElement)) input.focus({ preventScroll: true });
+      });
+    }
+    workspace.classList.toggle('is-wide', wide);
+    // The conversation reflows while the columns move: stay with the newest message.
+    if (pinned) window.setTimeout(function () { scrollDown(true); }, reduceMotion.matches ? 0 : 320);
+  }
+  if (workspace && sidesBtn) {
+    sidesBtn.addEventListener('click', function () {
+      sidesOpen = workspace.classList.contains('is-wide');
+      syncWorkspace();
+    });
   }
 
   /* Re-render only what changes when a message is added: the previous reply loses
@@ -601,6 +676,7 @@
   function append(m) {
     history.push(m);
     save();
+    if (m.products && m.products.length) sidesOpen = false;
     var top = log.scrollTop;
     var follow = m.role === 'user' || nearBottom();
     log.querySelectorAll('[data-id]').forEach(function (n) { n.parentNode.removeChild(n); });
@@ -612,6 +688,7 @@
       log.scrollTop = top;
       scrollDown(false);
     }
+    syncWorkspace();
   }
 
   function showTyping() {
@@ -630,6 +707,67 @@
     window.clearTimeout(pendingTimer);
     if (typingRow && typingRow.parentNode) typingRow.parentNode.removeChild(typingRow);
     typingRow = null;
+  }
+
+  /* The bubble a streamed reply grows in, until the finished reply takes its place. */
+  function streamBubble() {
+    var row = el('div', 'assistant-msg assistant-msg--bot');
+    row.appendChild(avatar());
+    var content = el('div', 'assistant-msg__content');
+    var bubble = el('div', 'assistant-msg__bubble');
+    var span = el('span', null, '');
+    bubble.appendChild(span);
+    content.appendChild(bubble);
+    row.appendChild(content);
+    return { row: row, span: span };
+  }
+
+  /* This chat as the others see it (`live`, `pending` at the top): it shows a request that a chat
+     on a replaced root sent, from "thinking" to the reply. */
+  var adopting = false;
+  var adoptedStream = null;
+  var self = {
+    connected: function () { return root.isConnected; },
+    wait: function () {
+      if (adopting) return;
+      adopting = true;
+      setBusy(true);
+      pendingTimer = window.setTimeout(showTyping, 150);
+    },
+    delta: function (text) {
+      if (!adopting) return;
+      hideTyping();
+      if (!adoptedStream) {
+        adoptedStream = streamBubble();
+        chips.hidden = true;
+        log.appendChild(adoptedStream.row);
+      }
+      renderFormattedText(adoptedStream.span, text);
+      scrollDown(true);
+    },
+    reply: function (data) {
+      if (!release()) return;
+      addReply(data);
+      markUnread();
+    },
+    fail: function (text, retryable) {
+      if (!release()) return;
+      append({ id: uid(), role: 'bot', error: true, text: text, retryable: retryable !== false });
+      announce('Assistant: ' + text);
+      markUnread();
+    }
+  };
+  live = self;
+  /* Ends the adopted request's "thinking"; false when there is none (a new chat dropped it). */
+  function release() {
+    if (!adopting) return false;
+    adopting = false;
+    if (adoptedStream && adoptedStream.row.parentNode) adoptedStream.row.parentNode.removeChild(adoptedStream.row);
+    adoptedStream = null;
+    hideTyping();
+    setBusy(false);
+    if (!mqSheet.matches && isOpen()) input.focus({ preventScroll: true });
+    return true;
   }
 
   /* ------------------------------------------------------------------ */
@@ -709,8 +847,13 @@
     editing = null;
     setBusy(true);
     pendingTimer = window.setTimeout(showTyping, 150);
+    var token = { owner: self, abort: null };
+    pending = token;
 
+    /* This chat's root was replaced while the request was out: the chat now in the page shows the outcome. */
+    function handedOff() { return !root.isConnected && live !== self && live.connected(); }
     function finish() {
+      if (pending === token) pending = null;
       xhr = null;
       hideTyping();
       setBusy(false);
@@ -718,15 +861,34 @@
     }
     function fail(textMsg, retryable) {
       if (attachment && attachment.state === 'uploading') clearAttachment(true);
+      if (handedOff()) {
+        finish();
+        live.fail(textMsg, retryable);
+        return;
+      }
       append({ id: uid(), role: 'bot', error: true, text: textMsg, retryable: retryable !== false });
       announce('Assistant: ' + textMsg);
       finish();
       markUnread();
     }
+    function answered(data) {
+      if (handedOff()) {
+        finish();
+        live.reply(data);
+        return;
+      }
+      try {
+        addReply(data);
+      } finally {
+        finish();
+        markUnread();
+      }
+    }
 
     if (!opts.photo && !opts.similar && typeof window.fetch === 'function' && typeof window.ReadableStream === 'function') {
       var controller = typeof window.AbortController === 'function' ? new window.AbortController() : null;
       xhr = controller ? { abort: function () { controller.abort(); } } : null;
+      token.abort = xhr && xhr.abort;
 
       var streamRow = null;
       var streamSpan = null;
@@ -754,9 +916,7 @@
         if (ct.indexOf('text/event-stream') < 0 || !res.body) {
           return res.json().then(function (data) {
             if (data && typeof data.reply === 'string') {
-              addReply(data);
-              finish();
-              markUnread();
+              answered(data);
             } else {
               fail('Sorry — I couldn’t reach the assistant just now.', true);
             }
@@ -780,28 +940,25 @@
           var payload = null;
           try { payload = JSON.parse(dataLines.join('\n')); } catch (e) { return; }
           if (evt === 'delta' && payload && typeof payload.text === 'string') {
+            streamText += payload.text;
+            if (handedOff()) {
+              live.delta(streamText);
+              return;
+            }
             hideTyping();
             if (!streamRow) {
-              streamRow = el('div', 'assistant-msg assistant-msg--bot');
-              streamRow.appendChild(avatar());
-              var content = el('div', 'assistant-msg__content');
-              var bubble = el('div', 'assistant-msg__bubble');
-              streamSpan = el('span', null, '');
-              bubble.appendChild(streamSpan);
-              content.appendChild(bubble);
-              streamRow.appendChild(content);
+              var made = streamBubble();
+              streamRow = made.row;
+              streamSpan = made.span;
               chips.hidden = true;
               log.appendChild(streamRow);
             }
-            streamText += payload.text;
             renderFormattedText(streamSpan, streamText);
             scrollDown(true);
           } else if (evt === 'done' && payload && typeof payload.reply === 'string') {
             handledDone = true;
             removeStreamRow();
-            addReply(payload);
-            finish();
-            markUnread();
+            answered(payload);
           }
         }
 
@@ -811,9 +968,8 @@
               if (buf.trim()) onBlock(buf);
               if (!handledDone) {
                 removeStreamRow();
-                if (streamText) addReply({ reply: streamText, products: [], links: [], followups: [], tools: [] });
+                if (streamText) answered({ reply: streamText, products: [], links: [], followups: [], tools: [] });
                 else fail('Sorry — I couldn’t reach the assistant just now.', true);
-                finish();
               }
               return;
             }
@@ -828,6 +984,11 @@
       }).catch(function (err) {
         removeStreamRow();
         if (err && err.name === 'AbortError') {
+          // Dropped by a new chat in the chat that replaced this one: there is nothing here to undo.
+          if (!root.isConnected) {
+            finish();
+            return;
+          }
           if (mine) {
             history = history.filter(function (h) { return h !== mine; });
             save();
@@ -846,6 +1007,7 @@
 
     var req = new XMLHttpRequest();
     xhr = req;
+    token.abort = function () { req.abort(); };
     req.open('POST', '/api/assistant');
     if (kioskAuth()) req.setRequestHeader('Authorization', kioskAuth());
     req.responseType = 'text';
@@ -875,12 +1037,7 @@
       try { data = JSON.parse(req.responseText); } catch (e) {}
       if (req.status === 200 && data && typeof data.reply === 'string') {
         if (attachment && attachment.state === 'uploading') clearAttachment(true);
-        try {
-          addReply(data);
-        } finally {
-          finish();
-          markUnread();
-        }
+        answered(data);
         return;
       }
       var err = data && data.error ? data.error : {};
@@ -896,6 +1053,10 @@
       fail(navigator.onLine === false ? 'You’re offline. Check your connection and try again.' : 'Sorry — I couldn’t reach the assistant just now.', true);
     };
     req.onabort = function () {
+      if (!root.isConnected) {
+        finish();
+        return;
+      }
       // Cancelled while uploading: take the message back into the composer.
       if (mine) {
         history = history.filter(function (h) { return h !== mine; });
@@ -928,7 +1089,8 @@
       followups: Array.isArray(data.followups) ? data.followups.slice(0, 4) : [],
       tools: Array.isArray(data.tools) ? data.tools.slice(0, 3) : [],
       blocks: Array.isArray(data.blocks) ? data.blocks : [],
-      turn: data.turn || null
+      turn: data.turn || null,
+      more: moreOf(data.more)
     };
     // A tool's answer has no question of its own to resend.
     if (fromTool) reply.fromTool = true;
@@ -937,6 +1099,45 @@
     announce('Assistant: ' + reply.text + (n ? ' ' + n + (n === 1 ? ' product' : ' products') + ' listed.' : ''));
     markUnread();
     return reply;
+  }
+
+  /* The cards a reply holds back behind "See all N" / "Show N more" (AssistantMore in lib/assistant.ts). */
+  function moreOf(d) {
+    if (!d || typeof d !== 'object' || !Array.isArray(d.products) || !d.products.length) return null;
+    return {
+      products: d.products,
+      total: typeof d.total === 'number' && d.total > 0 ? d.total : d.products.length,
+      turn: d.turn && typeof d.turn === 'object' ? d.turn : null,
+      followups: Array.isArray(d.followups) ? d.followups.slice(0, 4) : []
+    };
+  }
+
+  /* "See all N" / "Show N more": the held-back cards join the reply's list in place, and the reply's
+     turn and follow-ups become the ones for every card now shown ("show more" then skips them all). */
+  function revealMore(m) {
+    var more = m.more;
+    if (!more) return;
+    var first = m.products.length;
+    m.products = m.products.concat(more.products);
+    if (more.turn) m.turn = more.turn;
+    m.followups = more.followups;
+    m.more = null;
+    save();
+    var old = log.querySelector('[data-id="' + m.id + '"]');
+    if (!old) return;
+    var row = message(m);
+    old.parentNode.replaceChild(row, old);
+    // The button is gone: focus moves to the first new card, scrolled into view inside the log.
+    var added = row.querySelectorAll('.assistant-card')[first];
+    if (added) {
+      var title = added.querySelector('.assistant-card__title');
+      if (title) title.focus({ preventScroll: true });
+      var box = log.getBoundingClientRect();
+      var at = added.getBoundingClientRect();
+      if (at.bottom > box.bottom) log.scrollTop += Math.max(0, Math.min(at.top - box.top - 12, at.bottom - box.bottom + 12));
+    }
+    var n = more.products.length;
+    announce(n + (n === 1 ? ' more product' : ' more products') + ' listed.');
   }
 
   /* ------------------------------------------------------------------ */
@@ -1137,12 +1338,19 @@
 
   function resetChat() {
     if (busy && xhr) xhr.abort();
+    if (pending && pending.owner !== self) {
+      var dropped = pending;
+      pending = null;
+      if (dropped.abort) dropped.abort();
+      release();
+    }
     history = [];
     sessionId = null;
     try { window.sessionStorage.removeItem(STORE_KEY + ':session'); } catch (e) {}
     sentPhotos = {};
     editing = null;
     Object.keys(toolNodes).forEach(dropToolNode);
+    sidesOpen = false;
     save();
     clearAttachment(true);
     renderHistory();
@@ -1721,6 +1929,7 @@
     }
     setStatus();
     grow();
+    if (pending && pending.owner !== self && !pending.owner.connected()) self.wait();
     // /assistant?tool=size (links in emails, QR codes) starts the tool once per tab, so a reload
     // doesn't start it again. (Next's router puts the URL back, so the parameter can't simply be removed.)
     var tool = null;

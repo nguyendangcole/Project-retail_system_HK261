@@ -19,6 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * the bubble, `embedded`), the style profile and human channels on the right.
  * The buttons here carry data-assistant-tool / -ask / -photo and are run by
  * public/assistant.js and public/assistant-tools.js; ?tool=<name> starts a tool.
+ * Wide screens: a reply with product cards tucks both side columns away (§ 3.2).
  */
 
 const icon = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
@@ -114,7 +115,7 @@ export default async function AssistantPage() {
     <div className="assistant-page page-container">
       <h1 className="visually-hidden">{shop.name} Assistant</h1>
 
-      <aside className="assistant-page__side" aria-label="Tools and help">
+      <aside className="assistant-page__side" id="AssistantSide" aria-label="Tools and help">
         <section className="assistant-page__group">
           <h2 className="assistant-page__heading">Style tools</h2>
           <ToolList entries={STYLE_TOOLS} />
@@ -129,7 +130,7 @@ export default async function AssistantPage() {
         <ContactBubble embedded />
       </div>
 
-      <aside className="assistant-page__aside" aria-label="Your style profile">
+      <aside className="assistant-page__aside" id="AssistantAside" aria-label="Your style profile">
         <section className="assistant-page__group">
           <h2 className="assistant-page__heading">Your style profile</h2>
           {/* Filled in by public/assistant-tools.js from localStorage. */}

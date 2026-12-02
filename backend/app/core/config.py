@@ -72,6 +72,10 @@ class Settings(BaseSettings):
     rag_fusion_rrf_k: int = 60
     rag_fusion_prefetch: int = 10  # candidates per query variant before fusion
     rag_knowledge_top_k: int = 4  # policy chunks passed to the LLM
+    # Products the LLM writes its answer about. The response still carries every retrieved
+    # product as a card; with all of them in the prompt a small model lists each one until
+    # it runs out of tokens, and mixes up their SKUs.
+    rag_answer_max_products: int = 4
 
     # Short-lived multi-turn chat memory. The default in-process store is bounded
     # and suitable for one API worker; use a shared SessionStore implementation
