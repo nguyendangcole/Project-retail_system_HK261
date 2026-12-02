@@ -70,7 +70,7 @@ class QwenResponseGenerator:
         self,
         model_name: str = "Qwen/Qwen3-1.7B",
         device: str = "auto",
-        max_new_tokens: int = 384,
+        max_new_tokens: int = 768,
         temperature: float = 0.2,
         mock_mode: bool = False,
         dtype: str = "auto",

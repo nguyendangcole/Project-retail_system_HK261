@@ -40,7 +40,7 @@ class Settings(BaseSettings):
     # "auto": bfloat16 on CUDA or a CPU with native bf16 (~3.4 GB); float32 on AVX2-only CPUs
     # (~7 GB), where bfloat16 matmuls are ~500x slower. See resolve_dtype().
     llm_dtype: str = "auto"
-    llm_max_new_tokens: int = 384
+    llm_max_new_tokens: int = 768
     llm_temperature: float = 0.2
     llm_mock_mode: bool = False
 

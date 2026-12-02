@@ -250,11 +250,7 @@ export async function seasonPicks(season: Season, gender: 'mens' | 'womens' | nu
   const r = resolve('', null, ctx.products);
   r.req.season = season;
   r.req.gender = gender;
-  const reply = await productAnswer(r, '', [], ctx, false);
-  const ours = (followups: string[]) => ['Dresses in my colours', 'Tops in my colours', ...followups].slice(0, 4);
-  if (reply.products.length) reply.followups = ours(reply.followups);
-  if (reply.more) reply.more.followups = ours(reply.more.followups);
-  return reply;
+  return await productAnswer(r, '', [], ctx, false);
 }
 
 interface Ctx {
@@ -624,8 +620,6 @@ async function productAnswer(
     const cheapest = Math.min(...cards.map((p) => p.price / 100));
     const ids = cards.map((p) => p.id);
     const followups: string[] = [];
-    if (cheapest && pick.products.some((p) => p.price / 100 < cheapest)) followups.push('Cheaper');
-    if (req.colors.length || r.kind === 'similar') followups.push('Other colours');
     if (list.length > cards.length) followups.push(SHOW_MORE);
     return { followups, turn: { ...req, shown: [...r.shownBefore, ...ids], cards: ids, cheapest, image: r.image } };
   });
@@ -843,8 +837,6 @@ function buildBackendChatReply(
     const cheapest = Math.min(...cards.map((p) => p.price / 100));
     const ids = cards.map((p) => p.id);
     const followups: string[] = [];
-    if (cheapest && ordered.some((p) => p.price / 100 < cheapest)) followups.push('Cheaper');
-    followups.push('Other colours');
     if (ordered.length > cards.length) followups.push(SHOW_MORE);
     return { followups, turn: { ...r.req, shown: [...r.shownBefore, ...ids], cards: ids, cheapest, image: r.image } };
   });
@@ -1179,8 +1171,6 @@ function photoReply(
     const cheapest = Math.min(...cards.map((p) => p.price / 100));
     const ids = cards.map((p) => p.id);
     const followups: string[] = [];
-    if (cheapest && list.some((p) => p.price / 100 < cheapest)) followups.push('Cheaper');
-    followups.push('Other colours');
     if (list.length > cards.length) followups.push(SHOW_MORE);
     return { followups, turn: { ...turnReq, shown: ids, cards: ids, cheapest, image: true } };
   });

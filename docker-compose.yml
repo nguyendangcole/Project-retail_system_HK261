@@ -24,6 +24,8 @@ services:
     ports:
       - "${APP_PORT:-8000}:8000"
     environment:
+      - QDRANT_CLOUD_URL=${QDRANT_CLOUD_URL:-}
+      - QDRANT_API_KEY=${QDRANT_API_KEY:-}
       - QDRANT_HOST=qdrant
       - QDRANT_PORT=6333
       # Qdrant Cloud, from the root .env: when set, the backend uses it instead of the qdrant container.
