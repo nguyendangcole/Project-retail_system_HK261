@@ -283,6 +283,48 @@ create table if not exists contact_messages (
 );
 
 -- ---------------------------------------------------------------------------
+-- In-store RFID (docs/architecture/rfid_self_scan_kiosk.md § 5): one row per
+-- physical piece, registered or written on /kiosk/reader (lib/rfid-tags.ts).
+-- Without this table the tags are kept in .data/rfid-tags.json.
+-- ---------------------------------------------------------------------------
+create table if not exists rfid_tags (
+  epc         text primary key,               -- upper-case hex
+  variant_id  bigint not null references variants(id) on delete cascade,
+  store_id    text,
+  status      text not null default 'in_store'
+              check (status in ('in_store', 'sold', 'returned', 'transfer', 'void')),
+  note        text,
+  encoded_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  sold_at     timestamptz,
+  order_id    bigint references orders(id) on delete set null
+);
+create index if not exists rfid_tags_variant_idx on rfid_tags (variant_id, status);
+
+-- ---------------------------------------------------------------------------
+-- Assistant: saved chats of signed-in customers (docs/ASSISTANT-WORKSPACE.md
+-- § 11, lib/assistant-chat-store.ts). One row per conversation; `messages` is
+-- the conversation as the chat shows it, checked field by field on the server
+-- (lib/assistant-chats.ts). Photos are never stored. Without this table the
+-- chats are kept in .data/assistant-chats.json.
+--
+-- Chats untouched for 180 days are hidden and deleted at the customer's next
+-- save. To delete them for customers who never come back, run this daily
+-- (pg_cron, or any scheduler):
+--   delete from assistant_conversations where updated_at < now() - interval '180 days';
+-- ---------------------------------------------------------------------------
+create table if not exists assistant_conversations (
+  id             text primary key,             -- random, made by the browser so a save can be repeated
+  customer_id    bigint not null references customers(id) on delete cascade,
+  title          text not null default '',
+  messages       jsonb not null default '[]'::jsonb,
+  message_count  int not null default 0,
+  created_at     timestamptz not null default now(),
+  updated_at     timestamptz not null default now()
+);
+create index if not exists assistant_conversations_customer_idx on assistant_conversations (customer_id, updated_at desc);
+
+-- ---------------------------------------------------------------------------
 -- Row level security: server-only access through the service-role key.
 -- ---------------------------------------------------------------------------
 do $$
@@ -292,7 +334,8 @@ begin
     'store_settings','products','product_images','variants','collections',
     'collection_products','menus','menu_links','pages','blogs','articles',
     'article_comments','customers','customer_addresses','orders',
-    'order_line_items','newsletter_subscribers','contact_messages'
+    'order_line_items','newsletter_subscribers','contact_messages','rfid_tags',
+    'assistant_conversations'
   ] loop
     execute format('alter table %I enable row level security', t);
   end loop;

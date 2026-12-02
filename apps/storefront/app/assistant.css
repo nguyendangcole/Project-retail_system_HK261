@@ -652,6 +652,128 @@ html.assistant-docked .assistant :is(.assistant-card__action, .assistant-card__s
 .assistant__drop.is-invalid .assistant__drop-inner { border-color: var(--as-danger); color: var(--as-danger); }
 @keyframes assistant-fade { from { opacity: 0; } }
 
+/* "Your chats": saved chats of a signed-in customer, over the conversation (docs/ASSISTANT-WORKSPACE.md § 11) */
+.assistant__past {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--color-bg);
+  animation: assistant-fade 0.12s ease;
+}
+.assistant__past[hidden] { display: none; }
+.assistant__past-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.assistant__past-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.assistant__past-body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.75rem 1rem 1rem;
+}
+.assistant__past-body > * + * { margin-top: 0.75rem; }
+.assistant__past-note { margin: 0; font-size: 0.875rem; line-height: 1.5; }
+.assistant__past-fine { margin: 0; font-size: 0.75rem; line-height: 1.45; color: var(--as-muted); }
+.assistant__past-msg {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  background: var(--color-surface);
+  font-size: 0.8125rem;
+}
+.assistant__past-list { margin: 0; padding: 0; list-style: none; }
+.assistant__past-item {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 12px;
+}
+.assistant__past-item + .assistant__past-item { margin-top: 0.15rem; }
+.assistant__past-item:hover,
+.assistant__past-item.is-current { background: var(--color-surface); }
+.assistant__past-open {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  min-height: var(--as-tap);
+  padding: 0.55rem 0.75rem;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.assistant__past-name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.assistant__past-item.is-current .assistant__past-name { font-weight: 600; }
+.assistant__past-meta { font-size: 0.75rem; color: var(--as-muted); }
+.assistant__past-delete {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--as-muted);
+  cursor: pointer;
+}
+.assistant__past-delete:hover { background: var(--as-danger-bg); color: var(--as-danger); }
+.assistant__past-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+}
+.assistant__past-clear {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--as-danger);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.assistant :is(.assistant__past-open, .assistant__past-delete, .assistant__past-clear):focus-visible {
+  outline: none;
+  box-shadow: var(--as-focus);
+}
+/* Six header buttons in a 420 px panel (400 px docked): a little narrower with a mouse, so the name still fits. */
+@media (min-width: 1024px) and (pointer: fine) {
+  .assistant:is([data-mode="panel"], [data-mode="docked"]) .assistant__tools .assistant__icon-btn { width: 38px; }
+}
+
 /* ---- Footer ---- */
 .assistant__foot { padding: 0.6rem 1rem 0.75rem; }
 .assistant__channels {
@@ -816,6 +938,63 @@ html.assistant-docked .assistant :is(.assistant-card__action, .assistant-card__s
   .assistant-page { grid-template-columns: 250px minmax(0, 1fr) 280px; }
   .assistant-page__aside { grid-column: 3; grid-row: 1; position: sticky; top: 90px; }
   .assistant-page__chat { grid-row: 1; }
+}
+
+/* ---- Wide screens: replies with product cards get the full width ---- */
+/* assistant.js sets .has-cards (a reply in the conversation has cards) and .is-wide (the side
+   columns are tucked away: each new reply with cards does it; the header's Tools button undoes
+   it) on .assistant-page. A reply with cards has three parts, text · cards · links, chips and
+   actions; they read top to bottom (display: contents) until .is-wide puts the cards on the right. */
+.assistant-msg__main,
+.assistant-msg__aside,
+.assistant-msg__foot { display: contents; }
+.assistant__sides-btn { display: none; }
+@media (min-width: 1024px) {
+  .assistant-page.has-cards .assistant__sides-btn { display: inline-flex; }
+  .assistant-page .assistant__sides-btn[aria-expanded="true"] { background: rgba(17, 17, 17, 0.08); }
+  /* The columns clip what they hold while they close, at a fixed width so it doesn't rewrap;
+     the 6px padding keeps focus rings inside the clip. */
+  .assistant-page__side,
+  .assistant-page__aside { min-width: 0; margin: -6px; padding: 6px; overflow: hidden; }
+  .assistant-page__side > *,
+  .assistant-page__aside > * { min-width: 220px; }
+  .assistant-page.is-wide { grid-template-columns: 0px minmax(0, 1fr); column-gap: 0; }
+  .assistant-page.is-wide :is(.assistant-page__side, .assistant-page__aside) { max-height: 0; opacity: 0; visibility: hidden; }
+
+  .assistant-page.is-wide .assistant-msg--cards .assistant-msg__content {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(240px, 30%) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "main cards" "foot cards";
+    gap: 0.55rem 1.5rem;
+    align-items: start;
+    max-width: none;
+  }
+  .assistant-page.is-wide .assistant-msg--cards :is(.assistant-msg__main, .assistant-msg__aside, .assistant-msg__foot) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    min-width: 0;
+  }
+  .assistant-page.is-wide .assistant-msg__main { grid-area: main; align-items: flex-start; }
+  .assistant-page.is-wide .assistant-msg__aside { grid-area: cards; }
+  .assistant-page.is-wide .assistant-msg__foot { grid-area: foot; }
+  /* A reply's four cards in one row (143 px each at 1024 px, 215 px at 1440 px); more wrap under them. */
+  .assistant-page.is-wide .assistant-msg--cards .assistant-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1280px) {
+  .assistant-page.is-wide { grid-template-columns: 0px minmax(0, 1fr) 0px; }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  /* .is-animated: not on the first layout, so a reload doesn't replay the slide. */
+  .assistant-page.is-animated { transition: grid-template-columns 0.28s ease, column-gap 0.28s ease; }
+  .assistant-page.is-animated :is(.assistant-page__side, .assistant-page__aside) { transition: opacity 0.2s ease; }
+  /* Closing: fade, then hide and drop the height once the column has closed. */
+  .assistant-page.is-animated.is-wide :is(.assistant-page__side, .assistant-page__aside) {
+    transition: opacity 0.15s ease, visibility 0s linear 0.28s, max-height 0s linear 0.28s;
+    transition-behavior: normal, normal, allow-discrete;
+  }
 }
 
 /* ---- The profile, in the page column and as a line in the panel ---- */

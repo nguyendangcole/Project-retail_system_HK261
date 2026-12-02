@@ -491,3 +491,14 @@ def test_chitchat_skips_retrieval(smalltalk: str, expected: str) -> None:
     assert expected in data["answer"]
     assert search.queries == [] and knowledge.queries == []
     assert data["products"] == [] and data["sources"] == []
+
+
+def test_llm_writes_about_the_top_products_but_every_card_is_returned() -> None:
+    products = [_product(f"SP_{i}") for i in range(6)]
+    app.dependency_overrides[get_search_service] = lambda: DummySearchService(products)
+    app.dependency_overrides[get_query_planner] = lambda: _plan("product", product=("black dress",))
+
+    data = TestClient(app).post("/api/v1/chat", json={"query": "váy đen", "top_k": 6}).json()
+
+    assert "with 4 products" in data["answer"]  # rag_answer_max_products
+    assert [p["product_id"] for p in data["products"]] == [f"SP_{i}" for i in range(6)]

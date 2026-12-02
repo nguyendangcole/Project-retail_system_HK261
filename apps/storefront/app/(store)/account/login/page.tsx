@@ -1,7 +1,8 @@
 import { redirect } from 'next/navigation';
 import LiquidForm from '@/components/LiquidForm';
 import { sessionCustomerId } from '@/lib/auth';
-import { formState } from '@/lib/request';
+import { safePath } from '@/lib/handlers/account';
+import { currentSearch, formState } from '@/lib/request';
 import { pageMetadata } from '@/lib/seo';
 
 /**
@@ -34,7 +35,9 @@ const SCRIPT = `
 `;
 
 export default async function LoginPage() {
-  if (await sessionCustomerId()) redirect('/account');
+  // ?checkout_url=<path>: where to go once signed in (the assistant's "Sign in" sends the page it was on).
+  const next = safePath((await currentSearch()).get('checkout_url'));
+  if (await sessionCustomerId()) redirect(next ?? '/account');
   const [login, recover] = await Promise.all([formState('customer_login'), formState('recover_customer_password')]);
 
   return (
@@ -42,7 +45,9 @@ export default async function LoginPage() {
       <section className="page-container section-pad account-narrow">
         <div data-login-view="">
           <h1 className="section-title">Sign in</h1>
-          <LiquidForm type="customer_login" id="customer_login">
+          {/* A wrong password comes back here with the same ?checkout_url. */}
+          <LiquidForm type="customer_login" id="customer_login" returnTo={next ? `/account/login?checkout_url=${encodeURIComponent(next)}` : undefined}>
+            {next ? <input type="hidden" name="checkout_url" value={next} /> : null}
             {login.errors.length ? <div className="form-errors">Incorrect email or password. Please try again.</div> : null}
             <div className="field">
               <label htmlFor="LoginEmail">Email</label>

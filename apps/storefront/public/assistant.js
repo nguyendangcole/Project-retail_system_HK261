@@ -11,7 +11,9 @@
  * Plain JavaScript like public/theme.js: React never hydrates the page body
  * (components/StaticBody), and every navigation is a full page load, so the
  * conversation lives in sessionStorage and the layout choice (docked, expanded)
- * in localStorage.
+ * in localStorage. A signed-in customer's chats are also saved to their account
+ * and listed under "Your chats" (section "Saved chats" below;
+ * docs/ASSISTANT-WORKSPACE.md § 11).
  *
  * Safety: server text is only ever set with textContent, and only same-site
  * paths become links. Photos are re-encoded in the browser (≤ 1280 px JPEG),
@@ -21,6 +23,16 @@
   'use strict';
 
   var activeGlobalCleanup = null;
+  /*
+   * A request outlives the chat that sent it when the page's body is rebuilt (React re-renders
+   * StaticBody from its saved markup: in development every server-file change refreshes the page
+   * this way). The observer at the end boots a new chat on the new root, but the reply still comes
+   * back to the old one, whose DOM is gone: it was saved, so it showed only after a reload. So the
+   * chat on the root in the page now is `live`, and `pending` is the request in flight, whichever
+   * chat sent it: a detached chat hands its reply to `live`, which shows "thinking" until then.
+   */
+  var live = null;
+  var pending = null;
   var boundRoots = typeof WeakSet === 'function' ? new WeakSet() : null;
   var boundForms = typeof WeakSet === 'function' ? new WeakSet() : null;
 
@@ -81,10 +93,16 @@
   var kiosk = root.hasAttribute('data-kiosk');
   var KIOSK_TOOLS = ['size'];
   var kioskCtx = null;
+  /* The kiosk's token (saved by kiosk.js from /kiosk?token=): without it the server ignores the tray context. */
+  function kioskAuth() {
+    if (!kiosk) return null;
+    try { var t = window.localStorage.getItem('moda:kiosk:token'); return t ? 'Kiosk ' + t : null; } catch (e) { return null; }
+  }
   /* Copy kiosk.js can translate (setLabels). */
   var labels = {
     online: 'Online · replies instantly', thinking: 'Thinking…', offline: 'Offline — check your connection',
-    view: 'View', similar: 'Similar', soldOut: 'Sold out', edit: 'Edit', retry: 'Retry', tools: {}
+    view: 'View', similar: 'Similar', soldOut: 'Sold out', edit: 'Edit', retry: 'Retry',
+    seeAll: 'See all {n}', showMore: 'Show {n} more', tools: {}
   };
 
   function q(sel) { return root.querySelector(sel); }
@@ -135,8 +153,23 @@
   if (typeof sessionId !== 'string') sessionId = null;
   var ui = readJSON('localStorage', UI_KEY, {});
   if (!ui || typeof ui !== 'object') ui = {};
+  /* Saved chats (signed-in customers, docs/ASSISTANT-WORKSPACE.md § 11): this tab's chat's id on the
+     server, the account it was saved to (an opaque tag), the changes made and the last one saved. */
+  var stored = readJSON('sessionStorage', STORE_KEY + ':sync', null) || {};
+  var chatSync = {
+    id: typeof stored.id === 'string' ? stored.id : null,
+    owner: typeof stored.owner === 'string' ? stored.owner : null,
+    rev: Number(stored.rev) || 0,
+    done: Number(stored.done) || 0
+  };
+  function saveSync() { writeJSON('sessionStorage', STORE_KEY + ':sync', chatSync); }
 
+  /* Every change to the conversation: kept in this tab, and saved to the account shortly after. */
   function save() {
+    keep();
+    changed();
+  }
+  function keep() {
     // Drop the oldest messages first; a failed write (quota) retries without photo thumbnails.
     var kept = history.slice(-MAX_KEPT);
     try {
@@ -206,6 +239,7 @@
   var ICON_RETRY = '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>';
   var ICON_EDIT = '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>';
   var ICON_ALERT = '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>';
+  var ICON_TRASH = '<path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13M9 7V4h6v3"/>';
 
   function safeUrl(url) {
     return typeof url === 'string' && url.charAt(0) === '/' && url.charAt(1) !== '/' && url.charAt(1) !== '\\' ? url : null;
@@ -471,6 +505,19 @@
     row.setAttribute('data-id', m.id);
     if (m.role !== 'user') row.appendChild(avatar());
     var content = el('div', 'assistant-msg__content');
+    /* A reply with cards comes in three parts: text, cards, then links, chips and actions. They
+       read top to bottom as before, except on the wide /assistant page, which puts the cards to
+       the right of the rest (docs/ASSISTANT-WORKSPACE.md § 3.2). */
+    var main = content, aside = content, foot = content;
+    var withCards = m.role !== 'user' && m.products && m.products.length;
+    if (withCards) {
+      row.classList.add('assistant-msg--cards');
+      main = el('div', 'assistant-msg__main');
+      aside = el('div', 'assistant-msg__aside');
+      foot = el('div', 'assistant-msg__foot');
+      content.appendChild(main);
+      content.appendChild(aside);
+    }
 
     if (m.image) {
       var thumb = safeImage(m.image.thumb);
@@ -478,9 +525,9 @@
         var photo = el('img', 'assistant-msg__photo');
         photo.src = thumb;
         photo.alt = 'Your photo: ' + (m.image.name || 'photo');
-        content.appendChild(photo);
+        main.appendChild(photo);
       } else {
-        content.appendChild(el('span', 'assistant-system', 'Photo: ' + (m.image.name || 'photo')));
+        main.appendChild(el('span', 'assistant-system', 'Photo: ' + (m.image.name || 'photo')));
       }
     }
     if (m.text || m.role !== 'user') {
@@ -492,7 +539,7 @@
         renderFormattedText(bodySpan, m.text);
         bubble.appendChild(bodySpan);
       }
-      content.appendChild(bubble);
+      main.appendChild(bubble);
     }
 
     (m.blocks || []).forEach(function (b) {
@@ -500,7 +547,7 @@
       if (!render) return;
       try {
         var node = render(b.data || {}, m, api);
-        if (node) content.appendChild(node);
+        if (node) main.appendChild(node);
       } catch (e) {}
     });
 
@@ -511,7 +558,17 @@
         var c = card(p);
         if (c) list.appendChild(c);
       });
-      content.appendChild(list);
+      aside.appendChild(list);
+      if (m.more) {
+        var all = m.products.length + m.more.products.length >= m.more.total;
+        var reveal = el('div', 'assistant-links');
+        var revealBtn = el('button', 'assistant-link', (all ? labels.seeAll : labels.showMore)
+          .replace('{n}', String(all ? m.more.total : m.more.products.length)));
+        revealBtn.type = 'button';
+        revealBtn.addEventListener('click', function () { revealMore(m); });
+        reveal.appendChild(revealBtn);
+        aside.appendChild(reveal);
+      }
     }
     if ((m.links && m.links.length) || m.error) {
       var links = el('div', 'assistant-links');
@@ -528,7 +585,7 @@
         retry.addEventListener('click', function () { retryFrom(m); });
         links.appendChild(retry);
       }
-      content.appendChild(links);
+      foot.appendChild(links);
     }
     if (m.role === 'bot' && !m.error && isLastBot(m) && m.followups && m.followups.length) {
       var fu = el('div', 'assistant-followups');
@@ -539,7 +596,7 @@
         chip.setAttribute('data-assistant-prompt', f);
         fu.appendChild(chip);
       });
-      content.appendChild(fu);
+      foot.appendChild(fu);
     }
     if (m.role === 'bot' && !m.error && isLastBot(m) && m.tools && m.tools.length) {
       var offers = el('div', 'assistant-followups');
@@ -551,7 +608,7 @@
         chip.setAttribute('data-assistant-tool', t);
         offers.appendChild(chip);
       });
-      content.appendChild(offers);
+      foot.appendChild(offers);
     }
 
     var tools = el('div', 'assistant-msg__actions');
@@ -573,7 +630,8 @@
       if (copy) tools.appendChild(copy);
       if (isLastBot(m) && !m.fromTool) tools.appendChild(actionButton(labels.retry, ICON_RETRY, function () { retryFrom(m); }));
     }
-    if (tools.childNodes.length) content.appendChild(tools);
+    if (tools.childNodes.length) foot.appendChild(tools);
+    if (foot !== content && foot.childNodes.length) content.appendChild(foot);
 
     row.appendChild(content);
     return row;
@@ -589,6 +647,46 @@
     if (typingRow) log.appendChild(typingRow);
     chips.hidden = history.length > 0;
     scrollDown(true);
+    syncWorkspace();
+  }
+
+  /* The /assistant page's side columns (docs/ASSISTANT-WORKSPACE.md § 3.2): each new reply with
+     product cards tucks them away so the conversation gets the full width; the header's Tools
+     button brings them back until the next one. A new chat brings back the three columns. */
+  var workspace = embedded && !kiosk && root.closest ? root.closest('.assistant-page') : null;
+  var sidesBtn = q('[data-assistant-sides]');
+  var sidesOpen = false;
+  var workspaceSynced = false;
+  function syncWorkspace() {
+    if (!workspace) return;
+    // No slide on the first layout (a reload with cards in the conversation).
+    if (workspaceSynced) workspace.classList.add('is-animated');
+    workspaceSynced = true;
+    var cards = history.some(function (m) { return m.role === 'bot' && m.products && m.products.length; });
+    var wide = cards && !sidesOpen;
+    workspace.classList.toggle('has-cards', cards);
+    if (sidesBtn) {
+      sidesBtn.setAttribute('aria-expanded', String(!wide));
+      sidesBtn.title = wide ? 'Show tools and profile' : 'Hide tools and profile';
+    }
+    if (wide === workspace.classList.contains('is-wide')) return;
+    var pinned = nearBottom();
+    if (wide && mqWide.matches) {
+      // Focus never stays on a button that is being hidden.
+      var hiding = workspace.querySelectorAll('.assistant-page__side, .assistant-page__aside');
+      Array.prototype.forEach.call(hiding, function (n) {
+        if (n.contains(document.activeElement)) input.focus({ preventScroll: true });
+      });
+    }
+    workspace.classList.toggle('is-wide', wide);
+    // The conversation reflows while the columns move: stay with the newest message.
+    if (pinned) window.setTimeout(function () { scrollDown(true); }, reduceMotion.matches ? 0 : 320);
+  }
+  if (workspace && sidesBtn) {
+    sidesBtn.addEventListener('click', function () {
+      sidesOpen = workspace.classList.contains('is-wide');
+      syncWorkspace();
+    });
   }
 
   /* Re-render only what changes when a message is added: the previous reply loses
@@ -596,6 +694,7 @@
   function append(m) {
     history.push(m);
     save();
+    if (m.products && m.products.length) sidesOpen = false;
     var top = log.scrollTop;
     var follow = m.role === 'user' || nearBottom();
     log.querySelectorAll('[data-id]').forEach(function (n) { n.parentNode.removeChild(n); });
@@ -607,6 +706,7 @@
       log.scrollTop = top;
       scrollDown(false);
     }
+    syncWorkspace();
   }
 
   function showTyping() {
@@ -625,6 +725,67 @@
     window.clearTimeout(pendingTimer);
     if (typingRow && typingRow.parentNode) typingRow.parentNode.removeChild(typingRow);
     typingRow = null;
+  }
+
+  /* The bubble a streamed reply grows in, until the finished reply takes its place. */
+  function streamBubble() {
+    var row = el('div', 'assistant-msg assistant-msg--bot');
+    row.appendChild(avatar());
+    var content = el('div', 'assistant-msg__content');
+    var bubble = el('div', 'assistant-msg__bubble');
+    var span = el('span', null, '');
+    bubble.appendChild(span);
+    content.appendChild(bubble);
+    row.appendChild(content);
+    return { row: row, span: span };
+  }
+
+  /* This chat as the others see it (`live`, `pending` at the top): it shows a request that a chat
+     on a replaced root sent, from "thinking" to the reply. */
+  var adopting = false;
+  var adoptedStream = null;
+  var self = {
+    connected: function () { return root.isConnected; },
+    wait: function () {
+      if (adopting) return;
+      adopting = true;
+      setBusy(true);
+      pendingTimer = window.setTimeout(showTyping, 150);
+    },
+    delta: function (text) {
+      if (!adopting) return;
+      hideTyping();
+      if (!adoptedStream) {
+        adoptedStream = streamBubble();
+        chips.hidden = true;
+        log.appendChild(adoptedStream.row);
+      }
+      renderFormattedText(adoptedStream.span, text);
+      scrollDown(true);
+    },
+    reply: function (data) {
+      if (!release()) return;
+      addReply(data);
+      markUnread();
+    },
+    fail: function (text, retryable) {
+      if (!release()) return;
+      append({ id: uid(), role: 'bot', error: true, text: text, retryable: retryable !== false });
+      announce('Assistant: ' + text);
+      markUnread();
+    }
+  };
+  live = self;
+  /* Ends the adopted request's "thinking"; false when there is none (a new chat dropped it). */
+  function release() {
+    if (!adopting) return false;
+    adopting = false;
+    if (adoptedStream && adoptedStream.row.parentNode) adoptedStream.row.parentNode.removeChild(adoptedStream.row);
+    adoptedStream = null;
+    hideTyping();
+    setBusy(false);
+    if (!mqSheet.matches && isOpen()) input.focus({ preventScroll: true });
+    return true;
   }
 
   /* ------------------------------------------------------------------ */
@@ -704,8 +865,13 @@
     editing = null;
     setBusy(true);
     pendingTimer = window.setTimeout(showTyping, 150);
+    var token = { owner: self, abort: null };
+    pending = token;
 
+    /* This chat's root was replaced while the request was out: the chat now in the page shows the outcome. */
+    function handedOff() { return !root.isConnected && live !== self && live.connected(); }
     function finish() {
+      if (pending === token) pending = null;
       xhr = null;
       hideTyping();
       setBusy(false);
@@ -713,15 +879,34 @@
     }
     function fail(textMsg, retryable) {
       if (attachment && attachment.state === 'uploading') clearAttachment(true);
+      if (handedOff()) {
+        finish();
+        live.fail(textMsg, retryable);
+        return;
+      }
       append({ id: uid(), role: 'bot', error: true, text: textMsg, retryable: retryable !== false });
       announce('Assistant: ' + textMsg);
       finish();
       markUnread();
     }
+    function answered(data) {
+      if (handedOff()) {
+        finish();
+        live.reply(data);
+        return;
+      }
+      try {
+        addReply(data);
+      } finally {
+        finish();
+        markUnread();
+      }
+    }
 
     if (!opts.photo && !opts.similar && typeof window.fetch === 'function' && typeof window.ReadableStream === 'function') {
       var controller = typeof window.AbortController === 'function' ? new window.AbortController() : null;
       xhr = controller ? { abort: function () { controller.abort(); } } : null;
+      token.abort = xhr && xhr.abort;
 
       var streamRow = null;
       var streamSpan = null;
@@ -734,7 +919,7 @@
 
       window.fetch('/api/assistant?stream=1', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'text/event-stream' },
+        headers: Object.assign({ 'Content-Type': 'application/json', 'Accept': 'text/event-stream' }, kioskAuth() ? { Authorization: kioskAuth() } : {}),
         body: JSON.stringify({ message: text, history: payloadHistory, session_id: sessionId || undefined, profile: profileForServer() || undefined, kiosk: kiosk && kioskCtx ? kioskCtx : undefined }),
         signal: controller ? controller.signal : undefined
       }).then(function (res) {
@@ -749,9 +934,7 @@
         if (ct.indexOf('text/event-stream') < 0 || !res.body) {
           return res.json().then(function (data) {
             if (data && typeof data.reply === 'string') {
-              addReply(data);
-              finish();
-              markUnread();
+              answered(data);
             } else {
               fail('Sorry — I couldn’t reach the assistant just now.', true);
             }
@@ -775,28 +958,25 @@
           var payload = null;
           try { payload = JSON.parse(dataLines.join('\n')); } catch (e) { return; }
           if (evt === 'delta' && payload && typeof payload.text === 'string') {
+            streamText += payload.text;
+            if (handedOff()) {
+              live.delta(streamText);
+              return;
+            }
             hideTyping();
             if (!streamRow) {
-              streamRow = el('div', 'assistant-msg assistant-msg--bot');
-              streamRow.appendChild(avatar());
-              var content = el('div', 'assistant-msg__content');
-              var bubble = el('div', 'assistant-msg__bubble');
-              streamSpan = el('span', null, '');
-              bubble.appendChild(streamSpan);
-              content.appendChild(bubble);
-              streamRow.appendChild(content);
+              var made = streamBubble();
+              streamRow = made.row;
+              streamSpan = made.span;
               chips.hidden = true;
               log.appendChild(streamRow);
             }
-            streamText += payload.text;
             renderFormattedText(streamSpan, streamText);
             scrollDown(true);
           } else if (evt === 'done' && payload && typeof payload.reply === 'string') {
             handledDone = true;
             removeStreamRow();
-            addReply(payload);
-            finish();
-            markUnread();
+            answered(payload);
           }
         }
 
@@ -806,9 +986,8 @@
               if (buf.trim()) onBlock(buf);
               if (!handledDone) {
                 removeStreamRow();
-                if (streamText) addReply({ reply: streamText, products: [], links: [], followups: [], tools: [] });
+                if (streamText) answered({ reply: streamText, products: [], links: [], followups: [], tools: [] });
                 else fail('Sorry — I couldn’t reach the assistant just now.', true);
-                finish();
               }
               return;
             }
@@ -823,6 +1002,11 @@
       }).catch(function (err) {
         removeStreamRow();
         if (err && err.name === 'AbortError') {
+          // Dropped by a new chat in the chat that replaced this one: there is nothing here to undo.
+          if (!root.isConnected) {
+            finish();
+            return;
+          }
           if (mine) {
             history = history.filter(function (h) { return h !== mine; });
             save();
@@ -841,7 +1025,9 @@
 
     var req = new XMLHttpRequest();
     xhr = req;
+    token.abort = function () { req.abort(); };
     req.open('POST', '/api/assistant');
+    if (kioskAuth()) req.setRequestHeader('Authorization', kioskAuth());
     req.responseType = 'text';
     req.timeout = 60000;
     var bodyData;
@@ -869,12 +1055,7 @@
       try { data = JSON.parse(req.responseText); } catch (e) {}
       if (req.status === 200 && data && typeof data.reply === 'string') {
         if (attachment && attachment.state === 'uploading') clearAttachment(true);
-        try {
-          addReply(data);
-        } finally {
-          finish();
-          markUnread();
-        }
+        answered(data);
         return;
       }
       var err = data && data.error ? data.error : {};
@@ -890,6 +1071,10 @@
       fail(navigator.onLine === false ? 'You’re offline. Check your connection and try again.' : 'Sorry — I couldn’t reach the assistant just now.', true);
     };
     req.onabort = function () {
+      if (!root.isConnected) {
+        finish();
+        return;
+      }
       // Cancelled while uploading: take the message back into the composer.
       if (mine) {
         history = history.filter(function (h) { return h !== mine; });
@@ -922,7 +1107,8 @@
       followups: Array.isArray(data.followups) ? data.followups.slice(0, 4) : [],
       tools: Array.isArray(data.tools) ? data.tools.slice(0, 3) : [],
       blocks: Array.isArray(data.blocks) ? data.blocks : [],
-      turn: data.turn || null
+      turn: data.turn || null,
+      more: moreOf(data.more)
     };
     // A tool's answer has no question of its own to resend.
     if (fromTool) reply.fromTool = true;
@@ -931,6 +1117,505 @@
     announce('Assistant: ' + reply.text + (n ? ' ' + n + (n === 1 ? ' product' : ' products') + ' listed.' : ''));
     markUnread();
     return reply;
+  }
+
+  /* The cards a reply holds back behind "See all N" / "Show N more" (AssistantMore in lib/assistant.ts). */
+  function moreOf(d) {
+    if (!d || typeof d !== 'object' || !Array.isArray(d.products) || !d.products.length) return null;
+    return {
+      products: d.products,
+      total: typeof d.total === 'number' && d.total > 0 ? d.total : d.products.length,
+      turn: d.turn && typeof d.turn === 'object' ? d.turn : null,
+      followups: Array.isArray(d.followups) ? d.followups.slice(0, 4) : []
+    };
+  }
+
+  /* "See all N" / "Show N more": the held-back cards join the reply's list in place, and the reply's
+     turn and follow-ups become the ones for every card now shown ("show more" then skips them all). */
+  function revealMore(m) {
+    var more = m.more;
+    if (!more) return;
+    var first = m.products.length;
+    m.products = m.products.concat(more.products);
+    if (more.turn) m.turn = more.turn;
+    m.followups = more.followups;
+    m.more = null;
+    save();
+    var old = log.querySelector('[data-id="' + m.id + '"]');
+    if (!old) return;
+    var row = message(m);
+    old.parentNode.replaceChild(row, old);
+    // The button is gone: focus moves to the first new card, scrolled into view inside the log.
+    var added = row.querySelectorAll('.assistant-card')[first];
+    if (added) {
+      var title = added.querySelector('.assistant-card__title');
+      if (title) title.focus({ preventScroll: true });
+      var box = log.getBoundingClientRect();
+      var at = added.getBoundingClientRect();
+      if (at.bottom > box.bottom) log.scrollTop += Math.max(0, Math.min(at.top - box.top - 12, at.bottom - box.bottom + 12));
+    }
+    var n = more.products.length;
+    announce(n + (n === 1 ? ' more product' : ' more products') + ' listed.');
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Saved chats (docs/ASSISTANT-WORKSPACE.md § 11)                      */
+  /* ------------------------------------------------------------------ */
+  /*
+   * Signed in, the conversation is saved to the customer's account a moment after every change
+   * (PUT /api/assistant/chats/<id>, the whole chat each time) and "Your chats" lists, opens and
+   * deletes the saved ones. A guest's chat stays in this tab only, as before; signing in saves it.
+   * Never on the kiosk. The chat id is made here, so a save that is repeated (a closed page, a
+   * retry) can never make a second copy.
+   */
+  var chatsOn = !kiosk && typeof window.fetch === 'function' && typeof window.Promise === 'function';
+  var CHATS_API = '/api/assistant/chats';
+  var SAVE_DELAY = 700;
+  /* null: not asked yet · true: signed in · false: a guest (or no saved chats here at all). */
+  var account = chatsOn ? null : false;
+  var accountCheck = null;
+  var pastChats = [];
+  var pastState = 'idle';   // idle | loading | error
+  var pastMsg = '';
+  var saveTimer = null;
+  /* Saves and deletes go out one at a time, in order: an older save never lands after a newer one,
+     or after a delete. A save still waiting is replaced by a newer save of the same chat. */
+  var jobs = [];
+  var jobRunning = false;
+
+  var past = q('[data-assistant-past]');
+  var pastBody = q('[data-assistant-past-body]');
+  var pastBtn = q('[data-assistant-past-btn]');
+  var pastClose = q('[data-assistant-past-close]');
+  if (!chatsOn) {
+    if (pastBtn) pastBtn.hidden = true;
+    past = null;
+  }
+
+  function newChatId() {
+    try {
+      if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID().replace(/-/g, '');
+      if (window.crypto && window.crypto.getRandomValues) {
+        var bytes = new Uint8Array(16);
+        window.crypto.getRandomValues(bytes);
+        return Array.prototype.map.call(bytes, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      }
+    } catch (e) {}
+    return (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).slice(0, 32);
+  }
+
+  /* The conversation as it is saved: no failed replies, no tool card still open, no photos. */
+  function savable() {
+    var out = history.filter(function (m) {
+      if (m.error) return false;
+      if (m.role === 'tool') return !!m.done;
+      return m.role === 'user' || m.role === 'bot' || m.role === 'system';
+    }).slice(-MAX_KEPT).map(function (m) {
+      var c = Object.assign({}, m);
+      if (c.image) c.image = { name: c.image.name, thumb: null };
+      delete c.context;
+      return c;
+    });
+    return out.some(function (m) { return m.role !== 'system'; }) ? out : [];
+  }
+
+  function changed() {
+    if (!chatsOn) return;
+    chatSync.rev++;
+    saveSync();
+    queueSave();
+  }
+  function queueSave() {
+    if (account !== true) return;
+    window.clearTimeout(saveTimer);
+    saveTimer = window.setTimeout(saveNow, SAVE_DELAY);
+  }
+  /* Saves this chat now, unless there is nothing new to save; resolves with the server's answer or null. */
+  function saveNow() {
+    window.clearTimeout(saveTimer);
+    saveTimer = null;
+    // While a message is being edited the conversation is cut short: it is saved once sent or cancelled.
+    if (account !== true || editing || chatSync.done >= chatSync.rev) return null;
+    var items = savable();
+    if (!items.length) return null;
+    if (!chatSync.id) {
+      chatSync.id = newChatId();
+      saveSync();
+    }
+    return enqueue({ type: 'put', id: chatSync.id, rev: chatSync.rev, body: JSON.stringify({ messages: items }) });
+  }
+
+  function enqueue(job) {
+    jobs = jobs.filter(function (j) {
+      var drop = j.type === 'put' && (job.type === 'clear' || j.id === job.id);
+      if (drop) j.resolve(null);
+      return !drop;
+    });
+    var done = new Promise(function (resolve) { job.resolve = resolve; });
+    jobs.push(job);
+    runJobs();
+    return done;
+  }
+  function runJobs() {
+    if (jobRunning || !jobs.length) return;
+    var job = jobs.shift();
+    jobRunning = true;
+    var init = { method: job.type === 'put' ? 'PUT' : 'DELETE', credentials: 'same-origin', headers: { Accept: 'application/json' } };
+    if (job.type === 'put') {
+      init.headers['Content-Type'] = 'application/json';
+      init.body = job.body;
+    }
+    window.fetch(CHATS_API + (job.type === 'clear' ? '' : '/' + encodeURIComponent(job.id)), init).then(function (res) {
+      // Signed out meanwhile (the session ran out): the chat stays on screen, unsaved.
+      if (res.status === 401) { signedOut(); return null; }
+      if (res.status === 409 && job.type === 'put' && job.id === chatSync.id) {
+        // The id is another customer's (vanishingly rare): this chat takes a new one.
+        chatSync.id = newChatId();
+        saveSync();
+        queueSave();
+        return null;
+      }
+      if (res.status === 204) return {};
+      return res.ok ? res.json().catch(function () { return {}; }) : null;
+    }).then(function (data) {
+      if (data && job.type === 'put' && data.chat) {
+        if (job.id === chatSync.id && job.rev > chatSync.done) {
+          chatSync.done = job.rev;
+          saveSync();
+        }
+        notePast(data.chat);
+      }
+      job.resolve(data);
+    }, function () {
+      job.resolve(null);
+    }).then(function () {
+      jobRunning = false;
+      runJobs();
+    });
+  }
+
+  /* A page left before its last change was saved: send it on the way out. If this doesn't make it,
+     the next page in this tab saves it (the change is still counted as unsaved). */
+  onGlobal(window, 'pagehide', function () {
+    if (account !== true || editing || chatSync.done >= chatSync.rev) return;
+    var items = savable();
+    if (!items.length) return;
+    if (!chatSync.id) {
+      chatSync.id = newChatId();
+      saveSync();
+    }
+    var bodyText = JSON.stringify({ messages: items });
+    if (bodyText.length > 60000) return; // over what a closing page may send
+    try {
+      window.fetch(CHATS_API + '/' + encodeURIComponent(chatSync.id), {
+        method: 'PUT', credentials: 'same-origin', keepalive: true,
+        headers: { 'Content-Type': 'application/json' }, body: bodyText
+      }).catch(function () {});
+    } catch (e) {}
+  });
+  onGlobal(window, 'online', function () { if (account === true) queueSave(); });
+
+  function signedOut() {
+    account = false;
+    window.clearTimeout(saveTimer);
+    jobs.forEach(function (j) { j.resolve(null); });
+    jobs = [];
+    pastChats = [];
+    renderPast();
+  }
+
+  /*
+   * Asks the server who is signed in, with the list of saved chats. Signed out since this tab's chat
+   * was saved to an account, or signed in as someone else: that chat leaves the tab (a shared
+   * computer must not show it to the next person). Still signed in: anything unsaved is saved now,
+   * including a chat started before signing in.
+   */
+  function loadPast() {
+    if (!chatsOn) return null;
+    if (accountCheck) return accountCheck;
+    pastState = 'loading';
+    renderPast();
+    accountCheck = window.fetch(CHATS_API, { credentials: 'same-origin', headers: { Accept: 'application/json' } }).then(function (res) {
+      if (res.status === 401) return { signedOut: true };
+      if (!res.ok) throw new Error('chats ' + res.status);
+      return res.json();
+    }).then(function (data) {
+      accountCheck = null;
+      pastState = 'idle';
+      if (!data || data.signedOut) {
+        var hadOwner = !!chatSync.owner;
+        chatSync.owner = null;
+        chatSync.id = null;
+        saveSync();
+        signedOut();
+        if (hadOwner) resetChat({ quiet: true });
+        return;
+      }
+      var owner = typeof data.owner === 'string' ? data.owner : null;
+      if (chatSync.owner && chatSync.owner !== owner) {
+        chatSync.id = null;
+        saveSync();
+        resetChat({ quiet: true });
+      }
+      chatSync.owner = owner;
+      saveSync();
+      account = true;
+      pastChats = Array.isArray(data.chats) ? data.chats : [];
+      renderPast();
+      saveNow();
+    }).catch(function () {
+      accountCheck = null;
+      pastState = 'idle';
+      if (account === true) pastMsg = 'Your chats couldn’t be refreshed just now.';
+      else pastState = 'error';
+      renderPast();
+    });
+    return accountCheck;
+  }
+
+  /* A chat that was just saved moves to the top of the list. */
+  function notePast(summary) {
+    if (!summary || typeof summary.id !== 'string') return;
+    pastChats = [summary].concat(pastChats.filter(function (c) { return c.id !== summary.id; }));
+    renderPast();
+  }
+
+  /* "Your chats": a layer over the conversation, opened from the header. */
+  function pastOpen() { return !!past && !past.hidden; }
+  function setBehind(on) {
+    [log, composer, jump].forEach(function (n) {
+      if (!n) return;
+      n.inert = on;
+      if (on) n.setAttribute('inert', '');
+      else n.removeAttribute('inert');
+    });
+  }
+  function showPastList() {
+    if (!past) return;
+    open({ focus: false });
+    past.hidden = false;
+    if (pastBtn) pastBtn.setAttribute('aria-expanded', 'true');
+    setBehind(true);
+    pastMsg = '';
+    renderPast();
+    loadPast(); // another device may have added chats
+    window.setTimeout(function () { if (pastClose) pastClose.focus({ preventScroll: true }); }, 30);
+  }
+  function hidePastList(restoreFocus) {
+    if (!pastOpen()) return;
+    opening = null; // back to the chat on screen: a chat still loading is not swapped in
+    past.hidden = true;
+    if (pastBtn) pastBtn.setAttribute('aria-expanded', 'false');
+    setBehind(false);
+    if (restoreFocus && pastBtn) pastBtn.focus({ preventScroll: true });
+  }
+  if (pastBtn && past) pastBtn.addEventListener('click', function () { pastOpen() ? hidePastList(true) : showPastList(); });
+  if (pastClose && past) pastClose.addEventListener('click', function () { hidePastList(true); });
+
+  function whenLabel(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var now = new Date();
+    var time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    if (d.toDateString() === now.toDateString()) return 'Today ' + time;
+    var yesterday = new Date(now.getTime());
+    yesterday.setDate(now.getDate() - 1);
+    if (d.toDateString() === yesterday.toDateString()) return 'Yesterday ' + time;
+    return d.toLocaleDateString('en-GB', d.getFullYear() === now.getFullYear()
+      ? { day: 'numeric', month: 'short' }
+      : { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function pastItem(c) {
+    var current = c.id === chatSync.id;
+    var li = el('li', 'assistant__past-item' + (current ? ' is-current' : ''));
+    var openBtn = el('button', 'assistant__past-open');
+    openBtn.type = 'button';
+    if (current) openBtn.setAttribute('aria-current', 'true');
+    openBtn.appendChild(el('span', 'assistant__past-name', c.title || 'Chat'));
+    var n = Number(c.message_count) || 0;
+    var meta = [whenLabel(c.updated_at), n + (n === 1 ? ' message' : ' messages')];
+    if (current) meta.push('Open now');
+    openBtn.appendChild(el('small', 'assistant__past-meta', meta.filter(Boolean).join(' · ')));
+    openBtn.addEventListener('click', function () { openSavedChat(c.id); });
+    var del = el('button', 'assistant__past-delete');
+    del.type = 'button';
+    del.appendChild(svg(ICON_TRASH, 16));
+    del.setAttribute('aria-label', 'Delete chat: ' + (c.title || 'Chat'));
+    del.title = 'Delete';
+    del.addEventListener('click', function () { deleteSavedChat(c); });
+    li.appendChild(openBtn);
+    li.appendChild(del);
+    return li;
+  }
+
+  function renderPast() {
+    if (!pastOpen() || !pastBody) return;
+    pastBody.textContent = '';
+    if (pastMsg) {
+      var msg = el('p', 'assistant__past-msg', pastMsg);
+      msg.setAttribute('role', 'status');
+      pastBody.appendChild(msg);
+    }
+    if (account === false) {
+      pastBody.appendChild(el('p', 'assistant__past-note', 'Sign in to keep your chats and pick them up again on any device.'));
+      var links = el('div', 'assistant-links');
+      var signIn = el('a', 'assistant-link assistant-link--strong', 'Sign in');
+      signIn.href = '/account/login?checkout_url=' + encodeURIComponent(window.location.pathname + window.location.search);
+      var register = el('a', 'assistant-link', 'Create an account');
+      register.href = '/account/register';
+      links.appendChild(signIn);
+      links.appendChild(register);
+      pastBody.appendChild(links);
+      pastBody.appendChild(el('p', 'assistant__past-fine', 'Without an account, this chat is kept in this browser tab only and is gone when you close it.'));
+      return;
+    }
+    if (account === null) {
+      if (pastState === 'error') {
+        pastBody.appendChild(el('p', 'assistant__past-note', 'Your chats couldn’t be loaded.'));
+        var retry = el('button', 'assistant-link', 'Try again');
+        retry.type = 'button';
+        retry.addEventListener('click', function () { loadPast(); });
+        pastBody.appendChild(retry);
+      } else {
+        pastBody.appendChild(el('p', 'assistant__past-note', 'Loading your chats…'));
+      }
+      return;
+    }
+    var start = el('button', 'assistant-link assistant-link--strong', 'Start a new chat');
+    start.type = 'button';
+    start.addEventListener('click', function () { newChat(); });
+    var actions = el('div', 'assistant__past-actions');
+    actions.appendChild(start);
+    pastBody.appendChild(actions);
+    if (!pastChats.length) {
+      pastBody.appendChild(el('p', 'assistant__past-note', pastState === 'loading' ? 'Loading your chats…' : 'No saved chats yet. While you’re signed in, every chat is saved here.'));
+    } else {
+      var list = el('ul', 'assistant__past-list');
+      list.setAttribute('aria-label', 'Saved chats');
+      pastChats.forEach(function (c) { list.appendChild(pastItem(c)); });
+      pastBody.appendChild(list);
+    }
+    var foot = el('div', 'assistant__past-foot');
+    foot.appendChild(el('p', 'assistant__past-fine', 'Chats are saved to your account for 180 days. Photos you send are never saved.'));
+    if (pastChats.length) {
+      var clear = el('button', 'assistant__past-clear', 'Delete all chats');
+      clear.type = 'button';
+      clear.addEventListener('click', deleteAllSavedChats);
+      foot.appendChild(clear);
+    }
+    pastBody.appendChild(foot);
+  }
+  function pastNote(text) {
+    pastMsg = text;
+    renderPast();
+  }
+
+  /* The chat being opened: a slow answer is dropped once the shopper has moved on (another chat,
+     a new chat, a new message), so it never replaces what they did meanwhile. */
+  var opening = null;
+  function openSavedChat(id) {
+    if (id === chatSync.id) { hidePastList(true); return; }
+    if (busy) { pastNote('Wait for the reply to finish, then open another chat.'); return; }
+    if (editing) cancelEdit();
+    saveNow(); // the chat on screen first
+    var want = { id: id, rev: chatSync.rev };
+    opening = want;
+    pastNote('Opening…');
+    window.fetch(CHATS_API + '/' + encodeURIComponent(id), { credentials: 'same-origin', headers: { Accept: 'application/json' } }).then(function (res) {
+      if (opening !== want || chatSync.rev !== want.rev) return null;
+      if (res.status === 401) { signedOut(); return null; }
+      if (res.status === 404) {
+        pastChats = pastChats.filter(function (c) { return c.id !== id; });
+        pastNote('That chat no longer exists.');
+        return null;
+      }
+      if (!res.ok) throw new Error('chat ' + res.status);
+      return res.json();
+    }).then(function (data) {
+      if (opening !== want || chatSync.rev !== want.rev) return;
+      opening = null;
+      if (!data || !data.chat || !Array.isArray(data.chat.messages)) return;
+      if (busy) { pastNote('Wait for the reply to finish, then open another chat.'); return; }
+      showChat(data.chat);
+    }).catch(function () {
+      if (opening !== want) return;
+      opening = null;
+      pastNote('That chat couldn’t be opened. Please try again.');
+    });
+  }
+
+  /* A saved chat takes the place of the one on screen, which is already saved. */
+  function showChat(chat) {
+    window.clearTimeout(saveTimer);
+    history = chat.messages.filter(function (m) { return m && typeof m === 'object'; });
+    history.forEach(function (m) { if (!m.id) m.id = uid(); });
+    // The server's short-term memory belongs to the old chat; the next message carries this one's history.
+    sessionId = null;
+    try { window.sessionStorage.removeItem(STORE_KEY + ':session'); } catch (e) {}
+    sentPhotos = {};
+    editing = null;
+    Object.keys(toolNodes).forEach(dropToolNode);
+    clearAttachment(true);
+    chatSync.id = chat.id;
+    chatSync.rev++;
+    chatSync.done = chatSync.rev;
+    saveSync();
+    keep();
+    pastMsg = '';
+    hidePastList(false);
+    renderHistory();
+    chips.hidden = history.length > 0;
+    input.focus({ preventScroll: true });
+    announce('Opened ' + (chat.title || 'your chat'));
+  }
+
+  function deleteSavedChat(c) {
+    if (!window.confirm('Delete “' + (c.title || 'this chat') + '”? This can’t be undone.')) return;
+    pastChats = pastChats.filter(function (x) { return x.id !== c.id; });
+    if (c.id === chatSync.id) {
+      // Nothing may save it again: it leaves the screen too.
+      window.clearTimeout(saveTimer);
+      chatSync.id = null;
+      saveSync();
+      resetChat({ quiet: true });
+    }
+    pastMsg = '';
+    renderPast();
+    enqueue({ type: 'delete', id: c.id }).then(function (r) {
+      if (r) return announce('Chat deleted');
+      pastNote('That chat couldn’t be deleted. Please try again.');
+      loadPast();
+    });
+  }
+
+  function deleteAllSavedChats() {
+    if (!window.confirm('Delete all your saved chats? This can’t be undone.')) return;
+    window.clearTimeout(saveTimer);
+    chatSync.id = null;
+    saveSync();
+    pastChats = [];
+    resetChat({ quiet: true });
+    pastMsg = '';
+    renderPast();
+    enqueue({ type: 'clear' }).then(function (r) {
+      if (r) return announce('All chats deleted');
+      pastNote('Your chats couldn’t be deleted. Please try again.');
+      loadPast();
+    });
+  }
+
+  /* New chat (header, "Your chats"). Signed in, the current chat stays in Your chats, so nothing is
+     lost and nothing is asked; a guest's chat is gone for good, so a longer one asks first. */
+  function newChat() {
+    if (account === true) saveNow();
+    else {
+      var real = history.filter(function (m) { return m.role !== 'system'; });
+      if (real.length > 2 && !kiosk && !window.confirm('Start a new chat? This conversation will be cleared.')) return;
+    }
+    hidePastList(false);
+    resetChat();
+    input.focus();
   }
 
   /* ------------------------------------------------------------------ */
@@ -1122,21 +1807,32 @@
     if (mqSheet.matches) close();
   });
 
-  q('[data-assistant-reset]').addEventListener('click', function () {
-    var real = history.filter(function (m) { return m.role !== 'system'; });
-    if (real.length > 2 && !kiosk && !window.confirm('Start a new chat? This conversation will be cleared.')) return;
-    resetChat();
-    input.focus();
-  });
+  q('[data-assistant-reset]').addEventListener('click', newChat);
 
-  function resetChat() {
+  /* opts.quiet: no "New chat started" (the chat left because of a delete or a sign-out). */
+  function resetChat(opts) {
+    opts = opts || {};
     if (busy && xhr) xhr.abort();
+    if (pending && pending.owner !== self) {
+      var dropped = pending;
+      pending = null;
+      if (dropped.abort) dropped.abort();
+      release();
+    }
     history = [];
     sessionId = null;
     try { window.sessionStorage.removeItem(STORE_KEY + ':session'); } catch (e) {}
     sentPhotos = {};
     editing = null;
     Object.keys(toolNodes).forEach(dropToolNode);
+    // A new chat gets a new id on its first save; the old one stays in Your chats.
+    window.clearTimeout(saveTimer);
+    opening = null;
+    if (chatSync.id) {
+      chatSync.id = null;
+      saveSync();
+    }
+    sidesOpen = false;
     save();
     clearAttachment(true);
     renderHistory();
@@ -1144,7 +1840,7 @@
     input.value = '';
     grow();
     root.dispatchEvent(new CustomEvent('assistant:reset'));
-    announce('New chat started');
+    if (!opts.quiet) announce('New chat started');
   }
 
   /* ------------------------------------------------------------------ */
@@ -1512,6 +2208,7 @@
       renderHistory();
       clearUnread();
       setModal(mode() === 'sheet');
+      if (account === null) loadPast();
     }
     if (opts.focus !== false) window.setTimeout(function () { input.focus({ preventScroll: true }); }, 60);
   }
@@ -1600,6 +2297,7 @@
     if (e.key === 'Escape') {
       if (!drop.hidden) { hideDrop(); return; }
       if (!panel.contains(document.activeElement) && !(isOpen() && mode() === 'sheet')) return;
+      if (pastOpen()) { e.preventDefault(); hidePastList(true); return; }
       if (editing) { e.preventDefault(); cancelEdit(); return; }
       var card = document.activeElement && document.activeElement.closest && document.activeElement.closest('.assistant-tool');
       if (card && card.getAttribute('data-id')) { e.preventDefault(); removeTool(card.getAttribute('data-id')); return; }
@@ -1610,7 +2308,7 @@
     if (e.key === 'Tab' && isOpen() && mode() === 'sheet') {
       var focusables = Array.prototype.filter.call(
         panel.querySelectorAll('a[href], button:not([disabled]), textarea, input:not([type="file"]), [tabindex]:not([tabindex="-1"])'),
-        function (n) { return n.offsetParent !== null; }
+        function (n) { return n.offsetParent !== null && !n.closest('[inert]'); }
       );
       if (!focusables.length) return;
       var first = focusables[0], last = focusables[focusables.length - 1];
@@ -1715,6 +2413,10 @@
     }
     setStatus();
     grow();
+    // Who is signed in is asked only when it matters: the chat is in view, or this tab holds a chat
+    // (to save it, or to drop it after a sign-out). A visitor who never opens the chat costs nothing.
+    if (embedded || mode() === 'docked' || chatSync.owner || history.length) loadPast();
+    if (pending && pending.owner !== self && !pending.owner.connected()) self.wait();
     // /assistant?tool=size (links in emails, QR codes) starts the tool once per tab, so a reload
     // doesn't start it again. (Next's router puts the URL back, so the parameter can't simply be removed.)
     var tool = null;
