@@ -11,7 +11,9 @@
  * Plain JavaScript like public/theme.js: React never hydrates the page body
  * (components/StaticBody), and every navigation is a full page load, so the
  * conversation lives in sessionStorage and the layout choice (docked, expanded)
- * in localStorage.
+ * in localStorage. A signed-in customer's chats are also saved to their account
+ * and listed under "Your chats" (section "Saved chats" below;
+ * docs/ASSISTANT-WORKSPACE.md § 11).
  *
  * Safety: server text is only ever set with textContent, and only same-site
  * paths become links. Photos are re-encoded in the browser (≤ 1280 px JPEG),
@@ -151,8 +153,23 @@
   if (typeof sessionId !== 'string') sessionId = null;
   var ui = readJSON('localStorage', UI_KEY, {});
   if (!ui || typeof ui !== 'object') ui = {};
+  /* Saved chats (signed-in customers, docs/ASSISTANT-WORKSPACE.md § 11): this tab's chat's id on the
+     server, the account it was saved to (an opaque tag), the changes made and the last one saved. */
+  var stored = readJSON('sessionStorage', STORE_KEY + ':sync', null) || {};
+  var chatSync = {
+    id: typeof stored.id === 'string' ? stored.id : null,
+    owner: typeof stored.owner === 'string' ? stored.owner : null,
+    rev: Number(stored.rev) || 0,
+    done: Number(stored.done) || 0
+  };
+  function saveSync() { writeJSON('sessionStorage', STORE_KEY + ':sync', chatSync); }
 
+  /* Every change to the conversation: kept in this tab, and saved to the account shortly after. */
   function save() {
+    keep();
+    changed();
+  }
+  function keep() {
     // Drop the oldest messages first; a failed write (quota) retries without photo thumbnails.
     var kept = history.slice(-MAX_KEPT);
     try {
@@ -222,6 +239,7 @@
   var ICON_RETRY = '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>';
   var ICON_EDIT = '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>';
   var ICON_ALERT = '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>';
+  var ICON_TRASH = '<path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13M9 7V4h6v3"/>';
 
   function safeUrl(url) {
     return typeof url === 'string' && url.charAt(0) === '/' && url.charAt(1) !== '/' && url.charAt(1) !== '\\' ? url : null;
@@ -1141,6 +1159,466 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* Saved chats (docs/ASSISTANT-WORKSPACE.md § 11)                      */
+  /* ------------------------------------------------------------------ */
+  /*
+   * Signed in, the conversation is saved to the customer's account a moment after every change
+   * (PUT /api/assistant/chats/<id>, the whole chat each time) and "Your chats" lists, opens and
+   * deletes the saved ones. A guest's chat stays in this tab only, as before; signing in saves it.
+   * Never on the kiosk. The chat id is made here, so a save that is repeated (a closed page, a
+   * retry) can never make a second copy.
+   */
+  var chatsOn = !kiosk && typeof window.fetch === 'function' && typeof window.Promise === 'function';
+  var CHATS_API = '/api/assistant/chats';
+  var SAVE_DELAY = 700;
+  /* null: not asked yet · true: signed in · false: a guest (or no saved chats here at all). */
+  var account = chatsOn ? null : false;
+  var accountCheck = null;
+  var pastChats = [];
+  var pastState = 'idle';   // idle | loading | error
+  var pastMsg = '';
+  var saveTimer = null;
+  /* Saves and deletes go out one at a time, in order: an older save never lands after a newer one,
+     or after a delete. A save still waiting is replaced by a newer save of the same chat. */
+  var jobs = [];
+  var jobRunning = false;
+
+  var past = q('[data-assistant-past]');
+  var pastBody = q('[data-assistant-past-body]');
+  var pastBtn = q('[data-assistant-past-btn]');
+  var pastClose = q('[data-assistant-past-close]');
+  if (!chatsOn) {
+    if (pastBtn) pastBtn.hidden = true;
+    past = null;
+  }
+
+  function newChatId() {
+    try {
+      if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID().replace(/-/g, '');
+      if (window.crypto && window.crypto.getRandomValues) {
+        var bytes = new Uint8Array(16);
+        window.crypto.getRandomValues(bytes);
+        return Array.prototype.map.call(bytes, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      }
+    } catch (e) {}
+    return (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).slice(0, 32);
+  }
+
+  /* The conversation as it is saved: no failed replies, no tool card still open, no photos. */
+  function savable() {
+    var out = history.filter(function (m) {
+      if (m.error) return false;
+      if (m.role === 'tool') return !!m.done;
+      return m.role === 'user' || m.role === 'bot' || m.role === 'system';
+    }).slice(-MAX_KEPT).map(function (m) {
+      var c = Object.assign({}, m);
+      if (c.image) c.image = { name: c.image.name, thumb: null };
+      delete c.context;
+      return c;
+    });
+    return out.some(function (m) { return m.role !== 'system'; }) ? out : [];
+  }
+
+  function changed() {
+    if (!chatsOn) return;
+    chatSync.rev++;
+    saveSync();
+    queueSave();
+  }
+  function queueSave() {
+    if (account !== true) return;
+    window.clearTimeout(saveTimer);
+    saveTimer = window.setTimeout(saveNow, SAVE_DELAY);
+  }
+  /* Saves this chat now, unless there is nothing new to save; resolves with the server's answer or null. */
+  function saveNow() {
+    window.clearTimeout(saveTimer);
+    saveTimer = null;
+    // While a message is being edited the conversation is cut short: it is saved once sent or cancelled.
+    if (account !== true || editing || chatSync.done >= chatSync.rev) return null;
+    var items = savable();
+    if (!items.length) return null;
+    if (!chatSync.id) {
+      chatSync.id = newChatId();
+      saveSync();
+    }
+    return enqueue({ type: 'put', id: chatSync.id, rev: chatSync.rev, body: JSON.stringify({ messages: items }) });
+  }
+
+  function enqueue(job) {
+    jobs = jobs.filter(function (j) {
+      var drop = j.type === 'put' && (job.type === 'clear' || j.id === job.id);
+      if (drop) j.resolve(null);
+      return !drop;
+    });
+    var done = new Promise(function (resolve) { job.resolve = resolve; });
+    jobs.push(job);
+    runJobs();
+    return done;
+  }
+  function runJobs() {
+    if (jobRunning || !jobs.length) return;
+    var job = jobs.shift();
+    jobRunning = true;
+    var init = { method: job.type === 'put' ? 'PUT' : 'DELETE', credentials: 'same-origin', headers: { Accept: 'application/json' } };
+    if (job.type === 'put') {
+      init.headers['Content-Type'] = 'application/json';
+      init.body = job.body;
+    }
+    window.fetch(CHATS_API + (job.type === 'clear' ? '' : '/' + encodeURIComponent(job.id)), init).then(function (res) {
+      // Signed out meanwhile (the session ran out): the chat stays on screen, unsaved.
+      if (res.status === 401) { signedOut(); return null; }
+      if (res.status === 409 && job.type === 'put' && job.id === chatSync.id) {
+        // The id is another customer's (vanishingly rare): this chat takes a new one.
+        chatSync.id = newChatId();
+        saveSync();
+        queueSave();
+        return null;
+      }
+      if (res.status === 204) return {};
+      return res.ok ? res.json().catch(function () { return {}; }) : null;
+    }).then(function (data) {
+      if (data && job.type === 'put' && data.chat) {
+        if (job.id === chatSync.id && job.rev > chatSync.done) {
+          chatSync.done = job.rev;
+          saveSync();
+        }
+        notePast(data.chat);
+      }
+      job.resolve(data);
+    }, function () {
+      job.resolve(null);
+    }).then(function () {
+      jobRunning = false;
+      runJobs();
+    });
+  }
+
+  /* A page left before its last change was saved: send it on the way out. If this doesn't make it,
+     the next page in this tab saves it (the change is still counted as unsaved). */
+  onGlobal(window, 'pagehide', function () {
+    if (account !== true || editing || chatSync.done >= chatSync.rev) return;
+    var items = savable();
+    if (!items.length) return;
+    if (!chatSync.id) {
+      chatSync.id = newChatId();
+      saveSync();
+    }
+    var bodyText = JSON.stringify({ messages: items });
+    if (bodyText.length > 60000) return; // over what a closing page may send
+    try {
+      window.fetch(CHATS_API + '/' + encodeURIComponent(chatSync.id), {
+        method: 'PUT', credentials: 'same-origin', keepalive: true,
+        headers: { 'Content-Type': 'application/json' }, body: bodyText
+      }).catch(function () {});
+    } catch (e) {}
+  });
+  onGlobal(window, 'online', function () { if (account === true) queueSave(); });
+
+  function signedOut() {
+    account = false;
+    window.clearTimeout(saveTimer);
+    jobs.forEach(function (j) { j.resolve(null); });
+    jobs = [];
+    pastChats = [];
+    renderPast();
+  }
+
+  /*
+   * Asks the server who is signed in, with the list of saved chats. Signed out since this tab's chat
+   * was saved to an account, or signed in as someone else: that chat leaves the tab (a shared
+   * computer must not show it to the next person). Still signed in: anything unsaved is saved now,
+   * including a chat started before signing in.
+   */
+  function loadPast() {
+    if (!chatsOn) return null;
+    if (accountCheck) return accountCheck;
+    pastState = 'loading';
+    renderPast();
+    accountCheck = window.fetch(CHATS_API, { credentials: 'same-origin', headers: { Accept: 'application/json' } }).then(function (res) {
+      if (res.status === 401) return { signedOut: true };
+      if (!res.ok) throw new Error('chats ' + res.status);
+      return res.json();
+    }).then(function (data) {
+      accountCheck = null;
+      pastState = 'idle';
+      if (!data || data.signedOut) {
+        var hadOwner = !!chatSync.owner;
+        chatSync.owner = null;
+        chatSync.id = null;
+        saveSync();
+        signedOut();
+        if (hadOwner) resetChat({ quiet: true });
+        return;
+      }
+      var owner = typeof data.owner === 'string' ? data.owner : null;
+      if (chatSync.owner && chatSync.owner !== owner) {
+        chatSync.id = null;
+        saveSync();
+        resetChat({ quiet: true });
+      }
+      chatSync.owner = owner;
+      saveSync();
+      account = true;
+      pastChats = Array.isArray(data.chats) ? data.chats : [];
+      renderPast();
+      saveNow();
+    }).catch(function () {
+      accountCheck = null;
+      pastState = 'idle';
+      if (account === true) pastMsg = 'Your chats couldn’t be refreshed just now.';
+      else pastState = 'error';
+      renderPast();
+    });
+    return accountCheck;
+  }
+
+  /* A chat that was just saved moves to the top of the list. */
+  function notePast(summary) {
+    if (!summary || typeof summary.id !== 'string') return;
+    pastChats = [summary].concat(pastChats.filter(function (c) { return c.id !== summary.id; }));
+    renderPast();
+  }
+
+  /* "Your chats": a layer over the conversation, opened from the header. */
+  function pastOpen() { return !!past && !past.hidden; }
+  function setBehind(on) {
+    [log, composer, jump].forEach(function (n) {
+      if (!n) return;
+      n.inert = on;
+      if (on) n.setAttribute('inert', '');
+      else n.removeAttribute('inert');
+    });
+  }
+  function showPastList() {
+    if (!past) return;
+    open({ focus: false });
+    past.hidden = false;
+    if (pastBtn) pastBtn.setAttribute('aria-expanded', 'true');
+    setBehind(true);
+    pastMsg = '';
+    renderPast();
+    loadPast(); // another device may have added chats
+    window.setTimeout(function () { if (pastClose) pastClose.focus({ preventScroll: true }); }, 30);
+  }
+  function hidePastList(restoreFocus) {
+    if (!pastOpen()) return;
+    opening = null; // back to the chat on screen: a chat still loading is not swapped in
+    past.hidden = true;
+    if (pastBtn) pastBtn.setAttribute('aria-expanded', 'false');
+    setBehind(false);
+    if (restoreFocus && pastBtn) pastBtn.focus({ preventScroll: true });
+  }
+  if (pastBtn && past) pastBtn.addEventListener('click', function () { pastOpen() ? hidePastList(true) : showPastList(); });
+  if (pastClose && past) pastClose.addEventListener('click', function () { hidePastList(true); });
+
+  function whenLabel(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var now = new Date();
+    var time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    if (d.toDateString() === now.toDateString()) return 'Today ' + time;
+    var yesterday = new Date(now.getTime());
+    yesterday.setDate(now.getDate() - 1);
+    if (d.toDateString() === yesterday.toDateString()) return 'Yesterday ' + time;
+    return d.toLocaleDateString('en-GB', d.getFullYear() === now.getFullYear()
+      ? { day: 'numeric', month: 'short' }
+      : { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function pastItem(c) {
+    var current = c.id === chatSync.id;
+    var li = el('li', 'assistant__past-item' + (current ? ' is-current' : ''));
+    var openBtn = el('button', 'assistant__past-open');
+    openBtn.type = 'button';
+    if (current) openBtn.setAttribute('aria-current', 'true');
+    openBtn.appendChild(el('span', 'assistant__past-name', c.title || 'Chat'));
+    var n = Number(c.message_count) || 0;
+    var meta = [whenLabel(c.updated_at), n + (n === 1 ? ' message' : ' messages')];
+    if (current) meta.push('Open now');
+    openBtn.appendChild(el('small', 'assistant__past-meta', meta.filter(Boolean).join(' · ')));
+    openBtn.addEventListener('click', function () { openSavedChat(c.id); });
+    var del = el('button', 'assistant__past-delete');
+    del.type = 'button';
+    del.appendChild(svg(ICON_TRASH, 16));
+    del.setAttribute('aria-label', 'Delete chat: ' + (c.title || 'Chat'));
+    del.title = 'Delete';
+    del.addEventListener('click', function () { deleteSavedChat(c); });
+    li.appendChild(openBtn);
+    li.appendChild(del);
+    return li;
+  }
+
+  function renderPast() {
+    if (!pastOpen() || !pastBody) return;
+    pastBody.textContent = '';
+    if (pastMsg) {
+      var msg = el('p', 'assistant__past-msg', pastMsg);
+      msg.setAttribute('role', 'status');
+      pastBody.appendChild(msg);
+    }
+    if (account === false) {
+      pastBody.appendChild(el('p', 'assistant__past-note', 'Sign in to keep your chats and pick them up again on any device.'));
+      var links = el('div', 'assistant-links');
+      var signIn = el('a', 'assistant-link assistant-link--strong', 'Sign in');
+      signIn.href = '/account/login?checkout_url=' + encodeURIComponent(window.location.pathname + window.location.search);
+      var register = el('a', 'assistant-link', 'Create an account');
+      register.href = '/account/register';
+      links.appendChild(signIn);
+      links.appendChild(register);
+      pastBody.appendChild(links);
+      pastBody.appendChild(el('p', 'assistant__past-fine', 'Without an account, this chat is kept in this browser tab only and is gone when you close it.'));
+      return;
+    }
+    if (account === null) {
+      if (pastState === 'error') {
+        pastBody.appendChild(el('p', 'assistant__past-note', 'Your chats couldn’t be loaded.'));
+        var retry = el('button', 'assistant-link', 'Try again');
+        retry.type = 'button';
+        retry.addEventListener('click', function () { loadPast(); });
+        pastBody.appendChild(retry);
+      } else {
+        pastBody.appendChild(el('p', 'assistant__past-note', 'Loading your chats…'));
+      }
+      return;
+    }
+    var start = el('button', 'assistant-link assistant-link--strong', 'Start a new chat');
+    start.type = 'button';
+    start.addEventListener('click', function () { newChat(); });
+    var actions = el('div', 'assistant__past-actions');
+    actions.appendChild(start);
+    pastBody.appendChild(actions);
+    if (!pastChats.length) {
+      pastBody.appendChild(el('p', 'assistant__past-note', pastState === 'loading' ? 'Loading your chats…' : 'No saved chats yet. While you’re signed in, every chat is saved here.'));
+    } else {
+      var list = el('ul', 'assistant__past-list');
+      list.setAttribute('aria-label', 'Saved chats');
+      pastChats.forEach(function (c) { list.appendChild(pastItem(c)); });
+      pastBody.appendChild(list);
+    }
+    var foot = el('div', 'assistant__past-foot');
+    foot.appendChild(el('p', 'assistant__past-fine', 'Chats are saved to your account for 180 days. Photos you send are never saved.'));
+    if (pastChats.length) {
+      var clear = el('button', 'assistant__past-clear', 'Delete all chats');
+      clear.type = 'button';
+      clear.addEventListener('click', deleteAllSavedChats);
+      foot.appendChild(clear);
+    }
+    pastBody.appendChild(foot);
+  }
+  function pastNote(text) {
+    pastMsg = text;
+    renderPast();
+  }
+
+  /* The chat being opened: a slow answer is dropped once the shopper has moved on (another chat,
+     a new chat, a new message), so it never replaces what they did meanwhile. */
+  var opening = null;
+  function openSavedChat(id) {
+    if (id === chatSync.id) { hidePastList(true); return; }
+    if (busy) { pastNote('Wait for the reply to finish, then open another chat.'); return; }
+    if (editing) cancelEdit();
+    saveNow(); // the chat on screen first
+    var want = { id: id, rev: chatSync.rev };
+    opening = want;
+    pastNote('Opening…');
+    window.fetch(CHATS_API + '/' + encodeURIComponent(id), { credentials: 'same-origin', headers: { Accept: 'application/json' } }).then(function (res) {
+      if (opening !== want || chatSync.rev !== want.rev) return null;
+      if (res.status === 401) { signedOut(); return null; }
+      if (res.status === 404) {
+        pastChats = pastChats.filter(function (c) { return c.id !== id; });
+        pastNote('That chat no longer exists.');
+        return null;
+      }
+      if (!res.ok) throw new Error('chat ' + res.status);
+      return res.json();
+    }).then(function (data) {
+      if (opening !== want || chatSync.rev !== want.rev) return;
+      opening = null;
+      if (!data || !data.chat || !Array.isArray(data.chat.messages)) return;
+      if (busy) { pastNote('Wait for the reply to finish, then open another chat.'); return; }
+      showChat(data.chat);
+    }).catch(function () {
+      if (opening !== want) return;
+      opening = null;
+      pastNote('That chat couldn’t be opened. Please try again.');
+    });
+  }
+
+  /* A saved chat takes the place of the one on screen, which is already saved. */
+  function showChat(chat) {
+    window.clearTimeout(saveTimer);
+    history = chat.messages.filter(function (m) { return m && typeof m === 'object'; });
+    history.forEach(function (m) { if (!m.id) m.id = uid(); });
+    // The server's short-term memory belongs to the old chat; the next message carries this one's history.
+    sessionId = null;
+    try { window.sessionStorage.removeItem(STORE_KEY + ':session'); } catch (e) {}
+    sentPhotos = {};
+    editing = null;
+    Object.keys(toolNodes).forEach(dropToolNode);
+    clearAttachment(true);
+    chatSync.id = chat.id;
+    chatSync.rev++;
+    chatSync.done = chatSync.rev;
+    saveSync();
+    keep();
+    pastMsg = '';
+    hidePastList(false);
+    renderHistory();
+    chips.hidden = history.length > 0;
+    input.focus({ preventScroll: true });
+    announce('Opened ' + (chat.title || 'your chat'));
+  }
+
+  function deleteSavedChat(c) {
+    if (!window.confirm('Delete “' + (c.title || 'this chat') + '”? This can’t be undone.')) return;
+    pastChats = pastChats.filter(function (x) { return x.id !== c.id; });
+    if (c.id === chatSync.id) {
+      // Nothing may save it again: it leaves the screen too.
+      window.clearTimeout(saveTimer);
+      chatSync.id = null;
+      saveSync();
+      resetChat({ quiet: true });
+    }
+    pastMsg = '';
+    renderPast();
+    enqueue({ type: 'delete', id: c.id }).then(function (r) {
+      if (r) return announce('Chat deleted');
+      pastNote('That chat couldn’t be deleted. Please try again.');
+      loadPast();
+    });
+  }
+
+  function deleteAllSavedChats() {
+    if (!window.confirm('Delete all your saved chats? This can’t be undone.')) return;
+    window.clearTimeout(saveTimer);
+    chatSync.id = null;
+    saveSync();
+    pastChats = [];
+    resetChat({ quiet: true });
+    pastMsg = '';
+    renderPast();
+    enqueue({ type: 'clear' }).then(function (r) {
+      if (r) return announce('All chats deleted');
+      pastNote('Your chats couldn’t be deleted. Please try again.');
+      loadPast();
+    });
+  }
+
+  /* New chat (header, "Your chats"). Signed in, the current chat stays in Your chats, so nothing is
+     lost and nothing is asked; a guest's chat is gone for good, so a longer one asks first. */
+  function newChat() {
+    if (account === true) saveNow();
+    else {
+      var real = history.filter(function (m) { return m.role !== 'system'; });
+      if (real.length > 2 && !kiosk && !window.confirm('Start a new chat? This conversation will be cleared.')) return;
+    }
+    hidePastList(false);
+    resetChat();
+    input.focus();
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Tools (cards drawn by public/assistant-tools.js)                    */
   /* ------------------------------------------------------------------ */
   function openTool() {
@@ -1329,14 +1807,11 @@
     if (mqSheet.matches) close();
   });
 
-  q('[data-assistant-reset]').addEventListener('click', function () {
-    var real = history.filter(function (m) { return m.role !== 'system'; });
-    if (real.length > 2 && !kiosk && !window.confirm('Start a new chat? This conversation will be cleared.')) return;
-    resetChat();
-    input.focus();
-  });
+  q('[data-assistant-reset]').addEventListener('click', newChat);
 
-  function resetChat() {
+  /* opts.quiet: no "New chat started" (the chat left because of a delete or a sign-out). */
+  function resetChat(opts) {
+    opts = opts || {};
     if (busy && xhr) xhr.abort();
     if (pending && pending.owner !== self) {
       var dropped = pending;
@@ -1350,6 +1825,13 @@
     sentPhotos = {};
     editing = null;
     Object.keys(toolNodes).forEach(dropToolNode);
+    // A new chat gets a new id on its first save; the old one stays in Your chats.
+    window.clearTimeout(saveTimer);
+    opening = null;
+    if (chatSync.id) {
+      chatSync.id = null;
+      saveSync();
+    }
     sidesOpen = false;
     save();
     clearAttachment(true);
@@ -1358,7 +1840,7 @@
     input.value = '';
     grow();
     root.dispatchEvent(new CustomEvent('assistant:reset'));
-    announce('New chat started');
+    if (!opts.quiet) announce('New chat started');
   }
 
   /* ------------------------------------------------------------------ */
@@ -1726,6 +2208,7 @@
       renderHistory();
       clearUnread();
       setModal(mode() === 'sheet');
+      if (account === null) loadPast();
     }
     if (opts.focus !== false) window.setTimeout(function () { input.focus({ preventScroll: true }); }, 60);
   }
@@ -1814,6 +2297,7 @@
     if (e.key === 'Escape') {
       if (!drop.hidden) { hideDrop(); return; }
       if (!panel.contains(document.activeElement) && !(isOpen() && mode() === 'sheet')) return;
+      if (pastOpen()) { e.preventDefault(); hidePastList(true); return; }
       if (editing) { e.preventDefault(); cancelEdit(); return; }
       var card = document.activeElement && document.activeElement.closest && document.activeElement.closest('.assistant-tool');
       if (card && card.getAttribute('data-id')) { e.preventDefault(); removeTool(card.getAttribute('data-id')); return; }
@@ -1824,7 +2308,7 @@
     if (e.key === 'Tab' && isOpen() && mode() === 'sheet') {
       var focusables = Array.prototype.filter.call(
         panel.querySelectorAll('a[href], button:not([disabled]), textarea, input:not([type="file"]), [tabindex]:not([tabindex="-1"])'),
-        function (n) { return n.offsetParent !== null; }
+        function (n) { return n.offsetParent !== null && !n.closest('[inert]'); }
       );
       if (!focusables.length) return;
       var first = focusables[0], last = focusables[focusables.length - 1];
@@ -1929,6 +2413,9 @@
     }
     setStatus();
     grow();
+    // Who is signed in is asked only when it matters: the chat is in view, or this tab holds a chat
+    // (to save it, or to drop it after a sign-out). A visitor who never opens the chat costs nothing.
+    if (embedded || mode() === 'docked' || chatSync.owner || history.length) loadPast();
     if (pending && pending.owner !== self && !pending.owner.connected()) self.wait();
     // /assistant?tool=size (links in emails, QR codes) starts the tool once per tab, so a reload
     // doesn't start it again. (Next's router puts the URL back, so the parameter can't simply be removed.)

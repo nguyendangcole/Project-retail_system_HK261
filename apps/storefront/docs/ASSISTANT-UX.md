@@ -342,7 +342,9 @@ Storage:
   It is per-tab and cleared when the browser closes, which is the safer
   default on shared devices.
 - The docked/open state is kept in `localStorage`.
-- Nothing is stored on the server in v2.
+- Nothing is stored on the server in v2. Since v3, a signed-in customer's
+  chats are also saved to their account
+  ([ASSISTANT-WORKSPACE.md § 11](ASSISTANT-WORKSPACE.md)).
 
 ---
 

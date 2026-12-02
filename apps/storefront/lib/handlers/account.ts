@@ -30,7 +30,9 @@ function go(req: NextRequest, path: string) {
   return NextResponse.redirect(new URL(path, req.nextUrl.origin), 303);
 }
 
-const safePath = (p: string | null) => (p && p.startsWith('/') && !p.startsWith('//') ? p : null);
+/** A same-site path. Backslashes are refused: browsers read "/\evil.com" as "//evil.com", another site. */
+export const safePath = (p: string | null | undefined) =>
+  p && p.startsWith('/') && !p.startsWith('//') && !/[\\\u0000-\u001f]/.test(p) ? p : null;
 
 /** The customer a reset/activation token belongs to, while it is still valid. */
 export async function customerForToken(token: string | null | undefined): Promise<CustomerRecord | null> {

@@ -353,6 +353,7 @@ Các thay đổi đi kèm:
 - Chỉ lưu kết quả suy ra (mùa màu, size) trong `localStorage`, có nút *Xoá hồ sơ*.
 - Quiz luôn có sẵn, nên không ai bị buộc phải dùng camera.
 - Tra cứu đơn hàng không trả về địa chỉ hay thông tin thanh toán.
+- Lịch sử chat (§ 11) chỉ lưu cho khách đã đăng nhập. Ảnh không bao giờ được lưu. Chat được giữ 180 ngày, và khách xoá được từng chat hoặc xoá tất cả. Khi đăng xuất, chat đã lưu cũng biến khỏi màn hình.
 
 **Khả năng tiếp cận.**
 
@@ -384,12 +385,89 @@ Các thay đổi đi kèm:
 
 Còn lại: hiệu chỉnh các ngưỡng phân tích màu (§ 5.1), và nút *Chọn* cho size gần nhất khi sản phẩm không có size được gợi ý.
 
+**Tháng 12/2026:** đã xong giai đoạn 4a, lưu lịch sử chat (§ 11).
+
 | Giai đoạn | Phạm vi | Trạng thái |
 | --- | --- | --- |
 | 3a | Trang `/assistant` và chế độ trang; các lối vào từ header, khung chat và trang sản phẩm; khung thẻ công cụ; hồ sơ phong cách; `tools` trong câu trả lời | đã xong |
 | 3b | Tìm size (đọc bảng size, gắn với sản phẩm, nút *Chọn size*) | đã xong |
 | 3c | Tra cứu đơn, yêu cầu đổi/trả/huỷ, nhắn cho nhân viên; `findOrderByNumber` | đã xong |
 | 3d | Tông màu: quiz, phân tích camera / ảnh bằng MediaPipe, bảng màu, ghép sản phẩm, xếp hạng theo hồ sơ | đã xong |
-| 4 | Lưu cuộc trò chuyện cho khách đã đăng nhập; hồ sơ lưu phía máy chủ | sau này |
+| 4a | Lưu cuộc trò chuyện cho khách đã đăng nhập (§ 11) | đã xong |
+| 4b | Hồ sơ phong cách lưu phía máy chủ | sau này |
 | 5 | Thử đồ ảo (beta) | cần GPU / ngân sách API |
 | 6 | AR phụ kiện | cần có phụ kiện và mô hình 3D |
+
+---
+
+## 11. Lưu lịch sử chat
+
+Khi đã đăng nhập, mọi cuộc chat với trợ lý được lưu vào tài khoản của khách. Khách có thể mở lại sau, trên bất kỳ thiết bị nào. Khách chưa đăng nhập thì chat vẫn chỉ nằm trong tab trình duyệt như trước (ASSISTANT-UX.md § 6). Kiosk không bao giờ lưu chat.
+
+### 11.1 Trải nghiệm
+
+- Nút **Your chats** (biểu tượng đồng hồ) nằm ở đầu khung chat, cả ở bong bóng chat lẫn trang `/assistant`. Nút này mở một lớp phủ lên cuộc trò chuyện; bấm *Back to chat* hoặc phím Esc để đóng.
+- Khi đã đăng nhập, lớp này liệt kê các chat đã lưu, mới nhất ở trên. Mỗi chat có tiêu đề (câu hỏi đầu tiên, cắt theo từ), thời điểm dùng gần nhất và số tin nhắn. Chat đang mở được đánh dấu *Open now*. Bấm vào chat để mở. Nút thùng rác xoá một chat (có hỏi lại), *Delete all chats* xoá tất cả, và *Start a new chat* nằm trên cùng.
+- Chat được lưu tự động, khoảng 0,7 giây sau mỗi thay đổi; không có nút Lưu. Khi đã đăng nhập, *New chat* không còn hỏi lại, vì chat cũ vẫn còn trong Your chats.
+- Khách chưa đăng nhập thấy lời giải thích vì sao nên đăng nhập, kèm nút *Sign in* (đăng nhập xong quay về đúng trang đang xem, `/account/login?checkout_url=…`) và *Create an account*. Chat bắt đầu khi chưa đăng nhập sẽ được lưu vào tài khoản ngay khi khách đăng nhập.
+- Khi đăng xuất, hoặc khi một tài khoản khác đăng nhập trên cùng tab, chat đã lưu sẽ biến khỏi màn hình. Người dùng máy chung tiếp theo không thấy được.
+- Chat được mở lại sẽ tiếp tục từ chỗ dừng. Tin nhắn tiếp theo gửi kèm các lượt gần nhất trong `history`, nên những câu như "rẻ hơn" hay "cái thứ hai" vẫn hiểu được. Bộ nhớ ngắn hạn phía server (`session_id`) bắt đầu lại từ đầu. Thẻ sản phẩm hiện giá và tình trạng hàng của ngày hôm đó; giá hiện tại xem ở trang sản phẩm.
+
+### 11.2 Dữ liệu được lưu
+
+Bảng `assistant_conversations` (`supabase/schema.sql`) gồm các cột: `id`, `customer_id` (bị xoá theo khi xoá khách), `title`, `messages` (jsonb), `message_count`, `created_at` và `updated_at`. Khi chưa có bảng, chat được lưu trong `.data/assistant-chats.json`. Đặt `ASSISTANT_CHATS_STORE=file | database` để ép dùng một trong hai. Lựa chọn này chỉ được xác định một lần cho mỗi tiến trình server, nên sau khi tạo bảng cần khởi động lại server.
+
+Server kiểm tra từng trường của mỗi tin nhắn (`lib/assistant-chats.ts`):
+
+| Được lưu | Không bao giờ lưu |
+| --- | --- |
+| Nội dung mọi tin nhắn (khách tối đa 500 ký tự, trợ lý 4.000 ký tự) | Ảnh: tin nhắn có ảnh chỉ giữ tên file |
+| Thẻ sản phẩm: tên, đường dẫn, URL ảnh (chỉ https), giá, tình trạng hàng | Câu trả lời bị lỗi ("couldn't reach the assistant") |
+| Đường dẫn (chỉ trong cửa hàng), chip gợi ý, công cụ được gợi ý | Thẻ công cụ đang điền dở, và những gì khách đã gõ vào đó |
+| Ghi chú công cụ đã xong, block hiển thị (bảng màu, trạng thái đơn, size), `turn` của câu trả lời | Các đoạn chính sách làm căn cứ cho câu trả lời (`sources`) |
+
+Giới hạn: mỗi chat tối đa 40 tin nhắn và 200 KB; mỗi khách tối đa 50 chat (lưu thêm chat mới sẽ xoá chat cũ nhất); thời hạn 180 ngày. Chat quá hạn sẽ bị ẩn, và bị xoá vào lần lưu tiếp theo của khách. Với khách không quay lại nữa, chạy câu lệnh `delete … where updated_at < now() - interval '180 days'` mỗi ngày (có trong chú thích của schema).
+
+### 11.3 API
+
+| Yêu cầu | Phản hồi |
+| --- | --- |
+| `GET /api/assistant/chats` | `{ owner, chats: [{ id, title, message_count, created_at, updated_at }] }`, mới nhất trước |
+| `DELETE /api/assistant/chats` | `204`: đã xoá mọi chat |
+| `GET /api/assistant/chats/<id>` | `{ chat: { …tóm tắt, messages } }` |
+| `PUT /api/assistant/chats/<id>` `{ messages }` | `{ chat: tóm tắt }`: lưu toàn bộ chat, tạo mới hoặc ghi đè |
+| `DELETE /api/assistant/chats/<id>` | `204`, kể cả khi không có chat đó |
+
+Lỗi trả về dạng `{ error: { code, message } }`, gồm: `400 invalid | empty`, `401 signed_out`, `404 not_found`, `409 id_taken`, `413 too_large`, `429 rate_limited` (quá 120 lần gọi mỗi phút) và `503 unavailable`.
+
+- Khách hàng luôn được xác định từ cookie phiên đăng nhập. Chat của người khác trả `404` khi đọc và `409` khi ghi, nên không đọc hay ghi đè được.
+- Trình duyệt tự tạo mã chat (128 bit ngẫu nhiên). Một lần lưu bị gửi hai lần (gửi lại, hoặc trang đang đóng) chỉ ghi đè đúng chat đó, không tạo bản sao.
+- Thao tác ghi chỉ dùng `PUT` và `DELETE`. Trang web khác không gửi được các lệnh này kèm cookie của khách: trình duyệt phải hỏi trước (CORS preflight), và storefront không trả lời.
+- `owner` là một mã HMAC tạo từ mã khách hàng (`AUTH_SECRET`). Nhờ đó trình duyệt biết chat đang giữ thuộc tài khoản khác mà không cần biết mã khách hàng.
+
+### 11.4 Cách trình duyệt lưu
+
+`public/assistant.js`, phần *Saved chats*:
+
+- `sessionStorage['moda:assistant:sync']` giữ `{ id, owner, rev, done }`: `rev` đếm số lần thay đổi, `done` là lần thay đổi đã lưu gần nhất.
+- Các lệnh lưu và xoá được gửi lần lượt từng lệnh, theo đúng thứ tự. Lệnh lưu còn đang chờ sẽ bị thay bằng lệnh lưu mới hơn của cùng chat. Vì vậy bản lưu cũ không bao giờ đến sau bản mới hay sau lệnh xoá.
+- Mỗi lần bấm link là tải lại cả trang. Nếu trang đóng lại khi còn thay đổi chưa lưu, thay đổi đó được gửi kèm `keepalive` (tối đa 60 KB). Nếu vẫn thất bại, trang tiếp theo trong tab sẽ lưu bù (`rev > done`).
+- Việc kiểm tra đăng nhập (`GET /api/assistant/chats`) chỉ chạy khi khung chat đang hiện, hoặc khi tab đang giữ một chat (để lưu nó, hoặc để xoá nó khỏi tab sau khi đăng xuất). Khách không mở chat thì không phát sinh yêu cầu nào.
+- Trong lúc khách đang sửa một tin nhắn, chat không được lưu vì đang bị cắt ngắn. Chat được lưu khi tin nhắn được gửi đi hoặc khi khách huỷ sửa.
+
+### 11.5 Kiểm thử
+
+`npm run test:chats` chạy phần kiểm tra dữ liệu: bỏ ảnh, chỉ giữ đường dẫn và ảnh trong cửa hàng, bỏ câu trả lời lỗi và thẻ công cụ đang mở, giới hạn độ dài và dung lượng, tiêu đề.
+
+Đã kiểm tra toàn bộ luồng trên dev server (tháng 12/2026), bằng Chrome chạy ngầm và gọi API trực tiếp:
+
+- lưu, xem danh sách, mở lại và xoá;
+- tài khoản thứ hai không đọc, ghi đè hay xoá được chat của tài khoản thứ nhất;
+- đăng xuất, và một tài khoản khác đăng nhập trên cùng tab;
+- chat làm khi chưa đăng nhập được giữ lại sau khi đăng nhập;
+- giao diện trên màn hình 1440 px và điện thoại 390 px.
+
+### 11.6 Giới hạn hiện tại
+
+- Cùng một chat mở ở hai tab hoặc hai thiết bị cùng lúc: lần lưu cuối cùng sẽ được giữ.
+- Chưa làm: đổi tên chat, tìm kiếm chat, và hồ sơ phong cách lưu phía server (giai đoạn 4b).
