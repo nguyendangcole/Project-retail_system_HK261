@@ -1,6 +1,8 @@
 """Conversation-memory policy used by the retail chat service."""
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from .session_store import ConversationStore, SessionStore, StoredMessage
 
 
@@ -44,9 +46,18 @@ class ConversationMemory:
         messages = self._store.get(session_id)
         return messages[-(self._history_turns * 2) :]
 
-    def record(self, session_id: str, query: str, answer: str) -> None:
+    def record(
+        self,
+        session_id: str,
+        query: str,
+        answer: str,
+        *,
+        product_skus: Sequence[str] = (),
+    ) -> None:
         self._store.append(session_id, "user", _clean_message(query))
-        self._store.append(session_id, "assistant", _clean_message(answer))
+        skus = [s.strip().upper() for s in product_skus if isinstance(s, str) and s.strip()][:4]
+        note = f" [Shown SKUs: {', '.join(skus)}]" if skus else ""
+        self._store.append(session_id, "assistant", _clean_message(f"{answer}{note}"))
 
     def clear(self, session_id: str) -> bool:
         return self._store.clear(session_id)

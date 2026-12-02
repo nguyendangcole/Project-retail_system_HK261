@@ -220,6 +220,11 @@ class SearchService:
 
     # --- AI-16: text -> products -------------------------------------------------
 
+    def find_by_product_id(self, product_id: str) -> ProductResult | None:
+        """Exact SKU/product_id lookup for follow-up detail questions."""
+        hit = self._repo.get_by_product_id(product_id)
+        return hit_to_result(hit) if hit is not None else None
+
     def search_text(
         self, query: str, *, top_k: int, strategy: str | None = None
     ) -> TextSearchResponse:

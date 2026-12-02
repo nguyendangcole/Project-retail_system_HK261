@@ -61,10 +61,11 @@ Routes:
 Queries:
 - "product_queries": {product_count} different short ENGLISH descriptions of the wanted item, because the product search engine only understands English. The first one is a faithful translation; the others rephrase it with synonyms but keep the same colour. {colour_glossary} Use [] unless the route is "product" or "mixed".
 - "policy_queries": {policy_rule}
+- "focus_sku": optional SKU string (e.g. "WCSJ26A005") ONLY when the customer is asking a follow-up detail about one specific product in the message or previous conversation (colours, sizes, material, price, availability); otherwise omit it or set null.
 - Only use information from the message. Never add colours, sizes, prices or conditions it does not mention.
 
 Answer with one JSON object and nothing else:
-{{"route": "...", "product_queries": [...], "policy_queries": [...]}}"""
+{{"route": "...", "product_queries": [...], "policy_queries": [...], "focus_sku": null}}"""
 
 # Few-shot turns: a 1.7B model follows examples far more reliably than instructions alone.
 # Each example lists three variants; build_planner_messages trims them to the configured count.
@@ -141,6 +142,22 @@ _PLANNER_EXAMPLES: tuple[tuple[str, dict[str, Any]], ...] = (
             "policy_queries": [],
         },
     ),
+    (
+        "Previous conversation (use only to resolve references):\n"
+        "Customer: tìm áo chống nắng nữ\n"
+        "Assistant: Áo chống nắng nữ (WCSJ26A005) có khả năng chống nắng tốt. [Shown SKUs: WCSJ26A005]\n\n"
+        "Current customer message: sản phẩm này có mấy màu",
+        {
+            "route": "product",
+            "product_queries": [
+                "women's sun protection jacket WCSJ26A005",
+                "women's sun protective jacket",
+                "sunscreen jacket for women",
+            ],
+            "policy_queries": [],
+            "focus_sku": "WCSJ26A005",
+        },
+    ),
 )
 
 
@@ -211,6 +228,7 @@ def build_planner_messages(query: str, *, num_queries: int) -> list[dict[str, st
             "route": example_plan["route"],
             "product_queries": example_plan["product_queries"][:product_count],
             "policy_queries": example_plan["policy_queries"][:policy_count],
+            "focus_sku": example_plan.get("focus_sku"),
         }
         messages.append({"role": "user", "content": example_query})
         messages.append({"role": "assistant", "content": json.dumps(trimmed, ensure_ascii=False)})
@@ -231,10 +249,11 @@ REWRITE_SYSTEM_PROMPT = """You rewrite a MODA Store customer message into search
 
 - "product_queries": {product_rule}
 - "policy_queries": {policy_rule}
+- "focus_sku": optional SKU string (e.g. "WCSJ26A005") ONLY when the customer is asking a follow-up detail about one specific product in the message or previous conversation (colours, sizes, material, price, availability); otherwise omit it or set null.
 - Only use information from the message. Never add colours, sizes, prices or conditions it does not mention.
 
 Answer with one JSON object and nothing else:
-{{"product_queries": [...], "policy_queries": [...]}}"""
+{{"product_queries": [...], "policy_queries": [...], "focus_sku": null}}"""
 
 
 def rewrite_counts(route: str, num_queries: int) -> tuple[int, int]:
@@ -278,6 +297,7 @@ def build_rewrite_messages(query: str, *, route: str, num_queries: int) -> list[
         shown = {
             "product_queries": example_plan["product_queries"][:product_count],
             "policy_queries": example_plan["policy_queries"][:policy_count],
+            "focus_sku": example_plan.get("focus_sku"),
         }
         messages.append({"role": "user", "content": example_query})
         messages.append({"role": "assistant", "content": json.dumps(shown, ensure_ascii=False)})
