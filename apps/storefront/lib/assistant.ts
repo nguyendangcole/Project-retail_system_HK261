@@ -1223,8 +1223,9 @@ function skuNote(p: Product): string | null {
 }
 
 /**
- * When Qwen names specific SKUs in its answer, show only those products (in order of
- * mention) so cards never contradict the LLM's own filtering; otherwise keep all matches.
+ * The products Qwen names by SKU in its answer come first (in order of mention), so the cards
+ * on screen match the text; the other matches follow. The backend gives Qwen only the top few
+ * products and asks for its 2-3 best picks, so leaving out the rest would hide most results.
  */
 function selectMentionedOrAll(matched: Product[], answerText: string): Product[] {
   if (!matched.length || !answerText) return matched;
@@ -1237,7 +1238,8 @@ function selectMentionedOrAll(matched: Product[], answerText: string): Product[]
   }
   if (!mentioned.length) return matched;
   mentioned.sort((a, b) => a.pos - b.pos);
-  return mentioned.map((m) => m.p);
+  const first = mentioned.map((m) => m.p);
+  return [...first, ...matched.filter((p) => !first.includes(p))];
 }
 
 /** The backend's products (by SKU, in its ranking order) that this store sells and has in stock. */
