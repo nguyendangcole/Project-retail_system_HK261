@@ -28,7 +28,6 @@ bundled demo data out of the box.
 ```bash
 git clone https://github.com/nguyendangcole/Project-retail_system_HK261.git
 cd Project-retail_system_HK261
-git checkout UI-creation        # or main, once the storefront has been merged
 cd apps/storefront
 ```
 
