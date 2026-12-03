@@ -1,0 +1,201 @@
+{
+  "voice": {
+    "engine": "VoxCPM2 (openbmb/VoxCPM2), CPU, bf16",
+    "design": "(A warm, confident young female narrator, clear friendly studio voice, calm and measured pace, slightly slow)",
+    "reference_line": "s02_a"
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "name": "Hook",
+      "lines": [
+        {
+          "id": "s01_a",
+          "text": "What if an online store's assistant could understand what you type, and what you show it?"
+        }
+      ]
+    },
+    {
+      "id": "s02",
+      "name": "Meet MODA",
+      "lines": [
+        {
+          "id": "s02_a",
+          "text": "Meet MODA, our fashion web store, built on the real YODY catalogue."
+        },
+        {
+          "id": "s02_b",
+          "text": "Over eleven hundred products, eleven thousand colour and size variants, and more than ten thousand studio and model photos."
+        }
+      ]
+    },
+    {
+      "id": "s03",
+      "name": "How it works",
+      "lines": [
+        {
+          "id": "s03_a",
+          "text": "Behind the chat bubble, every message first meets a semantic router."
+        },
+        {
+          "id": "s03_b",
+          "text": "It decides: small talk, store policy, product search, or both at once."
+        },
+        {
+          "id": "s03_c",
+          "text": "Then the matching pipeline runs, and a local Qwen3 model writes the reply."
+        }
+      ]
+    },
+    {
+      "id": "s04",
+      "name": "Part 0 · Saved chats",
+      "lines": [
+        {
+          "id": "s04_a",
+          "text": "Signed-in shoppers keep their conversations. Reopen an old thread, delete it, or start a new chat."
+        }
+      ]
+    },
+    {
+      "id": "s05",
+      "name": "Part 1 · Chitchat",
+      "lines": [
+        {
+          "id": "s05_a",
+          "text": "Let's start simple. Our first sample is just a greeting."
+        },
+        {
+          "id": "s05_b",
+          "text": "The router tags it as chitchat, so no product search runs. Just a friendly reply."
+        }
+      ]
+    },
+    {
+      "id": "s06",
+      "name": "Part 2 · Policy Q&A",
+      "lines": [
+        {
+          "id": "s06_a",
+          "text": "Next, three policy questions: the return window, discounted items, and a cut-off RFID tag."
+        },
+        {
+          "id": "s06_b",
+          "text": "Hybrid retrieval blends keyword search, semantic search and a reranker over the store policy."
+        },
+        {
+          "id": "s06_c",
+          "text": "Each answer comes from the right section, with its source attached."
+        }
+      ]
+    },
+    {
+      "id": "s07",
+      "name": "Part 3 · Text search + filters",
+      "lines": [
+        {
+          "id": "s07_a",
+          "text": "Now, product search. This request packs four constraints into one sentence."
+        },
+        {
+          "id": "s07_b",
+          "text": "The language model pulls out gender, colour, size and budget. The budget becomes a hard price filter, and FashionSigLIP ranks the catalogue by meaning."
+        },
+        {
+          "id": "s07_c",
+          "text": "Negative constraints work too. Without stripes means no stripes."
+        },
+        {
+          "id": "s07_d",
+          "text": "And occasions. A job interview, or a picnic, each gets its own outfit ideas."
+        }
+      ]
+    },
+    {
+      "id": "s08",
+      "name": "Part 4 · Clarification",
+      "lines": [
+        {
+          "id": "s08_a",
+          "text": "When a request is too vague, the assistant asks instead of guessing."
+        },
+        {
+          "id": "s08_b",
+          "text": "The follow-up fills in the gaps, and the search runs on both turns together."
+        }
+      ]
+    },
+    {
+      "id": "s09",
+      "name": "Part 5 · Mixed intent",
+      "lines": [
+        {
+          "id": "s09_a",
+          "text": "One message, two questions: polo shirts, and the return window."
+        },
+        {
+          "id": "s09_b",
+          "text": "The planner splits it into two sub-questions, and one reply answers both, with the policy source attached."
+        }
+      ]
+    },
+    {
+      "id": "s10",
+      "name": "Part 6 · Image search",
+      "lines": [
+        {
+          "id": "s10_a",
+          "text": "Photo search. Our sample is a model photo, with no text at all."
+        },
+        {
+          "id": "s10_b",
+          "text": "Grounding DINO crops the garment, and FashionSigLIP MaxSim matches it against every studio shot."
+        },
+        {
+          "id": "s10_c",
+          "text": "The exact sweatpants come back. The card may show another colourway, but the product page still has the colour from the photo."
+        }
+      ]
+    },
+    {
+      "id": "s11",
+      "name": "Part 7 · Multimodal search",
+      "lines": [
+        {
+          "id": "s11_a",
+          "text": "Finally, multimodal search: a photo, plus an instruction."
+        },
+        {
+          "id": "s11_b",
+          "text": "Show a grey sun-protection jacket, ask for it in blue, and the blue version comes right back."
+        },
+        {
+          "id": "s11_c",
+          "text": "Keep the black polyester, but make it a jacket. Or stack constraints: black, a jacket, and made for kids."
+        },
+        {
+          "id": "s11_d",
+          "text": "An auto router picks blending or rank fusion, and Qwen3 decides how much the words should weigh."
+        },
+        {
+          "id": "s11_e",
+          "text": "Ask for a different colour, and the card switches to another colourway on its own."
+        },
+        {
+          "id": "s11_f",
+          "text": "Limits remain. On a noisy customer photo, near-identical puffer jackets can outrank the exact one."
+        }
+      ]
+    },
+    {
+      "id": "s12",
+      "name": "Outro",
+      "lines": [
+        {
+          "id": "s12_a",
+          "text": "MODA. One assistant that reads, looks, and remembers. Next up: the in-store RFID self-scan kiosk."
+        }
+      ]
+    }
+  ]
+}

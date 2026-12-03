@@ -1,0 +1,134 @@
+<template>
+  <style>
+#root{position:absolute;inset:0;overflow:hidden;background:#F4F1EB;font-family:Inter,sans-serif;color:#111111}
+#root *{box-sizing:border-box}
+.abs{position:absolute}
+.eyebrow{position:absolute;font:700 22px/1 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#E11D48}
+.h1{position:absolute;font:800 78px/1.02 Inter,sans-serif;letter-spacing:-.035em;color:#111111}
+.h2{position:absolute;font:700 46px/1.12 Inter,sans-serif;letter-spacing:-.02em}
+.lab{font:700 21px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#6b665e}
+.pill{position:absolute;display:flex;align-items:center;gap:16px;background:#111111;color:#fff;border-radius:22px;padding:22px 30px;font:500 34px/1.25 Inter,sans-serif;box-shadow:0 18px 40px rgba(17,17,17,.18)}
+.pill .tx{white-space:nowrap}
+.pill .ic{width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:#E11D48;display:flex;align-items:center;justify-content:center}
+.chip{position:absolute;display:flex;align-items:center;gap:10px;border-radius:14px;padding:12px 18px;font:600 24px/1 'JetBrains Mono',monospace;background:#fff;color:#111111;border:2px solid #111111;white-space:nowrap}
+.chip.red{background:#E11D48;border-color:#E11D48;color:#fff}
+.chip.dim{border-color:#cfc9bf;color:#a39d93}
+.card{position:absolute;background:#fff;border-radius:22px;box-shadow:0 22px 54px rgba(17,17,17,.13),0 2px 6px rgba(17,17,17,.06)}
+.polaroid{position:absolute;background:#fff;padding:14px 14px 0;border-radius:18px;box-shadow:0 24px 60px rgba(17,17,17,.18)}
+.polaroid img{display:block;width:100%;border-radius:10px;object-fit:cover}
+.polaroid .cap{font:700 20px/1 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#6b665e;padding:14px 4px 16px}
+.win{position:absolute;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 34px 90px rgba(17,17,17,.22),0 0 0 1px rgba(17,17,17,.08)}
+.win-bar{height:36px;background:#EAE6DF;display:flex;align-items:center;gap:8px;padding:0 16px}
+.win-bar i{display:block;width:12px;height:12px;border-radius:50%;background:#d4cfc6}
+.win-url{margin-left:18px;width:520px;height:24px;border-radius:7px;background:#fff;font:500 14px/24px Inter,sans-serif;color:#57534d;padding:0 12px;white-space:nowrap;overflow:hidden}
+.view{position:relative;overflow:hidden;background:#fff}
+.cam{position:absolute;left:0;top:0;width:1440px;height:810px;transform-origin:0 0}
+.cam img{position:absolute;left:0;top:0;width:1440px;height:810px}
+.ov{position:absolute;inset:0;pointer-events:none}
+.hl{position:absolute;border:4px solid #E11D48;border-radius:16px;box-shadow:0 0 0 7px rgba(225,29,72,.16)}
+.hl b{position:absolute;left:-4px;bottom:calc(100% + 10px);white-space:nowrap;background:#E11D48;color:#fff;font:700 22px/1 Inter,sans-serif;padding:10px 14px;border-radius:10px}
+.hl.below b{bottom:auto;top:calc(100% + 10px)}
+.note{position:absolute;background:#111111;color:#fff;border-radius:16px;padding:16px 22px;font:600 26px/1.3 Inter,sans-serif;box-shadow:0 14px 34px rgba(0,0,0,.28);white-space:nowrap}
+.note em{font-style:normal;color:#FF8FA8}
+.note small{display:block;font:500 19px/1.3 'JetBrains Mono',monospace;color:#bdb6ab;margin-top:6px}
+.cover{position:absolute;background:#fff;transform-origin:100% 50%}
+.crop{position:absolute;overflow:hidden;border-radius:16px;background:#fff;box-shadow:0 18px 44px rgba(17,17,17,.15)}
+.crop img{position:absolute;max-width:none}
+.tag{position:absolute;font:700 20px/1 'JetBrains Mono',monospace;letter-spacing:.06em;padding:9px 12px;border-radius:9px;background:#E11D48;color:#fff;white-space:nowrap}
+.tag.ink{background:#111111}
+.arrow{position:absolute;height:4px;background:#111111;transform-origin:0 50%}
+.w{display:inline-block}
+</style>
+  <div id="root" data-composition-id="s11" data-width="1920" data-height="1080">
+<div class="abs" id="s11-stage" style="inset:0"><div class="eyebrow" id="s11-eb" style="left:130px;top:120px;opacity:0">Part 7 · Multimodal search (CIR)</div>
+<div class="h1" id="s11-h1" style="left:130px;top:164px;opacity:0">A photo, plus an instruction</div>
+<div class="polaroid" id="s11-q" style="left:130px;top:380px;width:358px;opacity:0"><img src="assets/samples/M2_002_query_ACN6010_GXM_01.jpg" style="width:330px;height:440px"><div class="cap">query photo · grey</div></div>
+<div class="abs" id="s11-plus" style="left:505px;top:540px;font:800 90px/1 Inter,sans-serif;color:#E11D48;opacity:0">+</div>
+<div class="pill" id="s11-p" style="left:580px;top:548px;font-size:25px;opacity:0"><span class="tx" id="s11-p-tx">Find a similar women's sun protection jacket but in blue color.</span></div>
+<div class="polaroid" id="s11-t" style="left:1530px;top:330px;width:288px;opacity:0"><img src="assets/samples/M2_002_target_ACN6002_TIT_03.jpg" style="width:260px;height:347px"><div class="cap">expected · ACN6002</div></div></div>
+<div class="win" id="s11-w" style="left:192px;top:24px;width:1536px;height:900px;z-index:5;opacity:0">
+  <div class="win-bar"><i></i><i></i><i></i><div class="win-url" id="s11-w-url">localhost:3000/assistant</div></div>
+  <div class="view" style="width:1536px;height:864px">
+    <div class="cam" id="s11-w-cam"><img id="s11-w-i0" src="assets/ui/p7_m2-top.jpg" alt="" style="opacity:1"><img id="s11-w-i1" src="assets/ui/p7_diff-top.jpg" alt="" style="opacity:0"><img id="s11-w-i2" src="assets/ui/p7_diff-bottom.jpg" alt="" style="opacity:0"></div>
+    <div class="ov" id="s11-w-ov"><div class="hl" id="s11-hl0" style="left:732.908px;top:461.981px;width:253.208px;height:259.52px;opacity:0"><b>target ACN6002 ✓ blue</b></div>
+<div class="note" id="s11-note1" style="left:360px;top:26px;opacity:0">query: <em>black</em> bomber AKM7018 · “in a different color”</div>
+<div class="hl" id="s11-hl2" style="left:484.152px;top:461.981px;width:253.208px;height:259.52px;opacity:0"><b>same jacket · dark-grey colourway</b></div></div>
+  </div></div>
+<div class="abs" id="s11-m0" style="left:0;top:60px;width:1920px;height:430px;opacity:0">
+      <div class="polaroid" style="left:110px;top:0;width:298px"><img src="assets/samples/M3_010_query_AKM7018_DEN_10.jpg" style="width:270px;height:360px"></div>
+      <div class="pill" style="left:440px;top:10px;font-size:24px;padding:16px 22px"><span class="tx" style="white-space:normal;max-width:1300px">Same black style and polyester fabric, but as a jacket.</span></div>
+      <div class="crop" style="left:440px;top:110px;width:1040px;height:244.295px"><img src="assets/ui/p7_m3-top.jpg" style="width:1675.168px;height:942.282px;left:-578.166px;top:-524.453px"></div>
+      <div class="hl" id="s11-m0-hl" style="left:960px;top:110px;width:260px;height:239.642px;opacity:0"><b>AKM7019 ✓</b></div>
+    </div>
+<div class="abs" id="s11-m1" style="left:0;top:510px;width:1920px;height:430px;opacity:0">
+      <div class="polaroid" style="left:110px;top:0;width:298px"><img src="assets/samples/M4_018_query_AKM7015_TIT_12.jpg" style="width:270px;height:360px"></div>
+      <div class="pill" style="left:440px;top:10px;font-size:24px;padding:16px 22px"><span class="tx" style="white-space:normal;max-width:1300px">Find a similar item but in black color, designed as a jacket, tailored for kids.</span></div>
+      <div class="crop" style="left:440px;top:110px;width:1040px;height:244.295px"><img src="assets/ui/p7_m4b-top.jpg" style="width:1675.168px;height:942.282px;left:-578.166px;top:-524.453px"></div>
+      <div class="hl" id="s11-m1-hl" style="left:700px;top:110px;width:260px;height:239.642px;opacity:0"><b>AKK7002 ✓ kids</b></div>
+    </div>
+<div class="abs" id="s11-ar" style="inset:0;opacity:0">
+    <div class="card" style="left:150px;top:250px;width:420px;height:130px;padding:24px;display:flex;align-items:center;gap:20px"><img src="assets/samples/M2_002_query_ACN6010_GXM_01.jpg" style="width:70px;height:90px;object-fit:cover;border-radius:8px"><div><div class="lab">image embedding</div><div style="font:700 28px/1.2 Inter,sans-serif;margin-top:8px">FashionSigLIP</div></div></div>
+    <div class="card" style="left:150px;top:420px;width:420px;height:130px;padding:24px"><div class="lab">text embedding</div><div style="font:700 26px/1.25 Inter,sans-serif;margin-top:10px">“…but in blue color.”</div></div>
+    <div class="card" style="left:680px;top:330px;width:300px;height:140px;padding:24px;border:3px solid #E11D48"><div style="font:800 34px/1.1 Inter,sans-serif">Auto router</div><div class="lab" style="margin-top:12px">mode = auto</div></div>
+    <div class="chip" id="s11-blend" style="left:1090px;top:300px">blend · α</div>
+    <div class="chip" id="s11-rrf" style="left:1090px;top:430px">RRF · rank fusion</div>
+    <div class="abs" style="left:1090px;top:600px;width:640px"><div class="lab">α · how much the words weigh</div>
+      <div style="position:relative;margin-top:22px;height:10px;border-radius:6px;background:#ddd7cd"><div id="s11-knob" class="abs" style="left:0;top:-13px;width:36px;height:36px;border-radius:50%;background:#E11D48;box-shadow:0 4px 12px rgba(225,29,72,.4)"></div></div>
+      <div style="display:flex;justify-content:space-between;margin-top:18px;font:600 22px/1 'JetBrains Mono',monospace;color:#6b665e"><span>image</span><span>text</span></div>
+      <div style="font:600 22px/1.3 Inter,sans-serif;color:#3a3732;margin-top:16px">set per query by Qwen3 1.7B</div></div>
+  </div>
+<div class="abs" id="s11-lim" style="inset:0;opacity:0">
+    <div class="eyebrow" style="left:130px;top:110px">Limitation · fine-grained look-alikes</div>
+    <div class="polaroid" style="left:130px;top:190px;width:448px"><div style="position:relative"><img src="assets/samples/KCPJ25F038_f060.jpg" style="width:420px;height:560px">
+      <span class="tag ink" id="s11-l0" style="left:12px;top:16px;opacity:0">cluttered background</span>
+      <span class="tag ink" id="s11-l1" style="left:150px;top:300px;opacity:0">hand + hangtag</span>
+      <span class="tag ink" id="s11-l2" style="left:30px;top:480px;opacity:0">uneven light</span></div><div class="cap">customer photo · KCPJ25F038</div></div>
+    <div class="lab abs" style="left:660px;top:250px">expected KCPJ25F038 · live top-4</div>
+    <div class="crop" style="left:660px;top:290px;width:1080px;height:253.691px"><img src="assets/ui/p7_limit-top.jpg" style="width:1739.597px;height:978.523px;left:-600.403px;top:-544.625px"></div>
+    <div class="abs" id="s11-l3" data-hold style="left:660px;top:573.691px;width:1100px;font:600 28px/1.35 Inter,sans-serif;color:#3a3732;opacity:0">Near-identical black hooded puffers (MCPJ26F011, WCPJ26F011, PHN4000…) outrank the exact SKU.</div>
+  </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s11-eb",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.2,ease:"power2.out"},0.3);
+    tl.fromTo("#s11-h1",{opacity:0,filter:"blur(10px)"},{opacity:1,filter:"blur(0px)",duration:.22,ease:"power2.out"},0.4);
+    tl.fromTo("#s11-q",{opacity:0,y:50},{opacity:1,y:0,duration:0.6,ease:"expo.out"},2.203);
+    tl.fromTo("#s11-plus",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.42,ease:"back.out(1.5)"},2.782);
+    tl.fromTo("#s11-p",Object.assign({opacity:0},{y:24}),{opacity:1,x:0,y:0,scale:1,duration:0.3,ease:"power3.out"},3.104);
+    tl.fromTo("#s11-p-tx",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:1.26,ease:"steps(63)"},3.254);
+    tl.fromTo("#s11-t",{opacity:0,y:40},{opacity:1,y:0,duration:0.6,ease:"expo.out"},6.619);
+    tl.set("#s11-w-cam",{scale:1.067,x:0,y:0},0);
+    tl.to("#s11-stage",{opacity:0,y:-40,duration:.35,ease:"power3.in"},7.7);
+    tl.fromTo("#s11-w",{opacity:0,y:70,scale:.97},{opacity:1,y:0,scale:1,duration:.65,ease:"expo.out"},7.8);
+    tl.to("#s11-w-cam",{scale:1.113,x:-66.783,y:-37.565,duration:0.8,ease:"power2.inOut"},8.4);
+    tl.fromTo("#s11-hl0",{opacity:0,scale:1.05},{opacity:1,scale:1,duration:.32,ease:"power3.out"},9.15);
+    tl.to("#s11-hl0",{opacity:0,duration:.2},11.998);
+    tl.to("#s11-w",{opacity:0,y:-30,duration:.3,ease:"power2.in"},11.848);
+    tl.fromTo("#s11-m0",{opacity:0,y:50},{opacity:1,y:0,duration:0.6,ease:"expo.out"},12.048);
+    tl.fromTo("#s11-m0-hl",{opacity:0,scale:1.05},{opacity:1,scale:1,duration:.3,ease:"power3.out"},12.948);
+    tl.fromTo("#s11-m1",{opacity:0,y:50},{opacity:1,y:0,duration:0.6,ease:"expo.out"},14.956);
+    tl.fromTo("#s11-m1-hl",{opacity:0,scale:1.05},{opacity:1,scale:1,duration:.3,ease:"power3.out"},15.856);
+    tl.to("#s11-m0,#s11-m1",{opacity:0,y:-30,duration:.3,ease:"power2.in"},19.457);
+    tl.fromTo("#s11-ar",Object.assign({opacity:0},{y:30}),{opacity:1,x:0,y:0,scale:1,duration:0.4,ease:"power3.out"},19.657);
+    tl.to("#s11-blend",{backgroundColor:"#E11D48",borderColor:"#E11D48",color:"#fff",duration:.2},20.917);
+    tl.to("#s11-blend",{backgroundColor:"#fff",borderColor:"#111111",color:"#111111",duration:.2},21.608);
+    tl.to("#s11-rrf",{backgroundColor:"#E11D48",borderColor:"#E11D48",color:"#fff",duration:.2},21.608);
+    tl.fromTo("#s11-knob",{x:120},{x:380,duration:1.1,ease:"power2.inOut"},22.587);
+    tl.to("#s11-ar",{opacity:0,duration:.3},25.458);
+    tl.set("#s11-w-i1",{opacity:1},25.458);tl.set("#s11-w-i0",{opacity:0},25.458);
+    tl.to("#s11-w-cam",{scale:1.0666666666666667,x:0,y:0,duration:0.01,ease:"power2.inOut"},25.438);
+    tl.set("#s11-w",{y:60},25.508);tl.to("#s11-w",{opacity:1,y:0,duration:.6,ease:"expo.out"},25.558);
+    tl.fromTo("#s11-note1",{opacity:0,y:14},{opacity:1,y:0,duration:.4,ease:"expo.out"},25.858);
+    tl.to("#s11-w-cam",{scale:1.113,x:-66.783,y:-37.565,duration:0.7,ease:"power2.inOut"},27.236);
+    tl.fromTo("#s11-hl2",{opacity:0,scale:1.05},{opacity:1,scale:1,duration:.32,ease:"power3.out"},28.537);
+    tl.to("#s11-hl2",{opacity:0,duration:.2},31.341);
+    tl.to("#s11-w",{opacity:0,duration:.3},31.241);
+    tl.fromTo("#s11-lim",Object.assign({opacity:0},{y:30}),{opacity:1,x:0,y:0,scale:1,duration:0.4,ease:"power3.out"},31.441);
+    tl.fromTo("#s11-l0",Object.assign({opacity:0},{y:-6}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},32.606);
+    tl.fromTo("#s11-l1",Object.assign({opacity:0},{y:-6}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},32.856);
+    tl.fromTo("#s11-l2",Object.assign({opacity:0},{y:-6}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},33.106);
+    tl.fromTo("#s11-l3",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.25,ease:"power2.out"},33.833);
+    tl.set({}, {}, 39.525);
+    window.__timelines["s11"] = tl;
+  </script>
+</template>
