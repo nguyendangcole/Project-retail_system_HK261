@@ -21,6 +21,7 @@ the previous behaviour and `rrf` runs both branches and fuses them by rank. The 
 from __future__ import annotations
 
 import base64
+import inspect
 import io
 import json
 import logging
@@ -155,6 +156,7 @@ def hit_to_result(hit: ProductHit) -> ProductResult:
         description=str(p.get("description") or p.get("caption", "")),
         matched_image_path=str(p.get("image_path", "")),
         matched_view=str(p.get("view_id") or "s01"),
+        alternate_views=[str(v) for v in (p.get("_alternate_views") or []) if v],
     )
 
 
@@ -462,6 +464,11 @@ class SearchService:
 
         can_maxsim = use_maxsim and hasattr(self._repo, "search_maxsim")
         img_search_fn = self._repo.search_maxsim if can_maxsim else self._repo.search_image_vector
+        maxsim_extra: dict[str, object] = (
+            {"group_size": 3}
+            if can_maxsim and has_both_modalities and "group_size" in inspect.signature(img_search_fn).parameters
+            else {}
+        )
 
         def run(active_filter: ProductFilter | None) -> tuple[list[FusedItem], str]:
             # Single-signal shortcut: no fusion needed, keep the native similarity score.
@@ -485,13 +492,13 @@ class SearchService:
                     ).alpha,
                 )
                 hits = img_search_fn(
-                    blended, top_k=candidate_limit, product_filter=active_filter
+                    blended, top_k=candidate_limit, product_filter=active_filter, **maxsim_extra
                 )
                 return self._as_items(hits, "blend"), "blend"
 
             branches = {
                 IMAGE_BRANCH: img_search_fn(
-                    image_vector, top_k=prefetch, product_filter=active_filter
+                    image_vector, top_k=prefetch, product_filter=active_filter, **maxsim_extra
                 ),
                 TEXT_BRANCH: self._repo.search_image_vector(
                     text_vector, top_k=prefetch, product_filter=active_filter

@@ -95,11 +95,11 @@ Table~\ref{tab:multimodal_160} reports overall performance across 160 curated be
 \toprule
 \textbf{Pipeline Configuration} & \textbf{Hit@1 (\%)} & \textbf{Hit@5 (\%)} & \textbf{Hit@10 (\%)} & \textbf{MRR@10} & \textbf{MSR@5 (\%)} & \textbf{PSR@5 (\%)} \\
 \midrule
-$E_1$: Weighted Score Fusion & \textbf{9.38\%} & \textbf{27.50\%} & \textbf{45.00\%} & \textbf{0.1762} & \textbf{83.00\%} & 59.88\% \\
-$E_2$: RRF Rank Fusion & 7.50\% & 22.50\% & 35.00\% & 0.1340 & 82.62\% & 56.88\% \\
-$E_3$: Vector Blend ($\alpha=0.5$) & 8.75\% & 20.00\% & 26.88\% & 0.1412 & 46.50\% & \textbf{75.37\%} \\
-$E_4$: Vector Blend ($\alpha=0.7$) & 8.75\% & 21.25\% & 25.62\% & 0.1337 & 42.12\% & 74.38\% \\
-$E_5$: Vector Blend (Dynamic $\alpha$) & 8.75\% & 21.25\% & 25.62\% & 0.1337 & 42.88\% & 74.38\% \\
+$E_1$: Weighted Score Fusion & 3.75\% & \textbf{23.75\%} & \textbf{40.00\%} & 0.1271 & \textbf{75.37\%} & 54.75\% \\
+$E_2$: RRF Rank Fusion & 3.75\% & 19.38\% & 31.87\% & 0.1023 & 75.12\% & 48.50\% \\
+$E_3$: Vector Blend ($\alpha=0.5$) & 5.00\% & 22.50\% & 35.00\% & \textbf{0.1320} & 57.00\% & \textbf{62.38\%} \\
+$E_4$: Vector Blend ($\alpha=0.7$) & \textbf{5.62\%} & 19.38\% & 26.25\% & 0.1136 & 49.00\% & 60.62\% \\
+$E_5$: Vector Blend (Dynamic $\alpha$) & \textbf{5.62\%} & 20.00\% & 26.88\% & 0.1149 & 49.38\% & 60.62\% \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -114,16 +114,16 @@ $E_5$: Vector Blend (Dynamic $\alpha$) & 8.75\% & 21.25\% & 25.62\% & 0.1337 & 4
 \toprule
 \textbf{Evaluation Scenario} & \textbf{$E_1$: Weighted} & \textbf{$E_2$: RRF} & \textbf{$E_3$: Blend (0.5)} & \textbf{$E_4$: Blend (0.7)} & \textbf{$E_5$: Dynamic $\alpha$} \\
 \midrule
-$M_1$: Target Grounding (40Q) & 47.50\% & 35.00\% & 52.50\% & \textbf{55.00\%} & \textbf{55.00\%} \\
-$M_2$: Attribute Modification (40Q) & 20.00\% & 25.00\% & 27.50\% & \textbf{30.00\%} & \textbf{30.00\%} \\
-$M_3$: Attribute Preservation (40Q) & \textbf{20.00\%} & 12.50\% & 0.00\% & 0.00\% & 0.00\% \\
-$M_4$: Multi-Constraint (40Q) & \textbf{22.50\%} & 17.50\% & 0.00\% & 0.00\% & 0.00\% \\
+$M_1$: Target Grounding (40Q) & 30.00\% & 17.50\% & 37.50\% & \textbf{42.50\%} & \textbf{42.50\%} \\
+$M_2$: Attribute Modification (40Q) & 30.00\% & 17.50\% & \textbf{32.50\%} & 20.00\% & 20.00\% \\
+$M_3$: Attribute Preservation (40Q) & \textbf{30.00\%} & 27.50\% & 12.50\% & 12.50\% & 15.00\% \\
+$M_4$: Multi-Constraint (40Q) & 5.00\% & \textbf{15.00\%} & 7.50\% & 2.50\% & 2.50\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{The Hit@K Dilemma: Single-Target Penalty vs. Commercial Variety}
-A crucial insight from the evaluation is why exact Hit@5 settles around 21.25\% despite high qualitative user satisfaction. In automated benchmark construction, each query is paired with an arbitrary single ground-truth SKU ($|\mathcal{T}(q)| = 1$). However, in commercial fashion retail, a realistic catalog offers dozens of identical or highly substitutable items. 
+A crucial insight from the evaluation is why exact Hit@5 settles around 20.00\% despite high qualitative user satisfaction. In automated benchmark construction, each query is paired with an arbitrary single ground-truth SKU ($|\mathcal{T}(q)| = 1$). However, in commercial fashion retail, a realistic catalog offers dozens of identical or highly substitutable items. 
 
 \begin{figure}[htbp]
 \centering
@@ -132,11 +132,11 @@ A crucial insight from the evaluation is why exact Hit@5 settles around 21.25\% 
 \label{fig:hit_dilemma}
 \end{figure}
 
-As illustrated in Figure~\ref{fig:hit_dilemma}, when the user inputs a black polo shirt (\texttt{APM7440}) and requests \textit{``Find a similar men's polo shirt but in blue color''}, the system retrieves valid blue polo shirts at ranks 1, 2, and 3. In a real shopping session, customer conversion is 100\%. Yet under rigid single-label Hit@5, this is marked as a failure. This demonstrates that $\text{MSR@5}$ and $\text{PSR@5} \ge 74.4\%$ are the authentic drivers of user experience.
+As illustrated in Figure~\ref{fig:hit_dilemma}, when the user inputs a black polo shirt (\texttt{APM7440}) and requests \textit{``Find a similar men's polo shirt but in blue color''}, the system retrieves valid blue polo shirts at ranks 1, 2, and 3. In a real shopping session, customer conversion is 100\%. Yet under rigid single-label Hit@5, this is marked as a failure. This demonstrates that $\text{MSR@5}$ and $\text{PSR@5} \ge 60.6\%$ are the authentic drivers of user experience.
 
 \section{Core Limitations and Phase 2 Engineering Roadmap}
 \begin{itemize}
-    \item \textbf{Non-linear Manifold Limitation:} As demonstrated in Table~\ref{tab:scenario_breakdown}, linear vector blending ($E_3 \rightarrow E_5$) dominates on $M_1$ (55.0\%) and $M_2$ (30.0\%) and achieves superior silhouette preservation ($\text{PSR}=74.4\%$), but struggles when category boundaries are crossed ($M_3, M_4$). The dual-encoder embedding space of SigLIP is non-linear, making simple vector addition insufficient for structural category changes.
+    \item \textbf{Non-linear Manifold Limitation:} As demonstrated in Table~\ref{tab:scenario_breakdown}, linear vector blending ($E_3 \rightarrow E_5$) leads on $M_1$ (42.5\%) and $M_2$ (up to 32.5\% for $E_3$) and achieves superior silhouette preservation ($\text{PSR}=60.6\%\text{--}62.4\%$), but struggles when category boundaries are crossed ($M_3, M_4$). The dual-encoder embedding space of SigLIP is non-linear, making simple vector addition insufficient for structural category changes.
     \item \textbf{Phase 2 Engineering Roadmap:}
     \begin{enumerate}
         \item \textit{Hybrid Payload Filtering ($E_6$):} Leverage LLMs to extract deterministic categorical filters (\texttt{color}, \texttt{category}) applied as hard Qdrant constraints alongside visual embeddings.

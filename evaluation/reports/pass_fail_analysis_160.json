@@ -1,46 +1,67 @@
 {
   "total_queries": 160,
   "counts": {
-    "blend_wins": 10,
-    "late_fusion_wins": 25,
+    "blend_wins": 7,
+    "late_fusion_wins": 22,
     "both_pass": 24,
-    "both_fail": 101
+    "both_fail": 107
   },
   "blend_wins": [
     {
-      "query_id": "M1_008",
+      "query_id": "M1_007",
       "scenario": "M1_target_grounding",
-      "reference_sku": "ATN7020",
+      "reference_sku": "BCSP25F020",
       "target_skus": [
-        "ATN7020"
+        "BCSP25F020"
       ],
-      "text_query": "Find the black t-shirt the model is wearing.",
+      "text_query": "Find the dark blue sweatpants the model is wearing.",
       "late_fusion_hit": false,
       "blend_hit": true,
       "e1_top": [
-        "MCTS26S003",
-        "ATN7024",
-        "TSK7239"
+        "KCSL26F003",
+        "MASL25F041",
+        "BCSP25F002"
       ],
       "blend_top": [
-        "WCLT26F002",
-        "ATN7020",
-        "ATN7024"
+        "BCSP25F020",
+        "KCSL26F003",
+        "BCSP25F002"
       ]
     },
     {
-      "query_id": "M1_026",
+      "query_id": "M1_009",
+      "scenario": "M1_target_grounding",
+      "reference_sku": "BTCH25S001",
+      "target_skus": [
+        "BTCH25S001"
+      ],
+      "text_query": "Find the dark blue chinos bottoms worn in this photo.",
+      "late_fusion_hit": false,
+      "blend_hit": true,
+      "e1_top": [
+        "MOCH25S023",
+        "MCCH25S020",
+        "WCCH26A001"
+      ],
+      "blend_top": [
+        "QJN4022",
+        "QJK7035",
+        "MOCH25S023"
+      ]
+    },
+    {
+      "query_id": "M1_018",
       "scenario": "M1_target_grounding",
       "reference_sku": "KESJ25S001",
       "target_skus": [
         "KESJ25S001"
       ],
-      "text_query": "Find the lilac purple sun protection jacket the model is wearing.",
+      "text_query": "Find the purple sun protection jacket the model is wearing.",
       "late_fusion_hit": false,
       "blend_hit": true,
       "e1_top": [
         "KCSJ26A002",
-        "MCWC25F044",
+        "MCWC26S002",
         "MEJA25S007"
       ],
       "blend_top": [
@@ -50,7 +71,7 @@
       ]
     },
     {
-      "query_id": "M1_032",
+      "query_id": "M1_022",
       "scenario": "M1_target_grounding",
       "reference_sku": "MATS25S022",
       "target_skus": [
@@ -71,677 +92,530 @@
       ]
     },
     {
-      "query_id": "M2_001",
-      "scenario": "M2_attribute_modification",
-      "reference_sku": "TLM5031",
-      "target_skus": [
-        "TLM5033"
-      ],
-      "text_query": "Find a similar men's belt buckle but in black color.",
-      "late_fusion_hit": false,
-      "blend_hit": true,
-      "e1_top": [
-        "TLM7022",
-        "TLM7020",
-        "TLM7021"
-      ],
-      "blend_top": [
-        "TLM5031",
-        "TLM5033",
-        "TLM5021"
-      ]
-    },
-    {
-      "query_id": "M2_004",
-      "scenario": "M2_attribute_modification",
-      "reference_sku": "SMM3011",
-      "target_skus": [
-        "SMM3010"
-      ],
-      "text_query": "Find a similar men's shirt but in blue color.",
-      "late_fusion_hit": false,
-      "blend_hit": true,
-      "e1_top": [
-        "SMM4073",
-        "MOSH25A166",
-        "MOSS25A016"
-      ],
-      "blend_top": [
-        "SMM3011",
-        "SMM3010",
-        "MOSH25A166"
-      ]
-    },
-    {
-      "query_id": "M2_005",
-      "scenario": "M2_attribute_modification",
-      "reference_sku": "SMM3010",
-      "target_skus": [
-        "SCM4033"
-      ],
-      "text_query": "Find a similar men's shirt but in black color.",
-      "late_fusion_hit": false,
-      "blend_hit": true,
-      "e1_top": [
-        "MOSH25A166",
-        "SMM4073",
-        "SMM6103"
-      ],
-      "blend_top": [
-        "SMM3010",
-        "SMM3011",
-        "MOSH25A166"
-      ]
-    },
-    {
-      "query_id": "M2_006",
-      "scenario": "M2_attribute_modification",
-      "reference_sku": "SCM4033",
-      "target_skus": [
-        "SNM5005"
-      ],
-      "text_query": "Find a similar men's shirt but in white color.",
-      "late_fusion_hit": false,
-      "blend_hit": true,
-      "e1_top": [
-        "MOSH25S108",
-        "SMM6103",
-        "SCM7125"
-      ],
-      "blend_top": [
-        "SCM4033",
-        "SMM4073",
-        "MOSH25A166"
-      ]
-    },
-    {
-      "query_id": "M2_008",
-      "scenario": "M2_attribute_modification",
-      "reference_sku": "SMM6103",
-      "target_skus": [
-        "SMM7087"
-      ],
-      "text_query": "Find a similar men's shirt but in white color.",
-      "late_fusion_hit": false,
-      "blend_hit": true,
-      "e1_top": [
-        "SMM6103",
-        "MOSH25S108",
-        "MOSH25S091"
-      ],
-      "blend_top": [
-        "SMM6103",
-        "MOSH25A166",
-        "SMM4073"
-      ]
-    },
-    {
-      "query_id": "M2_031",
-      "scenario": "M2_attribute_modification",
-      "reference_sku": "MOSS26A015",
-      "target_skus": [
-        "MOSS26A016"
-      ],
-      "text_query": "Find a similar men's shirt but in blue color.",
-      "late_fusion_hit": false,
-      "blend_hit": true,
-      "e1_top": [
-        "SMM4073",
-        "MOSS25A016",
-        "MOSH25A165"
-      ],
-      "blend_top": [
-        "MOSS26A015",
-        "MOSS26A010",
-        "MOSS26A008"
-      ]
-    },
-    {
-      "query_id": "M2_038",
-      "scenario": "M2_attribute_modification",
-      "reference_sku": "TLM7024",
-      "target_skus": [
-        "TLM7025"
-      ],
-      "text_query": "Find a similar men's belt but in black color.",
-      "late_fusion_hit": false,
-      "blend_hit": true,
-      "e1_top": [
-        "TLM7015",
-        "TLM7020",
-        "TLM7022"
-      ],
-      "blend_top": [
-        "TLM7024",
-        "TLM7025",
-        "TLM7020"
-      ]
-    }
-  ],
-  "late_fusion_wins": [
-    {
-      "query_id": "M1_030",
+      "query_id": "M1_027",
       "scenario": "M1_target_grounding",
-      "reference_sku": "MAPO26A059",
+      "reference_sku": "MCPJ25F019",
       "target_skus": [
-        "MAPO26A059"
+        "MCPJ25F019"
       ],
-      "text_query": "Find the khaki green polo shirt the model is wearing.",
-      "late_fusion_hit": true,
-      "blend_hit": false,
+      "text_query": "Find the dark blue puffer jacket the model is wearing.",
+      "late_fusion_hit": false,
+      "blend_hit": true,
       "e1_top": [
-        "MAPO26A069",
-        "MAPO25S174",
-        "APM7277"
+        "WCPJ25F037",
+        "PHN4000",
+        "MCPJ25F009"
       ],
       "blend_top": [
-        "MCPO25S095",
-        "MAPO25S026",
-        "MCPO25S045"
+        "MCPJ25F019",
+        "KCPJ25F038",
+        "WCPJ25F037"
       ]
     },
     {
       "query_id": "M2_002",
       "scenario": "M2_attribute_modification",
-      "reference_sku": "SCM4039",
+      "reference_sku": "ACN6010",
       "target_skus": [
-        "SMM4073"
+        "ACN6002"
       ],
-      "text_query": "Find a similar men's shirt but in blue color.",
-      "late_fusion_hit": true,
-      "blend_hit": false,
+      "text_query": "Find a similar women's sun protection jacket but in blue color.",
+      "late_fusion_hit": false,
+      "blend_hit": true,
       "e1_top": [
-        "SMM4073",
-        "MOSS25A016",
-        "MOSH25A165"
+        "KCSJ26A002",
+        "WCSJ26A005",
+        "ACN6010"
       ],
       "blend_top": [
-        "SCM4039",
-        "MOSS26A015",
-        "MOSS26A010"
+        "ACN6010",
+        "ACN6002",
+        "WESJ25S002"
       ]
     },
     {
-      "query_id": "M2_003",
+      "query_id": "M2_007",
       "scenario": "M2_attribute_modification",
-      "reference_sku": "SMM4073",
+      "reference_sku": "AKM5037",
       "target_skus": [
-        "SMM3011"
+        "MATJ25F015"
       ],
-      "text_query": "Find a similar men's shirt but in pink color.",
+      "text_query": "Find a similar men's windbreaker but in grey color.",
+      "late_fusion_hit": false,
+      "blend_hit": true,
+      "e1_top": [
+        "MCWC25F044",
+        "WCWC26A001",
+        "WCWC26S001"
+      ],
+      "blend_top": [
+        "AKM5037",
+        "AKM7015",
+        "MATJ25F015"
+      ]
+    }
+  ],
+  "late_fusion_wins": [
+    {
+      "query_id": "M2_004",
+      "scenario": "M2_attribute_modification",
+      "reference_sku": "ACN6010",
+      "target_skus": [
+        "WCSJ26A005"
+      ],
+      "text_query": "Find a similar women's sun protection jacket but in blue color.",
       "late_fusion_hit": true,
       "blend_hit": false,
       "e1_top": [
-        "SMM3011",
-        "MCPO25S041",
-        "MCPO26A061"
+        "KCSJ26A002",
+        "WCSJ26A005",
+        "ACN6010"
       ],
       "blend_top": [
-        "MOSH25A166",
-        "SMM4073",
-        "SMM6103"
+        "ACN6010",
+        "ACN6002",
+        "WESJ25S002"
       ]
     },
     {
-      "query_id": "M2_010",
+      "query_id": "M2_005",
       "scenario": "M2_attribute_modification",
-      "reference_sku": "SMM7076",
+      "reference_sku": "CVN7166",
       "target_skus": [
-        "SCM7125"
+        "CVN7177"
       ],
-      "text_query": "Find a similar men's shirt but in blue color.",
+      "text_query": "Find a similar women's skirt but in brown color.",
       "late_fusion_hit": true,
       "blend_hit": false,
       "e1_top": [
-        "SMM4073",
-        "MOSS25A016",
-        "MOSH25A165"
+        "WOSK26A002",
+        "QCN6006",
+        "CVN7166"
       ],
       "blend_top": [
-        "SMM7076",
-        "MOSH26A005",
-        "MOSH25S081"
+        "CVN7166",
+        "WASK26A001",
+        "CVN4222"
       ]
     },
     {
-      "query_id": "M2_020",
+      "query_id": "M2_012",
       "scenario": "M2_attribute_modification",
-      "reference_sku": "MOSS25A007",
+      "reference_sku": "AKM7015",
       "target_skus": [
-        "MOSS25A016"
+        "MCJA25F091"
       ],
-      "text_query": "Find a similar men's shirt but in white color.",
+      "text_query": "Find a similar men's windbreaker but in grey color.",
       "late_fusion_hit": true,
       "blend_hit": false,
       "e1_top": [
-        "MOSH25S108",
-        "MOSH25S090",
-        "SCM7125"
+        "MCWC25F044",
+        "WCWC26S003",
+        "WCWC26A001"
       ],
       "blend_top": [
-        "MOSS25A007",
-        "MOSS26A008",
-        "SCM7106"
+        "AKM7015",
+        "MCWC25F044",
+        "WCWC26S003"
+      ]
+    },
+    {
+      "query_id": "M2_015",
+      "scenario": "M2_attribute_modification",
+      "reference_sku": "ALN7023",
+      "target_skus": [
+        "ALN7024"
+      ],
+      "text_query": "Find a similar women's sweater but in blue color.",
+      "late_fusion_hit": true,
+      "blend_hit": false,
+      "e1_top": [
+        "ALN7023",
+        "MALT25F029",
+        "MCKN25F090"
+      ],
+      "blend_top": [
+        "ALN7023",
+        "WCLT26F008",
+        "MCLT26F004"
+      ]
+    },
+    {
+      "query_id": "M2_017",
+      "scenario": "M2_attribute_modification",
+      "reference_sku": "ALN7023",
+      "target_skus": [
+        "WCKN26F005"
+      ],
+      "text_query": "Find a similar women's sweater but in grey color.",
+      "late_fusion_hit": true,
+      "blend_hit": false,
+      "e1_top": [
+        "MCKN25F090",
+        "MCKN25F057",
+        "ALN7023"
+      ],
+      "blend_top": [
+        "ALN7023",
+        "ATN7007",
+        "WCLT26F008"
+      ]
+    },
+    {
+      "query_id": "M2_018",
+      "scenario": "M2_attribute_modification",
+      "reference_sku": "ALN7024",
+      "target_skus": [
+        "ALN7023"
+      ],
+      "text_query": "Find a similar women's sweater but in black color.",
+      "late_fusion_hit": true,
+      "blend_hit": false,
+      "e1_top": [
+        "MCKN25F090",
+        "WCKN25F017",
+        "ALN7024"
+      ],
+      "blend_top": [
+        "ALN7024",
+        "ATN7007",
+        "MCKN26F002"
       ]
     },
     {
       "query_id": "M2_024",
       "scenario": "M2_attribute_modification",
-      "reference_sku": "MOSS26A010",
+      "reference_sku": "APK7107",
       "target_skus": [
-        "MOSH26A005"
+        "APK7056"
       ],
-      "text_query": "Find a similar men's shirt but in grey color.",
+      "text_query": "Find a similar kids' polo shirt but in beige color.",
       "late_fusion_hit": true,
       "blend_hit": false,
       "e1_top": [
-        "MOSS26A010",
-        "SMM3011",
-        "SMM3010"
+        "MCPO26A062",
+        "APK7107",
+        "APK7056"
       ],
       "blend_top": [
-        "MOSS26A010",
-        "MOSS26A016",
-        "MOSS26A013"
+        "APK7107",
+        "APK7060",
+        "WAPO25S022"
       ]
     },
     {
-      "query_id": "M3_004",
+      "query_id": "M3_007",
       "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
+      "reference_sku": "AKM5037",
       "target_skus": [
-        "PVM7007"
+        "MCPJ25F021"
       ],
-      "text_query": "Same black style and fabric but as a puffer vest.",
+      "text_query": "Same blue solid style, but as a puffer vest.",
       "late_fusion_hit": true,
       "blend_hit": false,
       "e1_top": [
         "PVM7007",
-        "SCM4039",
-        "KCPJ25F005"
+        "KCPJ26F006",
+        "AKM5037"
       ],
       "blend_top": [
-        "SCM4039",
-        "MOSS26A015",
-        "MOSS26A010"
+        "AKM5037",
+        "AKM7015",
+        "WCJA25F092"
       ]
     },
     {
       "query_id": "M3_008",
       "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
+      "reference_sku": "AKM5037",
       "target_skus": [
-        "SMK7024"
+        "MCPJ25F036"
       ],
-      "text_query": "Find a similar shirt with the same style but for kids.",
+      "text_query": "Same blue solid style, but as a puffer jacket.",
       "late_fusion_hit": true,
       "blend_hit": false,
       "e1_top": [
-        "SMK7024",
-        "MCSH26A005",
-        "BTTS25S193"
+        "PHN4000",
+        "MCPJ25F036",
+        "PVM7011"
       ],
       "blend_top": [
-        "SCM4039",
-        "MOSS26A015",
-        "MOSS26A010"
+        "AKM5037",
+        "AKM7015",
+        "WCJA25F092"
       ]
     },
     {
-      "query_id": "M3_011",
+      "query_id": "M3_009",
       "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
+      "reference_sku": "AKM7015",
       "target_skus": [
-        "SMN7224"
+        "MCPJ25F036"
       ],
-      "text_query": "Find a similar shirt with the same style but for women.",
+      "text_query": "Same blue style and nylon fabric, but as a puffer jacket.",
       "late_fusion_hit": true,
       "blend_hit": false,
       "e1_top": [
-        "SMN7224",
-        "SMN7225",
-        "WCST25S033"
+        "PHN4000",
+        "PVM7011",
+        "MCPJ25F036"
       ],
       "blend_top": [
-        "SCM4039",
-        "MOSS26A010",
-        "MOSS26A015"
-      ]
-    },
-    {
-      "query_id": "M3_012",
-      "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
-      "target_skus": [
-        "AKM7021"
-      ],
-      "text_query": "Same black style and fabric but as a bomber jacket.",
-      "late_fusion_hit": true,
-      "blend_hit": false,
-      "e1_top": [
-        "AKM7018",
-        "SCM4039",
-        "AKM7021"
-      ],
-      "blend_top": [
-        "SCM4039",
-        "MOSS26A015",
-        "MOSS26A010"
-      ]
-    },
-    {
-      "query_id": "M3_014",
-      "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
-      "target_skus": [
-        "SMN7226"
-      ],
-      "text_query": "Find a similar shirt with the same style but for women.",
-      "late_fusion_hit": true,
-      "blend_hit": false,
-      "e1_top": [
-        "SMN7224",
-        "SMN7225",
-        "WCST25S033"
-      ],
-      "blend_top": [
-        "SCM4039",
-        "MOSS26A010",
-        "MOSS26A015"
+        "AKM7015",
+        "WCWC25F045",
+        "WCWC26S003"
       ]
     },
     {
       "query_id": "M3_016",
       "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
+      "reference_sku": "AKM7021",
       "target_skus": [
-        "SMN7225"
+        "MCPJ25F018"
       ],
-      "text_query": "Find a similar shirt with the same style but for women.",
+      "text_query": "Same black style and nylon fabric, but as a puffer jacket.",
       "late_fusion_hit": true,
       "blend_hit": false,
       "e1_top": [
-        "SMN7224",
-        "SMN7225",
-        "WCST25S033"
-      ],
-      "blend_top": [
-        "SCM4039",
-        "MOSS26A010",
-        "MOSS26A015"
-      ]
-    },
-    {
-      "query_id": "M3_038",
-      "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
-      "target_skus": [
-        "WCSH25S064"
-      ],
-      "text_query": "Find a similar shirt with the same style but for women.",
-      "late_fusion_hit": true,
-      "blend_hit": false,
-      "e1_top": [
-        "SMN7224",
-        "SMN7225",
-        "WCST25S033"
-      ],
-      "blend_top": [
-        "SCM4039",
-        "MOSS26A010",
-        "MOSS26A015"
-      ]
-    },
-    {
-      "query_id": "M3_040",
-      "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
-      "target_skus": [
-        "MCPJ25F019"
-      ],
-      "text_query": "Same black style and fabric but as a puffer jacket.",
-      "late_fusion_hit": true,
-      "blend_hit": false,
-      "e1_top": [
+        "AKM7021",
         "KCPJ25F030",
-        "SCM4039",
         "WCPJ26F011"
       ],
       "blend_top": [
-        "SCM4039",
-        "MOSS26A015",
-        "MOSS26A010"
+        "AKM7021",
+        "AKM7018",
+        "AKM7011"
       ]
     },
     {
-      "query_id": "M4_003",
-      "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
+      "query_id": "M3_018",
+      "scenario": "M3_attribute_preservation",
+      "reference_sku": "AKN7029",
       "target_skus": [
-        "TLM5029"
+        "AKM7019"
       ],
-      "text_query": "Find a similar item but in black color, designed as a belt.",
+      "text_query": "Find a similar black jacket with the same style but for men.",
       "late_fusion_hit": true,
       "blend_hit": false,
       "e1_top": [
-        "TLM7020",
-        "TLM7022",
-        "TLM7005"
+        "AKM7021",
+        "AKN7029",
+        "SWM7004"
       ],
       "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
+        "AKN7029",
+        "VEN7012",
+        "WCJA25F068"
       ]
     },
     {
-      "query_id": "M4_006",
-      "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
+      "query_id": "M3_019",
+      "scenario": "M3_attribute_preservation",
+      "reference_sku": "AKN7029",
       "target_skus": [
-        "APN5320"
+        "SWM7001"
       ],
-      "text_query": "Find a similar item but in turquoise color, designed as a polo shirt, tailored for women.",
+      "text_query": "Find a similar black jacket with the same style but for men.",
       "late_fusion_hit": true,
       "blend_hit": false,
       "e1_top": [
-        "APN5320",
+        "AKM7021",
+        "AKN7029",
+        "SWM7004"
+      ],
+      "blend_top": [
+        "AKN7029",
+        "VEN7012",
+        "WCJA25F068"
+      ]
+    },
+    {
+      "query_id": "M3_025",
+      "scenario": "M3_attribute_preservation",
+      "reference_sku": "APK7107",
+      "target_skus": [
+        "MCPO25S041"
+      ],
+      "text_query": "Find a similar blue polo shirt with the same style but for men.",
+      "late_fusion_hit": true,
+      "blend_hit": false,
+      "e1_top": [
+        "APM7434",
+        "MCPO26A023",
+        "MCPO25S041"
+      ],
+      "blend_top": [
+        "APK7107",
+        "APK7060",
+        "MCPO25A166"
+      ]
+    },
+    {
+      "query_id": "M3_028",
+      "scenario": "M3_attribute_preservation",
+      "reference_sku": "APM7277",
+      "target_skus": [
+        "MATA25S009"
+      ],
+      "text_query": "Same grey style and polyester fabric, but as a tank top.",
+      "late_fusion_hit": true,
+      "blend_hit": false,
+      "e1_top": [
+        "MATA25S041",
+        "APM7277",
+        "MATA25S042"
+      ],
+      "blend_top": [
+        "APM7277",
+        "APM7355",
+        "MCPO25S045"
+      ]
+    },
+    {
+      "query_id": "M3_031",
+      "scenario": "M3_attribute_preservation",
+      "reference_sku": "APM7434",
+      "target_skus": [
+        "KCPO26A001"
+      ],
+      "text_query": "Find a similar blue polo shirt with the same style but for kids.",
+      "late_fusion_hit": true,
+      "blend_hit": false,
+      "e1_top": [
+        "APM7434",
+        "KCPO26A001",
+        "MCPO25S041"
+      ],
+      "blend_top": [
+        "APM7434",
         "MCPO25A166",
-        "MTM4001"
-      ],
-      "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
+        "MCPO25S041"
       ]
     },
     {
-      "query_id": "M4_010",
-      "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
+      "query_id": "M3_032",
+      "scenario": "M3_attribute_preservation",
+      "reference_sku": "APM7434",
       "target_skus": [
-        "SMM4073"
+        "MOSH25A165"
       ],
-      "text_query": "Find a similar item but in blue color, designed as a shirt.",
+      "text_query": "Same blue style and polyester fabric, but as a shirt.",
       "late_fusion_hit": true,
       "blend_hit": false,
       "e1_top": [
-        "SMM4073",
         "MOSS25A016",
-        "MTM4001"
+        "MOSH25A165",
+        "MOSH25S108"
       ],
       "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
+        "APM7434",
+        "MCPO25A166",
+        "MCPO25S041"
       ]
     },
     {
-      "query_id": "M4_012",
+      "query_id": "M4_005",
       "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
+      "reference_sku": "ACN6010",
       "target_skus": [
-        "CVN4096"
+        "KESJ25S001"
       ],
-      "text_query": "Find a similar item but in black color, designed as a skirt, tailored for women.",
+      "text_query": "Find a similar item but in blue color, tailored for kids.",
       "late_fusion_hit": true,
       "blend_hit": false,
       "e1_top": [
-        "WOSK26A016",
-        "CVN4096",
-        "WCSK26S106"
+        "KCST25S003",
+        "KCSL26F003",
+        "MOSH26A019"
       ],
       "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
+        "ACN6010",
+        "WESJ25S002",
+        "ACN6002"
       ]
     },
     {
-      "query_id": "M4_016",
+      "query_id": "M4_014",
       "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
+      "reference_sku": "AKM5037",
       "target_skus": [
-        "SMM3011"
+        "AKM7018"
       ],
-      "text_query": "Find a similar item but in pink color, designed as a shirt.",
+      "text_query": "Find a similar item but in black color, designed as a bomber jacket.",
       "late_fusion_hit": true,
       "blend_hit": false,
       "e1_top": [
-        "WCSH25S158",
-        "MTM4001",
-        "SMN7221"
+        "AKM7018",
+        "AKM7021",
+        "AKM5037"
       ],
       "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
+        "AKM5037",
+        "AKM7015",
+        "WCWC26S003"
       ]
     },
     {
-      "query_id": "M4_021",
+      "query_id": "M4_020",
       "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
+      "reference_sku": "AKM7015",
       "target_skus": [
-        "GIN5012"
+        "AKM7018"
       ],
-      "text_query": "Find a similar item but in beige color, designed as a sandals, tailored for women.",
+      "text_query": "Find a similar item but in black color, designed as a bomber jacket.",
       "late_fusion_hit": true,
       "blend_hit": false,
       "e1_top": [
-        "GIN7036",
-        "GIN7002",
-        "GIN7028"
+        "AKM7018",
+        "AKM7021",
+        "AKM7015"
       ],
       "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
+        "AKM7015",
+        "AKK7002",
+        "WCWC25F045"
       ]
     },
     {
-      "query_id": "M4_022",
+      "query_id": "M4_036",
       "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
+      "reference_sku": "ALM7007",
       "target_skus": [
-        "GIN5024"
+        "ALN7023"
       ],
-      "text_query": "Find a similar item but in black color, designed as a heels, tailored for women.",
+      "text_query": "Find a similar item but in black color, tailored for women.",
       "late_fusion_hit": true,
       "blend_hit": false,
       "e1_top": [
-        "GIN5032",
-        "GIN7040",
-        "GIN5040"
+        "ALM7007",
+        "VEN7005",
+        "SET7028"
       ],
       "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
+        "ALM7007",
+        "MCKN25F090",
+        "MCKN25F057"
       ]
     },
     {
-      "query_id": "M4_027",
+      "query_id": "M4_037",
       "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
+      "reference_sku": "ALM7007",
       "target_skus": [
-        "SJN5044"
+        "ALN7024"
       ],
-      "text_query": "Find a similar item but in blue color, designed as a denim shorts, tailored for women.",
+      "text_query": "Find a similar item but in blue color, tailored for women.",
       "late_fusion_hit": true,
       "blend_hit": false,
       "e1_top": [
-        "GCJS26S001",
-        "SJN5044",
-        "WCJS26A003"
+        "ALM7007",
+        "WOSS26S003",
+        "MCKN25F090"
       ],
       "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
-      ]
-    },
-    {
-      "query_id": "M4_032",
-      "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
-      "target_skus": [
-        "TLM4011"
-      ],
-      "text_query": "Find a similar item but in brown color, designed as a belt.",
-      "late_fusion_hit": true,
-      "blend_hit": false,
-      "e1_top": [
-        "TLM7020",
-        "TLM7019",
-        "TLM7022"
-      ],
-      "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
-      ]
-    },
-    {
-      "query_id": "M4_035",
-      "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
-      "target_skus": [
-        "TLN4006"
-      ],
-      "text_query": "Find a similar item but in white color, designed as a belt, tailored for women.",
-      "late_fusion_hit": true,
-      "blend_hit": false,
-      "e1_top": [
-        "MTM4001",
-        "MTM4003",
-        "TLN4006"
-      ],
-      "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
-      ]
-    },
-    {
-      "query_id": "M4_040",
-      "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
-      "target_skus": [
-        "GIM4001"
-      ],
-      "text_query": "Find a similar item but in blue color, designed as a loafers.",
-      "late_fusion_hit": true,
-      "blend_hit": false,
-      "e1_top": [
-        "GIM7003",
-        "GIM7005",
-        "GIM4001"
-      ],
-      "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
+        "ALM7007",
+        "MCKN25F090",
+        "MCKN25F057"
       ]
     }
   ],
@@ -753,64 +627,22 @@
       "target_skus": [
         "AKM7011"
       ],
-      "text_query": "Find the beige bomber jacket the model is wearing.",
+      "text_query": "Find the black bomber jacket the model is wearing.",
       "late_fusion_hit": true,
       "blend_hit": true,
       "e1_top": [
-        "WCJA26F099",
-        "AKM7011",
-        "AKN7034"
+        "AKM7018",
+        "AKM7021",
+        "SWM7004"
       ],
       "blend_top": [
-        "AKM7011",
         "SWM7004",
-        "AKM7018"
-      ]
-    },
-    {
-      "query_id": "M1_003",
-      "scenario": "M1_target_grounding",
-      "reference_sku": "ALK7018",
-      "target_skus": [
-        "ALK7018"
-      ],
-      "text_query": "Find the brown sweater top worn by the model.",
-      "late_fusion_hit": true,
-      "blend_hit": true,
-      "e1_top": [
-        "MCLT26F004",
-        "WCKN25F017",
-        "ALK7018"
-      ],
-      "blend_top": [
-        "ALK7018",
-        "KCKN26F004",
-        "GCSW25F036"
+        "AKM7018",
+        "AKM7021"
       ]
     },
     {
       "query_id": "M1_004",
-      "scenario": "M1_target_grounding",
-      "reference_sku": "APK7060",
-      "target_skus": [
-        "APK7060"
-      ],
-      "text_query": "Find the green polo shirt the model is wearing.",
-      "late_fusion_hit": true,
-      "blend_hit": true,
-      "e1_top": [
-        "MAPO25S174",
-        "APK7060",
-        "BTPO25S076"
-      ],
-      "blend_top": [
-        "APK7060",
-        "WAPO25S022",
-        "APK7107"
-      ]
-    },
-    {
-      "query_id": "M1_007",
       "scenario": "M1_target_grounding",
       "reference_sku": "ATM7004",
       "target_skus": [
@@ -831,112 +663,49 @@
       ]
     },
     {
-      "query_id": "M1_010",
-      "scenario": "M1_target_grounding",
-      "reference_sku": "BCSP25F020",
-      "target_skus": [
-        "BCSP25F020"
-      ],
-      "text_query": "Find the khaki green sweatpants the model is wearing.",
-      "late_fusion_hit": true,
-      "blend_hit": true,
-      "e1_top": [
-        "BCSP25F020",
-        "QJK7033",
-        "QNK6022"
-      ],
-      "blend_top": [
-        "BCSP25F020",
-        "QJK7033",
-        "QMK6004"
-      ]
-    },
-    {
-      "query_id": "M1_013",
-      "scenario": "M1_target_grounding",
-      "reference_sku": "BTCH25S001",
-      "target_skus": [
-        "BTCH25S001"
-      ],
-      "text_query": "Find the beige chinos bottoms worn in this photo.",
-      "late_fusion_hit": true,
-      "blend_hit": true,
-      "e1_top": [
-        "BTCH25S001",
-        "WCJE25S004",
-        "MOCH25S023"
-      ],
-      "blend_top": [
-        "BTCH25S001",
-        "QJN7070",
-        "QJK7035"
-      ]
-    },
-    {
-      "query_id": "M1_015",
+      "query_id": "M1_011",
       "scenario": "M1_target_grounding",
       "reference_sku": "CJN7018",
       "target_skus": [
         "CJN7018"
       ],
-      "text_query": "Find the blue skirt bottoms worn in this photo.",
+      "text_query": "Find the light blue skirt bottoms worn in this photo.",
       "late_fusion_hit": true,
       "blend_hit": true,
       "e1_top": [
         "WOSK26A012",
         "CJN7018",
-        "WCSK25S034"
+        "WOSK26A003"
       ],
       "blend_top": [
         "CJN7018",
         "MCJS25S007",
-        "WCJE25S043"
+        "WOSK26A012"
       ]
     },
     {
-      "query_id": "M1_016",
+      "query_id": "M1_012",
       "scenario": "M1_target_grounding",
       "reference_sku": "CVN7178",
       "target_skus": [
         "CVN7178"
       ],
-      "text_query": "Find the grey skirt bottoms worn in this photo.",
+      "text_query": "Find the dark grey skirt bottoms worn in this photo.",
       "late_fusion_hit": true,
       "blend_hit": true,
       "e1_top": [
         "WOSK26A016",
-        "CVN7181",
-        "CVN7178"
+        "CVN7178",
+        "CVN7181"
       ],
       "blend_top": [
         "CVN7178",
         "WOSK26A016",
-        "CVN7181"
+        "CVN4096"
       ]
     },
     {
-      "query_id": "M1_017",
-      "scenario": "M1_target_grounding",
-      "reference_sku": "GCSW25F037",
-      "target_skus": [
-        "GCSW25F037"
-      ],
-      "text_query": "Find the beige sweatshirt the model is wearing.",
-      "late_fusion_hit": true,
-      "blend_hit": true,
-      "e1_top": [
-        "SDN7009",
-        "MCSW25F057",
-        "GCSW25F037"
-      ],
-      "blend_top": [
-        "GCSW25F037",
-        "KCKN26F004",
-        "GCSW25F036"
-      ]
-    },
-    {
-      "query_id": "M1_018",
+      "query_id": "M1_013",
       "scenario": "M1_target_grounding",
       "reference_sku": "GKSK25S001",
       "target_skus": [
@@ -957,28 +726,7 @@
       ]
     },
     {
-      "query_id": "M1_020",
-      "scenario": "M1_target_grounding",
-      "reference_sku": "GUA7011",
-      "target_skus": [
-        "GUA7011"
-      ],
-      "text_query": "Find the white sweatshirt the model is wearing.",
-      "late_fusion_hit": true,
-      "blend_hit": true,
-      "e1_top": [
-        "GUA7011",
-        "MCSW25F068",
-        "MCSW25F059"
-      ],
-      "blend_top": [
-        "GUA7011",
-        "MCSW25F059",
-        "MCKN25F057"
-      ]
-    },
-    {
-      "query_id": "M1_021",
+      "query_id": "M1_015",
       "scenario": "M1_target_grounding",
       "reference_sku": "GUT7085",
       "target_skus": [
@@ -999,255 +747,381 @@
       ]
     },
     {
-      "query_id": "M1_024",
-      "scenario": "M1_target_grounding",
-      "reference_sku": "KCPO26A001",
-      "target_skus": [
-        "KCPO26A001"
-      ],
-      "text_query": "Find the white polo shirt the model is wearing.",
-      "late_fusion_hit": true,
-      "blend_hit": true,
-      "e1_top": [
-        "KCPO26A001",
-        "MCPO25S109",
-        "MCPO26A028"
-      ],
-      "blend_top": [
-        "MCPO25S109",
-        "APM7355",
-        "MAPO25A371"
-      ]
-    },
-    {
-      "query_id": "M1_027",
+      "query_id": "M1_019",
       "scenario": "M1_target_grounding",
       "reference_sku": "MAJT26S006",
       "target_skus": [
         "MAJT26S006"
       ],
-      "text_query": "Find the black shorts bottoms worn in this photo.",
+      "text_query": "Find the black shorts the model is wearing.",
       "late_fusion_hit": true,
       "blend_hit": true,
       "e1_top": [
         "MCJT25S032",
         "MAST25S009",
-        "MAJT26S003"
+        "BKCS25S002"
       ],
       "blend_top": [
         "MAJT26S003",
-        "MAJT26S014",
-        "MAJT26S006"
+        "MAJT26S006",
+        "MAJT26S014"
       ]
     },
     {
-      "query_id": "M1_028",
+      "query_id": "M1_029",
       "scenario": "M1_target_grounding",
-      "reference_sku": "MAPO25A371",
+      "reference_sku": "MCPO26A065",
       "target_skus": [
-        "MAPO25A371"
+        "MCPO26A065"
       ],
-      "text_query": "Find the orange polo shirt the model is wearing.",
+      "text_query": "Find the white polo shirt the model is wearing.",
       "late_fusion_hit": true,
       "blend_hit": true,
       "e1_top": [
-        "MAPO25A371",
-        "APM3635",
-        "WAPO25A370"
+        "BCPO25S030",
+        "MAPO26A036",
+        "MAPO25S033"
       ],
       "blend_top": [
-        "MAPO25S174",
-        "MAPO25S108",
-        "MAPO25S026"
+        "MCPO26A065",
+        "APM7355",
+        "BCPO25S030"
       ]
     },
     {
       "query_id": "M1_031",
       "scenario": "M1_target_grounding",
-      "reference_sku": "MATA25S010",
+      "reference_sku": "MCST25S053",
       "target_skus": [
-        "MATA25S010"
+        "MCST25S053"
       ],
-      "text_query": "Find the green tank top top worn by the model.",
+      "text_query": "Find the beige lounge set the model is wearing.",
       "late_fusion_hit": true,
       "blend_hit": true,
       "e1_top": [
-        "MATA25S010",
-        "MATA26S005",
-        "MATA25S041"
+        "MCST25S056",
+        "MCST25S003",
+        "MCST25S053"
       ],
       "blend_top": [
-        "MATA25S010",
-        "MATA26S006",
-        "MATA26S005"
+        "MCST25S053",
+        "MCST25S056",
+        "BTST25S034"
+      ]
+    },
+    {
+      "query_id": "M1_032",
+      "scenario": "M1_target_grounding",
+      "reference_sku": "MCTL25F010",
+      "target_skus": [
+        "MCTL25F010"
+      ],
+      "text_query": "Find the black thermal top top worn by the model.",
+      "late_fusion_hit": true,
+      "blend_hit": true,
+      "e1_top": [
+        "ATN7016",
+        "MCTL25F007",
+        "MCLT26F004"
+      ],
+      "blend_top": [
+        "MCTL25F007",
+        "MCTL25F010",
+        "WCTL25F022"
       ]
     },
     {
       "query_id": "M1_033",
       "scenario": "M1_target_grounding",
-      "reference_sku": "MATS26S019",
+      "reference_sku": "MCTS25S008",
       "target_skus": [
-        "MATS26S019"
+        "MCTS25S008"
       ],
-      "text_query": "Find the red t-shirt the model is wearing.",
+      "text_query": "Find the light blue t-shirt the model is wearing.",
       "late_fusion_hit": true,
       "blend_hit": true,
       "e1_top": [
-        "MATS26S019",
-        "MCTS26S026",
-        "WCTS26S029"
+        "MCTS25S008",
+        "STK7022",
+        "TCTS26S006"
       ],
       "blend_top": [
-        "MATS26S019",
-        "MATS25S022",
-        "MAST25S009"
+        "MAPO26A002",
+        "MCPO26A070",
+        "MAPO26A069"
       ]
     },
     {
-      "query_id": "M1_038",
+      "query_id": "M1_040",
       "scenario": "M1_target_grounding",
-      "reference_sku": "MCKN26F002",
+      "reference_sku": "QJM7055",
       "target_skus": [
-        "MCKN26F002"
+        "QJM7055"
       ],
-      "text_query": "Find the blue sweater top worn by the model.",
+      "text_query": "Find the grey jeans the model is wearing.",
+      "late_fusion_hit": true,
+      "blend_hit": true,
+      "e1_top": [
+        "QJN4022",
+        "QJM7055",
+        "QJK7035"
+      ],
+      "blend_top": [
+        "QJM7055",
+        "QJK7035",
+        "QJN4022"
+      ]
+    },
+    {
+      "query_id": "M2_001",
+      "scenario": "M2_attribute_modification",
+      "reference_sku": "ACN6002",
+      "target_skus": [
+        "ACN6010"
+      ],
+      "text_query": "Find a similar women's sun protection jacket but in grey color.",
+      "late_fusion_hit": true,
+      "blend_hit": true,
+      "e1_top": [
+        "ACN6010",
+        "PVM7011",
+        "MCWC25F044"
+      ],
+      "blend_top": [
+        "ACN6002",
+        "WESJ25S002",
+        "ACN6010"
+      ]
+    },
+    {
+      "query_id": "M2_009",
+      "scenario": "M2_attribute_modification",
+      "reference_sku": "AKM5037",
+      "target_skus": [
+        "MCJA25F091"
+      ],
+      "text_query": "Find a similar men's windbreaker but in grey color.",
+      "late_fusion_hit": true,
+      "blend_hit": true,
+      "e1_top": [
+        "MCWC25F044",
+        "WCWC26A001",
+        "WCWC26S001"
+      ],
+      "blend_top": [
+        "AKM5037",
+        "AKM7015",
+        "MATJ25F015"
+      ]
+    },
+    {
+      "query_id": "M2_013",
+      "scenario": "M2_attribute_modification",
+      "reference_sku": "ALM7007",
+      "target_skus": [
+        "MCKN25F057"
+      ],
+      "text_query": "Find a similar men's sweater but in grey color.",
       "late_fusion_hit": true,
       "blend_hit": true,
       "e1_top": [
         "MCKN25F057",
-        "ALN7024",
-        "ATK7051"
+        "MCKN25F090",
+        "ALM7007"
       ],
       "blend_top": [
-        "MCKN25F057",
-        "WCKN25F017",
-        "MCLT26F004"
-      ]
-    },
-    {
-      "query_id": "M1_039",
-      "scenario": "M1_target_grounding",
-      "reference_sku": "MCPJ25F019",
-      "target_skus": [
-        "MCPJ25F019"
-      ],
-      "text_query": "Find the black puffer jacket the model is wearing.",
-      "late_fusion_hit": true,
-      "blend_hit": true,
-      "e1_top": [
-        "MCPJ25F019",
-        "KCPJ25F030",
-        "MCPJ25F009"
-      ],
-      "blend_top": [
-        "MCPJ25F019",
-        "WCPJ25F037",
-        "KCPJ25F038"
+        "ALM7007",
+        "MCKN25F090",
+        "MCKN25F057"
       ]
     },
     {
       "query_id": "M2_014",
       "scenario": "M2_attribute_modification",
-      "reference_sku": "MOSH25S091",
+      "reference_sku": "ALM7007",
       "target_skus": [
-        "MOSH25S108"
+        "MCKN25F090"
       ],
-      "text_query": "Find a similar men's shirt but in white color.",
+      "text_query": "Find a similar men's sweater but in grey color.",
       "late_fusion_hit": true,
       "blend_hit": true,
       "e1_top": [
-        "MOSH25S091",
-        "MOSH25S108",
-        "SMM7095"
+        "MCKN25F057",
+        "MCKN25F090",
+        "ALM7007"
       ],
       "blend_top": [
-        "MOSH25S091",
-        "MOSH26A019",
-        "MOSH25A174"
+        "ALM7007",
+        "MCKN25F090",
+        "MCKN25F057"
       ]
     },
     {
-      "query_id": "M2_023",
+      "query_id": "M2_020",
       "scenario": "M2_attribute_modification",
-      "reference_sku": "MOSS26A008",
+      "reference_sku": "ALN7024",
       "target_skus": [
-        "MOSS26A011"
+        "WCKN25F017"
       ],
-      "text_query": "Find a similar men's shirt but in white color.",
+      "text_query": "Find a similar women's sweater but in black color.",
       "late_fusion_hit": true,
       "blend_hit": true,
       "e1_top": [
-        "MOSH25S108",
-        "MOSH25S090",
-        "MOSS26A008"
+        "MCKN25F090",
+        "WCKN25F017",
+        "ALN7024"
       ],
       "blend_top": [
-        "MOSS26A008",
-        "MOSS25A007",
-        "MOSS26A011"
+        "ALN7024",
+        "ATN7007",
+        "MCKN26F002"
       ]
     },
     {
-      "query_id": "M2_027",
+      "query_id": "M2_025",
       "scenario": "M2_attribute_modification",
-      "reference_sku": "MOSH26A012",
+      "reference_sku": "APK7107",
       "target_skus": [
-        "MOSH26A019"
+        "KAPO25S270"
       ],
-      "text_query": "Find a similar men's shirt but in white color.",
+      "text_query": "Find a similar kids' polo shirt but in black color.",
       "late_fusion_hit": true,
       "blend_hit": true,
       "e1_top": [
-        "MOSH25S108",
-        "MOSH26A019",
-        "MOSH25S090"
+        "WCST26S009",
+        "MCPO25S037",
+        "MAPO25S174"
       ],
       "blend_top": [
-        "MOSH26A012",
-        "WOSH26A010",
-        "MCSH26A005"
+        "APK7107",
+        "APK7060",
+        "WAPO25S022"
       ]
     },
     {
-      "query_id": "M2_032",
-      "scenario": "M2_attribute_modification",
-      "reference_sku": "MOSS26A016",
+      "query_id": "M3_001",
+      "scenario": "M3_attribute_preservation",
+      "reference_sku": "ACN6002",
       "target_skus": [
-        "MOSS26A017"
+        "KESJ25S001"
       ],
-      "text_query": "Find a similar men's shirt but in white color.",
+      "text_query": "Find a similar blue sun protection jacket with the same style but for kids.",
       "late_fusion_hit": true,
       "blend_hit": true,
       "e1_top": [
-        "MOSH25S108",
-        "SCM7125",
-        "MOSH25S090"
+        "KCSJ26A002",
+        "KCSJ26A001",
+        "WCSJ26A005"
       ],
       "blend_top": [
-        "MOSS26A016",
-        "MOSS26A012",
-        "MOSS26A017"
+        "ACN6002",
+        "WESJ25S002",
+        "ACN6010"
       ]
     },
     {
-      "query_id": "M2_034",
-      "scenario": "M2_attribute_modification",
-      "reference_sku": "TLM5035",
+      "query_id": "M3_010",
+      "scenario": "M3_attribute_preservation",
+      "reference_sku": "AKM7018",
       "target_skus": [
-        "TLM5029"
+        "AKM7019"
       ],
-      "text_query": "Find a similar men's belt but in black color.",
+      "text_query": "Same black style and polyester fabric, but as a jacket.",
       "late_fusion_hit": true,
       "blend_hit": true,
       "e1_top": [
-        "TLM7015",
-        "TLM7020",
-        "TLM7022"
+        "AKM7018",
+        "SWM7004",
+        "AKM7021"
       ],
       "blend_top": [
-        "TLM5035",
-        "TLM5031",
-        "TLM5033"
+        "AKM7018",
+        "AKM7021",
+        "AKM7019"
+      ]
+    },
+    {
+      "query_id": "M3_014",
+      "scenario": "M3_attribute_preservation",
+      "reference_sku": "AKM7019",
+      "target_skus": [
+        "AKM7018"
+      ],
+      "text_query": "Same black style and polyester fabric, but as a bomber jacket.",
+      "late_fusion_hit": true,
+      "blend_hit": true,
+      "e1_top": [
+        "AKM7018",
+        "AKM7019",
+        "AKM7021"
+      ],
+      "blend_top": [
+        "AKM7019",
+        "AKM7018",
+        "AKM7021"
+      ]
+    },
+    {
+      "query_id": "M3_020",
+      "scenario": "M3_attribute_preservation",
+      "reference_sku": "AKN7034",
+      "target_skus": [
+        "WCWC26F003"
+      ],
+      "text_query": "Same black style and nylon fabric, but as a windbreaker.",
+      "late_fusion_hit": true,
+      "blend_hit": true,
+      "e1_top": [
+        "AKN7034",
+        "WCWC26F003",
+        "SKN7012"
+      ],
+      "blend_top": [
+        "AKN7034",
+        "SKN7012",
+        "WCWC26F003"
+      ]
+    },
+    {
+      "query_id": "M3_038",
+      "scenario": "M3_attribute_preservation",
+      "reference_sku": "ATK7037",
+      "target_skus": [
+        "MCSW25F059"
+      ],
+      "text_query": "Find a similar black sweatshirt with the same style but for men.",
+      "late_fusion_hit": true,
+      "blend_hit": true,
+      "e1_top": [
+        "GUA7002",
+        "ATK7037",
+        "MCSL26F003"
+      ],
+      "blend_top": [
+        "ATK7037",
+        "GCSW25F036",
+        "HDK7005"
+      ]
+    },
+    {
+      "query_id": "M4_018",
+      "scenario": "M4_multi_constraint_composition",
+      "reference_sku": "AKM7015",
+      "target_skus": [
+        "AKK7002"
+      ],
+      "text_query": "Find a similar item but in black color, designed as a jacket, tailored for kids.",
+      "late_fusion_hit": true,
+      "blend_hit": true,
+      "e1_top": [
+        "WCWC26F012",
+        "MCWC26F012",
+        "WCWC25F045"
+      ],
+      "blend_top": [
+        "AKM7015",
+        "AKK7002",
+        "WCWC25F045"
       ]
     }
   ],
@@ -1274,133 +1148,112 @@
       ]
     },
     {
-      "query_id": "M1_005",
+      "query_id": "M1_003",
       "scenario": "M1_target_grounding",
       "reference_sku": "APM7440",
       "target_skus": [
         "APM7440"
       ],
-      "text_query": "Find the white polo shirt the model is wearing.",
+      "text_query": "Find the black polo shirt the model is wearing.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "MCPO25S109",
-        "BCPO25S030",
-        "MCPO25A166"
+        "MAPO25S174",
+        "MCPO25S045",
+        "MCPO25S109"
       ],
       "blend_top": [
         "MAPO25S174",
-        "MAPO25S039",
+        "MAPO25S108",
         "MCPO25S045"
+      ]
+    },
+    {
+      "query_id": "M1_005",
+      "scenario": "M1_target_grounding",
+      "reference_sku": "ATN7020",
+      "target_skus": [
+        "ATN7020"
+      ],
+      "text_query": "Find the red t-shirt the model is wearing.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "MCTS26S026",
+        "WCTS26S029",
+        "WCTS26S001"
+      ],
+      "blend_top": [
+        "WCTL25F010",
+        "ATN7016",
+        "WCLT26F002"
       ]
     },
     {
       "query_id": "M1_006",
       "scenario": "M1_target_grounding",
-      "reference_sku": "ATK7031",
-      "target_skus": [
-        "ATK7031"
-      ],
-      "text_query": "Find the black thermal top top worn by the model.",
-      "late_fusion_hit": false,
-      "blend_hit": false,
-      "e1_top": [
-        "ATK7035",
-        "WCTL25F022",
-        "ATN7016"
-      ],
-      "blend_top": [
-        "WCTL25F022",
-        "ATK7035",
-        "ATN7007"
-      ]
-    },
-    {
-      "query_id": "M1_009",
-      "scenario": "M1_target_grounding",
       "reference_sku": "BCJE25S029",
       "target_skus": [
         "BCJE25S029"
       ],
-      "text_query": "Find the black shorts bottoms worn in this photo.",
+      "text_query": "Find the light brown shorts the model is wearing.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "MCJT25S032",
-        "GTCS25S024",
-        "WCTR26S148"
+        "KCCS26S003",
+        "WCJS25S010",
+        "MCST25S056"
       ],
       "blend_top": [
-        "WCCS25S014",
         "TCCS26S001",
+        "WCCS25S014",
         "GCJE25S011"
       ]
     },
     {
-      "query_id": "M1_011",
+      "query_id": "M1_008",
       "scenario": "M1_target_grounding",
       "reference_sku": "BKCS25S049",
       "target_skus": [
         "BKCS25S049"
       ],
-      "text_query": "Find the beige shorts bottoms worn in this photo.",
+      "text_query": "Find the beige shorts the model is wearing.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "KCCS26S003",
         "BTST25S030",
-        "WCST25S033"
+        "KCCS26S003",
+        "WCCS26A007"
       ],
       "blend_top": [
         "WCCS25S014",
-        "KCTR25S045",
-        "MCJT25S032"
+        "MCJT25S032",
+        "KCTR25S045"
       ]
     },
     {
-      "query_id": "M1_012",
-      "scenario": "M1_target_grounding",
-      "reference_sku": "BKTS25S091",
-      "target_skus": [
-        "BKTS25S091"
-      ],
-      "text_query": "Find the white t-shirt the model is wearing.",
-      "late_fusion_hit": false,
-      "blend_hit": false,
-      "e1_top": [
-        "MCTS26S023",
-        "WCTS25S486",
-        "MCTS26S003"
-      ],
-      "blend_top": [
-        "BTTS25S193",
-        "BTTS25S043",
-        "MCTS26S003"
-      ]
-    },
-    {
-      "query_id": "M1_014",
+      "query_id": "M1_010",
       "scenario": "M1_target_grounding",
       "reference_sku": "BTN7006",
       "target_skus": [
         "BTN7006"
       ],
-      "text_query": "Find the khaki green lounge set the model is wearing.",
+      "text_query": "Find the dark blue lounge set the model is wearing.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "WCST25S063",
-        "MCST25S056",
-        "SDN7009"
+        "BTN7005",
+        "MASL25F041",
+        "MCST25S055"
       ],
       "blend_top": [
         "BTN7005",
-        "SDN7009",
-        "MASL25F041"
+        "MASL25F041",
+        "SDN7009"
       ]
     },
     {
-      "query_id": "M1_019",
+      "query_id": "M1_014",
       "scenario": "M1_target_grounding",
       "reference_sku": "GTCH25S002",
       "target_skus": [
@@ -1421,7 +1274,7 @@
       ]
     },
     {
-      "query_id": "M1_022",
+      "query_id": "M1_016",
       "scenario": "M1_target_grounding",
       "reference_sku": "KAPO25S270",
       "target_skus": [
@@ -1442,91 +1295,91 @@
       ]
     },
     {
-      "query_id": "M1_023",
+      "query_id": "M1_017",
       "scenario": "M1_target_grounding",
       "reference_sku": "KCLT25F058",
       "target_skus": [
         "KCLT25F058"
       ],
-      "text_query": "Find the black t-shirt the model is wearing.",
+      "text_query": "Find the orange t-shirt the model is wearing.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "MCTS26S003",
-        "MCLT26A001",
-        "TSK7239"
+        "BTTS25S193",
+        "WATS25S111",
+        "GTTS25S099"
       ],
       "blend_top": [
-        "MCTL25F007",
-        "MALT25F003",
-        "MCLT26A001"
+        "WATS25S111",
+        "TCLT25F057",
+        "MCTL25F010"
       ]
     },
     {
-      "query_id": "M1_025",
+      "query_id": "M1_020",
       "scenario": "M1_target_grounding",
-      "reference_sku": "KCTL25F004",
+      "reference_sku": "MAPO25A371",
       "target_skus": [
-        "KCTL25F004"
+        "MAPO25A371"
       ],
-      "text_query": "Find the white thermal top top worn by the model.",
+      "text_query": "Find the dark blue polo shirt the model is wearing.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "WCTL25F022",
-        "TCTL25F006",
-        "ATN7016"
+        "MAPO25S174",
+        "BCPO25S030",
+        "MCPO25S041"
       ],
       "blend_top": [
-        "WCTL25F022",
-        "ATN7007",
-        "TCTL25F006"
+        "MAPO25S174",
+        "MAPO25S108",
+        "BCPO25S030"
       ]
     },
     {
-      "query_id": "M1_029",
+      "query_id": "M1_021",
       "scenario": "M1_target_grounding",
       "reference_sku": "MAPO25S108",
       "target_skus": [
         "MAPO25S108"
       ],
-      "text_query": "Find the white polo shirt the model is wearing.",
+      "text_query": "Find the grey polo shirt the model is wearing.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "MCPO25A166",
-        "MAPO25S026",
-        "BCPO25S030"
+        "MCPO25S045",
+        "MCPO26A062",
+        "MCPO25S041"
       ],
       "blend_top": [
-        "MAPO25S039",
+        "MCPO26A065",
         "MCPO25S045",
-        "MCPO25S041"
+        "MAPO25S039"
       ]
     },
     {
-      "query_id": "M1_034",
+      "query_id": "M1_023",
       "scenario": "M1_target_grounding",
       "reference_sku": "MCCS25S004",
       "target_skus": [
         "MCCS25S004"
       ],
-      "text_query": "Find the beige shorts bottoms worn in this photo.",
+      "text_query": "Find the beige shorts the model is wearing.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "KCCS26S003",
+        "WCCS26A007",
         "WCTR26S148",
-        "WCCS26A007"
+        "MCJT26S002"
       ],
       "blend_top": [
         "WCCH25A037",
         "WCCS25S014",
-        "WCTR26S148"
+        "WCCS26A006"
       ]
     },
     {
-      "query_id": "M1_035",
+      "query_id": "M1_024",
       "scenario": "M1_target_grounding",
       "reference_sku": "MCJE25A020",
       "target_skus": [
@@ -1547,7 +1400,7 @@
       ]
     },
     {
-      "query_id": "M1_036",
+      "query_id": "M1_025",
       "scenario": "M1_target_grounding",
       "reference_sku": "MCJE26A004",
       "target_skus": [
@@ -1568,13 +1421,13 @@
       ]
     },
     {
-      "query_id": "M1_037",
+      "query_id": "M1_026",
       "scenario": "M1_target_grounding",
       "reference_sku": "MCJS26S010",
       "target_skus": [
         "MCJS26S010"
       ],
-      "text_query": "Find the blue denim shorts bottoms worn in this photo.",
+      "text_query": "Find the blue denim shorts the model is wearing.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
@@ -1583,1277 +1436,1592 @@
         "WCJS26A003"
       ],
       "blend_top": [
-        "SJN5044",
         "BKJE25S063",
-        "GCJS26S001"
+        "GCJS26S001",
+        "WCJS26A003"
       ]
     },
     {
-      "query_id": "M1_040",
+      "query_id": "M1_028",
       "scenario": "M1_target_grounding",
       "reference_sku": "MCPO25S037",
       "target_skus": [
         "MCPO25S037"
       ],
-      "text_query": "Find the white polo shirt the model is wearing.",
+      "text_query": "Find the dark blue polo shirt the model is wearing.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "BCPO25S030",
-        "MAPO26A036",
-        "MCPO25A532"
+        "MAPO25S174",
+        "MCPO25S041",
+        "MCPO25S095"
       ],
       "blend_top": [
         "MCPO25S095",
-        "MCPO26A065",
-        "APM7355"
+        "MAPO25S174",
+        "MCPO25S041"
       ]
     },
     {
-      "query_id": "M2_007",
-      "scenario": "M2_attribute_modification",
-      "reference_sku": "SNM5005",
+      "query_id": "M1_030",
+      "scenario": "M1_target_grounding",
+      "reference_sku": "MCSH26A010",
       "target_skus": [
-        "SMM6103"
+        "MCSH26A010"
       ],
-      "text_query": "Find a similar men's shirt but in blue color.",
+      "text_query": "Find the grey shirt the model is wearing.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "SMM4073",
-        "MOSS25A016",
-        "MOSH25A165"
-      ],
-      "blend_top": [
-        "SNM5005",
-        "MOSS25A016",
-        "MOSH25A165"
-      ]
-    },
-    {
-      "query_id": "M2_009",
-      "scenario": "M2_attribute_modification",
-      "reference_sku": "SMM7087",
-      "target_skus": [
-        "SMM7076"
-      ],
-      "text_query": "Find a similar men's shirt but in grey color.",
-      "late_fusion_hit": false,
-      "blend_hit": false,
-      "e1_top": [
-        "SMM7087",
+        "MOSH25A174",
         "SMM3010",
-        "SMM3011"
+        "MOSH26A019"
       ],
       "blend_top": [
-        "SMM7087",
-        "MCSH25S018",
-        "SMM3010"
+        "MOSH25A174",
+        "MOSH26A005",
+        "QAM7043"
+      ]
+    },
+    {
+      "query_id": "M1_034",
+      "scenario": "M1_target_grounding",
+      "reference_sku": "MOSH25A079",
+      "target_skus": [
+        "MOSH25A079"
+      ],
+      "text_query": "Find the grey shirt the model is wearing.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "SMM3010",
+        "MOSH25A174",
+        "MOSH26A019"
+      ],
+      "blend_top": [
+        "MOSH25A174",
+        "MOSH26A005",
+        "SMM7076"
+      ]
+    },
+    {
+      "query_id": "M1_035",
+      "scenario": "M1_target_grounding",
+      "reference_sku": "MOSH25S091",
+      "target_skus": [
+        "MOSH25S091"
+      ],
+      "text_query": "Find the light blue shirt the model is wearing.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "MOSH25A166",
+        "MOSH25S108",
+        "SMM4073"
+      ],
+      "blend_top": [
+        "MOSH25A166",
+        "MOSH25A174",
+        "MOSH25S108"
+      ]
+    },
+    {
+      "query_id": "M1_036",
+      "scenario": "M1_target_grounding",
+      "reference_sku": "MOTR25S009",
+      "target_skus": [
+        "MOTR25S009"
+      ],
+      "text_query": "Find the black trousers bottoms worn in this photo.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "MOTR25A134",
+        "MOTR25S021",
+        "MOTR26A004"
+      ],
+      "blend_top": [
+        "MOTR25A134",
+        "MOTR26A006",
+        "MOTR26A004"
+      ]
+    },
+    {
+      "query_id": "M1_037",
+      "scenario": "M1_target_grounding",
+      "reference_sku": "PHK7003",
+      "target_skus": [
+        "PHK7003"
+      ],
+      "text_query": "Find the dark blue puffer jacket the model is wearing.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "PHN4000",
+        "MCPJ25F018",
+        "PVM7011"
+      ],
+      "blend_top": [
+        "MCPJ25F018",
+        "PVM7011",
+        "PVN7010"
+      ]
+    },
+    {
+      "query_id": "M1_038",
+      "scenario": "M1_target_grounding",
+      "reference_sku": "QAN5092",
+      "target_skus": [
+        "QAN5092"
+      ],
+      "text_query": "Find the beige trousers bottoms worn in this photo.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "QAN7147",
+        "WCJE25S004",
+        "WCTR25A111"
+      ],
+      "blend_top": [
+        "QAN7147",
+        "WOTR26A009",
+        "WOTR26A010"
+      ]
+    },
+    {
+      "query_id": "M1_039",
+      "scenario": "M1_target_grounding",
+      "reference_sku": "QCN5036",
+      "target_skus": [
+        "QCN5036"
+      ],
+      "text_query": "Find the beige briefs bottoms worn in this photo.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "QCN6010",
+        "QCN6006",
+        "WCUN25A033"
+      ],
+      "blend_top": [
+        "WCUN26A008",
+        "WCUN25A033",
+        "WCUN26A009"
+      ]
+    },
+    {
+      "query_id": "M2_003",
+      "scenario": "M2_attribute_modification",
+      "reference_sku": "ACN6010",
+      "target_skus": [
+        "WCSJ26A003"
+      ],
+      "text_query": "Find a similar women's sun protection jacket but in blue color.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "KCSJ26A002",
+        "WCSJ26A005",
+        "ACN6010"
+      ],
+      "blend_top": [
+        "ACN6010",
+        "ACN6002",
+        "WESJ25S002"
+      ]
+    },
+    {
+      "query_id": "M2_006",
+      "scenario": "M2_attribute_modification",
+      "reference_sku": "MAJT25S020",
+      "target_skus": [
+        "MCJT25S043"
+      ],
+      "text_query": "Find a similar men's shorts but in brown color.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "MCST25S056",
+        "MCST25S053",
+        "BTST25S034"
+      ],
+      "blend_top": [
+        "MAJT25S020",
+        "MAST25S009",
+        "MAJT25S017"
+      ]
+    },
+    {
+      "query_id": "M2_008",
+      "scenario": "M2_attribute_modification",
+      "reference_sku": "AKM5037",
+      "target_skus": [
+        "MAWC26F001"
+      ],
+      "text_query": "Find a similar men's windbreaker but in grey color.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "MCWC25F044",
+        "WCWC26A001",
+        "WCWC26S001"
+      ],
+      "blend_top": [
+        "AKM5037",
+        "AKM7015",
+        "MATJ25F015"
+      ]
+    },
+    {
+      "query_id": "M2_010",
+      "scenario": "M2_attribute_modification",
+      "reference_sku": "AKM7015",
+      "target_skus": [
+        "MATJ25F015"
+      ],
+      "text_query": "Find a similar men's windbreaker but in grey color.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "MCWC25F044",
+        "WCWC26S003",
+        "WCWC26A001"
+      ],
+      "blend_top": [
+        "AKM7015",
+        "MCWC25F044",
+        "WCWC26S003"
       ]
     },
     {
       "query_id": "M2_011",
       "scenario": "M2_attribute_modification",
-      "reference_sku": "SCM7125",
+      "reference_sku": "AKM7015",
       "target_skus": [
-        "SCM7106"
+        "MAWC26F001"
       ],
-      "text_query": "Find a similar men's shirt but in grey color.",
+      "text_query": "Find a similar men's windbreaker but in grey color.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "MOSH26A019",
-        "SMM3011",
-        "SCM7125"
+        "MCWC25F044",
+        "WCWC26S003",
+        "WCWC26A001"
       ],
       "blend_top": [
-        "SCM7125",
-        "MOSS25A016",
-        "MOSS26A006"
-      ]
-    },
-    {
-      "query_id": "M2_012",
-      "scenario": "M2_attribute_modification",
-      "reference_sku": "SCM7106",
-      "target_skus": [
-        "SMM7086"
-      ],
-      "text_query": "Find a similar men's shirt but in white color.",
-      "late_fusion_hit": false,
-      "blend_hit": false,
-      "e1_top": [
-        "MOSH25S108",
-        "MOSH25S090",
-        "SCM7125"
-      ],
-      "blend_top": [
-        "SCM7106",
-        "MOSS25A007",
-        "MOSS26A008"
-      ]
-    },
-    {
-      "query_id": "M2_013",
-      "scenario": "M2_attribute_modification",
-      "reference_sku": "MCSH25S042",
-      "target_skus": [
-        "MOSH25S081"
-      ],
-      "text_query": "Find a similar men's shirt but in blue color.",
-      "late_fusion_hit": false,
-      "blend_hit": false,
-      "e1_top": [
-        "SMM4073",
-        "MOSS25A016",
-        "MOSH25A165"
-      ],
-      "blend_top": [
-        "MCSH25S042",
-        "SMM6103",
-        "MOSH26A019"
-      ]
-    },
-    {
-      "query_id": "M2_015",
-      "scenario": "M2_attribute_modification",
-      "reference_sku": "MOSH25S090",
-      "target_skus": [
-        "MOSH25A079"
-      ],
-      "text_query": "Find a similar men's shirt but in brown color.",
-      "late_fusion_hit": false,
-      "blend_hit": false,
-      "e1_top": [
-        "UYTS25S153",
-        "MCST25S003",
-        "MAPO26A069"
-      ],
-      "blend_top": [
-        "MOSH25S090",
-        "MOSH25S108",
-        "MOSH25S063"
+        "AKM7015",
+        "MCWC25F044",
+        "WCWC26S003"
       ]
     },
     {
       "query_id": "M2_016",
       "scenario": "M2_attribute_modification",
-      "reference_sku": "MCSH25S058",
+      "reference_sku": "ALN7023",
       "target_skus": [
-        "MOSH25S063"
+        "ATN7016"
       ],
-      "text_query": "Find a similar men's shirt but in blue color.",
+      "text_query": "Find a similar women's sweater but in red color.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "SMM4073",
-        "MOSS25A016",
-        "MOSH25A165"
+        "WCST26S009",
+        "ALN7023",
+        "WCKN26F011"
       ],
       "blend_top": [
-        "MCSH25S058",
-        "MCSH26A005",
-        "WOSH26A010"
-      ]
-    },
-    {
-      "query_id": "M2_017",
-      "scenario": "M2_attribute_modification",
-      "reference_sku": "MOSH25A165",
-      "target_skus": [
-        "MOSH25A174"
-      ],
-      "text_query": "Find a similar men's shirt but in white color.",
-      "late_fusion_hit": false,
-      "blend_hit": false,
-      "e1_top": [
-        "MOSH25S108",
-        "MOSH25A165",
-        "MOSH25S090"
-      ],
-      "blend_top": [
-        "MOSH25A165",
-        "SNM5005",
-        "MOSH25S108"
-      ]
-    },
-    {
-      "query_id": "M2_018",
-      "scenario": "M2_attribute_modification",
-      "reference_sku": "MOSH25A174",
-      "target_skus": [
-        "MOSH25A227"
-      ],
-      "text_query": "Find a similar men's shirt but in blue color.",
-      "late_fusion_hit": false,
-      "blend_hit": false,
-      "e1_top": [
-        "SMM4073",
-        "MOSH25A165",
-        "MOSS25A016"
-      ],
-      "blend_top": [
-        "MOSH25A174",
-        "MOSH25A166",
-        "MOSH26A019"
+        "ALN7023",
+        "ATN7007",
+        "WCLT26F008"
       ]
     },
     {
       "query_id": "M2_019",
       "scenario": "M2_attribute_modification",
-      "reference_sku": "MOSH25A227",
+      "reference_sku": "ALN7024",
       "target_skus": [
-        "MOSS25A007"
+        "ATN7016"
       ],
-      "text_query": "Find a similar men's shirt but in grey color.",
+      "text_query": "Find a similar women's sweater but in red color.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "MOSH25A174",
-        "MOSH26A019",
-        "SMM3011"
+        "WCST26S009",
+        "WCTL25F022",
+        "ALN7024"
       ],
       "blend_top": [
-        "MOSH25A227",
-        "MCSH26A006",
-        "MOSH25A174"
+        "ALN7024",
+        "ATN7007",
+        "MCKN26F002"
       ]
     },
     {
       "query_id": "M2_021",
       "scenario": "M2_attribute_modification",
-      "reference_sku": "MOSS25A016",
+      "reference_sku": "APK7056",
       "target_skus": [
-        "MOSH26A007"
+        "APK7107"
       ],
-      "text_query": "Find a similar men's shirt but in blue color.",
+      "text_query": "Find a similar kids' polo shirt but in blue color.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "MOSS25A016",
-        "SMM4073",
-        "MOSH25A165"
+        "APM7434",
+        "KCPO26A001",
+        "APK7056"
       ],
       "blend_top": [
-        "MOSS25A016",
-        "MOSS26A011",
-        "MOSH25S108"
+        "APK7056",
+        "KAPO25S271",
+        "KCSL26F001"
       ]
     },
     {
       "query_id": "M2_022",
       "scenario": "M2_attribute_modification",
-      "reference_sku": "MCSH26A005",
+      "reference_sku": "APK7056",
       "target_skus": [
-        "MOSS26A008"
+        "BCPO25S030"
       ],
-      "text_query": "Find a similar men's shirt but in grey color.",
+      "text_query": "Find a similar kids' polo shirt but in blue color.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "MOSH26A019",
-        "MOSH25A079",
-        "SMM3011"
+        "APM7434",
+        "KCPO26A001",
+        "APK7056"
       ],
       "blend_top": [
-        "MCSH26A005",
-        "MOSH26A007",
-        "MOSH26A005"
+        "APK7056",
+        "KAPO25S271",
+        "KCSL26F001"
       ]
     },
     {
-      "query_id": "M2_025",
+      "query_id": "M2_023",
       "scenario": "M2_attribute_modification",
-      "reference_sku": "MOSH26A005",
+      "reference_sku": "APK7056",
       "target_skus": [
-        "MOSS26A006"
+        "KAPO25S270"
       ],
-      "text_query": "Find a similar men's shirt but in white color.",
+      "text_query": "Find a similar kids' polo shirt but in black color.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "MOSH25S108",
-        "MOSH26A005",
-        "MOSH26A019"
+        "WCST26S009",
+        "MCPO25S037",
+        "MAPO25S174"
       ],
       "blend_top": [
-        "MOSH26A005",
-        "MOSH26A019",
-        "MOSH26A007"
+        "APK7056",
+        "MCPO25S109",
+        "MCPO26A062"
       ]
     },
     {
       "query_id": "M2_026",
       "scenario": "M2_attribute_modification",
-      "reference_sku": "MOSS26A006",
+      "reference_sku": "APM4239",
       "target_skus": [
-        "MOSH26A012"
+        "APM7277"
       ],
-      "text_query": "Find a similar men's shirt but in blue color.",
+      "text_query": "Find a similar men's polo shirt but in grey color.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "SMM4073",
-        "MOSS25A016",
-        "MOSH25A165"
+        "MCPO26A062",
+        "MCPO25S045",
+        "MCPO25S041"
       ],
       "blend_top": [
-        "MOSS26A006",
-        "MOSS26A016",
-        "MOSS25A016"
+        "APM4239",
+        "MCPO25S095",
+        "MCPO26A045"
+      ]
+    },
+    {
+      "query_id": "M2_027",
+      "scenario": "M2_attribute_modification",
+      "reference_sku": "APM4239",
+      "target_skus": [
+        "GUP7006"
+      ],
+      "text_query": "Find a similar men's polo shirt but in black color.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "MAPO25S174",
+        "MCPO25S095",
+        "MCPO25S037"
+      ],
+      "blend_top": [
+        "APM4239",
+        "MCPO25S095",
+        "MCPO26A045"
       ]
     },
     {
       "query_id": "M2_028",
       "scenario": "M2_attribute_modification",
-      "reference_sku": "MOSH26A019",
+      "reference_sku": "APM4239",
       "target_skus": [
-        "MCSH26A006"
+        "MAPO25A470"
       ],
-      "text_query": "Find a similar men's shirt but in blue color.",
+      "text_query": "Find a similar men's polo shirt but in grey color.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "SMM4073",
-        "MOSS25A016",
-        "MOSH26A019"
+        "MCPO26A062",
+        "MCPO25S045",
+        "MCPO25S041"
       ],
       "blend_top": [
-        "MOSH26A019",
-        "MOSS26A017",
-        "MOSS26A012"
+        "APM4239",
+        "MCPO25S095",
+        "MCPO26A045"
       ]
     },
     {
       "query_id": "M2_029",
       "scenario": "M2_attribute_modification",
-      "reference_sku": "MCSH26A006",
+      "reference_sku": "APM7085",
       "target_skus": [
-        "MOSS26A013"
+        "MCPO26A100"
       ],
-      "text_query": "Find a similar men's shirt but in grey color.",
+      "text_query": "Find a similar men's polo shirt but in red color.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "MOSH26A019",
-        "SMM3011",
-        "MCSH26A006"
+        "MCPO26A062",
+        "WCST26S009",
+        "MCPO26A060"
       ],
       "blend_top": [
-        "MCSH26A006",
-        "MOSH26A005",
-        "MOSS26A011"
+        "APM7085",
+        "MCPO26A036",
+        "MCPO26A065"
       ]
     },
     {
       "query_id": "M2_030",
       "scenario": "M2_attribute_modification",
-      "reference_sku": "MOSS26A013",
+      "reference_sku": "APM7085",
       "target_skus": [
-        "MOSS26A015"
+        "MCPO26A021"
       ],
-      "text_query": "Find a similar men's shirt but in turquoise color.",
+      "text_query": "Find a similar men's polo shirt but in grey color.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "MOSH25S108",
-        "MOSH25S090",
-        "MATS25S479"
+        "MCPO26A062",
+        "MCPO25S045",
+        "MCPO25S041"
       ],
       "blend_top": [
-        "MOSS26A013",
-        "MOSS26A011",
-        "MOSS26A012"
+        "APM7085",
+        "MCPO26A065",
+        "MCPO25A166"
+      ]
+    },
+    {
+      "query_id": "M2_031",
+      "scenario": "M2_attribute_modification",
+      "reference_sku": "APM7085",
+      "target_skus": [
+        "MCPO26A055"
+      ],
+      "text_query": "Find a similar men's polo shirt but in blue color.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "APM7434",
+        "MCPO25S041",
+        "MCPO26A023"
+      ],
+      "blend_top": [
+        "APM7085",
+        "MCPO25S046",
+        "MCPO26A036"
+      ]
+    },
+    {
+      "query_id": "M2_032",
+      "scenario": "M2_attribute_modification",
+      "reference_sku": "APM7277",
+      "target_skus": [
+        "APM4239"
+      ],
+      "text_query": "Find a similar men's polo shirt but in green color.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "APM7277",
+        "MAPO25S174",
+        "MCPO25S095"
+      ],
+      "blend_top": [
+        "APM7277",
+        "MAPO25S026",
+        "APM7355"
       ]
     },
     {
       "query_id": "M2_033",
       "scenario": "M2_attribute_modification",
-      "reference_sku": "MOSS26A017",
+      "reference_sku": "APM7277",
       "target_skus": [
-        "MCSH26A010"
+        "GUP7006"
       ],
-      "text_query": "Find a similar men's shirt but in grey color.",
+      "text_query": "Find a similar men's polo shirt but in black color.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "MOSH26A019",
-        "MOSS26A012",
-        "SMM3011"
+        "MAPO25S174",
+        "MCPO25S045",
+        "MCPO25S095"
       ],
       "blend_top": [
-        "MOSS26A017",
-        "MOSS26A012",
-        "MOSS26A016"
+        "APM7277",
+        "APM7355",
+        "MCPO25S045"
+      ]
+    },
+    {
+      "query_id": "M2_034",
+      "scenario": "M2_attribute_modification",
+      "reference_sku": "APM7277",
+      "target_skus": [
+        "MAPO25S129"
+      ],
+      "text_query": "Find a similar men's polo shirt but in black color.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "MAPO25S174",
+        "MCPO25S045",
+        "MCPO25S095"
+      ],
+      "blend_top": [
+        "APM7277",
+        "APM7355",
+        "MCPO25S045"
       ]
     },
     {
       "query_id": "M2_035",
       "scenario": "M2_attribute_modification",
-      "reference_sku": "TLM4019",
+      "reference_sku": "APM7434",
       "target_skus": [
-        "TLM4011"
+        "MAPO25S021"
       ],
-      "text_query": "Find a similar men's belt but in brown color.",
+      "text_query": "Find a similar men's polo shirt but in black color.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "TLM7020",
-        "TLM7022",
-        "TLM7019"
+        "MAPO25S174",
+        "MCPO25A532",
+        "MCPO25S037"
       ],
       "blend_top": [
-        "TLM4019",
-        "TLM5033",
-        "TLM5029"
+        "APM7434",
+        "MCPO25S041",
+        "MCPO25A166"
       ]
     },
     {
       "query_id": "M2_036",
       "scenario": "M2_attribute_modification",
-      "reference_sku": "TLM6067",
+      "reference_sku": "APM7434",
       "target_skus": [
-        "TLM6069"
+        "MAPO25S033"
       ],
-      "text_query": "Find a similar men's belt but in black color.",
+      "text_query": "Find a similar men's polo shirt but in grey color.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "TLM7015",
-        "TLM7020",
-        "TLM7022"
+        "MCPO26A062",
+        "MCPO25S041",
+        "MCPO25S045"
       ],
       "blend_top": [
-        "TLM6067",
-        "TLM4011",
-        "TLM6073"
+        "APM7434",
+        "MCPO25A166",
+        "MCPO25S041"
       ]
     },
     {
       "query_id": "M2_037",
       "scenario": "M2_attribute_modification",
-      "reference_sku": "TLM7022",
+      "reference_sku": "APM7434",
       "target_skus": [
-        "TLM7024"
+        "MAPO25S059"
       ],
-      "text_query": "Find a similar men's belt but in brown color.",
+      "text_query": "Find a similar men's polo shirt but in grey color.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "TLM7022",
-        "TLM7020",
-        "TLM7019"
+        "MCPO26A062",
+        "MCPO25S041",
+        "MCPO25S045"
       ],
       "blend_top": [
-        "TLM7022",
-        "TLM7013",
-        "TLM7020"
+        "APM7434",
+        "MCPO25A166",
+        "MCPO25S041"
+      ]
+    },
+    {
+      "query_id": "M2_038",
+      "scenario": "M2_attribute_modification",
+      "reference_sku": "APM7453",
+      "target_skus": [
+        "MCPO26A100"
+      ],
+      "text_query": "Find a similar men's polo shirt but in red color.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "MCPO26A062",
+        "MCPO26A023",
+        "WCST26S009"
+      ],
+      "blend_top": [
+        "APM7453",
+        "MCPO25A532",
+        "MCPO25S109"
       ]
     },
     {
       "query_id": "M2_039",
       "scenario": "M2_attribute_modification",
-      "reference_sku": "MCBE25A005",
+      "reference_sku": "APM7453",
       "target_skus": [
-        "MCBE25A008"
+        "MCPO26A021"
       ],
-      "text_query": "Find a similar men's belt but in brown color.",
+      "text_query": "Find a similar men's polo shirt but in grey color.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "TLM7020",
-        "TLM7022",
-        "TLM7019"
+        "MCPO25S045",
+        "MCPO26A062",
+        "MCPO25S041"
       ],
       "blend_top": [
-        "MCBE25A005",
-        "MCBE25A002",
-        "TLM7025"
+        "APM7453",
+        "MCPO25A532",
+        "MCPO25S109"
       ]
     },
     {
       "query_id": "M2_040",
       "scenario": "M2_attribute_modification",
-      "reference_sku": "MCBE25A008",
+      "reference_sku": "APM7453",
       "target_skus": [
-        "MCBE25A002"
+        "MCPO26A055"
       ],
-      "text_query": "Find a similar men's belt but in black color.",
+      "text_query": "Find a similar men's polo shirt but in blue color.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "TLM7015",
-        "TLM7022",
-        "TLM7020"
+        "APM7434",
+        "MCPO26A023",
+        "MCPO25S041"
       ],
       "blend_top": [
-        "MCBE25A008",
-        "TLM7019",
-        "MCBE25A005"
-      ]
-    },
-    {
-      "query_id": "M3_001",
-      "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
-      "target_skus": [
-        "SCN3000"
-      ],
-      "text_query": "Find a similar shirt with the same style but for women.",
-      "late_fusion_hit": false,
-      "blend_hit": false,
-      "e1_top": [
-        "SMN7224",
-        "SMN7225",
-        "WCST25S033"
-      ],
-      "blend_top": [
-        "SCM4039",
-        "MOSS26A010",
-        "MOSS26A015"
+        "APM7453",
+        "MCPO25A532",
+        "MCPO26A023"
       ]
     },
     {
       "query_id": "M3_002",
       "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
+      "reference_sku": "ACN6002",
       "target_skus": [
-        "AKM5037"
+        "MEJA25A037"
       ],
-      "text_query": "Same black style and fabric but as a windbreaker.",
+      "text_query": "Find a similar blue sun protection jacket with the same style but for men.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "WCWC26S003",
-        "SCM4039",
-        "WCWC26F003"
+        "KCSJ26A002",
+        "WCSJ26A005",
+        "WCWC26A001"
       ],
       "blend_top": [
-        "SCM4039",
-        "MOSS26A015",
-        "MOSS26A010"
+        "ACN6002",
+        "WESJ25S002",
+        "ACN6010"
       ]
     },
     {
       "query_id": "M3_003",
       "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
+      "reference_sku": "AKK7002",
       "target_skus": [
-        "SAM7019"
+        "AKM7019"
       ],
-      "text_query": "Same black style and fabric but as a polo shirt.",
+      "text_query": "Find a similar black jacket with the same style but for men.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "MAPO25S174",
-        "MCKN26F009",
-        "SCM4039"
+        "AKK7002",
+        "WCWC25F045",
+        "MCWC25F044"
       ],
       "blend_top": [
-        "SCM4039",
-        "MOSS26A015",
-        "MOSS26A010"
+        "AKK7002",
+        "WCWC25F045",
+        "MCWC26F012"
+      ]
+    },
+    {
+      "query_id": "M3_004",
+      "scenario": "M3_attribute_preservation",
+      "reference_sku": "AKK7002",
+      "target_skus": [
+        "AKN7029"
+      ],
+      "text_query": "Find a similar black jacket with the same style but for women.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "AKK7002",
+        "WCWC25F045",
+        "AKN7034"
+      ],
+      "blend_top": [
+        "AKK7002",
+        "WCWC25F045",
+        "MCWC26F012"
       ]
     },
     {
       "query_id": "M3_005",
       "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
+      "reference_sku": "AKK7002",
       "target_skus": [
-        "SAM7101"
+        "KCWC26F003"
       ],
-      "text_query": "Same black style and fabric but as a polo shirt.",
+      "text_query": "Same black style and polyester fabric, but as a windbreaker.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "MAPO25S174",
-        "MCKN26F009",
-        "SCM4039"
+        "AKK7002",
+        "WCWC25F045",
+        "WCWC26S003"
       ],
       "blend_top": [
-        "SCM4039",
-        "MOSS26A015",
-        "MOSS26A010"
+        "AKK7002",
+        "WCWC25F045",
+        "MCWC26F012"
       ]
     },
     {
       "query_id": "M3_006",
       "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
+      "reference_sku": "AKM5037",
       "target_skus": [
-        "GUA7006"
+        "WCWC26F022"
       ],
-      "text_query": "Same black style and fabric but as a sweatshirt.",
+      "text_query": "Find a similar blue windbreaker with the same style but for women.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "GUA7002",
-        "MCSW25F059",
-        "SCM4039"
+        "WCWC26A001",
+        "WCWC26S001",
+        "AKM5037"
       ],
       "blend_top": [
-        "SCM4039",
-        "MOSS26A015",
-        "MOSS26A010"
+        "AKM5037",
+        "AKM7015",
+        "WCWC26S003"
       ]
     },
     {
-      "query_id": "M3_007",
+      "query_id": "M3_011",
       "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
+      "reference_sku": "AKM7018",
       "target_skus": [
-        "PVM7011"
+        "MCPJ25F009"
       ],
-      "text_query": "Same black style and fabric but as a puffer jacket.",
+      "text_query": "Same black style and polyester fabric, but as a puffer jacket.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "KCPJ25F030",
-        "SCM4039",
-        "WCPJ26F011"
+        "AKM7018",
+        "WCPJ26F011",
+        "WCPJ26F010"
       ],
       "blend_top": [
-        "SCM4039",
-        "MOSS26A015",
-        "MOSS26A010"
+        "AKM7018",
+        "AKM7021",
+        "AKM7019"
       ]
     },
     {
-      "query_id": "M3_009",
+      "query_id": "M3_012",
       "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
+      "reference_sku": "AKM7018",
       "target_skus": [
-        "SMN7221"
+        "MCPJ25F019"
       ],
-      "text_query": "Find a similar shirt with the same style but for women.",
+      "text_query": "Same black style and polyester fabric, but as a puffer jacket.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "SMN7224",
-        "SMN7225",
-        "WCST25S033"
+        "AKM7018",
+        "WCPJ26F011",
+        "WCPJ26F010"
       ],
       "blend_top": [
-        "SCM4039",
-        "MOSS26A010",
-        "MOSS26A015"
-      ]
-    },
-    {
-      "query_id": "M3_010",
-      "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
-      "target_skus": [
-        "GUP7006"
-      ],
-      "text_query": "Same black style and fabric but as a polo shirt.",
-      "late_fusion_hit": false,
-      "blend_hit": false,
-      "e1_top": [
-        "MAPO25S174",
-        "MCKN26F009",
-        "SCM4039"
-      ],
-      "blend_top": [
-        "SCM4039",
-        "MOSS26A015",
-        "MOSS26A010"
+        "AKM7018",
+        "AKM7021",
+        "AKM7019"
       ]
     },
     {
       "query_id": "M3_013",
       "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
+      "reference_sku": "AKM7019",
       "target_skus": [
-        "SCN7215"
+        "AKK7002"
       ],
-      "text_query": "Find a similar shirt with the same style but for women.",
+      "text_query": "Find a similar black jacket with the same style but for kids.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "SMN7224",
-        "SMN7225",
-        "WCST25S033"
+        "AKM7019",
+        "MASL25F001",
+        "WCJA25F068"
       ],
       "blend_top": [
-        "SCM4039",
-        "MOSS26A010",
-        "MOSS26A015"
+        "AKM7019",
+        "AKM7018",
+        "WCJA25F071"
       ]
     },
     {
       "query_id": "M3_015",
       "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
+      "reference_sku": "AKM7019",
       "target_skus": [
-        "SWM7001"
+        "AKN7029"
       ],
-      "text_query": "Same black style and fabric but as a jacket.",
+      "text_query": "Find a similar black jacket with the same style but for women.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
+        "AKM7019",
         "AKN7034",
-        "SCM4039",
-        "SWN7007"
+        "WCJA25F071"
       ],
       "blend_top": [
-        "SCM4039",
-        "MOSS26A015",
-        "MOSS26A010"
+        "AKM7019",
+        "AKM7018",
+        "WCJA25F071"
       ]
     },
     {
       "query_id": "M3_017",
       "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
+      "reference_sku": "AKN7029",
       "target_skus": [
-        "SMN7218"
+        "AKK7002"
       ],
-      "text_query": "Find a similar shirt with the same style but for women.",
+      "text_query": "Find a similar black jacket with the same style but for kids.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "SMN7224",
-        "SMN7225",
-        "WCST25S033"
+        "AKN7029",
+        "MASL25F001",
+        "WCJA25F068"
       ],
       "blend_top": [
-        "SCM4039",
-        "MOSS26A010",
-        "MOSS26A015"
-      ]
-    },
-    {
-      "query_id": "M3_018",
-      "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
-      "target_skus": [
-        "SWM7004"
-      ],
-      "text_query": "Same black style and fabric but as a jacket.",
-      "late_fusion_hit": false,
-      "blend_hit": false,
-      "e1_top": [
-        "AKN7034",
-        "SCM4039",
-        "SWN7007"
-      ],
-      "blend_top": [
-        "SCM4039",
-        "MOSS26A015",
-        "MOSS26A010"
-      ]
-    },
-    {
-      "query_id": "M3_019",
-      "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
-      "target_skus": [
-        "SMN7220"
-      ],
-      "text_query": "Find a similar shirt with the same style but for women.",
-      "late_fusion_hit": false,
-      "blend_hit": false,
-      "e1_top": [
-        "SMN7224",
-        "SMN7225",
-        "WCST25S033"
-      ],
-      "blend_top": [
-        "SCM4039",
-        "MOSS26A010",
-        "MOSS26A015"
-      ]
-    },
-    {
-      "query_id": "M3_020",
-      "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
-      "target_skus": [
-        "APM7453"
-      ],
-      "text_query": "Same black style and fabric but as a polo shirt.",
-      "late_fusion_hit": false,
-      "blend_hit": false,
-      "e1_top": [
-        "MAPO25S174",
-        "MCKN26F009",
-        "SCM4039"
-      ],
-      "blend_top": [
-        "SCM4039",
-        "MOSS26A015",
-        "MOSS26A010"
+        "AKN7029",
+        "VEN7012",
+        "WCTC26F001"
       ]
     },
     {
       "query_id": "M3_021",
       "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
+      "reference_sku": "ALM7034",
       "target_skus": [
-        "WCSH25S071"
+        "MCTS25A361"
       ],
-      "text_query": "Find a similar shirt with the same style but for women.",
+      "text_query": "Same black style and viscose fabric, but as a t-shirt.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "SMN7224",
-        "SMN7225",
-        "WCST25S033"
+        "ALM7034",
+        "TSK7239",
+        "WCTS26S002"
       ],
       "blend_top": [
-        "SCM4039",
-        "MOSS26A010",
-        "MOSS26A015"
+        "ALM7034",
+        "MCKN25F057",
+        "MCKN26F009"
       ]
     },
     {
       "query_id": "M3_022",
       "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
+      "reference_sku": "ALN7023",
       "target_skus": [
-        "WCSH25S009"
+        "ATN7025"
       ],
-      "text_query": "Find a similar shirt with the same style but for women.",
+      "text_query": "Same black style and viscose fabric, but as a sweatshirt.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "SMN7224",
-        "SMN7225",
-        "WCST25S033"
+        "ALN7023",
+        "GUA7002",
+        "MCSW25F059"
       ],
       "blend_top": [
-        "SCM4039",
-        "MOSS26A010",
-        "MOSS26A015"
+        "ALN7023",
+        "WCLT26F008",
+        "MCLT26F004"
       ]
     },
     {
       "query_id": "M3_023",
       "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
+      "reference_sku": "BKJE25S063",
       "target_skus": [
-        "WOSH25S040"
+        "GTJE25S009"
       ],
-      "text_query": "Find a similar shirt with the same style but for women.",
+      "text_query": "Same blue denim style and cotton fabric, but as jeans.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "SMN7224",
-        "SMN7225",
-        "WCST25S033"
+        "WCJE26A002",
+        "WCJE26A019",
+        "MCJE25A150"
       ],
       "blend_top": [
-        "SCM4039",
-        "MOSS26A010",
-        "MOSS26A015"
+        "BKJE25S063",
+        "BKCS25S049",
+        "GCJS26S001"
       ]
     },
     {
       "query_id": "M3_024",
       "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
+      "reference_sku": "BLN7043",
       "target_skus": [
-        "WCSH25S008"
+        "MATA25S037"
       ],
-      "text_query": "Find a similar shirt with the same style but for women.",
+      "text_query": "Find a similar black tank top with the same style but for men.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "SMN7224",
-        "SMN7225",
-        "WCST25S033"
+        "BLN7043",
+        "MFTA25A001",
+        "MATA25S042"
       ],
       "blend_top": [
-        "SCM4039",
-        "MOSS26A010",
-        "MOSS26A015"
-      ]
-    },
-    {
-      "query_id": "M3_025",
-      "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
-      "target_skus": [
-        "MATS25S021"
-      ],
-      "text_query": "Same black style and fabric but as a t-shirt.",
-      "late_fusion_hit": false,
-      "blend_hit": false,
-      "e1_top": [
-        "SCM4039",
-        "TSK7239",
-        "TSK7248"
-      ],
-      "blend_top": [
-        "SCM4039",
-        "MOSS26A015",
-        "MOSS26A010"
+        "BLN7043",
+        "BLN7051",
+        "WCCM26A004"
       ]
     },
     {
       "query_id": "M3_026",
       "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
+      "reference_sku": "APM7003",
       "target_skus": [
-        "MATS25S177"
+        "MATS25S021"
       ],
-      "text_query": "Same black style and fabric but as a t-shirt.",
+      "text_query": "Same black style and polyester fabric, but as a t-shirt.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "SCM4039",
-        "TSK7239",
-        "TSK7248"
+        "APM7003",
+        "TSM7186",
+        "WATS25S235"
       ],
       "blend_top": [
-        "SCM4039",
-        "MOSS26A015",
-        "MOSS26A010"
+        "APM7003",
+        "MCPO25S095",
+        "MCPO25A532"
       ]
     },
     {
       "query_id": "M3_027",
       "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
+      "reference_sku": "APM7085",
       "target_skus": [
-        "MAPO25S026"
+        "SAN7100"
       ],
-      "text_query": "Same black style and fabric but as a polo shirt.",
+      "text_query": "Find a similar black polo shirt with the same style but for women.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "MAPO25S174",
-        "MCKN26F009",
-        "SCM4039"
+        "APM7085",
+        "WCST26S009",
+        "WCPO25S066"
       ],
       "blend_top": [
-        "SCM4039",
-        "MOSS26A015",
-        "MOSS26A010"
-      ]
-    },
-    {
-      "query_id": "M3_028",
-      "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
-      "target_skus": [
-        "WCSH25S028"
-      ],
-      "text_query": "Find a similar shirt with the same style but for women.",
-      "late_fusion_hit": false,
-      "blend_hit": false,
-      "e1_top": [
-        "SMN7224",
-        "SMN7225",
-        "WCST25S033"
-      ],
-      "blend_top": [
-        "SCM4039",
-        "MOSS26A010",
-        "MOSS26A015"
+        "APM7085",
+        "MCPO26A036",
+        "MCPO26A065"
       ]
     },
     {
       "query_id": "M3_029",
       "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
+      "reference_sku": "APM7277",
       "target_skus": [
-        "MCTS25S080"
+        "MATS26S022"
       ],
-      "text_query": "Same black style and fabric but as a t-shirt.",
+      "text_query": "Same grey style and polyester fabric, but as a t-shirt.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "SCM4039",
-        "TSK7239",
-        "TSK7248"
+        "TSM7193",
+        "APM7277",
+        "MATS26S026"
       ],
       "blend_top": [
-        "SCM4039",
-        "MOSS26A015",
-        "MOSS26A010"
+        "APM7277",
+        "APM7355",
+        "MCPO25S045"
       ]
     },
     {
       "query_id": "M3_030",
       "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
+      "reference_sku": "APM7277",
       "target_skus": [
-        "APM7003"
+        "MOSH25A079"
       ],
-      "text_query": "Same black style and fabric but as a polo shirt.",
+      "text_query": "Same grey style and polyester fabric, but as a shirt.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "MAPO25S174",
-        "MCKN26F009",
-        "SCM4039"
+        "APM7277",
+        "TSM7193",
+        "MAPO26A069"
       ],
       "blend_top": [
-        "SCM4039",
-        "MOSS26A015",
-        "MOSS26A010"
-      ]
-    },
-    {
-      "query_id": "M3_031",
-      "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
-      "target_skus": [
-        "UYTS25S087"
-      ],
-      "text_query": "Same black style and fabric but as a t-shirt.",
-      "late_fusion_hit": false,
-      "blend_hit": false,
-      "e1_top": [
-        "SCM4039",
-        "TSK7239",
-        "TSK7248"
-      ],
-      "blend_top": [
-        "SCM4039",
-        "MOSS26A015",
-        "MOSS26A010"
-      ]
-    },
-    {
-      "query_id": "M3_032",
-      "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
-      "target_skus": [
-        "WCSH25S022"
-      ],
-      "text_query": "Find a similar shirt with the same style but for women.",
-      "late_fusion_hit": false,
-      "blend_hit": false,
-      "e1_top": [
-        "SMN7224",
-        "SMN7225",
-        "WCST25S033"
-      ],
-      "blend_top": [
-        "SCM4039",
-        "MOSS26A010",
-        "MOSS26A015"
+        "APM7277",
+        "APM7355",
+        "MCPO25S045"
       ]
     },
     {
       "query_id": "M3_033",
       "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
+      "reference_sku": "APM7434",
       "target_skus": [
-        "MATA25S037"
+        "MOSH25A166"
       ],
-      "text_query": "Same black style and fabric but as a tank top.",
+      "text_query": "Same blue style and polyester fabric, but as a shirt.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "MATA25S042",
-        "SCM4039",
-        "WCCM26A004"
+        "MOSS25A016",
+        "MOSH25A165",
+        "MOSH25S108"
       ],
       "blend_top": [
-        "SCM4039",
-        "MOSS26A015",
-        "MOSS26A010"
+        "APM7434",
+        "MCPO25A166",
+        "MCPO25S041"
       ]
     },
     {
       "query_id": "M3_034",
       "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
+      "reference_sku": "APM7453",
       "target_skus": [
-        "MCTS25A361"
+        "MCTS25S391"
       ],
-      "text_query": "Same black style and fabric but as a t-shirt.",
+      "text_query": "Same black style and cotton fabric, but as a t-shirt.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "SCM4039",
-        "TSK7239",
-        "TSK7248"
+        "MCTS26S003",
+        "APM7453",
+        "TSK7239"
       ],
       "blend_top": [
-        "SCM4039",
-        "MOSS26A015",
-        "MOSS26A010"
+        "APM7453",
+        "MCPO25A532",
+        "MCPO25S109"
       ]
     },
     {
       "query_id": "M3_035",
       "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
+      "reference_sku": "ATK7029",
       "target_skus": [
-        "WCSH25A232"
+        "HDK7005"
       ],
-      "text_query": "Find a similar shirt with the same style but for women.",
+      "text_query": "Same blue style and cotton fabric, but as a hoodie.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "SMN7224",
-        "SMN7225",
-        "WCST25S033"
+        "MCHO25F042",
+        "ACN6010",
+        "KESJ25S001"
       ],
       "blend_top": [
-        "SCM4039",
-        "MOSS26A010",
-        "MOSS26A015"
+        "ATK7029",
+        "MALT25F029",
+        "MCTL25F010"
       ]
     },
     {
       "query_id": "M3_036",
       "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
+      "reference_sku": "ATK7035",
       "target_skus": [
-        "WCSH25F220"
+        "ATN7025"
       ],
-      "text_query": "Find a similar shirt with the same style but for women.",
+      "text_query": "Find a similar black sweatshirt with the same style but for women.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "SMN7224",
-        "SMN7225",
-        "WCST25S033"
+        "GUA7002",
+        "MCSL26F003",
+        "MCSW25F059"
       ],
       "blend_top": [
-        "SCM4039",
-        "MOSS26A010",
-        "MOSS26A015"
+        "ATK7035",
+        "MCLT26F004",
+        "KCLT25F057"
       ]
     },
     {
       "query_id": "M3_037",
       "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
+      "reference_sku": "ATK7037",
       "target_skus": [
-        "MATJ25F015"
+        "MCHO25F042"
       ],
-      "text_query": "Same black style and fabric but as a windbreaker.",
+      "text_query": "Find a similar black sweatshirt with the same style but for men.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "WCWC26S003",
-        "SCM4039",
-        "WCWC26F003"
+        "GUA7002",
+        "ATK7037",
+        "MCSL26F003"
       ],
       "blend_top": [
-        "SCM4039",
-        "MOSS26A015",
-        "MOSS26A010"
+        "ATK7037",
+        "GCSW25F036",
+        "HDK7005"
       ]
     },
     {
       "query_id": "M3_039",
       "scenario": "M3_attribute_preservation",
-      "reference_sku": "SCM4039",
+      "reference_sku": "ATK7037",
       "target_skus": [
-        "WCSH25S158"
+        "WCHO25F020"
       ],
-      "text_query": "Find a similar shirt with the same style but for women.",
+      "text_query": "Find a similar black sweatshirt with the same style but for women.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "SMN7224",
-        "SMN7225",
-        "WCST25S033"
+        "GUA7002",
+        "ATK7037",
+        "MCSW25F059"
       ],
       "blend_top": [
-        "SCM4039",
-        "MOSS26A010",
-        "MOSS26A015"
+        "ATK7037",
+        "GCSW25F036",
+        "MCSW25F059"
+      ]
+    },
+    {
+      "query_id": "M3_040",
+      "scenario": "M3_attribute_preservation",
+      "reference_sku": "ATK7042",
+      "target_skus": [
+        "APK7107"
+      ],
+      "text_query": "Same blue style and cotton fabric, but as a polo shirt.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "APM7434",
+        "SCM7125",
+        "APN5320"
+      ],
+      "blend_top": [
+        "ATK7042",
+        "APM7434",
+        "KCPO26A001"
       ]
     },
     {
       "query_id": "M4_001",
       "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
+      "reference_sku": "ACN6002",
       "target_skus": [
-        "SCM4039"
+        "MCSJ26A002"
       ],
-      "text_query": "Find a similar item but in black color, designed as a shirt.",
+      "text_query": "Find a similar item but in black color, tailored for men.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "MCSH26A010",
-        "MTM4001",
-        "MTM4003"
+        "GIM5021",
+        "GIM5023",
+        "ACN6002"
       ],
       "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
+        "ACN6002",
+        "WESJ25S002",
+        "ACN6010"
       ]
     },
     {
       "query_id": "M4_002",
       "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
+      "reference_sku": "ACN6002",
       "target_skus": [
-        "TLM5035"
+        "MEJA25S007"
       ],
-      "text_query": "Find a similar item but in brown color, designed as a belt.",
+      "text_query": "Find a similar item but in black color, tailored for men.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "TLM7020",
-        "TLM7019",
-        "TLM7022"
+        "GIM5021",
+        "GIM5023",
+        "ACN6002"
       ],
       "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
+        "ACN6002",
+        "WESJ25S002",
+        "ACN6010"
+      ]
+    },
+    {
+      "query_id": "M4_003",
+      "scenario": "M4_multi_constraint_composition",
+      "reference_sku": "ACN6010",
+      "target_skus": [
+        "KCSJ26A001"
+      ],
+      "text_query": "Find a similar item but in blue color, tailored for kids.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "KCST25S003",
+        "KCSL26F003",
+        "MOSH26A019"
+      ],
+      "blend_top": [
+        "ACN6010",
+        "WESJ25S002",
+        "ACN6002"
       ]
     },
     {
       "query_id": "M4_004",
       "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
+      "reference_sku": "ACN6010",
       "target_skus": [
-        "APM4239"
+        "KCSJ26A002"
       ],
-      "text_query": "Find a similar item but in green color, designed as a polo shirt.",
+      "text_query": "Find a similar item but in blue color, tailored for kids.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "BTPO25S076",
-        "ATK7042",
-        "MTM4001"
+        "KCST25S003",
+        "KCSL26F003",
+        "MOSH26A019"
       ],
       "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
+        "ACN6010",
+        "WESJ25S002",
+        "ACN6002"
       ]
     },
     {
-      "query_id": "M4_005",
+      "query_id": "M4_006",
       "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
+      "reference_sku": "AKK7002",
       "target_skus": [
-        "QAN5092"
+        "WCWC26F022"
       ],
-      "text_query": "Find a similar item but in beige color, designed as a trousers, tailored for women.",
+      "text_query": "Find a similar item but in blue color, designed as a windbreaker, tailored for women.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "WCJE25S004",
-        "QAN7147",
-        "WOTR26A015"
+        "WCWC25F045",
+        "WCSJ26A005",
+        "WCWC26A001"
       ],
       "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
+        "AKK7002",
+        "AKM7015",
+        "WCWC25F045"
       ]
     },
     {
       "query_id": "M4_007",
       "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
+      "reference_sku": "AKK7002",
       "target_skus": [
-        "AKM4027"
+        "MCWC26F022"
+      ],
+      "text_query": "Find a similar item but in blue color, designed as a windbreaker, tailored for men.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "WCWC26A001",
+        "WCWC26S001",
+        "WCWC25F045"
+      ],
+      "blend_top": [
+        "AKK7002",
+        "AKM7015",
+        "WCWC25F045"
+      ]
+    },
+    {
+      "query_id": "M4_008",
+      "scenario": "M4_multi_constraint_composition",
+      "reference_sku": "AKK7002",
+      "target_skus": [
+        "AKM5037"
+      ],
+      "text_query": "Find a similar item but in blue color, designed as a windbreaker, tailored for men.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "WCWC26A001",
+        "WCWC26S001",
+        "WCWC25F045"
+      ],
+      "blend_top": [
+        "AKK7002",
+        "AKM7015",
+        "WCWC25F045"
+      ]
+    },
+    {
+      "query_id": "M4_009",
+      "scenario": "M4_multi_constraint_composition",
+      "reference_sku": "AKK7007",
+      "target_skus": [
+        "WCWC26F022"
+      ],
+      "text_query": "Find a similar item but in blue color, designed as a windbreaker, tailored for women.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "WCWC25F045",
+        "WCSJ26A005",
+        "WCWC26A001"
+      ],
+      "blend_top": [
+        "AKK7007",
+        "KCJA26F004",
+        "AKN7034"
+      ]
+    },
+    {
+      "query_id": "M4_010",
+      "scenario": "M4_multi_constraint_composition",
+      "reference_sku": "AKK7007",
+      "target_skus": [
+        "MCWC26F022"
+      ],
+      "text_query": "Find a similar item but in blue color, designed as a windbreaker, tailored for men.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "WCWC26A001",
+        "WCWC26S001",
+        "WCSJ26A005"
+      ],
+      "blend_top": [
+        "AKK7007",
+        "KCJA26F004",
+        "SWM7004"
+      ]
+    },
+    {
+      "query_id": "M4_011",
+      "scenario": "M4_multi_constraint_composition",
+      "reference_sku": "AKK7007",
+      "target_skus": [
+        "AKM5037"
+      ],
+      "text_query": "Find a similar item but in blue color, designed as a windbreaker, tailored for men.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "WCWC26A001",
+        "WCWC26S001",
+        "WCSJ26A005"
+      ],
+      "blend_top": [
+        "AKK7007",
+        "KCJA26F004",
+        "SWM7004"
+      ]
+    },
+    {
+      "query_id": "M4_012",
+      "scenario": "M4_multi_constraint_composition",
+      "reference_sku": "AKM5037",
+      "target_skus": [
+        "AKK7002"
+      ],
+      "text_query": "Find a similar item but in black color, designed as a jacket, tailored for kids.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "WCWC26F012",
+        "AKM5037",
+        "AKN7029"
+      ],
+      "blend_top": [
+        "AKM5037",
+        "AKM7015",
+        "WCWC26S003"
+      ]
+    },
+    {
+      "query_id": "M4_013",
+      "scenario": "M4_multi_constraint_composition",
+      "reference_sku": "AKM5037",
+      "target_skus": [
+        "AKK7007"
+      ],
+      "text_query": "Find a similar item but in grey color, designed as a jacket, tailored for kids.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "KCJA26F004",
+        "PVM7011",
+        "AKM5037"
+      ],
+      "blend_top": [
+        "AKM5037",
+        "AKM7015",
+        "MATJ25F015"
+      ]
+    },
+    {
+      "query_id": "M4_015",
+      "scenario": "M4_multi_constraint_composition",
+      "reference_sku": "AKM7011",
+      "target_skus": [
+        "MCWC26A001"
+      ],
+      "text_query": "Find a similar item but in black color, designed as a windbreaker.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "WCWC26F003",
+        "AKM7021",
+        "AKN7034"
+      ],
+      "blend_top": [
+        "AKM7011",
+        "AKM7021",
+        "SWM7004"
+      ]
+    },
+    {
+      "query_id": "M4_016",
+      "scenario": "M4_multi_constraint_composition",
+      "reference_sku": "AKM7011",
+      "target_skus": [
+        "MCWC26S001"
+      ],
+      "text_query": "Find a similar item but in black color, designed as a windbreaker.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "WCWC26F003",
+        "AKM7021",
+        "AKN7034"
+      ],
+      "blend_top": [
+        "AKM7011",
+        "AKM7021",
+        "SWM7004"
+      ]
+    },
+    {
+      "query_id": "M4_017",
+      "scenario": "M4_multi_constraint_composition",
+      "reference_sku": "AKM7011",
+      "target_skus": [
+        "PVM7011"
+      ],
+      "text_query": "Find a similar item but in black color, designed as a puffer jacket.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "KCPJ25F030",
+        "WCPJ26F010",
+        "WCPJ26F011"
+      ],
+      "blend_top": [
+        "AKM7011",
+        "AKM7021",
+        "SWM7004"
+      ]
+    },
+    {
+      "query_id": "M4_019",
+      "scenario": "M4_multi_constraint_composition",
+      "reference_sku": "AKM7015",
+      "target_skus": [
+        "AKK7007"
+      ],
+      "text_query": "Find a similar item but in grey color, designed as a jacket, tailored for kids.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "KCJA26F004",
+        "MCWC25F044",
+        "MCWC26F012"
+      ],
+      "blend_top": [
+        "AKM7015",
+        "WCWC25F045",
+        "AKK7002"
+      ]
+    },
+    {
+      "query_id": "M4_021",
+      "scenario": "M4_multi_constraint_composition",
+      "reference_sku": "AKM7018",
+      "target_skus": [
+        "WCWC26F022"
+      ],
+      "text_query": "Find a similar item but in blue color, designed as a windbreaker, tailored for women.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "WCWC25F045",
+        "WCSJ26A005",
+        "WCWC26A001"
+      ],
+      "blend_top": [
+        "AKM7018",
+        "AKM7011",
+        "AKM7021"
+      ]
+    },
+    {
+      "query_id": "M4_022",
+      "scenario": "M4_multi_constraint_composition",
+      "reference_sku": "AKM7018",
+      "target_skus": [
+        "MCWC26F022"
       ],
       "text_query": "Find a similar item but in blue color, designed as a windbreaker.",
       "late_fusion_hit": false,
@@ -2864,513 +3032,345 @@
         "WCWC26A001"
       ],
       "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
-      ]
-    },
-    {
-      "query_id": "M4_008",
-      "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
-      "target_skus": [
-        "TLN4002"
-      ],
-      "text_query": "Find a similar item but in white color, designed as a belt, tailored for women.",
-      "late_fusion_hit": false,
-      "blend_hit": false,
-      "e1_top": [
-        "MTM4001",
-        "MTM4003",
-        "TLN4006"
-      ],
-      "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
-      ]
-    },
-    {
-      "query_id": "M4_009",
-      "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
-      "target_skus": [
-        "SCN3000"
-      ],
-      "text_query": "Find a similar item but in blue color, designed as a shirt, tailored for women.",
-      "late_fusion_hit": false,
-      "blend_hit": false,
-      "e1_top": [
-        "SMM4073",
-        "MTM4001",
-        "WOSS26S003"
-      ],
-      "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
-      ]
-    },
-    {
-      "query_id": "M4_011",
-      "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
-      "target_skus": [
-        "QJN4022"
-      ],
-      "text_query": "Find a similar item but in blue color, designed as a jeans, tailored for women.",
-      "late_fusion_hit": false,
-      "blend_hit": false,
-      "e1_top": [
-        "WCJE26A002",
-        "WCJE26A004",
-        "WCJE26A006"
-      ],
-      "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
-      ]
-    },
-    {
-      "query_id": "M4_013",
-      "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
-      "target_skus": [
-        "PHK4002"
-      ],
-      "text_query": "Find a similar item but in blue color, designed as a puffer jacket, tailored for kids.",
-      "late_fusion_hit": false,
-      "blend_hit": false,
-      "e1_top": [
-        "PHN4000",
-        "WCPJ26F010",
-        "MTM4001"
-      ],
-      "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
-      ]
-    },
-    {
-      "query_id": "M4_014",
-      "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
-      "target_skus": [
-        "APM3635"
-      ],
-      "text_query": "Find a similar item but in white color, designed as a polo shirt.",
-      "late_fusion_hit": false,
-      "blend_hit": false,
-      "e1_top": [
-        "MCPO26A036",
-        "MTM4001",
-        "MAPO26A002"
-      ],
-      "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
-      ]
-    },
-    {
-      "query_id": "M4_015",
-      "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
-      "target_skus": [
-        "SJN3070"
-      ],
-      "text_query": "Find a similar item but in blue color, designed as a denim shorts, tailored for women.",
-      "late_fusion_hit": false,
-      "blend_hit": false,
-      "e1_top": [
-        "GCJS26S001",
-        "SJN5044",
-        "WCJS26A003"
-      ],
-      "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
-      ]
-    },
-    {
-      "query_id": "M4_017",
-      "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
-      "target_skus": [
-        "QSK5041"
-      ],
-      "text_query": "Find a similar item but in brown color, designed as a shorts, tailored for kids.",
-      "late_fusion_hit": false,
-      "blend_hit": false,
-      "e1_top": [
-        "BCJT26S004",
-        "WCST26S017",
-        "WCST25S108"
-      ],
-      "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
-      ]
-    },
-    {
-      "query_id": "M4_018",
-      "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
-      "target_skus": [
-        "TSN5136"
-      ],
-      "text_query": "Find a similar item but in white color, designed as a t-shirt, tailored for women.",
-      "late_fusion_hit": false,
-      "blend_hit": false,
-      "e1_top": [
-        "TCTS26S006",
-        "WCTS26S001",
-        "MATS26S026"
-      ],
-      "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
-      ]
-    },
-    {
-      "query_id": "M4_019",
-      "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
-      "target_skus": [
-        "TSN5138"
-      ],
-      "text_query": "Find a similar item but in white color, designed as a t-shirt, tailored for women.",
-      "late_fusion_hit": false,
-      "blend_hit": false,
-      "e1_top": [
-        "TCTS26S006",
-        "WCTS26S001",
-        "MATS26S026"
-      ],
-      "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
-      ]
-    },
-    {
-      "query_id": "M4_020",
-      "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
-      "target_skus": [
-        "TSN5164"
-      ],
-      "text_query": "Find a similar item but in black color, designed as a t-shirt, tailored for women.",
-      "late_fusion_hit": false,
-      "blend_hit": false,
-      "e1_top": [
-        "MTM4001",
-        "TSK7239",
-        "WCTS26S001"
-      ],
-      "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
+        "AKM7018",
+        "AKM7011",
+        "AKM7021"
       ]
     },
     {
       "query_id": "M4_023",
       "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
+      "reference_sku": "AKM7018",
       "target_skus": [
-        "TAN5020"
+        "AKK7002"
       ],
-      "text_query": "Find a similar item but in pink color, designed as a socks, tailored for women.",
+      "text_query": "Find a similar item but designed as a jacket, tailored for kids.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "WCSO25A025",
-        "TAK6014",
-        "KCSO25F025"
+        "WCWC26F012",
+        "WCTC26F001",
+        "KCSJ26A002"
       ],
       "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
+        "AKM7018",
+        "AKM7021",
+        "AKM7019"
       ]
     },
     {
       "query_id": "M4_024",
       "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
+      "reference_sku": "AKM7019",
       "target_skus": [
-        "GIM5013"
+        "WCWC26F022"
       ],
-      "text_query": "Find a similar item but in black color, designed as a shoes.",
+      "text_query": "Find a similar item but in blue color, designed as a windbreaker, tailored for women.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "GIN7042",
-        "GIM6005",
-        "GIN7040"
+        "WCWC25F045",
+        "WCSJ26A005",
+        "WCWC26A001"
       ],
       "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
+        "AKM7019",
+        "AKM7018",
+        "WCJA25F071"
       ]
     },
     {
       "query_id": "M4_025",
       "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
+      "reference_sku": "AKM7019",
       "target_skus": [
-        "GIM5015"
+        "MCWC26F022"
       ],
-      "text_query": "Find a similar item but in black color, designed as a loafers.",
+      "text_query": "Find a similar item but in blue color, designed as a windbreaker.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "GIM5023",
-        "GIM7003",
-        "GIM6021"
+        "KCSJ26A002",
+        "WCSJ26A005",
+        "WCWC26A001"
       ],
       "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
+        "AKM7019",
+        "AKM7018",
+        "WCJA25F071"
       ]
     },
     {
       "query_id": "M4_026",
       "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
+      "reference_sku": "AKM7019",
       "target_skus": [
-        "TLM5021"
+        "AKK7007"
       ],
-      "text_query": "Find a similar item but in black color, designed as a belt.",
+      "text_query": "Find a similar item but in grey color, tailored for kids.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "TLM7020",
-        "TLM7022",
-        "TLM7005"
+        "AKM7019",
+        "BCHS25F010",
+        "QKM7023"
       ],
       "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
+        "AKM7019",
+        "AKM7018",
+        "WCJA25F071"
+      ]
+    },
+    {
+      "query_id": "M4_027",
+      "scenario": "M4_multi_constraint_composition",
+      "reference_sku": "AKM7021",
+      "target_skus": [
+        "WCWC26F022"
+      ],
+      "text_query": "Find a similar item but in blue color, designed as a windbreaker, tailored for women.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "WCWC25F045",
+        "AKM7021",
+        "WCSJ26A005"
+      ],
+      "blend_top": [
+        "AKM7021",
+        "AKM7011",
+        "AKM7018"
       ]
     },
     {
       "query_id": "M4_028",
       "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
+      "reference_sku": "AKM7021",
       "target_skus": [
-        "TLM4025"
+        "MCWC26F022"
       ],
-      "text_query": "Find a similar item but in black color, designed as a belt.",
+      "text_query": "Find a similar item but in blue color, designed as a windbreaker.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "TLM7020",
-        "TLM7022",
-        "TLM7005"
+        "KCSJ26A002",
+        "AKM7021",
+        "WCSJ26A005"
       ],
       "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
+        "AKM7021",
+        "AKM7011",
+        "AKM7018"
       ]
     },
     {
       "query_id": "M4_029",
       "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
+      "reference_sku": "AKM7021",
       "target_skus": [
-        "TLM4019"
+        "AKK7002"
       ],
-      "text_query": "Find a similar item but in black color, designed as a belt.",
+      "text_query": "Find a similar item but designed as a jacket, tailored for kids.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "TLM7020",
-        "TLM7022",
-        "TLM7005"
+        "WCWC26F012",
+        "WCTC26F001",
+        "KCSJ26A002"
       ],
       "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
+        "AKM7021",
+        "AKM7011",
+        "AKM7018"
       ]
     },
     {
       "query_id": "M4_030",
       "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
+      "reference_sku": "AKN7029",
       "target_skus": [
-        "CVN4222"
+        "WCWC26F022"
       ],
-      "text_query": "Find a similar item but in black color, designed as a skirt, tailored for women.",
+      "text_query": "Find a similar item but in blue color, designed as a windbreaker.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "WOSK26A016",
-        "CVN4096",
-        "WCSK26S106"
+        "KCSJ26A002",
+        "WCSJ26A005",
+        "WCWC26A001"
       ],
       "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
+        "AKN7029",
+        "VEN7012",
+        "MTN7003"
       ]
     },
     {
       "query_id": "M4_031",
       "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
+      "reference_sku": "AKN7029",
       "target_skus": [
-        "AKN4024"
+        "MCWC26F022"
       ],
-      "text_query": "Find a similar item but in black color, designed as a windbreaker, tailored for women.",
+      "text_query": "Find a similar item but in blue color, designed as a windbreaker, tailored for men.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "WCWC26F003",
-        "MTM4001",
-        "WCWC26S003"
+        "WCWC26A001",
+        "WCWC26S001",
+        "WCSJ26A005"
       ],
       "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
+        "AKN7029",
+        "VEN7012",
+        "MTN7003"
+      ]
+    },
+    {
+      "query_id": "M4_032",
+      "scenario": "M4_multi_constraint_composition",
+      "reference_sku": "AKN7029",
+      "target_skus": [
+        "AKK7007"
+      ],
+      "text_query": "Find a similar item but in grey color, tailored for kids.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "AKN7029",
+        "BCHS25F010",
+        "QKM7023"
+      ],
+      "blend_top": [
+        "AKN7029",
+        "VEN7012",
+        "WCTC26F001"
       ]
     },
     {
       "query_id": "M4_033",
       "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
+      "reference_sku": "AKN7034",
       "target_skus": [
-        "TLN4004"
+        "WCWC26F022"
       ],
-      "text_query": "Find a similar item but in blue color, designed as a belt, tailored for women.",
+      "text_query": "Find a similar item but in blue color, designed as a windbreaker.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "TLM7015",
-        "TLM7013",
-        "TLN4003"
+        "KCSJ26A002",
+        "WCSJ26A005",
+        "WCWC26A001"
       ],
       "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
+        "AKN7034",
+        "SKN7012",
+        "WCWC26F003"
       ]
     },
     {
       "query_id": "M4_034",
       "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
+      "reference_sku": "AKN7034",
       "target_skus": [
-        "TUN4006"
+        "MCWC26F022"
       ],
-      "text_query": "Find a similar item but in yellow color, designed as a crossbody bag.",
+      "text_query": "Find a similar item but in blue color, designed as a windbreaker, tailored for men.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "WCBA25A003",
-        "TUN7014",
-        "GIN5034"
+        "WCWC26A001",
+        "WCWC26S001",
+        "WCSJ26A005"
       ],
       "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
+        "AKN7034",
+        "SKN7012",
+        "WCWC26F003"
       ]
     },
     {
-      "query_id": "M4_036",
+      "query_id": "M4_035",
       "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
+      "reference_sku": "AKN7034",
       "target_skus": [
-        "TLN4003"
+        "AKK7007"
       ],
-      "text_query": "Find a similar item but in white color, designed as a belt, tailored for women.",
+      "text_query": "Find a similar item but in grey color, tailored for kids.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "MTM4001",
-        "MTM4003",
-        "TLN4006"
+        "AKN7034",
+        "BCHS25F010",
+        "QKM7023"
       ],
       "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
-      ]
-    },
-    {
-      "query_id": "M4_037",
-      "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
-      "target_skus": [
-        "QCM4005"
-      ],
-      "text_query": "Find a similar item but in black color, designed as a boxer briefs.",
-      "late_fusion_hit": false,
-      "blend_hit": false,
-      "e1_top": [
-        "MCUN26A002",
-        "MCUN25A007",
-        "MCUN25A023"
-      ],
-      "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
+        "AKN7034",
+        "SKN7012",
+        "WCWC26F003"
       ]
     },
     {
       "query_id": "M4_038",
       "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
+      "reference_sku": "ALM7007",
       "target_skus": [
-        "QCM4011"
+        "ATK7029"
       ],
-      "text_query": "Find a similar item but in grey color, designed as a briefs.",
+      "text_query": "Find a similar item but in blue color, designed as a sweatshirt, tailored for kids.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "MCUN26A004",
-        "MCUN25A024",
-        "MCUN26A008"
+        "KCSL26F003",
+        "MALT25F029",
+        "MASL25F041"
       ],
       "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
+        "ALM7007",
+        "MCKN25F090",
+        "MCKN25F057"
       ]
     },
     {
       "query_id": "M4_039",
       "scenario": "M4_multi_constraint_composition",
-      "reference_sku": "MTM4001",
+      "reference_sku": "ALM7034",
       "target_skus": [
-        "APK5179"
+        "TSK7239"
       ],
-      "text_query": "Find a similar item but in white color, designed as a polo shirt, tailored for kids.",
+      "text_query": "Find a similar item but designed as a t-shirt, tailored for kids.",
       "late_fusion_hit": false,
       "blend_hit": false,
       "e1_top": [
-        "KCPO26A001",
-        "APK7056",
-        "MTM4001"
+        "BKTS25S076",
+        "GKST25S028",
+        "BKTS25S093"
       ],
       "blend_top": [
-        "MTM4001",
-        "MTM4003",
-        "MTM4013"
+        "ALM7034",
+        "MCKN25F057",
+        "MCKN26F009"
+      ]
+    },
+    {
+      "query_id": "M4_040",
+      "scenario": "M4_multi_constraint_composition",
+      "reference_sku": "ALM7034",
+      "target_skus": [
+        "ATK7042"
+      ],
+      "text_query": "Find a similar item but in blue color, designed as a t-shirt, tailored for kids.",
+      "late_fusion_hit": false,
+      "blend_hit": false,
+      "e1_top": [
+        "BTTS25S193",
+        "TCTS26S006",
+        "ALM7034"
+      ],
+      "blend_top": [
+        "ALM7034",
+        "MCKN25F057",
+        "MCKN26F009"
       ]
     }
   ]

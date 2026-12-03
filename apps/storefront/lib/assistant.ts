@@ -1075,16 +1075,27 @@ async function imageAnswer(
       const res = await fetch(endpoint, { method: 'POST', body: form, signal: backendSignal(), cache: 'no-store' });
       if (res.status === 400 || res.status === 422) throw new AssistantInputError('invalid_image', 'The photo couldn’t be read. Try another one.');
       if (!res.ok) throw new Error(`AI backend responded ${res.status}`);
-      const data = (await res.json()) as { results?: { product_id?: string }[]; mode_used?: string; alpha_used?: number | null };
+      const data = (await res.json()) as {
+        results?: { product_id?: string; matched_view?: string; alternate_views?: string[] }[];
+        mode_used?: string;
+        alpha_used?: number | null;
+      };
       const matched = storeProductsFor(data.results ?? [], products);
       // For pure image search, re-rank if asked has constraints; for multimodal, trust the fused backend ranking.
       const list = isMultimodal ? matched.filter((p) => !asked.ceiling || p.price / 100 <= asked.ceiling) : rerank(matched, asked);
       const shown = list.slice(0, MAX_CARDS);
+      const wantsDifferentColor =
+        isMultimodal &&
+        !asked.colors.length &&
+        /(?:different\s+colou?r|other\s+colou?r|another\s+colou?r|màu\s+khác|đổi\s+màu|khác\s+màu)/i.test(rawMessage);
+      const avoidColor = colorHint ? handleize(colorHint === 'grey' ? 'gray' : colorHint) : null;
+      const cardFor = (p: Product) =>
+        pickVariantCard(p, fmt, asked.colors, wantsDifferentColor ? avoidColor : null, wantsDifferentColor);
       const genQuery = rawMessage
         ? `Visual search already matched these ${shown.length} products from the shopper's uploaded image. Reply in the same language as the shopper's request and recommend the best matches from these products (do not ask for the image again). Shopper's request: "${rawMessage.slice(0, 240)}"`
         : 'Visual search matched these products from the shopper’s photo. Introduce and compare these visually similar products concisely for the shopper.';
       const aiAnswer = shown.length ? await backendGenerateForProducts(backend, genQuery, shown, fmt) : null;
-      const reply = photoReply(list, asked, ctx, list.length ? null : 'none', null, isMultimodal ? data.mode_used ?? 'auto' : null, aiAnswer);
+      const reply = photoReply(list, asked, ctx, list.length ? null : 'none', null, isMultimodal ? data.mode_used ?? 'auto' : null, aiAnswer, cardFor);
       reply.session_id = sessionId;
       return reply;
     } catch (err) {
@@ -1151,7 +1162,8 @@ function photoReply(
   mode: 'none' | 'fallback' | null,
   color: string | null,
   multimodalMode: string | null = null,
-  aiAnswer: string | null = null
+  aiAnswer: string | null = null,
+  cardFor: ((p: Product) => AssistantCard) | null = null
 ): AssistantReply {
   const count = Math.min(list.length, MAX_CARDS);
   const top = list[0];
@@ -1180,7 +1192,7 @@ function photoReply(
         colors: asked.colors.length ? asked.colors : colourValuesOf(top).slice(0, 1),
       }
     : asked;
-  const page = paged(list, (p) => toCard(p, ctx.fmt), (cards) => {
+  const page = paged(list, (p) => (cardFor ? cardFor(p) : toCard(p, ctx.fmt)), (cards) => {
     const cheapest = Math.min(...cards.map((p) => p.price / 100));
     const ids = cards.map((p) => p.id);
     const followups: string[] = [];
@@ -1273,6 +1285,60 @@ export function toCard(p: Product, moneyFormat: string, note: string | null = nu
     available: p.available,
     variant_id: p.variants.length === 1 && p.variants[0].available ? p.variants[0].id : null,
     note,
+  };
+}
+
+/** Pick a colour variant card matching requested colours or avoiding the reference photo's colour. */
+function pickVariantCard(
+  p: Product,
+  moneyFormat: string,
+  targetColors: string[],
+  avoidColor: string | null,
+  preferAlternate: boolean
+): AssistantCard {
+  const colorIdx = Math.max(
+    0,
+    p.options.findIndex((opt) => /colou?r|màu/i.test(opt))
+  );
+  const byColor = new Map<string, Product['variants'][number]>();
+  for (const v of p.variants) {
+    const rawColor = (v.options[colorIdx] || v.option1 || '').trim();
+    if (!rawColor) continue;
+    const key = handleize(rawColor);
+    const prev = byColor.get(key);
+    const hasImg = Boolean(v.featured_image || v.image);
+    const prevImg = Boolean(prev?.featured_image || prev?.image);
+    if (!prev || (!prevImg && hasImg) || (!prev.available && v.available)) {
+      byColor.set(key, v);
+    }
+  }
+  const variants = [...byColor.entries()];
+  let chosen: Product['variants'][number] | undefined;
+  if (targetColors.length) {
+    chosen = variants.find(([k, v]) => targetColors.includes(k) && Boolean(v.featured_image || v.image))?.[1]
+      ?? variants.find(([k]) => targetColors.includes(k))?.[1];
+  } else if (preferAlternate && variants.length > 1) {
+    const defaultKey = variants[0]?.[0];
+    const isDiff = (k: string) => (avoidColor ? k !== avoidColor && !k.includes(avoidColor) : k !== defaultKey);
+    chosen = variants.find(([k, v]) => isDiff(k) && Boolean(v.featured_image || v.image))?.[1]
+      ?? variants.find(([k]) => isDiff(k))?.[1];
+  }
+  if (!chosen) return toCard(p, moneyFormat);
+  const color = (chosen.options[colorIdx] || chosen.option1 || '').trim();
+  const img = chosen.featured_image || chosen.image || p.featured_image;
+  const onSale = chosen.compare_at_price > chosen.price;
+  const sku = skuOf(p);
+  return {
+    product_id: p.id,
+    title: p.title,
+    url: `${p.url}?variant=${chosen.id}`,
+    image: img ? imgUrl(img, 'medium') : null,
+    vendor: p.vendor,
+    price: money(chosen.price, moneyFormat),
+    compare_at_price: onSale ? money(chosen.compare_at_price, moneyFormat) : null,
+    available: chosen.available,
+    variant_id: chosen.available ? chosen.id : null,
+    note: sku ? `${color} · ${sku}` : color,
   };
 }
 
