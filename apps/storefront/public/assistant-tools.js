@@ -1090,7 +1090,7 @@
         body.appendChild(r0);
         return;
       }
-      body.appendChild(el('p', 'assistant-tool__lead', 'Order #' + num + '. Returns and exchanges are for unworn items with their tags, within 7 days of delivery; cancellations only before the order ships. Our team confirms every request.'));
+      body.appendChild(el('p', 'assistant-tool__lead', 'Order #' + num + '. Returns and exchanges are for unworn items with the price tag and RFID tag still on: within 30 days of delivery at full price, or 14 days (exchange only) under 50% off. Cancellations only before the order ships. Our team confirms every request.'));
       var f = el('form', 'assistant-tool__form');
       f.noValidate = true;
       var type = choice('type', 'What would you like?', types.map(function (t) { return [t, REQUEST_LABELS[t]]; }), types.indexOf(preferred) >= 0 ? preferred : types[0]);

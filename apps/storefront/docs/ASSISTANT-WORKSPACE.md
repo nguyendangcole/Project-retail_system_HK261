@@ -370,13 +370,14 @@ limit. No
   Too large · Not as pictured · Faulty · Changed my mind · Other), and can
   add a note of up to 500 characters.
 - Eligibility shown before sending: returns and exchanges for shipped
-  orders, cancellation only while unfulfilled. The 7-day window is stated,
-  and the team makes the final decision.
+  orders, cancellation only while unfulfilled. The return windows from
+  /pages/returns-policy are stated (30 days at full price, 14 days exchange
+  only under 50% off), and the team makes the final decision.
 - On sending, the server re-checks the order (number + email), then records
   a contact message tagged `[Return request]`, `[Exchange request]` or
   `[Cancellation request]`, with the order, the items and the reason. The
   reply: "Request sent for #1003. We'll email you at a…@gmail.com within
-  one business day."
+  24 working hours."
 
 ### 6.3 Message our team (handover)
 

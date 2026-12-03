@@ -118,7 +118,7 @@ function sizesOf(p: Product): NonNullable<SizeToolReply['product']> {
 }
 
 function sizeReply(r: SizeResult, kind: SizeKind, product: Product | null, info: SizeToolReply['product']): string {
-  if (r.outside) return `Your measurements fall outside our size chart for ${product ? product.title : KIND_LABEL[kind]}. Our team can advise on fit — send them a message and they’ll reply within one business day.`;
+  if (r.outside) return `Your measurements fall outside our size chart for ${product ? product.title : KIND_LABEL[kind]}. Our team can advise on fit — send them a message and they’ll reply within 24 working hours.`;
   const subject = product ? ` for ${product.title}` : ` in ${KIND_LABEL[kind]}`;
   let text = `I’d go for ${r.size}${subject}.`;
   if (r.alternative) text += ` You’re between ${[r.size, r.alternative].sort(sizeOrder).join(' and ')} — ${r.size} suits the fit you chose; ${r.alternative} if you want it ${sizeOrder(r.alternative, r.size) > 0 ? 'roomier' : 'closer'}.`;
@@ -239,7 +239,7 @@ export async function orderTool(body: Record<string, unknown>, customerId: numbe
           { label: 'Order placed', done: true, detail: dateText(order.created_at) },
           { label: paid ? 'Paid' : cod ? 'Pay on delivery' : 'Awaiting payment', done: paid || cod, detail: cod && !paid ? 'Cash on delivery' : null },
           { label: status === 'partially_shipped' ? 'Partly shipped' : 'Shipped', done: shipped, detail: null },
-          { label: 'Delivered', done: false, detail: shipped ? 'Usually 2–4 business days after shipping' : null },
+          { label: 'Delivered', done: false, detail: shipped ? 'Usually 1–5 working days after shipping, depending on area' : null },
         ];
   const view = {
     name: order.name,
@@ -259,7 +259,7 @@ export async function orderTool(body: Record<string, unknown>, customerId: numbe
       ? `Order ${order.name} was cancelled.`
       : status === 'processing'
         ? `Order ${order.name} from ${dateText(order.created_at)} is being prepared. It usually ships within 1–2 business days.`
-        : `Order ${order.name} has ${status === 'shipped' ? 'shipped' : 'partly shipped'} — it usually arrives 2–4 business days after shipping.`;
+        : `Order ${order.name} has ${status === 'shipped' ? 'shipped' : 'partly shipped'} — it usually arrives 1–5 working days after shipping, depending on area.`;
   return { order: view, reply };
 }
 
@@ -294,7 +294,7 @@ export async function requestTool(body: Record<string, unknown>, customerId: num
   const what = type === 'cancel' ? 'cancellation' : type;
   return {
     ok: true,
-    reply: `Your ${what} request for ${order.name} is with our team. We’ll email you at ${maskEmail(order.email)} within one business day${type === 'cancel' ? ', before the order ships' : ' with how to send the item back'}.`,
+    reply: `Your ${what} request for ${order.name} is with our team. We’ll email you at ${maskEmail(order.email)} within 24 working hours${type === 'cancel' ? ', before the order ships' : ' with how to send the item back'}.`,
   };
 }
 
@@ -314,5 +314,5 @@ export async function contactTool(body: Record<string, unknown>) {
     phone: phone || null,
     body: transcript ? `${message}\n\n--- Conversation with the assistant ---\n${transcript}` : message,
   });
-  return { ok: true, reply: `Thanks, ${name.split(' ')[0]} — your message is with our team. They’ll reply to ${maskEmail(email)} within one business day.` };
+  return { ok: true, reply: `Thanks, ${name.split(' ')[0]} — your message is with our team. They’ll reply to ${maskEmail(email)} within 24 working hours.` };
 }

@@ -140,7 +140,7 @@ export default async function AssistantPage() {
         </section>
         <section className="assistant-page__group">
           <h2 className="assistant-page__heading">Talk to us</h2>
-          <p className="assistant-page__note">Our team replies within one business day.</p>
+          <p className="assistant-page__note">Our team replies within 24 working hours.</p>
           <div className="assistant-page__channels">
             {!isBlank(zalo) ? (
               <a className="assistant-link" href={zaloHref} target="_blank" rel="noopener nofollow">

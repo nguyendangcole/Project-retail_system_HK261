@@ -856,9 +856,8 @@ function buildBackendChatReply(
   const links: AssistantLink[] = [];
   if (data.route === 'policy' || data.route === 'mixed') {
     const intent = detectIntent(text);
-    if (intent === 'returns' || intent === 'shipping') {
-      links.push({ label: 'Shipping & returns policy', url: '/pages/returns-policy' });
-    }
+    if (intent === 'returns') links.push({ label: 'Returns & exchanges', url: '/pages/returns-policy' });
+    if (intent === 'shipping') links.push({ label: 'Shipping & delivery', url: '/pages/shipping-policy' });
     if (intent === 'order') links.push({ label: 'My account', url: '/account' });
     if (intent === 'contact') links.push({ label: 'Contact page', url: '/pages/contact' });
     if (intent === 'discount') links.push({ label: 'Shop the sale', url: '/collections/sale' });
@@ -1409,10 +1408,6 @@ function lastTurn(history: HistoryItem[] | undefined): Turn | null {
   return null;
 }
 
-function lines(text: unknown): string {
-  return String(text ?? '').replace(/\s*\n\s*/g, ' ').trim();
-}
-
 /** Store questions (shipping, returns …) have exact answers; null means it is product talk. */
 function storeAnswer(text: string, settings: Settings, moneyFormat: string, phone: string, email: string): AssistantReply | null {
   const intent = detectIntent(text);
@@ -1438,20 +1433,21 @@ function storeAnswer(text: string, settings: Settings, moneyFormat: string, phon
       return reply({ reply: 'You’re welcome! Anything else I can help you find?' });
     case 'shipping':
       return reply({
+        // The delivery table on /pages/shipping-policy (policy handbook § 8.1).
         reply:
-          (lines(settings.pdp_shipping_text) || 'We deliver nationwide in 2–4 business days.') +
-          (freeShipping ? ` Orders from ${freeShipping} ship free; below that, standard shipping is 30,000₫.` : ''),
-        links: [{ label: 'Shipping & returns policy', url: '/pages/returns-policy' }],
+          'Inner-city Ho Chi Minh City: 1–2 working days, 20,000₫, free over 500,000₫. Inner-city Hanoi, Da Nang and Can Tho: 2–3 working days, 30,000₫, free over 700,000₫. Other provinces: 3–5 working days, 35,000₫, free over 900,000₫. In Ho Chi Minh City there’s also 2-hour express (40,000₫), or free Click & Collect from the store.',
+        links: [{ label: 'Shipping & delivery', url: '/pages/shipping-policy' }],
       });
     case 'returns':
       return reply({
-        reply: 'You can return or exchange unworn items with their tags within 7 days of delivery; refunds are sent within 5 business days of receiving the item. I can start the request for you — I’ll just need your order number and email.',
+        // /pages/returns-policy (policy handbook § 2).
+        reply: 'Full-price items can be exchanged or refunded within 30 days of delivery (45 for Gold members), as long as they’re unworn, unwashed and still have the price tag and RFID tag. Items under 50% off can be exchanged within 14 days, and clearance at 50% off or more can’t be returned unless it’s faulty. I can start the request for you — I’ll just need your order number and email.',
         links: [{ label: 'Returns & exchanges policy', url: '/pages/returns-policy' }],
         tools: ['request'],
       });
     case 'size':
       return reply({
-        reply: 'Our fits are true to size — if you’re between sizes, size up for a relaxed fit or down for a closer one. Tell me your height and weight (chest and waist if you know them) and I’ll work out your size from our size chart.',
+        reply: 'Our sizes are body measurements, not garment measurements. Between two sizes? Size up in jackets and knitwear, and down in stretch fabrics like jersey. Tell me your height and weight (chest and waist if you know them) and I’ll work out your size from our size chart.',
         tools: ['size'],
       });
     case 'order':
@@ -1462,17 +1458,20 @@ function storeAnswer(text: string, settings: Settings, moneyFormat: string, phon
       });
     case 'discount':
       return reply({
-        reply: `Use code SALE10 for 10% off your first order${freeShipping ? `, and orders from ${freeShipping} ship free` : ''}. Everything currently on sale is in our Sale collection.`,
+        reply: `Use code SALE10 for 10% off your first order${freeShipping ? `, and delivery in inner-city Ho Chi Minh City is free on orders over ${freeShipping}` : ''}. Everything currently on sale is in our Sale collection.`,
         links: [{ label: 'Shop the sale', url: '/collections/sale' }],
       });
     case 'payment':
       return reply({
-        reply: 'At checkout you can pay cash on delivery (COD) or by bank transfer. Transfer details are shown on your order confirmation.',
-        links: [{ label: 'Go to cart', url: '/cart' }],
+        reply: 'At checkout you can pay cash on delivery (COD) or by bank transfer; transfer details are shown on your order confirmation. In store we also take cards, MoMo, ZaloPay and VNPay-QR.',
+        links: [
+          { label: 'Payment methods', url: '/pages/payment-policy' },
+          { label: 'Go to cart', url: '/cart' },
+        ],
       });
     case 'contact':
       return reply({
-        reply: `Our team is happy to help${phone ? ` — call ${phone}` : ''}${email ? `${phone ? ' or' : ' —'} email ${email}` : ''}. Or send them a message from here, with this conversation attached so you don’t have to repeat yourself; they reply within one business day.`,
+        reply: `Our team is happy to help${phone ? ` — call ${phone}` : ''}${email ? `${phone ? ' or' : ' —'} email ${email}` : ''}. Or send them a message from here, with this conversation attached so you don’t have to repeat yourself; they reply within 24 working hours.`,
         links: [{ label: 'Contact page', url: '/pages/contact' }],
         tools: ['contact'],
       });

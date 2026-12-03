@@ -128,7 +128,7 @@ export default async function CheckoutPage() {
                 <input type="radio" name="shipping_method" value="standard" defaultChecked />
                 <span className="checkout__option-body">
                   <span>{SHIPPING_METHODS.standard}</span>
-                  <span className="checkout__option-hint">Delivered in 2–5 business days</span>
+                  <span className="checkout__option-hint">Delivered in 1–5 working days, depending on area</span>
                 </span>
                 <span className="price">{shipping === 0 ? 'Free' : money(shipping)}</span>
               </label>
