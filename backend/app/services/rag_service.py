@@ -257,12 +257,7 @@ class RAGChatService:
 
         if prep["chitchat_answer"] is not None:
             answer = prep["chitchat_answer"]
-            self._record_memory(
-            active_session_id,
-            query,
-            answer,
-            product_skus=[p.product_id for p in products],
-        )
+            self._record_memory(active_session_id, query, answer, product_skus=[])
             return ChatResponse(
                 query=query,
                 session_id=active_session_id,
@@ -331,12 +326,7 @@ class RAGChatService:
 
         if prep["chitchat_answer"] is not None:
             answer = prep["chitchat_answer"]
-            self._record_memory(
-            active_session_id,
-            query,
-            answer,
-            product_skus=[p.product_id for p in products],
-        )
+            self._record_memory(active_session_id, query, answer, product_skus=[])
             resp = ChatResponse(
                 query=query,
                 session_id=active_session_id,
