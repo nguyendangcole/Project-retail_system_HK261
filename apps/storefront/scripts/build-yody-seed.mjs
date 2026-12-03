@@ -23,6 +23,7 @@
  *
  * Run: npm run seed:build:yody
  */
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -67,6 +68,34 @@ const json = (s) => {
 
 const rows = parse(fs.readFileSync(csvFile), { bom: true, columns: true }).sort((a, b) => a.sku.localeCompare(b.sku));
 const photos = JSON.parse(fs.readFileSync(manifestFile, 'utf8')).photos;
+
+// The dataset files a few photos under two colours: 17 SKUs, e.g. AKN7029's
+// black jacket DEN_01 copied as XLO_01 and XLO_02 (Light Blue). Photos are
+// compared by content (the originals' MD5 when the dataset folder holds the
+// unzipped "ảnh studio" / "ảnh model", else the uploaded size); a copy is kept
+// once, and one filed under several colours belongs to none (see below).
+const nfc = (s) => s.normalize('NFC');
+const originals = new Map(); // "<set>/<SKU>/<file>" → path of the original JPEG
+for (const set of ['studio', 'model']) {
+  const dir = fs.readdirSync(dataset).find((d) => nfc(d) === nfc(`ảnh ${set}`));
+  if (!dir || !fs.statSync(path.join(dataset, dir)).isDirectory()) continue;
+  for (const sku of fs.readdirSync(path.join(dataset, dir))) {
+    const skuDir = path.join(dataset, dir, sku);
+    if (!fs.statSync(skuDir).isDirectory()) continue;
+    for (const name of fs.readdirSync(skuDir)) {
+      if (/\.jpe?g$/i.test(name)) originals.set(`${set}/${nfc(sku)}/${nfc(name).replace(/\.jpe?g$/i, '')}`, path.join(skuDir, name));
+    }
+  }
+}
+const contents = new Map(); // photo → its content key
+const contentOf = (p) => {
+  if (!contents.has(p)) {
+    const file = originals.get(`${p.set}/${p.sku}/${p.file}`);
+    contents.set(p, file ? crypto.createHash('md5').update(fs.readFileSync(file)).digest('hex') : `bytes:${p.bytes}`);
+  }
+  return contents.get(p);
+};
+const sharedPhotos = []; // "<file> = <file>, …" for the summary
 
 // ---------------------------------------------------------------------------
 // Products, variants (colour × size), images.
@@ -135,12 +164,29 @@ rows.forEach((r, n) => {
         ...rest.filter((p) => p.set === 'model' && p.color !== main.color).sort(byColour),
       ]
     : [];
+  // A photo is labelled with its colour ("<title> – <colour>": the kiosk shows a
+  // colour's photos by it, lib/kiosk.ts photosOf) and the colour's first one
+  // is what its variants show. A copy of an earlier photo is left out (ids
+  // keep their place in `ordered`, so the others don't move), and a photo
+  // filed under several colours is labelled with none and is no colour's first.
+  const firstOf = new Map(); // content → first photo with it
+  const copies = new Map(); // first photo → its later copies
+  for (const p of ordered) {
+    const key = contentOf(p);
+    const first = firstOf.get(key);
+    if (first) copies.set(first, [...(copies.get(first) ?? []), p]);
+    else firstOf.set(key, p);
+  }
   const imageIdOf = new Map(); // colour code → its first photo
   ordered.forEach((p, i) => {
+    if (firstOf.get(contentOf(p)) !== p) return;
+    const same = copies.get(p) ?? [];
+    const shared = same.some((q) => q.color !== p.color);
+    if (shared) sharedPhotos.push([p, ...same].map((q) => q.file).join(' = '));
     const imageId = id * 1000 + i + 1;
-    const colour = colourOf.get(p.color);
+    const colour = shared ? null : colourOf.get(p.color);
     productImages.push({ id: imageId, product_id: id, src: p.src, alt: colour ? `${title} – ${colour}` : title, position: i + 1 });
-    if (!imageIdOf.has(p.color)) imageIdOf.set(p.color, imageId);
+    if (!shared && !imageIdOf.has(p.color)) imageIdOf.set(p.color, imageId);
   });
 
   let v = 0;
@@ -380,3 +426,7 @@ console.log(
     `${collections.length} collections`
 );
 if (noPhotos.length) console.warn(`${noPhotos.length} products have no uploaded photo yet: ${noPhotos.slice(0, 10).join(', ')}${noPhotos.length > 10 ? ' …' : ''}`);
+if (sharedPhotos.length) {
+  console.log(`${sharedPhotos.length} photos are filed under several colours; kept once, with no colour: ${sharedPhotos.slice(0, 6).join(' · ')}${sharedPhotos.length > 6 ? ' …' : ''}`);
+}
+if (!originals.size) console.warn('The dataset has no "ảnh studio" / "ảnh model" folders: photos were compared by uploaded size only.');
