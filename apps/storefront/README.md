@@ -54,6 +54,7 @@ On Windows (Command Prompt), use `copy .env.example .env.local` instead of `cp`.
 | Cart, then checkout | <http://localhost:3000/cart> |
 | Journal (blog) | <http://localhost:3000/blogs/news> |
 | Contact page | <http://localhost:3000/pages/contact> |
+| Store policies (shipping, payment, returns, warranty, FAQ …; all linked from the footer) | <http://localhost:3000/pages/shipping-policy> |
 | Create an account | <http://localhost:3000/account/register> |
 
 To try it on a phone, connect the phone to the same Wi-Fi and open the
@@ -400,6 +401,14 @@ npm run seed:build   # data/products_import.csv + scripts/content-seed.mjs → d
   `data/settings_data.json`, then by `settingsOverrides` in
   `scripts/content-seed.mjs`. In Supabase they live in
   `store_settings` (key `theme`).
+- Store pages (policies, guides, services, legal notices): `pages` in
+  `scripts/content-seed.mjs`. Their figures come from the MODA Store policy
+  handbook in `data/knowledge/policy/` (the PDFs the assistant answers from),
+  so change a figure in both places. The footer's "Customer care", "About
+  MODA" and legal links are the `policies`, `quick-links` and `legal` menus.
+- To push the pages, the content menus and the store details to Supabase
+  without touching the catalogue: `npm run seed:supabase:content -- --dry-run`
+  to see what would change, then without `--dry-run` to write it.
 
 ## How it fits together
 
@@ -436,6 +445,7 @@ theme-source/            the original Liquid theme, for reference and Tailwind s
 | `npm run banners:build:yody` | Build the homepage and blog images from the YODY photos and upload them |
 | `npm run seed:build:yody` | Build `data/seed/tables.yody.json` from the YODY CSV and the uploaded photos |
 | `npm run seed:supabase` | Upsert the seed into Supabase (`-- --seed moda --reset` / `-- --seed yody --reset`) |
+| `npm run seed:supabase:content` | Push only the store pages, content menus and store details to Supabase (`-- --dry-run` first) |
 
 ## Not implemented yet
 

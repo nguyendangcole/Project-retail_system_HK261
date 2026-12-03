@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import '../assistant.css';
+import '../store-pages.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import DrawerCart from '@/components/DrawerCart';
