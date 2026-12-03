@@ -19,8 +19,15 @@ import type { ReactNode } from 'react';
  * the body from scratch, the page keeps its content instead of going blank.
  * Pages are full reloads (plain <a> links), so the client never has to render
  * the content itself.
+ *
+ * The prop is one object for the life of the page: React compares it by
+ * identity, and a new { __html } on a re-render writes the body's HTML again.
+ * `next dev` re-renders the layout of every open page whenever it compiles
+ * (the first chat message after a minute, any edit), so a fresh object each
+ * time swapped the scripts' nodes for copies of the first markup: the kiosk
+ * froze on its start screen with the piece still on the tray.
  */
-let serverMarkup: string | null = null;
+let serverMarkup: { __html: string } | null = null;
 
 export default function StaticBody({ className, children }: { className?: string; children: ReactNode }) {
   if (typeof window === 'undefined') {
@@ -31,6 +38,6 @@ export default function StaticBody({ className, children }: { className?: string
     );
   }
   // Captured once, before React has had a chance to touch the body.
-  serverMarkup ??= document.body.innerHTML;
-  return <body className={className} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: serverMarkup }} />;
+  serverMarkup ??= { __html: document.body.innerHTML };
+  return <body className={className} suppressHydrationWarning dangerouslySetInnerHTML={serverMarkup} />;
 }
