@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import QRCode from 'qrcode';
 import type { NextRequest } from 'next/server';
-import type { Catalog, Product, Variant } from './types';
+import type { Catalog, Image, Product, Variant } from './types';
 import type { AssistantCard, AssistantReply } from './assistant';
 import { getCatalog } from './data/catalog';
 import { imgUrl, money } from './liquid';
@@ -234,16 +234,52 @@ function styleKey(p: Product): string {
   return `${p.type.toLowerCase()}|${colour && title.startsWith(colour) ? title.slice(colour.length).trim() : title}`;
 }
 
+/**
+ * The product's own colours, in catalogue order. A catalogue may keep every
+ * colour as variants of one product (YODY: Grey / Light Blue / Dark Blue × S–XL)
+ * or make each colour its own product (siblingsOf).
+ */
+function coloursOf(p: Product): string[] {
+  const i = colourIndex(p);
+  if (i < 0) return [];
+  return [...new Set(p.variants.map((v) => v.options[i]).filter((c): c is string => !!c))];
+}
+
 export interface SizeStock {
   variant_id: number;
   sku: string | null;
   size: string;
+  colour: string | null;
   count: number;
 }
 
-/** Pieces of each size on the shop floor (`counts` from tagIndex), in the product's size order. */
-export function stockHere(p: Product, counts: Map<number, number>): SizeStock[] {
-  return p.variants.map((v) => ({ variant_id: v.id, sku: v.sku, size: sizeOf(p, v) ?? v.title, count: counts.get(v.id) ?? 0 }));
+/**
+ * Pieces of each size on the shop floor (`counts` from tagIndex), in the
+ * product's size order; with `colour`, only that colour's sizes.
+ */
+export function stockHere(p: Product, counts: Map<number, number>, colour: string | null = null): SizeStock[] {
+  const i = colourIndex(p);
+  return p.variants
+    .filter((v) => !colour || i < 0 || v.options[i] === colour)
+    .map((v) => ({ variant_id: v.id, sku: v.sku, size: sizeOf(p, v) ?? v.title, colour: colourOf(p, v), count: counts.get(v.id) ?? 0 }));
+}
+
+/**
+ * The photos of one colour, its variants' photo first. The YODY seed labels
+ * each photo with its colour ("<title> – <colour>", scripts/build-yody-seed.mjs),
+ * and a photo the dataset files under several colours with none, so it is no
+ * colour's. Not by file name: AKN7029_XLO_01.webp (Light Blue) is a copy of the
+ * black DEN_01. Products in one colour, or with no labelled photo of this one,
+ * keep all their photos, the variants' photo first.
+ */
+function photosOf(p: Product, colour: string | null): Image[] {
+  const i = colourIndex(p);
+  if (i < 0 || !colour || coloursOf(p).length < 2) return p.images;
+  const variant = p.variants.find((v) => v.options[i] === colour && (v.featured_image || v.image));
+  const lead = variant?.featured_image ?? variant?.image ?? null;
+  const own = p.images.filter((im) => im.alt?.endsWith(` – ${colour}`));
+  const list = own.length ? own : p.images;
+  return lead && (!own.length || own.some((im) => im.src === lead.src)) ? [lead, ...list.filter((im) => im.src !== lead.src)] : list;
 }
 
 export interface KioskCard {
@@ -388,8 +424,12 @@ export interface KioskProduct {
   images: string[];
   price: string;
   compare_at_price: string | null;
+  /** The colour on screen: the piece on the tray's, the one tapped, or the first. */
   colour: string | null;
   swatch: string | null;
+  /** The product's own colours when it has several (coloursOf); empty otherwise. */
+  colours: { name: string; swatch: string | null }[];
+  /** The sizes of `colour`. */
   sizes: SizeStock[];
   online: boolean;
   summary: string;
@@ -419,10 +459,14 @@ export async function kioskProduct(
   origin: string,
   variantId: number | null = null,
   counts?: Map<number, number>,
+  colourName: string | null = null,
 ): Promise<KioskProduct> {
   const fmt = catalog.shop.money_format;
   counts ??= (await tagIndex(catalog)).counts;
-  const colour = colourOf(p);
+  const own = coloursOf(p);
+  const held = variantId ? p.variants.find((v) => v.id === variantId) ?? null : null;
+  const asked = colourName ? own.find((c) => c.toLowerCase() === colourName.trim().toLowerCase()) ?? null : null;
+  const colour = (held && colourOf(p, held)) ?? asked ?? colourOf(p);
   const link = `${origin}${p.url}?${variantId ? `variant=${variantId}&` : ''}utm_source=kiosk`;
   return {
     handle: p.handle,
@@ -431,17 +475,19 @@ export async function kioskProduct(
     type: p.type,
     type_label: typeLabel(p.type, lang),
     url: p.url,
-    images: p.images.slice(0, 4).map((i) => imgUrl(i, '1024x1024')),
+    images: photosOf(p, colour).slice(0, 4).map((i) => imgUrl(i, '1024x1024')),
     price: money(p.price, fmt),
     compare_at_price: p.compare_at_price > p.price ? money(p.compare_at_price, fmt) : null,
     colour,
     swatch: colour ? swatchColor(colour) : null,
-    sizes: stockHere(p, counts),
+    colours: own.length > 1 ? own.map((c) => ({ name: c, swatch: swatchColor(c) })) : [],
+    sizes: stockHere(p, counts, colour),
     online: p.available,
     summary: p.summary,
     details: detailsOf(p, lang),
     care: careFor(p, lang),
-    siblings: siblingsOf(p, catalog).map((q) => kioskCard(q, fmt)),
+    // With its colours in the product, products of the same title are other styles, not colours.
+    siblings: own.length > 1 ? [] : siblingsOf(p, catalog).map((q) => kioskCard(q, fmt)),
     pairs: pairsFor(p, catalog).map((q) => kioskCard(q, fmt)),
     qr: { url: link, svg: await qr(link) },
   };
@@ -649,6 +695,15 @@ export async function kioskAnswer(text: string, chat: KioskChat, card: (p: Produ
   }
 
   if (RE.colours.test(text)) {
+    const own = coloursOf(p);
+    if (own.length > 1) {
+      return reply({
+        reply: vi
+          ? `${p.title} có các màu: ${own.join(', ')}. Chạm vào một màu trên màn hình để xem ảnh và size còn hàng.`
+          : `The ${p.title} comes in: ${own.join(', ')}. Tap a colour on the screen to see its photos and the sizes in stock.`,
+        followups: followups('prompt.colours'),
+      });
+    }
     const sib = siblingsOf(p, catalog);
     const colour = colourOf(p) ?? '';
     if (sib.length) {
@@ -667,19 +722,31 @@ export async function kioskAnswer(text: string, chat: KioskChat, card: (p: Produ
 
   if (RE.stock.test(text)) {
     const sizes = stockHere(p, (await tagIndex(catalog)).counts);
+    // Colours as variants: every size comes once per colour, so name the colour too.
+    const multi = coloursOf(p).length > 1;
+    const label = (x: SizeStock) => (multi && x.colour ? `${x.colour} ${x.size}` : x.size);
     const have = sizes.filter((x) => x.count > 0);
     const out = sizes.filter((x) => x.count === 0);
     const asked = text.match(/\b(xxs|xs|s|m|l|xl|xxl|xxxl)\b/i)?.[1]?.toUpperCase();
-    const one = asked ? sizes.find((x) => x.size.toUpperCase() === asked) : null;
+    const ofSize = asked ? sizes.filter((x) => x.size.toUpperCase() === asked) : [];
+    const one = ofSize.length === 1 ? ofSize[0] : null;
     let r: string;
     if (one) {
       r = one.count > 0 ? fill(s['product.sizeOkHint'], { size: one.size, n: one.count }) : fill(s['product.sizeOutHint'], { size: one.size });
+    } else if (ofSize.length) {
+      const left = ofSize.filter((x) => x.count > 0);
+      r = left.length
+        ? vi
+          ? `Size ${ofSize[0].size} còn: ${left.map((x) => `${x.colour} (${x.count})`).join(', ')}.`
+          : `Size ${ofSize[0].size} in this store: ${left.map((x) => `${x.colour} (${x.count})`).join(', ')}.`
+        : fill(s['product.sizeOutHint'], { size: ofSize[0].size });
     } else if (!have.length) {
       r = vi ? `${p.title} đã hết tại cửa hàng.` : `The ${p.title} is sold out in this store.`;
     } else {
-      const list = have.map((x) => `${x.size} (${x.count})`).join(', ');
+      const list = have.map((x) => `${label(x)} (${x.count})`).join(', ');
       r = vi ? `Tại cửa hàng, ${p.title} còn: ${list}.` : `In this store, the ${p.title} has: ${list}.`;
-      if (out.length) r += vi ? ` Hết: ${out.map((x) => x.size).join(', ')}.` : ` Sold out: ${out.map((x) => x.size).join(', ')}.`;
+      if (out.length && !multi) r += vi ? ` Hết: ${out.map((x) => x.size).join(', ')}.` : ` Sold out: ${out.map((x) => x.size).join(', ')}.`;
+      else if (out.length) r += vi ? ' Các size khác đã hết tại cửa hàng.' : ' The other sizes are sold out here.';
     }
     r += ` ${s['product.online']}: ${p.available ? s['product.onlineYes'] : s['product.onlineNo']}.`;
     return reply({ reply: r, followups: followups('prompt.stock'), tools: ['size'] });

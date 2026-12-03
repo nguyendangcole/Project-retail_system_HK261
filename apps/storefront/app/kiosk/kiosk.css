@@ -376,16 +376,22 @@ body.template-kiosk {
 /* ---- Product ---- */
 .kiosk-product {
   display: grid;
-  grid-template-columns: minmax(240px, 40%) minmax(0, 1fr);
-  grid-template-areas:
-    "tray tray"
-    "media info"
-    "pairs pairs"
-    "bar bar";
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "tray" "main" "pairs" "bar";
   align-items: start;
-  gap: 1.25rem 1.75rem;
+  gap: 1.25rem;
   min-height: 100%;
   padding: 1.25rem 1.75rem 0;
+}
+/* Photo | info in a grid of their own: the sticky photo's travel ends with it. */
+.kiosk-product__main {
+  grid-area: main;
+  display: grid;
+  grid-template-columns: minmax(240px, 40%) minmax(0, 1fr);
+  grid-template-areas: "media info";
+  align-items: start;
+  gap: 1.25rem 1.75rem;
+  min-width: 0;
 }
 .kiosk-tray-strip {
   grid-area: tray;
@@ -930,7 +936,8 @@ body.template-kiosk {
   }
   .kiosk-chat__grip { width: 52px; height: 5px; border-radius: 3px; background: rgba(17, 17, 17, 0.22); }
   .assistant--kiosk .assistant__head { min-height: 52px; padding-top: 0; }
-  .kiosk-product { grid-template-columns: minmax(220px, 40%) minmax(0, 1fr); padding: 1rem 1.25rem 0; gap: 1rem 1.25rem; }
+  .kiosk-product { padding: 1rem 1.25rem 0; gap: 1rem; }
+  .kiosk-product__main { grid-template-columns: minmax(220px, 40%) minmax(0, 1fr); gap: 1rem 1.25rem; }
   .kiosk-bar { margin: 0 -1.25rem; padding: 0.75rem 1.25rem; }
   .kiosk-steps li { font-size: 14px; }
   .kiosk-btn[data-kiosk-home] span { display: none; }
@@ -939,7 +946,7 @@ body.template-kiosk {
   .kiosk[data-chat="open"] .kiosk-log { display: none; }
 }
 @media (max-width: 700px) {
-  .kiosk-product { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tray" "media" "info" "pairs" "bar"; }
+  .kiosk-product__main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "media" "info"; }
   .kiosk-media { position: static; max-width: 340px; }
   .kiosk-steps { grid-template-columns: minmax(0, 1fr); }
   .kiosk-reader span:last-child { display: none; }

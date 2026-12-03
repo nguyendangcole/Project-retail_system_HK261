@@ -303,12 +303,17 @@
     render(keepView);
   }
 
-  function browse(handle) {
+  function productUrl(handle, colour) {
+    return '/api/kiosk/product/' + encodeURIComponent(handle) + '?lang=' + lang + (colour ? '&colour=' + encodeURIComponent(colour) : '');
+  }
+
+  /* A product tapped on screen; `colour`: one of its colours (p.colours). */
+  function browse(handle, colour) {
     if (!handle) return;
     touch();
     var seq = ++scanSeq;
     reading(true);
-    api('/api/kiosk/product/' + encodeURIComponent(handle) + '?lang=' + lang)
+    api(productUrl(handle, colour))
       .then(function (data) {
         if (seq !== scanSeq) return;
         current = { kind: 'browse', product: data.product };
@@ -335,7 +340,7 @@
     if (!current) return;
     if (current.kind === 'browse') {
       var keep = { size: selectedSize, image: imageIndex };
-      api('/api/kiosk/product/' + encodeURIComponent(current.product.handle) + '?lang=' + lang).then(function (data) {
+      api(productUrl(current.product.handle, current.product.colour)).then(function (data) {
         current = { kind: 'browse', product: data.product };
         selectedSize = keep.size;
         imageIndex = keep.image;
@@ -373,7 +378,9 @@
       productView.appendChild(strip);
     }
 
-    // Media
+    // Photo | info. Their own grid, so the sticky photo stops where the info ends
+    // instead of riding over "wear it with" below.
+    var body = el('div', 'kiosk-product__main');
     var media = el('div', 'kiosk-media');
     var main = el('div', 'kiosk-media__main');
     var images = p.images.length ? p.images : [null];
@@ -394,7 +401,7 @@
       });
       media.appendChild(thumbs);
     }
-    productView.appendChild(media);
+    body.appendChild(media);
 
     // Info
     var info = el('div', 'kiosk-info');
@@ -415,10 +422,11 @@
     }
     if (v.status === 'sold') info.appendChild(el('p', 'kiosk-note', t('product.sold')));
 
-    // Colours: this one and the same style in others
-    if (p.colour || p.siblings.length) {
+    // Colours: this one, the product's other colours, and the same style as other products
+    var otherColours = (p.colours || []).filter(function (c) { return c.name !== p.colour; });
+    if (p.colour || otherColours.length || p.siblings.length) {
       var colours = el('div');
-      colours.appendChild(el('p', 'kiosk-label', p.siblings.length ? t('product.otherColours') : t('product.colour')));
+      colours.appendChild(el('p', 'kiosk-label', otherColours.length || p.siblings.length ? t('product.otherColours') : t('product.colour')));
       var sw = el('div', 'kiosk-swatches');
       var own = button('kiosk-swatch', null, { 'aria-current': 'true' });
       var dot = el('span', 'kiosk-swatch__dot');
@@ -426,6 +434,14 @@
       own.appendChild(dot);
       own.appendChild(el('span', null, p.colour || ''));
       sw.appendChild(own);
+      otherColours.forEach(function (c) {
+        var b = button('kiosk-swatch', null, { 'data-browse': p.handle, 'data-colour': c.name });
+        var d = el('span', 'kiosk-swatch__dot');
+        d.style.background = c.swatch || '#ddd';
+        b.appendChild(d);
+        b.appendChild(el('span', null, c.name));
+        sw.appendChild(b);
+      });
       p.siblings.forEach(function (s) {
         var b = button('kiosk-swatch', null, { 'data-browse': s.handle });
         var d = el('span', 'kiosk-swatch__dot');
@@ -482,7 +498,8 @@
       if (p.summary) det.appendChild(el('p', null, p.summary));
       info.appendChild(det);
     }
-    productView.appendChild(info);
+    body.appendChild(info);
+    productView.appendChild(body);
 
     // Wear it with
     if (p.pairs.length) {
@@ -522,7 +539,15 @@
     if (!target) return;
     touch();
     var v = view();
-    if (target.hasAttribute('data-browse')) return browse(target.getAttribute('data-browse'));
+    if (target.hasAttribute('data-browse')) {
+      var handle = target.getAttribute('data-browse');
+      var colour = target.getAttribute('data-colour');
+      // The colour of a piece on the tray: back to that piece, not a browse.
+      for (var i = 0; colour && i < items.length; i++) {
+        if (items[i].product.handle === handle && items[i].held.colour === colour) return showScanned(i);
+      }
+      return browse(handle, colour);
+    }
     if (target.hasAttribute('data-tray-index')) return showScanned(Number(target.getAttribute('data-tray-index')));
     if (target.hasAttribute('data-thumb')) {
       imageIndex = Number(target.getAttribute('data-thumb'));
