@@ -131,6 +131,17 @@ function buildLinks(rows: MenuLinkRow[], menu: string, parent: number | null): L
     .map((l) => ({ title: l.title, url: l.url, links: buildLinks(rows, menu, l.id) }));
 }
 
+/** Rows grouped by product id, in their original order. */
+function byProduct<T extends { product_id: number }>(rows: T[]): Map<number, T[]> {
+  const out = new Map<number, T[]>();
+  for (const row of rows) {
+    const list = out.get(row.product_id);
+    if (list) list.push(row);
+    else out.set(row.product_id, [row]);
+  }
+  return out;
+}
+
 export function tablesToCatalog(t: Tables): Catalog {
   const shopRow = t.store_settings.find((s) => s.key === 'shop')?.value ?? {};
   const settings = t.store_settings.find((s) => s.key === 'theme')?.value ?? {};
@@ -173,7 +184,11 @@ export function tablesToCatalog(t: Tables): Catalog {
     }
   }
 
-  const products = publishedProducts.map((p) => mapProduct(p, t.product_images, t.variants, handlesByProduct.get(p.id) ?? []));
+  // Each product gets only its own rows: filtering all ~11k images and ~11k variants once per product
+  // (YODY: 1,182) held the server up ~0.2 s at every catalogue reload, and the kiosk's reads with it.
+  const imagesOf = byProduct(t.product_images);
+  const variantsOf = byProduct(t.variants);
+  const products = publishedProducts.map((p) => mapProduct(p, imagesOf.get(p.id) ?? [], variantsOf.get(p.id) ?? [], handlesByProduct.get(p.id) ?? []));
   const productById = new Map(products.map((p) => [p.id, p]));
 
   const collections: Collection[] = collectionRows.map((c) => {
