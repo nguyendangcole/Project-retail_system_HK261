@@ -369,14 +369,21 @@
       prev.antenna = tag.antenna;
     }
     else this.pending.set(tag.epc, tag);
-    if (!this.flushTimer) {
-      this.flushTimer = setTimeout(function () {
-        self.flushTimer = null;
-        var batch = Array.from(self.pending.values());
-        self.pending.clear();
-        if (batch.length) self.emit('tags', batch);
-      }, this.opts.batchIntervalMs);
-    }
+    if (!this.flushTimer) this.flushTimer = setTimeout(function () { self.flushTags(); }, this.opts.batchIntervalMs);
+  };
+
+  /**
+   * Hand the reads gathered so far to the 'tags' listeners now. In a hidden tab
+   * Chrome holds the batch timer back to once a second, so a page that relays
+   * the reads (kiosk-reader.js) calls this from a steady tick of its own.
+   */
+  NrnReader.prototype.flushTags = function () {
+    if (this.flushTimer) clearTimeout(this.flushTimer);
+    this.flushTimer = null;
+    if (!this.pending.size) return;
+    var batch = Array.from(this.pending.values());
+    this.pending.clear();
+    this.emit('tags', batch);
   };
 
   NrnReader.prototype.write = async function (bytes) {

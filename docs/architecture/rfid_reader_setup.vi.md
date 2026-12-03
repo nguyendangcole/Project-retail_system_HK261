@@ -103,7 +103,7 @@ Nếu báo lỗi: đọc dòng lỗi trong nhật ký (mục 8).
 - **iPad**: Safari, quét mã QR trên `/kiosk/reader`.
   - *Chia sẻ → Thêm vào MH chính* để chạy toàn màn hình.
   - Khoá iPad vào ứng dụng bằng *Truy cập được hướng dẫn* (Guided Access, trong Cài đặt → Trợ năng).
-- **Ngay trên MacBook**: bấm *Mở kiosk ↗* (mở `/kiosk?relay=default` ở tab mới). Giữ tab `/kiosk/reader` mở, vì tab đó đang giữ đầu đọc.
+- **Ngay trên MacBook**: bấm *Mở kiosk ↗* (mở `/kiosk?relay=default` ở tab mới). Giữ tab `/kiosk/reader` mở, vì tab đó đang giữ đầu đọc. Tab đó để ở nền vẫn chuyển tiếp đủ nhanh (nó đếm giờ bằng `public/kiosk-tick-worker.js`, không bị Chrome làm chậm như tab ẩn).
 - Góc trên kiosk cho biết tình trạng:
 
   | Dòng hiện | Nghĩa |
@@ -143,6 +143,7 @@ Nếu báo lỗi: đọc dòng lỗi trong nhật ký (mục 8).
 | Ghi xong nhưng “chưa đọc lại được mã mới” | Nhấc thẻ, đặt lại; nếu bảng hiện mã `4D4F4441…` thì tick thẻ đó và bấm *Gán*. |
 | iPad không vào được trang | Kiểm tra cùng Wi-Fi. Khi macOS hỏi “Allow incoming connections” cho `node` thì bấm *Allow*. Wi-Fi công ty/khách thường chặn thiết bị nói chuyện với nhau: phát hotspot từ điện thoại và cho cả MacBook lẫn iPad vào đó. |
 | Kiosk báo *Chờ máy tính có đầu đọc* | Tab `/kiosk/reader` phải đang mở với ô *Chuyển tiếp* được tick, và cùng *Kênh* với địa chỉ kiosk. |
+| Đặt đồ lên khay mà kiosk không hiện gì, dù đầu đọc *sẵn sàng* | Tải lại tab `/kiosk/reader` (bản cũ bị Chrome làm chậm khi ở nền) rồi kết nối lại đầu đọc. Mở kiosk với `?log=1` để xem từng lần đọc được *Nhận* hay *Bỏ qua*. |
 
 Khi cần hỗ trợ: bấm **Sao chép** ở ô *Nhật ký* rồi dán lại cho người hỗ trợ.
 

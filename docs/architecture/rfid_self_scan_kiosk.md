@@ -98,7 +98,7 @@ Shopper places a jacket on the tray
   → server: rfid_tags → variant → product + in-store stock
   → product screen is shown (target: < 1 s from placing the item)
   → the assistant receives `scanned` with every following message
-The shopper lifts the item off: the screen stays until another item is scanned or the session times out.
+The shopper lifts the item off: it leaves the screen as soon as it counts as lifted (§ 4.3 rule 4). The next item on the tray takes its place, and an empty tray goes back to the start screen; the chat and the language stay until the session times out.
 ```
 
 ---
@@ -145,7 +145,7 @@ UHF can read tags several metres away, so the kiosk can easily "see" stock hangi
 1. **Physical:** a tray or pocket lined with metal on the base and sides, antenna facing up; the lowest transmit power that still reads tags in the tray reliably.
 2. **Signal strength:** reads weaker than `KIOSK_RSSI_MIN` (starting at −55 dBm, calibrated on site) are stock hanging nearby and are ignored.
 3. **Dwell (no accidental swipes):** an EPC counts as "present" only when it keeps being read for ≥ 500 ms, at least 3 times, with no pause longer than 600 ms. An item swept across the tray is read strongly but for only a fraction of a second, so it does not change the screen.
-4. **Removal:** an EPC counts as "lifted" when it has not been read for 2 seconds; lifting and replacing an item within that time does not change the screen.
+4. **Removal:** an EPC counts as "lifted" when it has not been read for 1.5 seconds; lifting and replacing an item within that time does not change the screen. When reads arrive in bursts (a relay over a busy Wi-Fi, a throttled reader tab), the pause of rule 3 and this time stretch to 2.5 bursts, so an item lying still is neither a swipe nor lifted between them.
 5. **Several tags:** if > 1 EPC is stable, show them all (up to 4) as cards to choose from; if > 4, show "Please place up to 4 items".
 6. **Exclusion:** EPCs whose status is not a sellable item (hanger tags, test tags) are ignored.
 
