@@ -880,7 +880,12 @@
   // The kiosk counts a piece as placed only while its reads keep arriving
   // (kiosk.js feed/settle), so they go out every RELAY_MS, driven by a tick
   // that keeps time when this tab is hidden behind the kiosk (startTick).
+  // While the reader reads nothing, an empty batch still goes out every
+  // BEAT_MS (each batch says so: beats). Then a kiosk that hears nothing at
+  // all knows the reads are held up on the way (the server busy for a moment,
+  // Wi-Fi), not that a piece was lifted (kiosk.js relayBatch).
   var RELAY_MS = 150;
+  var BEAT_MS = 300;
   var STATUS_MS = 3000;
   var outbox = new Map();
   var outBusy = false;
@@ -898,12 +903,13 @@
     flushRelay();
   }
   function flushRelay() {
-    if (outBusy || !outbox.size || Date.now() - outAt < RELAY_MS) return;
+    if (outBusy || !relayInput.checked || Date.now() - outAt < (outbox.size ? RELAY_MS : BEAT_MS)) return;
+    if (!outbox.size && !(reader && reader.connected && reader.inventoryRunning)) return;
     var tags = Array.from(outbox.values());
     outbox.clear();
     outBusy = true;
     outAt = Date.now();
-    api('/api/kiosk/reader/events', { channel: channel(), tags: tags })
+    api('/api/kiosk/reader/events', { channel: channel(), tags: tags, beats: true })
       .then(function () {
         if (relayFailed) log('Chuyển tiếp hoạt động lại.');
         relayFailed = false;

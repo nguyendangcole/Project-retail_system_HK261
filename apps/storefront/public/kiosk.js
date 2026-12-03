@@ -54,6 +54,7 @@
   var LIFT_MS = 1500;       // not read for this long → lifted (it leaves the screen)
   var PACE_GAPS = 2.5;      // reads arriving in bursts (a relay, Wi-Fi): wait this many bursts for both
   var HOLD_MS = 6000;       // the reader is reconnecting (the NHR drops its link every ~44 s): don't lift meanwhile
+  var QUIET_MS = 20000;     // the relay silent altogether (the server busy: `next dev` compiling takes 3–13 s): wait at most this long
   var NHR_POWER = numParam(PARAMS.get('power'), 0, 30);
   if (NHR_POWER == null) NHR_POWER = numParam(stored('moda:rfid:power'), 0, 30);
   if (NHR_POWER == null) NHR_POWER = 10;
@@ -991,6 +992,14 @@
   var feedEvery = 0;
   function gapMs() { return Math.max(GAP_MS, feedEvery * PACE_GAPS); }
   function liftMs() { return Math.max(LIFT_MS, feedEvery * PACE_GAPS); }
+  // A relay whose reader page also sends while it reads nothing (an empty batch
+  // every few hundred ms, marked beats: kiosk-reader.js) makes silence mean
+  // something: the reads are held up on the way, not lifted. The server stops
+  // for a moment (reloading the catalogue blocks it ~2 s, `next dev` compiling
+  // a route longer), so does Wi-Fi. settle() waits such a silence out, up to
+  // QUIET_MS; a reader that is gone while the server runs is reported sooner
+  // (status 'none' after ~9 s, see streamStatus).
+  var beatAt = 0;     // the relay's last batch marked beats; 0 when its reader isn't reading
 
   function feed(tags, source) {
     if (!Array.isArray(tags)) return;
@@ -1019,9 +1028,10 @@
 
   function settle() {
     var now = Date.now();
-    var holding = now < holdUntil;
     var gap = gapMs();
     var lift = liftMs();
+    var quiet = now - beatAt;
+    var holding = now < holdUntil || (beatAt > 0 && quiet > gap && quiet < QUIET_MS);
     var on = [];
     Object.keys(seen).forEach(function (epc) {
       var s = seen[epc];
@@ -1059,9 +1069,19 @@
   /* The reader is down for a moment (link drop, relay reconnecting): don't take it as a lift. */
   function holdTray(ms) { holdUntil = Math.max(holdUntil, Date.now() + ms); }
 
+  /* A batch from the relay (see beatAt). Back after a silence, the pieces still there get a moment to be read again. */
+  function relayBatch(data) {
+    if (data.beats !== true) return;
+    var now = Date.now();
+    if (beatAt && now - beatAt > gapMs()) holdTray(liftMs());
+    beatAt = now;
+  }
+
   /* A status message from the bridge or the relay. */
   function streamStatus(data) {
     if (typeof data.rssi_min === 'number' && !PARAMS.get('rssi')) RSSI_MIN = data.rssi_min;
+    // A reader that isn't reading sends no batches: its silence says nothing.
+    if (data.reader !== 'connected') beatAt = 0;
     if (data.reader === 'connected') {
       setReader('ready', data.name || data.model);
       holdTray(1500);
@@ -1093,8 +1113,10 @@
     es.onmessage = function (msg) {
       var data;
       try { data = JSON.parse(msg.data); } catch (e) { return; }
-      if (data.type === 'tags') feed(data.tags, 'relay');
-      else if (data.type === 'status') streamStatus(data);
+      if (data.type === 'tags') {
+        relayBatch(data);
+        feed(data.tags, 'relay');
+      } else if (data.type === 'status') streamStatus(data);
     };
     // EventSource reconnects by itself (retry: 2000).
     es.onerror = function () {

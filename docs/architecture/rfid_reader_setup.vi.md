@@ -144,6 +144,8 @@ Nếu báo lỗi: đọc dòng lỗi trong nhật ký (mục 8).
 | iPad không vào được trang | Kiểm tra cùng Wi-Fi. Khi macOS hỏi “Allow incoming connections” cho `node` thì bấm *Allow*. Wi-Fi công ty/khách thường chặn thiết bị nói chuyện với nhau: phát hotspot từ điện thoại và cho cả MacBook lẫn iPad vào đó. |
 | Kiosk báo *Chờ máy tính có đầu đọc* | Tab `/kiosk/reader` phải đang mở với ô *Chuyển tiếp* được tick, và cùng *Kênh* với địa chỉ kiosk. |
 | Đặt đồ lên khay mà kiosk không hiện gì, dù đầu đọc *sẵn sàng* | Tải lại tab `/kiosk/reader` (bản cũ bị Chrome làm chậm khi ở nền) rồi kết nối lại đầu đọc. Mở kiosk với `?log=1` để xem từng lần đọc được *Nhận* hay *Bỏ qua*. |
+| Đồ vẫn nằm trên khay mà kiosk tự về màn hình chờ (thường khi vừa hỏi trợ lý), vài giây sau lại hiện | Tải lại tab `/kiosk/reader`. Máy chủ đôi khi bận: ~2 giây khi nạp lại danh mục sản phẩm (mỗi phút một lần), 3–13 giây khi `npm run dev` compile một route. Tab bản mới vẫn gửi tín hiệu đều đặn khi không đọc được thẻ, nên kiosk hiểu là dữ liệu đang bị chậm trên đường truyền, không phải đồ đã bị nhấc ra, và chờ tối đa 20 giây. |
+| Chạy `npm run dev`: kiosk đứng ở màn hình chờ, dòng đầu đọc không đổi nữa, góc trên có dòng chữ `<nextjs-portal …>` | Lỗi do bản cũ của `components/StaticBody.tsx`: mỗi lần Next compile, nó ghi lại HTML của trang. Lấy code mới rồi tải lại cả tab kiosk lẫn tab `/kiosk/reader` (kết nối lại đầu đọc). |
 
 Khi cần hỗ trợ: bấm **Sao chép** ở ô *Nhật ký* rồi dán lại cho người hỗ trợ.
 
