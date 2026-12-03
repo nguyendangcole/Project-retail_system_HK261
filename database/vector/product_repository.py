@@ -165,12 +165,14 @@ class ProductVectorRepository:
         vector_name: str | None = None,
         top_k: int = 10,
         product_filter: ProductFilter | None = None,
+        group_size: int = 1,
     ) -> list[ProductHit]:
         """Nearest neighbours across all multi-view image vectors, grouped by SKU (MaxSim).
 
         Calculates S(q, P) = max_{i} cos(v_q, v_i) natively in Qdrant engine via
-        `query_points_groups(group_by="sku", group_size=1)`.
-        Returns the top_k products, with each hit holding the winning image's score & payload.
+        `query_points_groups(group_by="sku", group_size=group_size)`.
+        Returns the top_k products, with each hit holding the winning image's score & payload
+        plus any alternate view_ids when `group_size > 1`.
         """
         expected = self._settings.embedding_dimension
         if len(vector) != expected:
@@ -180,6 +182,7 @@ class ProductVectorRepository:
 
         qdrant_filter = _resolve_filter(product_filter)
         target_vector = vector_name or self._settings.qdrant_image_vector_name
+        effective_group_size = max(1, int(group_size))
 
         response = self._client.query_points_groups(
             collection_name=self.collection_name,
@@ -187,7 +190,7 @@ class ProductVectorRepository:
             using=target_vector,
             query_filter=qdrant_filter,
             group_by="sku",
-            group_size=1,
+            group_size=effective_group_size,
             limit=top_k,
             with_payload=True,
         )
@@ -197,6 +200,16 @@ class ProductVectorRepository:
             if not group.hits:
                 continue
             winning_hit = group.hits[0]
+            payload = dict(winning_hit.payload or {})
+            if effective_group_size > 1 and len(group.hits) > 1:
+                win_view = str(payload.get("view_id") or "")
+                alt_views: list[str] = []
+                for alt in group.hits[1:]:
+                    v = str((alt.payload or {}).get("view_id") or "")
+                    if v and v != win_view and v not in alt_views:
+                        alt_views.append(v)
+                if alt_views:
+                    payload["_alternate_views"] = alt_views
             point_id = (
                 int(winning_hit.id)
                 if isinstance(winning_hit.id, int) or (isinstance(winning_hit.id, str) and winning_hit.id.isdigit())
@@ -206,7 +219,7 @@ class ProductVectorRepository:
                 ProductHit(
                     point_id=point_id,
                     score=float(winning_hit.score),
-                    payload=winning_hit.payload or {},
+                    payload=payload,
                 )
             )
         return hits

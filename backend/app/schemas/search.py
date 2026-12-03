@@ -112,6 +112,10 @@ class ProductResult(BaseModel):
     matched_view: str | None = Field(
         default=None, description="Angle/view identifier of the winning image (e.g. 's01', 's02', 'back')."
     )
+    alternate_views: list[str] = Field(
+        default_factory=list,
+        description="Additional colorway/view identifiers returned when MaxSim group_size > 1.",
+    )
 
     model_config = ConfigDict(
         json_schema_extra={
