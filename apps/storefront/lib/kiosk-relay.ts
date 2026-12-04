@@ -9,7 +9,9 @@ import 'server-only';
  *
  * Messages use the bridge format of spec § 6.3, so kiosk.js treats relay,
  * local bridge and a directly connected reader the same:
- *   { type: 'tags', tags: [{ epc, rssi, count }] }
+ *   { type: 'tags', tags: [{ epc, rssi, count }], beats?: true }
+ *     beats: the reader page also sends while it reads nothing (empty tags), so
+ *     a kiosk that hears nothing at all knows the reads are held up on the way.
  *   { type: 'status', reader: 'connected' | 'reconnecting' | 'disconnected' | 'none', name, power, rssi_min }
  *
  * In memory, one server process (fine for `npm run dev` / `next start` on the
@@ -61,10 +63,12 @@ export function relayStatus(name: string): RelayStatus & { type: 'status'; viewe
   return { type: 'status', ...(stale ? { ...c.status, reader: 'none' } : c.status), viewers: c.subscribers.size };
 }
 
-export function publishTags(name: string, tags: { epc: string; rssi: number | null; count: number }[]) {
+export function publishTags(name: string, tags: { epc: string; rssi: number | null; count: number }[], beats = false) {
   const c = channel(name);
   c.heardAt = Date.now();
-  if (tags.length) broadcast(c, { type: 'tags', tags });
+  // Empty batches too, from a reader page that beats: silence then means reads held up, not a piece lifted (kiosk.js relayBatch).
+  if (beats) broadcast(c, { type: 'tags', tags, beats: true });
+  else if (tags.length) broadcast(c, { type: 'tags', tags });
 }
 
 export function publishStatus(name: string, status: RelayStatus) {

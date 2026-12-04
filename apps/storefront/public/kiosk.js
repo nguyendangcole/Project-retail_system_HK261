@@ -15,8 +15,9 @@
  * relay, nhr, bridge and the simulator stream raw reads with RSSI through one
  * filter (feed / settle): on the tray after DWELL_HITS reads over DWELL_MS
  * above RSSI_MIN, lifted after LIFT_MS, so stock hanging nearby and an item
- * swept past the tray change nothing. The reader log (simulator sheet, or
- * ?log=1) shows each decision.
+ * swept past the tray change nothing. A lifted piece leaves the screen at
+ * once and an empty tray goes back to the start (liftOff). The reader log
+ * (simulator sheet, or ?log=1) shows each decision.
  * Docs: docs/architecture/rfid_reader_setup.vi.md, docs/demo/rfid_anti_misread_demo.vi.md
  *
  * The chat is the shop's assistant in kiosk mode (public/assistant.js,
@@ -50,8 +51,10 @@
   var DWELL_MS = 500;       // a tag must stay on the tray this long …
   var DWELL_HITS = 3;       // … and be read this often: a swipe across the tray is not a scan
   var GAP_MS = 600;         // a pause longer than this starts the count again
-  var LIFT_MS = 2000;       // not read for this long → lifted
+  var LIFT_MS = 1500;       // not read for this long → lifted (it leaves the screen)
+  var PACE_GAPS = 2.5;      // reads arriving in bursts (a relay, Wi-Fi): wait this many bursts for both
   var HOLD_MS = 6000;       // the reader is reconnecting (the NHR drops its link every ~44 s): don't lift meanwhile
+  var QUIET_MS = 20000;     // the relay silent altogether (the server busy: `next dev` compiling takes 3–13 s): wait at most this long
   var NHR_POWER = numParam(PARAMS.get('power'), 0, 30);
   if (NHR_POWER == null) NHR_POWER = numParam(stored('moda:rfid:power'), 0, 30);
   if (NHR_POWER == null) NHR_POWER = 10;
@@ -141,6 +144,7 @@
   var imageIndex = 0;
   var dirty = false;        // something on screen worth clearing when the shopper leaves
   var scanSeq = 0;
+  var scanOpen = 0;         // scanSeq of the /api/kiosk/scan call on its way, 0 when none
   var lastNoted = null;
   var lastActivity = Date.now();
 
@@ -204,14 +208,54 @@
     touch();
     var before = tray;
     tray = epcs;
-    // Lifted: the screen stays on the product (spec § 7.1) until another scan or the idle reset.
-    if (!epcs.length) return;
     var added = epcs.filter(function (e) { return before.indexOf(e) < 0; });
-    scan(epcs, added[added.length - 1] || epcs[0]);
+    if (!added.length) return liftOff();
+    scan(epcs, added[added.length - 1]);
+  }
+
+  /*
+   * Something left the tray: the screen follows it at once. A lifted piece is
+   * dropped from the screen (the next one on the tray takes its place) and an
+   * empty tray goes back to the start; the chat and the language stay until
+   * the idle reset. Another product the shopper tapped stays while something
+   * is still on the tray. A keyboard (HID) reader can't report lifting: it
+   * only gets here when a new read is a smaller set.
+   */
+  function liftOff() {
+    if (!tray.length) {
+      scanSeq++;
+      reading(false);
+      items = [];
+      current = null;
+      selectedSize = null;
+      imageIndex = 0;
+      dirty = false;
+      if (openName === 'qr') closeSheets(true);
+      showUnknown(null);
+      show('idle');
+      renderLog();
+      updateChat();
+      return;
+    }
+    // A scan of the old tray is still on its way, or the screen shows an unknown tag: ask again.
+    if ((scanOpen && scanOpen === scanSeq) || !current) return scan(tray.slice(), null);
+    var focus = current.kind === 'scan' && items[current.index] ? items[current.index].epc : null;
+    items = items.filter(function (it) { return tray.indexOf(it.epc) >= 0; });
+    if (!items.length) return scan(tray.slice(), null);
+    renderLog();
+    if (current.kind === 'browse') return render(true);
+    var index = 0;
+    items.forEach(function (it, i) { if (it.epc === focus) index = i; });
+    if (items[index].epc === focus) {
+      current.index = index;
+      return render(true);
+    }
+    showScanned(index);
   }
 
   function scan(epcs, focusEpc, quiet) {
     var seq = ++scanSeq;
+    scanOpen = seq;
     if (!quiet) reading(true);
     return api('/api/kiosk/scan', { session_id: session, lang: lang, epcs: epcs.map(function (e) { return { epc: e }; }) })
       .then(function (data) {
@@ -233,7 +277,10 @@
         if (seq !== scanSeq) return;
         toast(err && err.status === 400 ? t('unknown.title') : t('error.network'));
       })
-      .then(function () { if (seq === scanSeq) reading(false); });
+      .then(function () {
+        if (scanOpen === seq) scanOpen = 0;
+        if (seq === scanSeq) reading(false);
+      });
   }
 
   /* A tag we don't know: with the simulator on, offer to assign it (setting up real tags). */
@@ -257,12 +304,17 @@
     render(keepView);
   }
 
-  function browse(handle) {
+  function productUrl(handle, colour) {
+    return '/api/kiosk/product/' + encodeURIComponent(handle) + '?lang=' + lang + (colour ? '&colour=' + encodeURIComponent(colour) : '');
+  }
+
+  /* A product tapped on screen; `colour`: one of its colours (p.colours). */
+  function browse(handle, colour) {
     if (!handle) return;
     touch();
     var seq = ++scanSeq;
     reading(true);
-    api('/api/kiosk/product/' + encodeURIComponent(handle) + '?lang=' + lang)
+    api(productUrl(handle, colour))
       .then(function (data) {
         if (seq !== scanSeq) return;
         current = { kind: 'browse', product: data.product };
@@ -289,7 +341,7 @@
     if (!current) return;
     if (current.kind === 'browse') {
       var keep = { size: selectedSize, image: imageIndex };
-      api('/api/kiosk/product/' + encodeURIComponent(current.product.handle) + '?lang=' + lang).then(function (data) {
+      api(productUrl(current.product.handle, current.product.colour)).then(function (data) {
         current = { kind: 'browse', product: data.product };
         selectedSize = keep.size;
         imageIndex = keep.image;
@@ -327,7 +379,9 @@
       productView.appendChild(strip);
     }
 
-    // Media
+    // Photo | info. Their own grid, so the sticky photo stops where the info ends
+    // instead of riding over "wear it with" below.
+    var body = el('div', 'kiosk-product__main');
     var media = el('div', 'kiosk-media');
     var main = el('div', 'kiosk-media__main');
     var images = p.images.length ? p.images : [null];
@@ -348,7 +402,7 @@
       });
       media.appendChild(thumbs);
     }
-    productView.appendChild(media);
+    body.appendChild(media);
 
     // Info
     var info = el('div', 'kiosk-info');
@@ -369,10 +423,11 @@
     }
     if (v.status === 'sold') info.appendChild(el('p', 'kiosk-note', t('product.sold')));
 
-    // Colours: this one and the same style in others
-    if (p.colour || p.siblings.length) {
+    // Colours: this one, the product's other colours, and the same style as other products
+    var otherColours = (p.colours || []).filter(function (c) { return c.name !== p.colour; });
+    if (p.colour || otherColours.length || p.siblings.length) {
       var colours = el('div');
-      colours.appendChild(el('p', 'kiosk-label', p.siblings.length ? t('product.otherColours') : t('product.colour')));
+      colours.appendChild(el('p', 'kiosk-label', otherColours.length || p.siblings.length ? t('product.otherColours') : t('product.colour')));
       var sw = el('div', 'kiosk-swatches');
       var own = button('kiosk-swatch', null, { 'aria-current': 'true' });
       var dot = el('span', 'kiosk-swatch__dot');
@@ -380,6 +435,14 @@
       own.appendChild(dot);
       own.appendChild(el('span', null, p.colour || ''));
       sw.appendChild(own);
+      otherColours.forEach(function (c) {
+        var b = button('kiosk-swatch', null, { 'data-browse': p.handle, 'data-colour': c.name });
+        var d = el('span', 'kiosk-swatch__dot');
+        d.style.background = c.swatch || '#ddd';
+        b.appendChild(d);
+        b.appendChild(el('span', null, c.name));
+        sw.appendChild(b);
+      });
       p.siblings.forEach(function (s) {
         var b = button('kiosk-swatch', null, { 'data-browse': s.handle });
         var d = el('span', 'kiosk-swatch__dot');
@@ -436,7 +499,8 @@
       if (p.summary) det.appendChild(el('p', null, p.summary));
       info.appendChild(det);
     }
-    productView.appendChild(info);
+    body.appendChild(info);
+    productView.appendChild(body);
 
     // Wear it with
     if (p.pairs.length) {
@@ -476,7 +540,15 @@
     if (!target) return;
     touch();
     var v = view();
-    if (target.hasAttribute('data-browse')) return browse(target.getAttribute('data-browse'));
+    if (target.hasAttribute('data-browse')) {
+      var handle = target.getAttribute('data-browse');
+      var colour = target.getAttribute('data-colour');
+      // The colour of a piece on the tray: back to that piece, not a browse.
+      for (var i = 0; colour && i < items.length; i++) {
+        if (items[i].product.handle === handle && items[i].held.colour === colour) return showScanned(i);
+      }
+      return browse(handle, colour);
+    }
     if (target.hasAttribute('data-tray-index')) return showScanned(Number(target.getAttribute('data-tray-index')));
     if (target.hasAttribute('data-thumb')) {
       imageIndex = Number(target.getAttribute('data-thumb'));
@@ -912,12 +984,32 @@
   var settleTimer = null;
   var feedSource = 'reader';
   var holdUntil = 0;
+  // How often reads arrive (moving average): ~0.15 s from a reader, but a relay
+  // whose reader tab is throttled, or a busy Wi-Fi, delivers them in bursts up
+  // to a second or two apart. The gap and lift times stretch to a few bursts,
+  // so a piece lying still is neither a run of swipes nor lifted between them.
+  var feedAt = 0;
+  var feedEvery = 0;
+  function gapMs() { return Math.max(GAP_MS, feedEvery * PACE_GAPS); }
+  function liftMs() { return Math.max(LIFT_MS, feedEvery * PACE_GAPS); }
+  // A relay whose reader page also sends while it reads nothing (an empty batch
+  // every few hundred ms, marked beats: kiosk-reader.js) makes silence mean
+  // something: the reads are held up on the way, not lifted. The server stops
+  // for a moment (reloading the catalogue blocks it ~2 s, `next dev` compiling
+  // a route longer), so does Wi-Fi. settle() waits such a silence out, up to
+  // QUIET_MS; a reader that is gone while the server runs is reported sooner
+  // (status 'none' after ~9 s, see streamStatus).
+  var beatAt = 0;     // the relay's last batch marked beats; 0 when its reader isn't reading
 
   function feed(tags, source) {
     if (!Array.isArray(tags)) return;
     if (source) feedSource = source;
     startReader();
     var now = Date.now();
+    var since = now - feedAt;
+    if (feedAt && since < 3000) feedEvery = feedEvery ? feedEvery * 0.8 + since * 0.2 : since;
+    feedAt = now;
+    var gap = gapMs();
     tags.forEach(function (tag) {
       var epc = String((tag && tag.epc) || '').toUpperCase();
       if (!EPC_RE.test(epc)) return;
@@ -927,7 +1019,7 @@
         s.weakAt = now;
         return;
       }
-      if (now - s.last > GAP_MS) { s.first = now; s.hits = 0; }
+      if (now - s.last > gap) { s.first = now; s.hits = 0; }
       // Batched reads (the NHR SDK coalesces ~100 ms) count as several hits.
       s.hits += Math.max(1, Math.min(3, Number(tag.count) || 1));
       s.last = now;
@@ -936,7 +1028,10 @@
 
   function settle() {
     var now = Date.now();
-    var holding = now < holdUntil;
+    var gap = gapMs();
+    var lift = liftMs();
+    var quiet = now - beatAt;
+    var holding = now < holdUntil || (beatAt > 0 && quiet > gap && quiet < QUIET_MS);
     var on = [];
     Object.keys(seen).forEach(function (epc) {
       var s = seen[epc];
@@ -945,16 +1040,16 @@
         logRead('placed', epc, { ms: s.last - s.first });
       } else if (holding) {
         // no reads because the reader is down: wait
-      } else if (!s.on && s.hits && now - s.last > GAP_MS) {
+      } else if (!s.on && s.hits && now - s.last > gap) {
         logRead('swipe', epc, { ms: s.last - s.first });
         s.hits = 0;
-      } else if (s.on && now - s.last > LIFT_MS) {
+      } else if (s.on && now - s.last > lift) {
         s.on = false;
         s.hits = 0;
         logRead('lifted', epc);
       }
       if (s.on) on.push(epc);
-      else if (!holding && now - Math.max(s.last, s.weakAt) > LIFT_MS * 5) delete seen[epc];
+      else if (!holding && now - Math.max(s.last, s.weakAt) > lift * 5) delete seen[epc];
     });
     if (sameSet(on, onTray)) return;
     onTray = on;
@@ -967,14 +1062,26 @@
   function forgetReads() {
     seen = {};
     onTray = [];
+    feedAt = 0;
+    feedEvery = 0;
   }
 
   /* The reader is down for a moment (link drop, relay reconnecting): don't take it as a lift. */
   function holdTray(ms) { holdUntil = Math.max(holdUntil, Date.now() + ms); }
 
+  /* A batch from the relay (see beatAt). Back after a silence, the pieces still there get a moment to be read again. */
+  function relayBatch(data) {
+    if (data.beats !== true) return;
+    var now = Date.now();
+    if (beatAt && now - beatAt > gapMs()) holdTray(liftMs());
+    beatAt = now;
+  }
+
   /* A status message from the bridge or the relay. */
   function streamStatus(data) {
     if (typeof data.rssi_min === 'number' && !PARAMS.get('rssi')) RSSI_MIN = data.rssi_min;
+    // A reader that isn't reading sends no batches: its silence says nothing.
+    if (data.reader !== 'connected') beatAt = 0;
     if (data.reader === 'connected') {
       setReader('ready', data.name || data.model);
       holdTray(1500);
@@ -1006,8 +1113,10 @@
     es.onmessage = function (msg) {
       var data;
       try { data = JSON.parse(msg.data); } catch (e) { return; }
-      if (data.type === 'tags') feed(data.tags, 'relay');
-      else if (data.type === 'status') streamStatus(data);
+      if (data.type === 'tags') {
+        relayBatch(data);
+        feed(data.tags, 'relay');
+      } else if (data.type === 'status') streamStatus(data);
     };
     // EventSource reconnects by itself (retry: 2000).
     es.onerror = function () {

@@ -9,12 +9,12 @@ const READERS: RelayStatus['reader'][] = ['connected', 'reconnecting', 'disconne
 const numOrNull = (v: unknown, min: number, max: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max, Math.round(v))) : null);
 
 /**
- * POST /api/kiosk/reader/events { channel, tags?: [{ epc, rssi, count }], status?: RelayStatus }
+ * POST /api/kiosk/reader/events { channel, tags?: [{ epc, rssi, count }], beats?: true, status?: RelayStatus }
  * From /kiosk/reader: the reads of the Bluetooth reader, passed on to the
  * kiosk screens listening on that channel (lib/kiosk-relay.ts).
  */
 export async function POST(req: NextRequest) {
-  // ~7 posts a second while reading, plus a status every few seconds.
+  // ~7 posts a second while tags are read, ~3 (empty) while none are, plus a status every few seconds.
   const blocked = guard(req, 'reader-events', 1500, { admin: true });
   if (blocked) return blocked;
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
       if (!EPC.test(epc)) continue;
       tags.push({ epc, rssi: numOrNull(o.rssi, -100, -20), count: numOrNull(o.count, 1, 10000) ?? 1 });
     }
-    publishTags(channel, tags);
+    publishTags(channel, tags, body.beats === true);
   }
   return ok({ ok: true });
 }

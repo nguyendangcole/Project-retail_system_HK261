@@ -335,6 +335,11 @@
     }
   };
 
+  /** Deliver the batched reads now (a relaying page calls it on its own tick: see NrnReader.flushTags). */
+  NhrReader.prototype.flushTags = function () {
+    this.batcher.flush();
+  };
+
   NhrReader.prototype.setPower = async function (dbm) {
     this.power = clampPower(dbm);
     if (this.char) await this.send(Commands.setPower(this.power));

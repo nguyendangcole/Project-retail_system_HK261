@@ -877,9 +877,20 @@
   /* ------------------------------------------------------------------ */
   /* Relay to kiosk screens (lib/kiosk-relay.ts)                         */
   /* ------------------------------------------------------------------ */
+  // The kiosk counts a piece as placed only while its reads keep arriving
+  // (kiosk.js feed/settle), so they go out every RELAY_MS, driven by a tick
+  // that keeps time when this tab is hidden behind the kiosk (startTick).
+  // While the reader reads nothing, an empty batch still goes out every
+  // BEAT_MS (each batch says so: beats). Then a kiosk that hears nothing at
+  // all knows the reads are held up on the way (the server busy for a moment,
+  // Wi-Fi), not that a piece was lifted (kiosk.js relayBatch).
+  var RELAY_MS = 150;
+  var BEAT_MS = 300;
+  var STATUS_MS = 3000;
   var outbox = new Map();
-  var outTimer = null;
   var outBusy = false;
+  var outAt = 0;
+  var statusAt = 0;
   var relayFailed = false;
 
   function relayTags(tags) {
@@ -889,18 +900,16 @@
       var prev = outbox.get(t.epc);
       outbox.set(t.epc, { epc: t.epc, rssi: prev ? maxRssi(prev.rssi, t.rssi) : t.rssi, count: (prev ? prev.count : 0) + (t.count || 1) });
     });
-    if (!outTimer && outbox.size) outTimer = window.setTimeout(flushRelay, 150);
+    flushRelay();
   }
   function flushRelay() {
-    outTimer = null;
-    if (outBusy || !outbox.size) {
-      if (outbox.size) outTimer = window.setTimeout(flushRelay, 150);
-      return;
-    }
+    if (outBusy || !relayInput.checked || Date.now() - outAt < (outbox.size ? RELAY_MS : BEAT_MS)) return;
+    if (!outbox.size && !(reader && reader.connected && reader.inventoryRunning)) return;
     var tags = Array.from(outbox.values());
     outbox.clear();
     outBusy = true;
-    api('/api/kiosk/reader/events', { channel: channel(), tags: tags })
+    outAt = Date.now();
+    api('/api/kiosk/reader/events', { channel: channel(), tags: tags, beats: true })
       .then(function () {
         if (relayFailed) log('Chuyển tiếp hoạt động lại.');
         relayFailed = false;
@@ -909,10 +918,14 @@
         if (!relayFailed) log('Không chuyển tiếp được tới máy chủ: ' + e.message);
         relayFailed = true;
       })
-      .then(function () { outBusy = false; });
+      .then(function () {
+        outBusy = false;
+        flushRelay();
+      });
   }
 
   function postStatus(state, beacon) {
+    statusAt = Date.now();
     var body = { channel: channel(), status: { reader: state, name: reader ? reader.deviceName || readerName || null : null, power: power, rssi_min: rssiMin } };
     if (beacon && navigator.sendBeacon && !token) {
       navigator.sendBeacon('/api/kiosk/reader/events', new Blob([JSON.stringify(body)], { type: 'application/json' }));
@@ -924,7 +937,29 @@
     if (!relayInput.checked) return;
     postStatus(reader && reader.connected ? 'connected' : readerState === 'reconnecting' ? 'reconnecting' : 'disconnected');
   }
-  window.setInterval(sendStatus, 3000);
+
+  /* Every 100 ms, also in a background tab: the reader's batch, the relay, the status. */
+  function tick() {
+    if (reader && reader.flushTags) reader.flushTags();
+    flushRelay();
+    if (Date.now() - statusAt >= STATUS_MS) sendStatus();
+  }
+  (function startTick() {
+    var fallback = function () { window.setInterval(tick, 100); };
+    var worker;
+    try {
+      worker = new Worker('/kiosk-tick-worker.js');
+    } catch (e) {
+      return fallback();
+    }
+    worker.onmessage = tick;
+    worker.onerror = function () {
+      worker.terminate();
+      log('Không chạy được bộ đếm nền; chuyển tiếp có thể chậm khi tab này bị ẩn.');
+      fallback();
+    };
+    worker.postMessage({ ms: 100 });
+  })();
 
   /* Addresses for the iPad, and who is listening */
   var urlsKey = '';
