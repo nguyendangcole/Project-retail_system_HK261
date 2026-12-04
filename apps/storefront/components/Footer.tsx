@@ -58,10 +58,11 @@ function LinkColumn({ title, links }: { title: string; links: { title: string; u
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export default async function Footer(_props: {}) {
   const [settings, shop, template, catalog] = await Promise.all([getSettings(), getShop(), liquidTemplate(), getCatalog()]);
-  const [policyMenu, quickMenu, footerMenu] = await Promise.all([
+  const [policyMenu, quickMenu, footerMenu, legalMenu] = await Promise.all([
     getLinklist(settings.footer_menu_policy),
     getLinklist(settings.footer_menu_quick),
     getLinklist('footer'),
+    getLinklist('legal'),
   ]);
 
   const policyLinks: Pick<Link, 'title' | 'url'>[] = policyMenu?.links.length
@@ -252,6 +253,16 @@ export default async function Footer(_props: {}) {
               )}{' '}
               All rights reserved.
             </p>
+            {/* The 'legal' menu: privacy, terms and the store's legal notice. */}
+            {legalMenu?.links.length ? (
+              <ul className="site-footer__legal">
+                {legalMenu.links.map((l, i) => (
+                  <li key={i}>
+                    <a href={l.url}>{l.title}</a>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
         </div>
       </footer>

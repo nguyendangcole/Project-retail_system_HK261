@@ -15,7 +15,8 @@
     "images:upload:yody": "node scripts/upload-yody-images.mjs",
     "banners:build:yody": "node scripts/build-yody-banners.mjs",
     "seed:build:yody": "node scripts/build-yody-seed.mjs",
-    "seed:supabase": "node scripts/seed-supabase.mjs"
+    "seed:supabase": "node scripts/seed-supabase.mjs",
+    "seed:supabase:content": "node scripts/sync-store-content.mjs"
   },
   "engines": {
     "node": ">=18.18"
