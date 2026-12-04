@@ -1,0 +1,86 @@
+<template>
+  <style>
+#root{position:absolute;inset:0;overflow:hidden;background:#F4F1EB;font-family:Inter,sans-serif;color:#111111}
+#root *{box-sizing:border-box}
+.abs{position:absolute}
+.eyebrow{position:absolute;font:700 22px/1 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#E11D48}
+.h1{position:absolute;font:800 78px/1.02 Inter,sans-serif;letter-spacing:-.035em;color:#111111}
+.h2{position:absolute;font:700 46px/1.12 Inter,sans-serif;letter-spacing:-.02em}
+.lab{font:700 21px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#6b665e}
+.pill{position:absolute;display:flex;align-items:center;gap:16px;background:#111111;color:#fff;border-radius:22px;padding:22px 30px;font:500 34px/1.25 Inter,sans-serif;box-shadow:0 18px 40px rgba(17,17,17,.18)}
+.pill .tx{white-space:nowrap}
+.pill .ic{width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:#E11D48;display:flex;align-items:center;justify-content:center}
+.chip{position:absolute;display:flex;align-items:center;gap:10px;border-radius:14px;padding:12px 18px;font:600 24px/1 'JetBrains Mono',monospace;background:#fff;color:#111111;border:2px solid #111111;white-space:nowrap}
+.chip.red{background:#E11D48;border-color:#E11D48;color:#fff}
+.chip.dim{border-color:#cfc9bf;color:#a39d93}
+.card{position:absolute;background:#fff;border-radius:22px;box-shadow:0 22px 54px rgba(17,17,17,.13),0 2px 6px rgba(17,17,17,.06)}
+.polaroid{position:absolute;background:#fff;padding:14px 14px 0;border-radius:18px;box-shadow:0 24px 60px rgba(17,17,17,.18)}
+.polaroid img{display:block;width:100%;border-radius:10px;object-fit:cover}
+.polaroid .cap{font:700 20px/1 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#6b665e;padding:14px 4px 16px}
+.win{position:absolute;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 34px 90px rgba(17,17,17,.22),0 0 0 1px rgba(17,17,17,.08)}
+.win-bar{height:36px;background:#EAE6DF;display:flex;align-items:center;gap:8px;padding:0 16px}
+.win-bar i{display:block;width:12px;height:12px;border-radius:50%;background:#d4cfc6}
+.win-url{margin-left:18px;width:520px;height:24px;border-radius:7px;background:#fff;font:500 14px/24px Inter,sans-serif;color:#57534d;padding:0 12px;white-space:nowrap;overflow:hidden}
+.view{position:relative;overflow:hidden;background:#fff}
+.cam{position:absolute;left:0;top:0;width:1440px;height:810px;transform-origin:0 0}
+.cam img{position:absolute;left:0;top:0;width:1440px;height:810px}
+.ov{position:absolute;inset:0;pointer-events:none}
+.hl{position:absolute;border:4px solid #E11D48;border-radius:16px;box-shadow:0 0 0 7px rgba(225,29,72,.16)}
+.hl b{position:absolute;left:-4px;bottom:calc(100% + 10px);white-space:nowrap;background:#E11D48;color:#fff;font:700 22px/1 Inter,sans-serif;padding:10px 14px;border-radius:10px}
+.hl.below b{bottom:auto;top:calc(100% + 10px)}
+.note{position:absolute;background:#111111;color:#fff;border-radius:16px;padding:16px 22px;font:600 26px/1.3 Inter,sans-serif;box-shadow:0 14px 34px rgba(0,0,0,.28);white-space:nowrap}
+.note em{font-style:normal;color:#FF8FA8}
+.note small{display:block;font:500 19px/1.3 'JetBrains Mono',monospace;color:#bdb6ab;margin-top:6px}
+.cover{position:absolute;background:#fff;transform-origin:100% 50%}
+.crop{position:absolute;overflow:hidden;border-radius:16px;background:#fff;box-shadow:0 18px 44px rgba(17,17,17,.15)}
+.crop img{position:absolute;max-width:none}
+.tag{position:absolute;font:700 20px/1 'JetBrains Mono',monospace;letter-spacing:.06em;padding:9px 12px;border-radius:9px;background:#E11D48;color:#fff;white-space:nowrap}
+.tag.ink{background:#111111}
+.arrow{position:absolute;height:4px;background:#111111;transform-origin:0 50%}
+.w{display:inline-block}
+</style>
+  <div id="root" data-composition-id="s03" data-width="1920" data-height="1080">
+<div class="eyebrow" style="left:110px;top:92px">How it works</div>
+<div class="card" id="s03-shop" style="left:90px;top:360px;width:300px;height:170px;padding:24px 26px;opacity:0;"><div style="font:800 34px/1.1 Inter,sans-serif;letter-spacing:-.02em">Shopper</div><div style="font:500 22px/1.35 'JetBrains Mono',monospace;color:#6b665e;margin-top:10px">message<br>or photo</div></div>
+<div class="card" id="s03-router" style="left:470px;top:345px;width:320px;height:200px;padding:24px 26px;opacity:0;border:3px solid #E11D48;"><div style="font:800 34px/1.1 Inter,sans-serif;letter-spacing:-.02em">Semantic<br>router</div><div style="font:500 22px/1.35 'JetBrains Mono',monospace;color:#6b665e;margin-top:10px">intent → route</div></div>
+<div class="chip" id="s03-r0" style="left:880px;top:222px;width:200px;justify-content:center;opacity:0">chitchat</div>
+<div class="abs" id="s03-p0" style="left:1112px;top:236px;font:600 23px/1.2 'JetBrains Mono',monospace;color:#3a3732;opacity:0">small-talk reply</div>
+<div class="chip" id="s03-r1" style="left:880px;top:340px;width:200px;justify-content:center;opacity:0">policy</div>
+<div class="abs" id="s03-p1" style="left:1112px;top:354px;font:600 23px/1.2 'JetBrains Mono',monospace;color:#3a3732;opacity:0">BM25 + semantic + reranker</div>
+<div class="chip" id="s03-r2" style="left:880px;top:458px;width:200px;justify-content:center;opacity:0">product</div>
+<div class="abs" id="s03-p2" style="left:1112px;top:472px;font:600 23px/1.2 'JetBrains Mono',monospace;color:#3a3732;opacity:0">LLM filters + FashionSigLIP</div>
+<div class="chip" id="s03-r3" style="left:880px;top:576px;width:200px;justify-content:center;opacity:0">mixed</div>
+<div class="abs" id="s03-p3" style="left:1112px;top:590px;font:600 23px/1.2 'JetBrains Mono',monospace;color:#3a3732;opacity:0">both pipelines</div>
+<div class="card" id="s03-qwen" style="left:1500px;top:345px;width:330px;height:200px;padding:24px 26px;opacity:0;"><div style="font:800 34px/1.1 Inter,sans-serif;letter-spacing:-.02em">Qwen3 1.7B</div><div style="font:500 22px/1.35 'JetBrains Mono',monospace;color:#6b665e;margin-top:10px">local · Ollama<br>writes the reply</div></div>
+<div class="abs" id="s03-out" style="left:1500px;top:572px;width:330px;font:600 24px/1.3 Inter,sans-serif;color:#3a3732;opacity:0">→ answer + real<br>product cards</div>
+<div class="card" id="s03-photo" style="left:880px;top:740px;width:700px;height:96px;padding:18px 24px;opacity:0;display:flex;align-items:center;gap:18px"><span class="tag" style="position:static">photo</span><span style="font:600 24px/1.2 'JetBrains Mono',monospace">Grounding DINO → FashionSigLIP MaxSim</span></div>
+<svg class="abs" style="left:0;top:0" width="1920" height="1080" viewBox="0 0 1920 1080"><path id="s03-c0" d="M390 445 L470 445" pathLength="100" stroke="#111111" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="100 120" stroke-dashoffset="110"/><path id="s03-c1" d="M790 445 C835 445 835 255 880 255" pathLength="100" stroke="#111111" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="100 120" stroke-dashoffset="110"/><path id="s03-c2" d="M790 445 C835 445 835 373 880 373" pathLength="100" stroke="#111111" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="100 120" stroke-dashoffset="110"/><path id="s03-c3" d="M790 445 C835 445 835 491 880 491" pathLength="100" stroke="#111111" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="100 120" stroke-dashoffset="110"/><path id="s03-c4" d="M790 445 C835 445 835 609 880 609" pathLength="100" stroke="#111111" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="100 120" stroke-dashoffset="110"/><path id="s03-c5" d="M1440 445 L1500 445" pathLength="100" stroke="#111111" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="100 120" stroke-dashoffset="110"/><path id="s03-c6" d="M240 530 C240 788 600 788 880 788" pathLength="100" stroke="#111111" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="100 120" stroke-dashoffset="110"/><path id="s03-c7" d="M1580 788 C1665 788 1665 650 1665 545" pathLength="100" stroke="#111111" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="100 120" stroke-dashoffset="110"/></svg>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s03-shop",{opacity:0,y:46},{opacity:1,y:0,duration:0.6,ease:"expo.out"},0.3);
+    tl.to("#s03-c0",{strokeDashoffset:0,duration:0.45,ease:"power2.inOut"},1.598);
+    tl.fromTo("#s03-router",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.42,ease:"back.out(1.5)"},3.111);
+    tl.to("#s03-c1",{strokeDashoffset:0,duration:0.35,ease:"power2.inOut"},4.914);
+    tl.fromTo("#s03-r0",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.42,ease:"back.out(1.5)"},5.114);
+    tl.to("#s03-c2",{strokeDashoffset:0,duration:0.35,ease:"power2.inOut"},5.688);
+    tl.fromTo("#s03-r1",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.42,ease:"back.out(1.5)"},5.888);
+    tl.to("#s03-c3",{strokeDashoffset:0,duration:0.35,ease:"power2.inOut"},6.592);
+    tl.fromTo("#s03-r2",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.42,ease:"back.out(1.5)"},6.792);
+    tl.to("#s03-c4",{strokeDashoffset:0,duration:0.35,ease:"power2.inOut"},7.818);
+    tl.fromTo("#s03-r3",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.42,ease:"back.out(1.5)"},8.018);
+    tl.fromTo("#s03-p0",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.2,ease:"power2.out"},9.875);
+    tl.fromTo("#s03-p1",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.2,ease:"power2.out"},9.955);
+    tl.fromTo("#s03-p2",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.2,ease:"power2.out"},10.035);
+    tl.fromTo("#s03-p3",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.2,ease:"power2.out"},10.115);
+    tl.to("#s03-c6",{strokeDashoffset:0,duration:0.6,ease:"power2.inOut"},9.975);
+    tl.fromTo("#s03-photo",{opacity:0,y:24},{opacity:1,y:0,duration:0.6,ease:"expo.out"},10.225);
+    tl.to("#s03-c5",{strokeDashoffset:0,duration:0.3,ease:"power2.inOut"},11.388);
+    tl.fromTo("#s03-qwen",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.42,ease:"back.out(1.5)"},11.638);
+    tl.to("#s03-c7",{strokeDashoffset:0,duration:0.45,ease:"power2.inOut"},11.838);
+    tl.fromTo("#s03-out",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.25,ease:"power2.out"},12.696);
+    tl.to("#root > *",{opacity:0,filter:"blur(8px)",duration:0.22,ease:"power2.in"},14.479);
+    tl.set({}, {}, 14.729);
+    window.__timelines["s03"] = tl;
+  </script>
+</template>

@@ -1,5 +1,7 @@
 # AI Retail Assistant (YODY) — Demo Video Script & Test Plan
 
+> **Rendered film:** [`output/moda_demo.mp4`](output/moda_demo.mp4) (3:24, 1080p, English voice + subtitles). Source and how to rebuild it: [`video/`](video/README.md).
+
 This folder contains the **end-to-end demo script**, **verified passing queries** from our evaluation suites, and **reference + target images** for every AI pipeline in the system.
 
 

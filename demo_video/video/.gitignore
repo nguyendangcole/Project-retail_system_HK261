@@ -1,0 +1,10 @@
+# HyperFrames working files
+.hyperframes/
+renders/
+node_modules/
+# raw TTS takes (the cleaned clips in assets/voice/final are what the film uses)
+assets/voice/*.wav
+assets/voice/.work_*
+# agent boilerplate written by `hyperframes init`
+AGENTS.md
+CLAUDE.md

@@ -1,0 +1,240 @@
+{
+  "s02_a": {
+    "file": "s02_a.wav",
+    "duration": 5.102,
+    "seed": 99,
+    "text": "Meet MODA, our fashion web store, built on the real YODY catalogue."
+  },
+  "s01_a": {
+    "file": "s01_a.wav",
+    "duration": 4.44,
+    "seed": 11,
+    "rate": 3.6,
+    "ok": true,
+    "text": "What if an online store's assistant could understand what you type, and what you show it?"
+  },
+  "s02_b": {
+    "file": "s02_b.wav",
+    "duration": 7.494,
+    "seed": 11,
+    "rate": 2.54,
+    "ok": true,
+    "text": "Over eleven hundred products, eleven thousand colour and size variants, and more than ten thousand studio and model photos."
+  },
+  "s03_a": {
+    "file": "s03_a.wav",
+    "duration": 4.084,
+    "seed": 11,
+    "rate": 2.69,
+    "ok": true,
+    "text": "Behind the chat bubble, every message first meets a semantic router."
+  },
+  "s03_b": {
+    "file": "s03_b.wav",
+    "duration": 5.072,
+    "seed": 11,
+    "rate": 2.37,
+    "ok": true,
+    "text": "It decides: small talk, store policy, product search, or both at once."
+  },
+  "s03_c": {
+    "file": "s03_c.wav",
+    "duration": 4.677,
+    "seed": 11,
+    "rate": 2.78,
+    "ok": true,
+    "text": "Then the matching pipeline runs, and a local Qwen3 model writes the reply."
+  },
+  "s04_a": {
+    "file": "s04_a.wav",
+    "duration": 6.316,
+    "seed": 11,
+    "rate": 2.69,
+    "ok": true,
+    "text": "Signed-in shoppers keep their conversations. Reopen an old thread, delete it, or start a new chat."
+  },
+  "s05_a": {
+    "file": "s05_a.wav",
+    "duration": 3.623,
+    "seed": 11,
+    "rate": 2.76,
+    "ok": true,
+    "text": "Let's start simple. Our first sample is just a greeting."
+  },
+  "s05_b": {
+    "file": "s05_b.wav",
+    "duration": 5.198,
+    "seed": 11,
+    "rate": 2.89,
+    "ok": true,
+    "text": "The router tags it as chitchat, so no product search runs. Just a friendly reply."
+  },
+  "s06_a": {
+    "file": "s06_a.wav",
+    "duration": 7.082,
+    "seed": 11,
+    "rate": 2.12,
+    "ok": true,
+    "text": "Next, three policy questions: the return window, discounted items, and a cut-off RFID tag."
+  },
+  "s06_b": {
+    "file": "s06_b.wav",
+    "duration": 5.748,
+    "seed": 11,
+    "rate": 2.44,
+    "ok": true,
+    "text": "Hybrid retrieval blends keyword search, semantic search and a reranker over the store policy."
+  },
+  "s06_c": {
+    "file": "s06_c.wav",
+    "duration": 3.554,
+    "seed": 11,
+    "rate": 3.09,
+    "ok": true,
+    "text": "Each answer comes from the right section, with its source attached."
+  },
+  "s07_a": {
+    "file": "s07_a.wav",
+    "duration": 5.121,
+    "seed": 11,
+    "rate": 2.15,
+    "ok": true,
+    "text": "Now, product search. This request packs four constraints into one sentence."
+  },
+  "s07_b": {
+    "file": "s07_b.wav",
+    "duration": 9.453,
+    "seed": 11,
+    "rate": 2.54,
+    "ok": true,
+    "text": "The language model pulls out gender, colour, size and budget. The budget becomes a hard price filter, and FashionSigLIP ranks the catalogue by meaning."
+  },
+  "s07_c": {
+    "file": "s07_c.wav",
+    "duration": 4.284,
+    "seed": 11,
+    "rate": 2.1,
+    "ok": true,
+    "text": "Negative constraints work too. Without stripes means no stripes."
+  },
+  "s07_d": {
+    "file": "s07_d.wav",
+    "duration": 5.46,
+    "seed": 11,
+    "rate": 2.56,
+    "ok": true,
+    "text": "And occasions. A job interview, or a picnic, each gets its own outfit ideas."
+  },
+  "s08_a": {
+    "file": "s08_a.wav",
+    "duration": 4.263,
+    "seed": 11,
+    "rate": 2.81,
+    "ok": true,
+    "text": "When a request is too vague, the assistant asks instead of guessing."
+  },
+  "s08_b": {
+    "file": "s08_b.wav",
+    "duration": 4.128,
+    "seed": 11,
+    "rate": 3.63,
+    "ok": true,
+    "text": "The follow-up fills in the gaps, and the search runs on both turns together."
+  },
+  "s09_a": {
+    "file": "s09_a.wav",
+    "duration": 4.662,
+    "seed": 11,
+    "rate": 2.15,
+    "ok": true,
+    "text": "One message, two questions: polo shirts, and the return window."
+  },
+  "s09_b": {
+    "file": "s09_b.wav",
+    "duration": 6.859,
+    "seed": 11,
+    "rate": 2.62,
+    "ok": true,
+    "text": "The planner splits it into two sub-questions, and one reply answers both, with the policy source attached."
+  },
+  "s10_a": {
+    "file": "s10_a.wav",
+    "duration": 4.845,
+    "seed": 11,
+    "rate": 2.68,
+    "ok": true,
+    "text": "Photo search. Our sample is a model photo, with no text at all."
+  },
+  "s10_b": {
+    "file": "s10_b.wav",
+    "duration": 5.635,
+    "seed": 11,
+    "rate": 2.48,
+    "ok": true,
+    "text": "Grounding DINO crops the garment, and FashionSigLIP MaxSim matches it against every studio shot."
+  },
+  "s10_c": {
+    "file": "s10_c.wav",
+    "duration": 6.835,
+    "seed": 11,
+    "rate": 3.22,
+    "ok": true,
+    "text": "The exact sweatpants come back. The card may show another colourway, but the product page still has the colour from the photo."
+  },
+  "s11_a": {
+    "file": "s11_a.wav",
+    "duration": 4.133,
+    "seed": 11,
+    "rate": 1.94,
+    "ok": true,
+    "text": "Finally, multimodal search: a photo, plus an instruction."
+  },
+  "s11_b": {
+    "file": "s11_b.wav",
+    "duration": 5.725,
+    "seed": 11,
+    "rate": 3.14,
+    "ok": true,
+    "text": "Show a grey sun-protection jacket, ask for it in blue, and the blue version comes right back."
+  },
+  "s11_c": {
+    "file": "s11_c.wav",
+    "duration": 6.8,
+    "seed": 11,
+    "rate": 2.79,
+    "ok": true,
+    "text": "Keep the black polyester, but make it a jacket. Or stack constraints: black, a jacket, and made for kids."
+  },
+  "s11_d": {
+    "file": "s11_d.wav",
+    "duration": 5.71,
+    "seed": 11,
+    "rate": 2.98,
+    "ok": true,
+    "text": "An auto router picks blending or rank fusion, and Qwen3 decides how much the words should weigh."
+  },
+  "s11_e": {
+    "file": "s11_e.wav",
+    "duration": 4.439,
+    "seed": 11,
+    "rate": 3.38,
+    "ok": true,
+    "text": "Ask for a different colour, and the card switches to another colourway on its own."
+  },
+  "s11_f": {
+    "file": "s11_f.wav",
+    "duration": 6.141,
+    "seed": 11,
+    "rate": 2.61,
+    "ok": true,
+    "text": "Limits remain. On a noisy customer photo, near-identical puffer jackets can outrank the exact one."
+  },
+  "s12_a": {
+    "file": "s12_a.wav",
+    "duration": 7.621,
+    "seed": 11,
+    "rate": 2.23,
+    "ok": true,
+    "text": "MODA. One assistant that reads, looks, and remembers. Next up: the in-store RFID self-scan kiosk."
+  }
+}
