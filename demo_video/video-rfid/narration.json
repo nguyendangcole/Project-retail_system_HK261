@@ -1,0 +1,57 @@
+{
+  "voice": {
+    "engine": "VoxCPM2 (openbmb/VoxCPM2), CPU, bf16",
+    "design": "(A warm, expressive female narrator with crisp, clear articulation, engaging documentary storytelling tone, natural lively intonation, medium pace)",
+    "design_seed": 42,
+    "sample": "assets/voice/ref/picked_v1_female_warm_story.wav",
+    "sample_text": "Part eight: the RFID self-scan kiosk. Place a jacket on the tray, and the screen already knows which one it is.",
+    "note": "Same picked voice as ../video (voice 2 of 12, 2026-12-06); every line is cloned from the sample: gen_voice.py --ref-wav.",
+    "reference_line": "s15_a"
+  },
+  "scenes": [
+    {
+      "id": "s15",
+      "name": "Part 8 · how a tag is read",
+      "lines": [
+        { "id": "s15_a", "text": "Part eight: the RFID self-scan kiosk, on the shop floor." },
+        { "id": "s15_b", "text": "Each piece wears a small tag. The reader in the tray sends out radio, and the tag answers with its code." },
+        { "id": "s15_c", "text": "The kiosk looks that code up: the exact product, colour and size." }
+      ]
+    },
+    {
+      "id": "s16",
+      "name": "The kiosk screen + assistant",
+      "lines": [
+        { "id": "s16_a", "text": "Set the jacket down, and a moment later the screen shows its price, colours, and the sizes left in this store." },
+        { "id": "s16_b", "text": "Two real tags, registered to these jackets; for filming, the kiosk's own simulator plays the reader." },
+        { "id": "s16_c", "text": "The assistant knows what's on the tray, so just ask what goes with it." }
+      ]
+    },
+    {
+      "id": "s17",
+      "name": "Anti-misread: the two rules",
+      "lines": [
+        { "id": "s17_a", "text": "But a shop floor is noisy for radio." },
+        { "id": "s17_b", "text": "So a piece only counts if it rests on the tray for half a second, with a strong signal." },
+        { "id": "s17_c", "text": "Someone swipes another jacket past: a third of a second, ignored." },
+        { "id": "s17_d", "text": "Stock hanging a metre away reads too weak: ignored as well." }
+      ]
+    },
+    {
+      "id": "s18",
+      "name": "The real reader log",
+      "lines": [
+        { "id": "s18_a", "text": "The reader log shows each decision; the screen stays on the tweed jacket." },
+        { "id": "s18_b", "text": "Set the second jacket down on purpose, and the screen switches to it." },
+        { "id": "s18_c", "text": "Lift one off, and it leaves the screen." }
+      ]
+    },
+    {
+      "id": "s19",
+      "name": "Outro",
+      "lines": [
+        { "id": "s19_a", "text": "MODA: one assistant, online and in the store." }
+      ]
+    }
+  ]
+}

@@ -1,90 +1,90 @@
 {
-  "total": 269.866,
-  "lastVoiceEnd": 267.066,
+  "total": 262.677,
+  "lastVoiceEnd": 259.877,
   "scenes": [
     {
       "id": "s01",
       "name": "Hook",
       "start": 0,
-      "dur": 5.836
+      "dur": 5.704
     },
     {
       "id": "s02",
       "name": "Meet MODA",
-      "start": 5.836,
-      "dur": 15.599
+      "start": 5.704,
+      "dur": 15.19
     },
     {
       "id": "s03",
       "name": "How it works",
-      "start": 21.435,
-      "dur": 14.393
+      "start": 20.894,
+      "dur": 14.197
     },
     {
       "id": "s04",
       "name": "Part 0 · Saved chats",
-      "start": 35.828,
-      "dur": 13.586
+      "start": 35.091,
+      "dur": 13.229
     },
     {
       "id": "s05",
       "name": "Part 1 · Chitchat",
-      "start": 49.414,
-      "dur": 11.086
+      "start": 48.32,
+      "dur": 10.849
     },
     {
       "id": "s06",
       "name": "Part 2 · Policy Q&A",
-      "start": 60.5,
-      "dur": 20.97
+      "start": 59.169,
+      "dur": 21.02
     },
     {
       "id": "s07",
       "name": "Part 3 · Text search + filters",
-      "start": 81.47,
-      "dur": 33.666
+      "start": 80.189,
+      "dur": 32.835
     },
     {
       "id": "s08",
       "name": "Part 4 · Clarification",
-      "start": 115.136,
-      "dur": 15.853
+      "start": 113.024,
+      "dur": 15.449
     },
     {
       "id": "s09",
       "name": "Part 5 · Mixed intent",
-      "start": 130.989,
-      "dur": 14.41
+      "start": 128.473,
+      "dur": 14.404
     },
     {
       "id": "s10",
       "name": "Part 6 · Image search",
-      "start": 145.399,
-      "dur": 22.61
+      "start": 142.877,
+      "dur": 22.237
     },
     {
       "id": "s11",
       "name": "Part 7 · Multimodal · how it routes",
-      "start": 168.009,
-      "dur": 25.35
+      "start": 165.114,
+      "dur": 23.331
     },
     {
       "id": "s12",
       "name": "Part 7 · Multimodal · cases",
-      "start": 193.359,
-      "dur": 37.449
+      "start": 188.445,
+      "dur": 35.717
     },
     {
       "id": "s13",
       "name": "Part 7 · Limitations",
-      "start": 230.808,
-      "dur": 29.338
+      "start": 224.162,
+      "dur": 28.931
     },
     {
       "id": "s14",
       "name": "Outro",
-      "start": 260.146,
-      "dur": 9.72
+      "start": 253.093,
+      "dur": 9.584
     }
   ]
 }

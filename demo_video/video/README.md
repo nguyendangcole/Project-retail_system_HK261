@@ -4,9 +4,14 @@ The demo video for the AI Retail Assistant, made from the plan in [`../README.md
 (revision of 2026-12-04: dataset numbers, a pipeline name in every part, all nine Part 7 cases).
 Every screen in it is a still of the real storefront (`apps/storefront`) answering the real AI
 backend (FastAPI + Qdrant + Ollama `qwen3:1.7b`), captured with Playwright on 2026-12-06. The
-voice is VoxCPM2, run locally. RFID is left for a later cut (the outro teases it).
+voice is VoxCPM2, run locally. Part 8, the RFID kiosk, is a separate project in
+[`../video-rfid`](../video-rfid), joined after this one's outro.
 
-Rendered film: [`../output/moda_demo.mp4`](../output/moda_demo.mp4) (4:30, 1920×1080, 30 fps, English voice + subtitles).
+Rendered: parts 0–7, 4:23, 1920×1080, 30 fps, English voice + subtitles. They are the first 4:23 of
+[`../output/moda_demo.mp4`](../output/moda_demo.mp4), joined there with part 8 from [`../video-rfid`](../video-rfid).
+The voice was replaced on 2026-12-06 by one the user picked by ear (sample 2 of 12, "warm, expressive
+female narrator"). Every line was cloned from that sample. Scenes, words and visuals are unchanged, but
+the new voice reads faster, so the scenes start earlier (4:30 → 4:23).
 
 ## What is where
 
@@ -18,7 +23,8 @@ Rendered film: [`../output/moda_demo.mp4`](../output/moda_demo.mp4) (4:30, 1920�
 | `tools/captures-from-meta.mjs` | Turns a capture run into `data/captures.json` and `data/live_backend.json`. |
 | `data/captures.json` | What the storefront showed in each case (reply text, card SKUs, boxes). Its `live` block holds the backend facts the film states (route, fusion mode, α, ranks). |
 | `data/live_backend.json` | What the backend returned for the same requests: plans, sources, fusion mode, α, detection box, top-12 ids. |
-| `tools/gen_voice.py` | VoxCPM2 batch: designs one voice, clones it for every line (`assets/voice/*.wav`, `voice.json`). |
+| `tools/gen_voice.py` | VoxCPM2 batch: clones every line from the picked voice sample (`--ref-wav`), or designs one voice first (`assets/voice/*.wav`, `voice.json`). |
+| `assets/voice/ref/` | The picked voice: sample 2 of 12, chosen by ear on 2026-12-06 (`narration.json → voice`). |
 | `tools/make_audio.sh` | Voice clean-up (gentle tempo for slow lines, loudness −16 LUFS) → `assets/voice/final/`; music bed → `assets/music/bed.mp3`. |
 | `assets/ui/` | The captured screens (2880×1620, a 1440×810 viewport at 2×). |
 | `assets/samples/` | The case inputs from `../assets` (query and expected photos). |
@@ -35,17 +41,21 @@ node tools/captures-from-meta.mjs <out>/meta.json <direct>      # then convert <
 
 # 1. voice (≈ 1–3 min a line on an M1 Pro CPU; MPS was far slower)
 uv venv --python 3.11 .venv && uv pip install --python .venv/bin/python voxcpm soundfile
-.venv/bin/python tools/gen_voice.py narration.json assets/voice --device cpu
-bash tools/make_audio.sh voice
+.venv/bin/python tools/gen_voice.py narration.json assets/voice --device cpu \
+  --ref-wav assets/voice/ref/picked_v1_female_warm_story.wav \
+  --ref-text "Part eight: the RFID self-scan kiosk. Place a jacket on the tray, and the screen already knows which one it is."
+PAUSE_MAX=0.4 PAUSE_PY=.venv/bin/python MAX_TEMPO=1.12 bash tools/make_audio.sh voice
 
 # 2. composition + music bed (the bed follows the film's length)
 node tools/build.mjs
-bash tools/make_audio.sh music
+MUSIC_A=assets/music/happy-beats-business-moves-vol-1-by-ende-dot-app.mp3 \
+MUSIC_B=assets/music/happy-beats-business-moves-vol-12-by-ende-dot-app.mp3 bash tools/make_audio.sh music
+node tools/build.mjs
 
 # 3. check, look, render
 npx hyperframes check
 npx hyperframes snapshot --at 10,60,120
-npx hyperframes render -o ../output/moda_demo.mp4
+npx hyperframes render -o renders/moda_part1.mp4     # then ../video-rfid: render part 8 and tools/join.sh
 ```
 
 Change one line of the script: edit `narration.json`, regenerate that line with

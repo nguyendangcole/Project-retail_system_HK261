@@ -1,0 +1,16 @@
+{
+  "s15_a": {"file": "s15_a.mp3", "duration": 3.805, "tempo": 1.116},
+  "s15_b": {"file": "s15_b.mp3", "duration": 5.742, "tempo": 1.0},
+  "s15_c": {"file": "s15_c.mp3", "duration": 4.145, "tempo": 1.036},
+  "s16_a": {"file": "s16_a.mp3", "duration": 6.117, "tempo": 1.0},
+  "s16_b": {"file": "s16_b.mp3", "duration": 5.528, "tempo": 1.055},
+  "s16_c": {"file": "s16_c.mp3", "duration": 3.644, "tempo": 1.0},
+  "s17_a": {"file": "s17_a.mp3", "duration": 2.133, "tempo": 1.0},
+  "s17_b": {"file": "s17_b.mp3", "duration": 4.809, "tempo": 1.0},
+  "s17_c": {"file": "s17_c.mp3", "duration": 3.797, "tempo": 1.026},
+  "s17_d": {"file": "s17_d.mp3", "duration": 3.375, "tempo": 1.0},
+  "s18_a": {"file": "s18_a.mp3", "duration": 4.342, "tempo": 1.0},
+  "s18_b": {"file": "s18_b.mp3", "duration": 3.866, "tempo": 1.0},
+  "s18_c": {"file": "s18_c.mp3", "duration": 2.131, "tempo": 1.0},
+  "s19_a": {"file": "s19_a.mp3", "duration": 2.942, "tempo": 1.12}
+}

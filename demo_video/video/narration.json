@@ -1,7 +1,11 @@
 {
   "voice": {
     "engine": "VoxCPM2 (openbmb/VoxCPM2), CPU, bf16",
-    "design": "(A warm, confident young female narrator, clear friendly studio voice, calm and measured pace, slightly slow)",
+    "design": "(A warm, expressive female narrator with crisp, clear articulation, engaging documentary storytelling tone, natural lively intonation, medium pace)",
+    "design_seed": 42,
+    "sample": "assets/voice/ref/picked_v1_female_warm_story.wav",
+    "sample_text": "Part eight: the RFID self-scan kiosk. Place a jacket on the tray, and the screen already knows which one it is.",
+    "note": "Picked by ear on 2026-12-06 from 12 samples (voice 2). Every line is cloned from this sample: gen_voice.py --ref-wav.",
     "reference_line": "s02_a"
   },
   "scenes": [

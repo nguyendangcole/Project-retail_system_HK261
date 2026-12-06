@@ -1,0 +1,83 @@
+<template>
+  <style>
+#root{position:absolute;inset:0;overflow:hidden;background:#F4F1EB;font-family:Inter,sans-serif;color:#111111}
+#root *{box-sizing:border-box}
+.abs{position:absolute}
+.eyebrow{position:absolute;font:700 22px/1 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#E11D48}
+.h1{position:absolute;font:800 78px/1.02 Inter,sans-serif;letter-spacing:-.035em;color:#111111}
+.lab{font:700 21px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#6b665e}
+.card{position:absolute;background:#fff;border-radius:22px;box-shadow:0 22px 54px rgba(17,17,17,.13),0 2px 6px rgba(17,17,17,.06)}
+.dev{position:absolute;background:#17171a;border-radius:46px;padding:22px;box-shadow:0 44px 110px rgba(17,17,17,.30),inset 0 0 0 2px #2c2c31}
+.dev .cam-dot{position:absolute;left:50%;top:8px;width:7px;height:7px;margin-left:-3px;border-radius:50%;background:#34343a}
+.view{position:relative;overflow:hidden;background:#fff;border-radius:20px}
+.cam{position:absolute;left:0;top:0;width:1180px;height:820px;transform-origin:0 0}
+.cam img{position:absolute;left:0;top:0;width:1180px;height:820px}
+.ov{position:absolute;inset:0;pointer-events:none}
+.hl{position:absolute;border:4px solid #E11D48;border-radius:14px;box-shadow:0 0 0 7px rgba(225,29,72,.16)}
+.hl b{position:absolute;left:-4px;bottom:calc(100% + 10px);white-space:nowrap;background:#E11D48;color:#fff;font:700 22px/1 Inter,sans-serif;padding:10px 14px;border-radius:10px}
+.hl.below b{bottom:auto;top:calc(100% + 10px)}
+.hl.r b{left:auto;right:-4px}
+.hl.side b{left:calc(100% + 16px);bottom:auto;top:50%;transform:translateY(-50%)}
+.note{position:absolute;background:#111111;color:#fff;border-radius:16px;padding:16px 22px;font:600 26px/1.3 Inter,sans-serif;box-shadow:0 14px 34px rgba(0,0,0,.28);white-space:nowrap}
+.note em{font-style:normal;color:#FF8FA8}
+.note small{display:block;font:500 19px/1.3 'JetBrains Mono',monospace;color:#bdb6ab;margin-top:6px}
+.mono{font-family:'JetBrains Mono',monospace}
+.w{display:inline-block}
+.verdict{display:inline-flex;align-items:center;gap:10px;border-radius:12px;padding:10px 16px;font:700 24px/1 Inter,sans-serif;color:#fff;white-space:nowrap}
+.verdict.ok{background:#15803D}
+.verdict.no{background:#C2410C}
+</style>
+  <div id="root" data-composition-id="s16" data-width="1920" data-height="1080">
+<div class="dev" id="s16-tab" style="left:384px;top:88px;width:1152px;height:814px;z-index:5;opacity:0"><i class="cam-dot"></i>
+  <div class="view" style="width:1108px;height:770px">
+    <div class="cam" id="s16-tab-cam"><img id="s16-tab-i0" src="assets/ui/k01-idle.jpg" alt="" style="opacity:1"><img id="s16-tab-i1" src="assets/ui/k04-product-A.jpg" alt="" style="opacity:0"><img id="s16-tab-i2" src="assets/ui/k03-sim-sheet.jpg" alt="" style="opacity:0"><img id="s16-tab-i3" src="assets/ui/k06-chat-answer.jpg" alt="" style="opacity:0"></div>
+    <div class="ov" id="s16-tab-ov"><div class="hl below" id="s16-hl0" style="left:249.769px;top:149.298px;width:232.868px;height:185.919px;opacity:0"><b>Jacket on the tray</b></div>
+<div class="hl side" id="s16-hl1" style="left:319.254px;top:159.627px;width:136.153px;height:49.766px;opacity:0"><b>Price</b></div>
+<div class="hl side" id="s16-hl2" style="left:319.254px;top:292.963px;width:246.014px;height:56.339px;opacity:0"><b>Other colours</b></div>
+<div class="hl below" id="s16-hl3" style="left:319.254px;top:380.288px;width:392.495px;height:111.739px;opacity:0"><b>In this store: XL, last one</b></div>
+<div class="hl below" id="s16-hl4" style="left:319.254px;top:215.027px;width:243.197px;height:46.949px;opacity:0"><b>Real tag on this jacket</b></div>
+<div class="note" id="s16-note5" style="left:548px;top:520px;opacity:0"><span class="mono" style="font-size:22px">EPC E2806915…A4CD8D</span><small>registered to Women's tweed jacket · XL</small></div>
+<div class="hl below" id="s16-hl6" style="left:129.58px;top:41.315px;width:461.98px;height:71.363px;opacity:0"></div>
+<div class="hl below" id="s16-hl7" style="left:339.912px;top:116.434px;width:428.176px;height:56.339px;opacity:0"><b>Place · swipe past · hang nearby</b></div>
+<div class="hl" id="s16-hl8" style="left:833.569px;top:647.2px;width:229.773px;height:62.556px;opacity:0"><b>Tap</b></div>
+<div class="hl below" id="s16-hl9" style="left:642.292px;top:152.767px;width:451.125px;height:153.984px;opacity:0"><b>A skirt or a dress, kept neutral</b></div></div>
+  </div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set("#s16-tab-cam",{scale:0.939,x:0,y:0},0);
+    tl.fromTo("#s16-tab",Object.assign({opacity:0},{y:40}),{opacity:1,x:0,y:0,scale:1,duration:0.45,ease:"power3.out"},0);
+    tl.fromTo("#s16-hl0",{opacity:0,scale:1.05},{opacity:1,scale:1,duration:.32,ease:"power3.out"},0.5);
+    tl.to("#s16-hl0",{opacity:0,duration:.2},2.049);
+    tl.to("#s16-tab-i1",{opacity:1,duration:0.3,ease:"power1.inOut"},2.099);
+    tl.set("#s16-tab-i0",{opacity:0},2.409);
+    tl.fromTo("#s16-hl1",{opacity:0,scale:1.05},{opacity:1,scale:1,duration:.32,ease:"power3.out"},3.79);
+    tl.to("#s16-hl1",{opacity:0,duration:.2},5.385);
+    tl.fromTo("#s16-hl2",{opacity:0,scale:1.05},{opacity:1,scale:1,duration:.32,ease:"power3.out"},4.168);
+    tl.to("#s16-hl2",{opacity:0,duration:.2},8.017);
+    tl.fromTo("#s16-hl3",{opacity:0,scale:1.05},{opacity:1,scale:1,duration:.32,ease:"power3.out"},5.085);
+    tl.to("#s16-hl3",{opacity:0,duration:.2},8.017);
+    tl.fromTo("#s16-hl4",{opacity:0,scale:1.05},{opacity:1,scale:1,duration:.32,ease:"power3.out"},8.017);
+    tl.to("#s16-hl4",{opacity:0,duration:.2},10.226);
+    tl.fromTo("#s16-note5",{opacity:0,y:14},{opacity:1,y:0,duration:.4,ease:"expo.out"},8.367);
+    tl.to("#s16-note5",{opacity:0,duration:0.22,ease:"power2.in"},10.226);
+    tl.to("#s16-tab-i2",{opacity:1,duration:0.3,ease:"power1.inOut"},11.681);
+    tl.set("#s16-tab-i1",{opacity:0},11.991);
+    tl.fromTo("#s16-hl6",{opacity:0,scale:1.05},{opacity:1,scale:1,duration:.32,ease:"power3.out"},11.831);
+    tl.to("#s16-hl6",{opacity:0,duration:.2},13.745);
+    tl.fromTo("#s16-hl7",{opacity:0,scale:1.05},{opacity:1,scale:1,duration:.32,ease:"power3.out"},12.331);
+    tl.to("#s16-hl7",{opacity:0,duration:.2},13.745);
+    tl.to("#s16-tab-i1",{opacity:1,duration:0.3,ease:"power1.inOut"},14.095);
+    tl.set("#s16-tab-i2",{opacity:0},14.405);
+    tl.to("#s16-tab-cam",{scale:1.203,x:-311.687,y:-132.344,duration:0.8,ease:"power2.inOut"},14.245);
+    tl.fromTo("#s16-hl8",{opacity:0,scale:1.05},{opacity:1,scale:1,duration:.32,ease:"power3.out"},16.871);
+    tl.to("#s16-hl8",{opacity:0,duration:.2},17.821);
+    tl.to("#s16-tab-i3",{opacity:1,duration:0.3,ease:"power1.inOut"},17.771);
+    tl.set("#s16-tab-i1",{opacity:0},18.081);
+    tl.fromTo("#s16-hl9",{opacity:0,scale:1.05},{opacity:1,scale:1,duration:.32,ease:"power3.out"},18.271);
+    tl.to("#s16-hl9",{opacity:0,duration:.2},20.689);
+    tl.to("#s16-tab",{opacity:0,duration:0.25,ease:"power2.in"},20.739);
+    tl.set({}, {}, 20.989);
+    window.__timelines["s16"] = tl;
+  </script>
+</template>

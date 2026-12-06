@@ -1,0 +1,126 @@
+<template>
+  <style>
+#root{position:absolute;inset:0;overflow:hidden;background:#F4F1EB;font-family:Inter,sans-serif;color:#111111}
+#root *{box-sizing:border-box}
+.abs{position:absolute}
+.eyebrow{position:absolute;font:700 22px/1 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#E11D48}
+.h1{position:absolute;font:800 78px/1.02 Inter,sans-serif;letter-spacing:-.035em;color:#111111}
+.lab{font:700 21px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#6b665e}
+.card{position:absolute;background:#fff;border-radius:22px;box-shadow:0 22px 54px rgba(17,17,17,.13),0 2px 6px rgba(17,17,17,.06)}
+.dev{position:absolute;background:#17171a;border-radius:46px;padding:22px;box-shadow:0 44px 110px rgba(17,17,17,.30),inset 0 0 0 2px #2c2c31}
+.dev .cam-dot{position:absolute;left:50%;top:8px;width:7px;height:7px;margin-left:-3px;border-radius:50%;background:#34343a}
+.view{position:relative;overflow:hidden;background:#fff;border-radius:20px}
+.cam{position:absolute;left:0;top:0;width:1180px;height:820px;transform-origin:0 0}
+.cam img{position:absolute;left:0;top:0;width:1180px;height:820px}
+.ov{position:absolute;inset:0;pointer-events:none}
+.hl{position:absolute;border:4px solid #E11D48;border-radius:14px;box-shadow:0 0 0 7px rgba(225,29,72,.16)}
+.hl b{position:absolute;left:-4px;bottom:calc(100% + 10px);white-space:nowrap;background:#E11D48;color:#fff;font:700 22px/1 Inter,sans-serif;padding:10px 14px;border-radius:10px}
+.hl.below b{bottom:auto;top:calc(100% + 10px)}
+.hl.r b{left:auto;right:-4px}
+.hl.side b{left:calc(100% + 16px);bottom:auto;top:50%;transform:translateY(-50%)}
+.note{position:absolute;background:#111111;color:#fff;border-radius:16px;padding:16px 22px;font:600 26px/1.3 Inter,sans-serif;box-shadow:0 14px 34px rgba(0,0,0,.28);white-space:nowrap}
+.note em{font-style:normal;color:#FF8FA8}
+.note small{display:block;font:500 19px/1.3 'JetBrains Mono',monospace;color:#bdb6ab;margin-top:6px}
+.mono{font-family:'JetBrains Mono',monospace}
+.w{display:inline-block}
+.verdict{display:inline-flex;align-items:center;gap:10px;border-radius:12px;padding:10px 16px;font:700 24px/1 Inter,sans-serif;color:#fff;white-space:nowrap}
+.verdict.ok{background:#15803D}
+.verdict.no{background:#C2410C}
+</style>
+  <div id="root" data-composition-id="s17" data-width="1920" data-height="1080">
+<div class="eyebrow" style="left:130px;top:96px">When does a read count?</div>
+<div class="card" id="s17-map" style="left:110px;top:170px;width:820px;height:720px;opacity:0;overflow:hidden">
+    <div class="lab" style="position:absolute;left:28px;top:26px">shop floor · from above</div>
+    <div class="abs" id="s17-zone" style="left:160px;top:190px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(225,29,72,.22) 0%,rgba(225,29,72,.10) 55%,rgba(225,29,72,0) 72%)"></div>
+    <div class="abs" style="left:235px;top:300px;width:190px;height:120px;border-radius:18px;background:linear-gradient(#2a2a2e,#141416);box-shadow:0 14px 30px rgba(17,17,17,.25)"><div class="mono" style="position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:20px;letter-spacing:.16em;color:#fff">TRAY</div></div>
+    <div class="abs" id="s17-a" style="left:292px;top:306px;width:76px;height:76px;border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,.25);opacity:0"><img src="assets/img/tweed_jacket.jpg" style="width:100%;height:100%;object-fit:cover;object-position:50% 30%"></div>
+    <div class="abs" style="left:40px;right:40px;top:510px;border-top:3px dashed #cfc9bf"></div>
+    <div class="mono abs" style="left:44px;top:520px;font-size:20px;color:#57534d;letter-spacing:.12em">WALKWAY</div>
+    <div class="abs" id="s17-walker" style="left:-140px;top:430px;width:110px;height:110px;border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,.25)"><img src="assets/img/sun_jacket.jpg" style="width:100%;height:100%;object-fit:cover;object-position:50% 30%"></div>
+    <div class="abs" id="s17-rail" style="left:670px;top:110px;width:110px;height:530px;opacity:0">
+      <div class="abs" style="left:52px;top:0;bottom:0;width:6px;border-radius:3px;background:#8f8a82"></div>
+      <div class="abs" style="left:14px;top:30px;width:82px;height:62px;border-radius:12px;background:#c9b8a3;box-shadow:0 4px 10px rgba(0,0,0,.15)"></div><div class="abs" style="left:14px;top:122px;width:82px;height:62px;border-radius:12px;background:#6b7a8f;box-shadow:0 4px 10px rgba(0,0,0,.15)"></div><div class="abs" style="left:14px;top:214px;width:82px;height:62px;border-radius:12px;background:#2f2f33;box-shadow:0 4px 10px rgba(0,0,0,.15)"></div><div class="abs" style="left:14px;top:306px;width:82px;height:62px;border-radius:12px;background:#b5c4b1;box-shadow:0 4px 10px rgba(0,0,0,.15)"></div><div class="abs" style="left:14px;top:398px;width:82px;height:62px;border-radius:12px;background:#d8a7a0;box-shadow:0 4px 10px rgba(0,0,0,.15)"></div>
+      <div class="mono abs" style="left:0;right:0;bottom:-40px;text-align:center;font-size:20px;color:#57534d;letter-spacing:.1em">RAIL</div>
+    </div>
+    <div class="abs" id="s17-metre" style="left:440px;top:354px;width:240px;opacity:0"><div style="border-top:2px solid #111111;position:relative"><span style="position:absolute;left:0;top:-8px;height:14px;border-left:2px solid #111111"></span><span style="position:absolute;right:0;top:-8px;height:14px;border-left:2px solid #111111"></span></div><div class="mono" style="text-align:center;font-size:18px;margin-top:8px">≈ 1 m</div></div>
+  </div>
+<div class="abs" id="s17-ping0" style="left:330px;top:420px;width:220px;height:220px;border-radius:50%;border:3px solid #E11D48;opacity:0"></div>
+<div class="abs" id="s17-ping1" style="left:330px;top:420px;width:220px;height:220px;border-radius:50%;border:3px solid #E11D48;opacity:0"></div>
+<div class="abs" id="s17-ping2" style="left:330px;top:420px;width:220px;height:220px;border-radius:50%;border:3px solid #E11D48;opacity:0"></div>
+<div class="abs" id="s17-weak0" style="left:745px;top:440px;width:180px;height:180px;border-radius:50%;border:2px dashed rgba(225,29,72,.5);opacity:0"></div>
+<div class="abs" id="s17-weak1" style="left:745px;top:440px;width:180px;height:180px;border-radius:50%;border:2px dashed rgba(225,29,72,.5);opacity:0"></div>
+<div class="abs" id="s17-weak2" style="left:745px;top:440px;width:180px;height:180px;border-radius:50%;border:2px dashed rgba(225,29,72,.5);opacity:0"></div>
+<div class="abs" id="s17-rules" style="left:990px;top:170px;width:830px;opacity:0">
+    <div style="display:flex;gap:46px;padding:0 26px">
+      <div id="s17-rule0" style="width:300px;opacity:0"><div class="lab">rests on the tray</div><div style="font:800 40px/1.1 Inter,sans-serif;margin-top:10px">≥ 0.5 s</div></div>
+      <div id="s17-rule1" style="width:260px;opacity:0"><div class="lab">signal</div><div style="font:800 40px/1.1 Inter,sans-serif;margin-top:10px">&gt; −55 dBm</div></div>
+    </div></div>
+<div class="card" id="s17-r0" style="left:990px;top:320px;width:830px;height:160px;opacity:0;padding:22px 26px">
+      <div style="font:700 28px/1.1 Inter,sans-serif">Tweed jacket, set down</div><div class="mono" style="font-size:19px;color:#57534d;margin-top:6px">on the tray</div>
+      <div class="abs" style="left:26px;top:96px;width:300px;height:16px;border-radius:8px;background:#ece7df"><div id="s17-t0" style="height:100%;width:0;border-radius:8px;background:#111111"></div><span style="position:absolute;left:150px;top:-8px;height:32px;border-left:3px solid #E11D48"></span></div>
+      <div class="mono abs" id="s17-tv0" style="left:26px;top:122px;font-size:20px;color:#3a3732;opacity:0;white-space:nowrap">0.6 s and still there</div>
+      <div class="abs" style="left:372px;top:96px;width:220px;height:16px;border-radius:8px;background:#ece7df"><div id="s17-s0" style="height:100%;width:0;border-radius:8px;background:#111111"></div><span style="position:absolute;left:128.33333333333334px;top:-8px;height:32px;border-left:3px solid #E11D48"></span></div>
+      <div class="mono abs" id="s17-sv0" style="left:372px;top:122px;font-size:20px;color:#3a3732;opacity:0;white-space:nowrap">strong</div>
+      <div class="abs" id="s17-v0" style="right:26px;top:84px;opacity:0"><span class="verdict ok">✓ Accepted</span></div>
+    </div>
+<div class="card" id="s17-r1" style="left:990px;top:502px;width:830px;height:160px;opacity:0;padding:22px 26px">
+      <div style="font:700 28px/1.1 Inter,sans-serif">Another jacket, swiped past</div><div class="mono" style="font-size:19px;color:#57534d;margin-top:6px">carried along the walkway</div>
+      <div class="abs" style="left:26px;top:96px;width:300px;height:16px;border-radius:8px;background:#ece7df"><div id="s17-t1" style="height:100%;width:0;border-radius:8px;background:#111111"></div><span style="position:absolute;left:150px;top:-8px;height:32px;border-left:3px solid #E11D48"></span></div>
+      <div class="mono abs" id="s17-tv1" style="left:26px;top:122px;font-size:20px;color:#3a3732;opacity:0;white-space:nowrap">0.3 s, then gone</div>
+      <div class="abs" style="left:372px;top:96px;width:220px;height:16px;border-radius:8px;background:#ece7df"><div id="s17-s1" style="height:100%;width:0;border-radius:8px;background:#111111"></div><span style="position:absolute;left:128.33333333333334px;top:-8px;height:32px;border-left:3px solid #E11D48"></span></div>
+      <div class="mono abs" id="s17-sv1" style="left:372px;top:122px;font-size:20px;color:#3a3732;opacity:0;white-space:nowrap">strong</div>
+      <div class="abs" id="s17-v1" style="right:26px;top:84px;opacity:0"><span class="verdict no">✕ Ignored</span></div>
+    </div>
+<div class="card" id="s17-r2" style="left:990px;top:684px;width:830px;height:160px;opacity:0;padding:22px 26px">
+      <div style="font:700 28px/1.1 Inter,sans-serif">Stock on the rail</div><div class="mono" style="font-size:19px;color:#57534d;margin-top:6px">hanging about a metre away</div>
+      <div class="abs" style="left:26px;top:96px;width:300px;height:16px;border-radius:8px;background:#ece7df"><div id="s17-t2" style="height:100%;width:0;border-radius:8px;background:#111111"></div><span style="position:absolute;left:150px;top:-8px;height:32px;border-left:3px solid #E11D48"></span></div>
+      <div class="mono abs" id="s17-tv2" style="left:26px;top:122px;font-size:20px;color:#3a3732;opacity:0;white-space:nowrap">there all along</div>
+      <div class="abs" style="left:372px;top:96px;width:220px;height:16px;border-radius:8px;background:#ece7df"><div id="s17-s2" style="height:100%;width:0;border-radius:8px;background:#111111"></div><span style="position:absolute;left:128.33333333333334px;top:-8px;height:32px;border-left:3px solid #E11D48"></span></div>
+      <div class="mono abs" id="s17-sv2" style="left:372px;top:122px;font-size:20px;color:#3a3732;opacity:0;white-space:nowrap">-69 dBm, too weak</div>
+      <div class="abs" id="s17-v2" style="right:26px;top:84px;opacity:0"><span class="verdict no">✕ Ignored</span></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s17-map",Object.assign({opacity:0},{y:30}),{opacity:1,x:0,y:0,scale:1,duration:0.5,ease:"power3.out"},0.05);
+    tl.fromTo("#s17-rail",Object.assign({opacity:0},{}),{opacity:1,x:0,y:0,scale:1,duration:0.4,ease:"power3.out"},0.3);
+    tl.fromTo("#s17-a",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.4,ease:"back.out(1.5)"},0.5);
+    tl.fromTo("#s17-walker",{x:0},{x:980,duration:2.2,ease:"none"},0.6);
+    tl.fromTo("#s17-weak0",{opacity:.8,scale:.3},{opacity:0,scale:1.2,duration:1.2,ease:"power1.out",repeat:1,immediateRender:false},0.7);
+    tl.fromTo("#s17-weak1",{opacity:.8,scale:.3},{opacity:0,scale:1.2,duration:1.2,ease:"power1.out",repeat:1,immediateRender:false},1.05);
+    tl.fromTo("#s17-weak2",{opacity:.8,scale:.3},{opacity:0,scale:1.2,duration:1.2,ease:"power1.out",repeat:1,immediateRender:false},1.4);
+    tl.fromTo("#s17-rules",Object.assign({opacity:0},{}),{opacity:1,x:0,y:0,scale:1,duration:0.3,ease:"power3.out"},3.333);
+    tl.fromTo("#s17-rule0",{opacity:0,y:20},{opacity:1,y:0,duration:0.5,ease:"expo.out"},4.888);
+    tl.fromTo("#s17-rule1",{opacity:0,y:20},{opacity:1,y:0,duration:0.5,ease:"expo.out"},7.447);
+    tl.fromTo("#s17-r0",Object.assign({opacity:0},{x:30}),{opacity:1,x:0,y:0,scale:1,duration:0.35,ease:"power3.out"},4.988);
+    tl.fromTo("#s17-ping0",{opacity:.8,scale:.4},{opacity:0,scale:1.3,duration:.9,ease:"power1.out",repeat:2,immediateRender:false},5.088);
+    tl.fromTo("#s17-ping1",{opacity:.8,scale:.4},{opacity:0,scale:1.3,duration:.9,ease:"power1.out",repeat:2,immediateRender:false},5.388);
+    tl.fromTo("#s17-ping2",{opacity:.8,scale:.4},{opacity:0,scale:1.3,duration:.9,ease:"power1.out",repeat:2,immediateRender:false},5.688);
+    tl.fromTo("#s17-t0",{width:0,background:"#111111"},{width:180,background:"#15803D",duration:0.9,ease:"none"},5.288);
+    tl.fromTo("#s17-tv0",Object.assign({opacity:0},{}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},6.188);
+    tl.fromTo("#s17-s0",{width:0,background:"#111111"},{width:179.667,background:"#15803D",duration:0.5,ease:"none"},7.547);
+    tl.fromTo("#s17-sv0",Object.assign({opacity:0},{}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},8.047);
+    tl.fromTo("#s17-v0",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.4,ease:"back.out(1.5)"},8.142);
+    tl.fromTo("#s17-r1",Object.assign({opacity:0},{x:30}),{opacity:1,x:0,y:0,scale:1,duration:0.35,ease:"power3.out"},9.442);
+    tl.fromTo("#s17-walker",{x:0},{x:980,duration:1.6,ease:"none",immediateRender:false},9.642);
+    tl.fromTo("#s17-ping0",{opacity:.8,scale:.4},{opacity:0,scale:1.3,duration:.6,ease:"power1.out",immediateRender:false},10.311);
+    tl.fromTo("#s17-t1",{width:0,background:"#111111"},{width:90,background:"#C2410C",duration:0.35,ease:"none"},10.311);
+    tl.fromTo("#s17-tv1",Object.assign({opacity:0},{}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},11.582);
+    tl.fromTo("#s17-s1",{width:0,background:"#111111"},{width:165,background:"#15803D",duration:0.3,ease:"none"},10.311);
+    tl.fromTo("#s17-sv1",Object.assign({opacity:0},{}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},10.661);
+    tl.fromTo("#s17-v1",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.4,ease:"back.out(1.5)"},12.722);
+    tl.fromTo("#s17-r2",Object.assign({opacity:0},{x:30}),{opacity:1,x:0,y:0,scale:1,duration:0.35,ease:"power3.out"},14.339);
+    tl.fromTo("#s17-metre",Object.assign({opacity:0},{}),{opacity:1,x:0,y:0,scale:1,duration:0.4,ease:"power3.out"},14.539);
+    tl.fromTo("#s17-weak0",{opacity:.8,scale:.3},{opacity:0,scale:1.2,duration:1.2,ease:"power1.out",immediateRender:false},14.439);
+    tl.fromTo("#s17-weak1",{opacity:.8,scale:.3},{opacity:0,scale:1.2,duration:1.2,ease:"power1.out",immediateRender:false},14.789);
+    tl.fromTo("#s17-weak2",{opacity:.8,scale:.3},{opacity:0,scale:1.2,duration:1.2,ease:"power1.out",immediateRender:false},15.139);
+    tl.fromTo("#s17-t2",{width:0,background:"#111111"},{width:300,background:"#15803D",duration:0.8,ease:"none"},14.639);
+    tl.fromTo("#s17-tv2",Object.assign({opacity:0},{}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},15.439);
+    tl.fromTo("#s17-s2",{width:0,background:"#111111"},{width:77,background:"#C2410C",duration:0.4,ease:"none"},16.17);
+    tl.fromTo("#s17-sv2",Object.assign({opacity:0},{}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},16.57);
+    tl.fromTo("#s17-v2",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.4,ease:"back.out(1.5)"},16.775);
+    tl.to("#s17-map, #s17-rules, #s17-r0, #s17-r1, #s17-r2, #root .eyebrow",{opacity:0,filter:"blur(8px)",duration:0.3,ease:"power2.in"},19.664);
+    tl.set({}, {}, 20.014);
+    window.__timelines["s17"] = tl;
+  </script>
+</template>

@@ -1,0 +1,114 @@
+{
+  "s15_a": {
+    "file": "s15_a.wav",
+    "duration": 4.234,
+    "seed": 11,
+    "rate": 2.6,
+    "ok": true,
+    "text": "Part eight: the RFID self-scan kiosk, on the shop floor."
+  },
+  "s15_b": {
+    "file": "s15_b.wav",
+    "duration": 6.257,
+    "seed": 11,
+    "rate": 3.36,
+    "ok": true,
+    "text": "Each piece wears a small tag. The reader in the tray sends out radio, and the tag answers with its code."
+  },
+  "s15_c": {
+    "file": "s15_c.wav",
+    "duration": 4.288,
+    "seed": 11,
+    "rate": 2.8,
+    "ok": true,
+    "text": "The kiosk looks that code up: the exact product, colour and size."
+  },
+  "s16_a": {
+    "file": "s16_a.wav",
+    "duration": 6.122,
+    "seed": 11,
+    "rate": 3.43,
+    "ok": true,
+    "text": "Set the jacket down, and a moment later the screen shows its price, colours, and the sizes left in this store."
+  },
+  "s16_b": {
+    "file": "s16_b.wav",
+    "duration": 6.012,
+    "seed": 11,
+    "rate": 2.66,
+    "ok": true,
+    "text": "Two real tags, registered to these jackets; for filming, the kiosk's own simulator plays the reader."
+  },
+  "s16_c": {
+    "file": "s16_c.wav",
+    "duration": 3.647,
+    "seed": 11,
+    "rate": 3.84,
+    "ok": true,
+    "text": "The assistant knows what's on the tray, so just ask what goes with it."
+  },
+  "s17_a": {
+    "file": "s17_a.wav",
+    "duration": 2.136,
+    "seed": 11,
+    "rate": 3.74,
+    "ok": true,
+    "text": "But a shop floor is noisy for radio."
+  },
+  "s17_b": {
+    "file": "s17_b.wav",
+    "duration": 4.811,
+    "seed": 11,
+    "rate": 3.95,
+    "ok": true,
+    "text": "So a piece only counts if it rests on the tray for half a second, with a strong signal."
+  },
+  "s17_c": {
+    "file": "s17_c.wav",
+    "duration": 3.893,
+    "seed": 11,
+    "rate": 2.83,
+    "ok": true,
+    "text": "Someone swipes another jacket past: a third of a second, ignored."
+  },
+  "s17_d": {
+    "file": "s17_d.wav",
+    "duration": 3.503,
+    "seed": 11,
+    "rate": 3.14,
+    "ok": true,
+    "text": "Stock hanging a metre away reads too weak: ignored as well."
+  },
+  "s18_a": {
+    "file": "s18_a.wav",
+    "duration": 4.345,
+    "seed": 11,
+    "rate": 2.99,
+    "ok": true,
+    "text": "The reader log shows each decision; the screen stays on the tweed jacket."
+  },
+  "s18_b": {
+    "file": "s18_b.wav",
+    "duration": 3.871,
+    "seed": 11,
+    "rate": 3.36,
+    "ok": true,
+    "text": "Set the second jacket down on purpose, and the screen switches to it."
+  },
+  "s18_c": {
+    "file": "s18_c.wav",
+    "duration": 2.134,
+    "seed": 11,
+    "rate": 3.75,
+    "ok": true,
+    "text": "Lift one off, and it leaves the screen."
+  },
+  "s19_a": {
+    "file": "s19_a.wav",
+    "duration": 3.475,
+    "seed": 11,
+    "rate": 2.3,
+    "ok": true,
+    "text": "MODA: one assistant, online and in the store."
+  }
+}

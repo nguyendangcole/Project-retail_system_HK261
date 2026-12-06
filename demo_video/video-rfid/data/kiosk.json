@@ -1,0 +1,5960 @@
+{
+ "A": "E28069150000502A18A4CD8D",
+ "B": "E28069150000402A18A4818D",
+ "steps": {
+  "k01-idle": {
+   "at": 1796564767364,
+   "state": "idle",
+   "boxes": {
+    "kiosk-top#0": {
+     "x": 0,
+     "y": 0,
+     "w": 1180,
+     "h": 68,
+     "t": "MODA Reader not connected Connect reader Simulate scan VI EN Start over Call staff"
+    },
+    "kiosk-brand#1": {
+     "x": 20,
+     "y": 17,
+     "w": 296,
+     "h": 33,
+     "t": "MODA Reader not connected"
+    },
+    "kiosk-brand__mark#2": {
+     "x": 20,
+     "y": 18,
+     "w": 88,
+     "h": 32,
+     "t": "MODA"
+    },
+    "kiosk-reader#3": {
+     "x": 124,
+     "y": 17,
+     "w": 191,
+     "h": 33,
+     "t": "Reader not connected"
+    },
+    "kiosk-reader__dot#4": {
+     "x": 137,
+     "y": 28,
+     "w": 10,
+     "h": 10,
+     "t": ""
+    },
+    "kiosk-top__actions#5": {
+     "x": 352,
+     "y": 8,
+     "w": 808,
+     "h": 52,
+     "t": "Connect reader Simulate scan VI EN Start over Call staff"
+    },
+    "kiosk-btn#6": {
+     "x": 352,
+     "y": 8,
+     "w": 192,
+     "h": 52,
+     "t": "Connect reader"
+    },
+    "kiosk-btn#7": {
+     "x": 553,
+     "y": 8,
+     "w": 179,
+     "h": 52,
+     "t": "Simulate scan"
+    },
+    "kiosk-lang#8": {
+     "x": 742,
+     "y": 8,
+     "w": 110,
+     "h": 52,
+     "t": "VI EN"
+    },
+    "button#9": {
+     "x": 745,
+     "y": 11,
+     "w": 52,
+     "h": 46,
+     "t": "VI"
+    },
+    "button#10": {
+     "x": 797,
+     "y": 11,
+     "w": 52,
+     "h": 46,
+     "t": "EN"
+    },
+    "kiosk-btn#11": {
+     "x": 862,
+     "y": 8,
+     "w": 148,
+     "h": 52,
+     "t": "Start over"
+    },
+    "kiosk-btn#12": {
+     "x": 1019,
+     "y": 8,
+     "w": 141,
+     "h": 52,
+     "t": "Call staff"
+    },
+    "kiosk-body#13": {
+     "x": 0,
+     "y": 68,
+     "w": 1180,
+     "h": 752,
+     "t": "LOOK IT UP YOURSELF Place an item on the tray Hold the label flat on the tray. Price, si"
+    },
+    "kiosk-stage#14": {
+     "x": 0,
+     "y": 68,
+     "w": 780,
+     "h": 752,
+     "t": "LOOK IT UP YOURSELF Place an item on the tray Hold the label flat on the tray. Price, si"
+    },
+    "kiosk-idle#15": {
+     "x": 0,
+     "y": 68,
+     "w": 780,
+     "h": 752,
+     "t": "LOOK IT UP YOURSELF Place an item on the tray Hold the label flat on the tray. Price, si"
+    },
+    "kiosk-tray#16": {
+     "x": 270,
+     "y": 163,
+     "w": 240,
+     "h": 190,
+     "t": ""
+    },
+    "kiosk-tray__wave#17": {
+     "x": 276,
+     "y": 161,
+     "w": 228,
+     "h": 228,
+     "t": ""
+    },
+    "kiosk-tray__wave#18": {
+     "x": 290,
+     "y": 174,
+     "w": 201,
+     "h": 201,
+     "t": ""
+    },
+    "kiosk-tray__wave#19": {
+     "x": 318,
+     "y": 203,
+     "w": 143,
+     "h": 143,
+     "t": ""
+    },
+    "kiosk-tray__pad#20": {
+     "x": 285,
+     "y": 301,
+     "w": 210,
+     "h": 46,
+     "t": ""
+    },
+    "kiosk-tray__tag#21": {
+     "x": 354,
+     "y": 236,
+     "w": 72,
+     "h": 86,
+     "t": ""
+    },
+    "kiosk-kicker#22": {
+     "x": 294,
+     "y": 373,
+     "w": 193,
+     "h": 20,
+     "t": "LOOK IT UP YOURSELF"
+    },
+    "kiosk-idle__title#23": {
+     "x": 149,
+     "y": 401,
+     "w": 481,
+     "h": 46,
+     "t": "Place an item on the tray"
+    },
+    "kiosk-idle__lead#24": {
+     "x": 84,
+     "y": 459,
+     "w": 612,
+     "h": 52,
+     "t": "Hold the label flat on the tray. Price, sizes in this store and styling ideas will appear "
+    },
+    "kiosk-steps#25": {
+     "x": 80,
+     "y": 539,
+     "w": 620,
+     "h": 110,
+     "t": "Place an item See sizes in stock Ask the MODA assistant"
+    },
+    "kiosk-steps__icon#26": {
+     "x": 155,
+     "y": 557,
+     "w": 48,
+     "h": 48,
+     "t": ""
+    },
+    "kiosk-steps__icon#27": {
+     "x": 366,
+     "y": 557,
+     "w": 48,
+     "h": 48,
+     "t": ""
+    },
+    "kiosk-steps__icon#28": {
+     "x": 577,
+     "y": 557,
+     "w": 48,
+     "h": 48,
+     "t": ""
+    },
+    "kiosk-link#29": {
+     "x": 193,
+     "y": 669,
+     "w": 395,
+     "h": 48,
+     "t": "Or ask the assistant now — no scan needed →"
+    },
+    "kiosk-chat#30": {
+     "x": 780,
+     "y": 68,
+     "w": 400,
+     "h": 752,
+     "t": "MODA Assistant Ready to help Hi! I’m the MODA assistant. Place an item on the tray and I"
+    },
+    "assistant#31": {
+     "x": 781,
+     "y": 68,
+     "w": 399,
+     "h": 752,
+     "t": "MODA Assistant Ready to help Hi! I’m the MODA assistant. Place an item on the tray and I"
+    },
+    "assistant__icon-btn#32": {
+     "x": 1132,
+     "y": 78,
+     "w": 44,
+     "h": 44,
+     "t": ""
+    },
+    "assistant-msg#33": {
+     "x": 797,
+     "y": 148,
+     "w": 367,
+     "h": 115,
+     "t": "Hi! I’m the MODA assistant. Place an item on the tray and I’ll help with sizes, styling an"
+    },
+    "kiosk-prompts#34": {
+     "x": 781,
+     "y": 648,
+     "w": 399,
+     "h": 58,
+     "t": "A dress for a party Smart outfit for the office Returns policy"
+    },
+    "kiosk-prompt#35": {
+     "x": 793,
+     "y": 652,
+     "w": 167,
+     "h": 44,
+     "t": "A dress for a party"
+    },
+    "kiosk-prompt#36": {
+     "x": 968,
+     "y": 652,
+     "w": 214,
+     "h": 44,
+     "t": "Smart outfit for the office"
+    },
+    "kiosk-prompt#37": {
+     "x": 1190,
+     "y": 652,
+     "w": 136,
+     "h": 44,
+     "t": "Returns policy"
+    },
+    "assistant__send#38": {
+     "x": 1117,
+     "y": 713,
+     "w": 44,
+     "h": 44,
+     "t": ""
+    }
+   }
+  },
+  "k02-idle-again": {
+   "at": 1796564776761,
+   "state": "idle",
+   "boxes": {
+    "kiosk-top#0": {
+     "x": 0,
+     "y": 0,
+     "w": 1180,
+     "h": 68,
+     "t": "MODA Reader not connected Connect reader Simulate scan VI EN Start over Call staff"
+    },
+    "kiosk-brand#1": {
+     "x": 20,
+     "y": 17,
+     "w": 296,
+     "h": 33,
+     "t": "MODA Reader not connected"
+    },
+    "kiosk-brand__mark#2": {
+     "x": 20,
+     "y": 18,
+     "w": 88,
+     "h": 32,
+     "t": "MODA"
+    },
+    "kiosk-reader#3": {
+     "x": 124,
+     "y": 17,
+     "w": 191,
+     "h": 33,
+     "t": "Reader not connected"
+    },
+    "kiosk-reader__dot#4": {
+     "x": 137,
+     "y": 28,
+     "w": 10,
+     "h": 10,
+     "t": ""
+    },
+    "kiosk-top__actions#5": {
+     "x": 352,
+     "y": 8,
+     "w": 808,
+     "h": 52,
+     "t": "Connect reader Simulate scan VI EN Start over Call staff"
+    },
+    "kiosk-btn#6": {
+     "x": 352,
+     "y": 8,
+     "w": 192,
+     "h": 52,
+     "t": "Connect reader"
+    },
+    "kiosk-btn#7": {
+     "x": 553,
+     "y": 8,
+     "w": 179,
+     "h": 52,
+     "t": "Simulate scan"
+    },
+    "kiosk-lang#8": {
+     "x": 742,
+     "y": 8,
+     "w": 110,
+     "h": 52,
+     "t": "VI EN"
+    },
+    "button#9": {
+     "x": 745,
+     "y": 11,
+     "w": 52,
+     "h": 46,
+     "t": "VI"
+    },
+    "button#10": {
+     "x": 797,
+     "y": 11,
+     "w": 52,
+     "h": 46,
+     "t": "EN"
+    },
+    "kiosk-btn#11": {
+     "x": 862,
+     "y": 8,
+     "w": 148,
+     "h": 52,
+     "t": "Start over"
+    },
+    "kiosk-btn#12": {
+     "x": 1019,
+     "y": 8,
+     "w": 141,
+     "h": 52,
+     "t": "Call staff"
+    },
+    "kiosk-body#13": {
+     "x": 0,
+     "y": 68,
+     "w": 1180,
+     "h": 752,
+     "t": "LOOK IT UP YOURSELF Place an item on the tray Hold the label flat on the tray. Price, si"
+    },
+    "kiosk-stage#14": {
+     "x": 0,
+     "y": 68,
+     "w": 780,
+     "h": 752,
+     "t": "LOOK IT UP YOURSELF Place an item on the tray Hold the label flat on the tray. Price, si"
+    },
+    "kiosk-idle#15": {
+     "x": 0,
+     "y": 68,
+     "w": 780,
+     "h": 752,
+     "t": "LOOK IT UP YOURSELF Place an item on the tray Hold the label flat on the tray. Price, si"
+    },
+    "kiosk-tray#16": {
+     "x": 270,
+     "y": 163,
+     "w": 240,
+     "h": 190,
+     "t": ""
+    },
+    "kiosk-tray__wave#17": {
+     "x": 332,
+     "y": 216,
+     "w": 117,
+     "h": 117,
+     "t": ""
+    },
+    "kiosk-tray__wave#18": {
+     "x": 277,
+     "y": 162,
+     "w": 225,
+     "h": 225,
+     "t": ""
+    },
+    "kiosk-tray__wave#19": {
+     "x": 296,
+     "y": 181,
+     "w": 188,
+     "h": 188,
+     "t": ""
+    },
+    "kiosk-tray__pad#20": {
+     "x": 285,
+     "y": 301,
+     "w": 210,
+     "h": 46,
+     "t": ""
+    },
+    "kiosk-tray__tag#21": {
+     "x": 355,
+     "y": 232,
+     "w": 70,
+     "h": 85,
+     "t": ""
+    },
+    "kiosk-kicker#22": {
+     "x": 294,
+     "y": 373,
+     "w": 193,
+     "h": 20,
+     "t": "LOOK IT UP YOURSELF"
+    },
+    "kiosk-idle__title#23": {
+     "x": 149,
+     "y": 401,
+     "w": 481,
+     "h": 46,
+     "t": "Place an item on the tray"
+    },
+    "kiosk-idle__lead#24": {
+     "x": 84,
+     "y": 459,
+     "w": 612,
+     "h": 52,
+     "t": "Hold the label flat on the tray. Price, sizes in this store and styling ideas will appear "
+    },
+    "kiosk-steps#25": {
+     "x": 80,
+     "y": 539,
+     "w": 620,
+     "h": 110,
+     "t": "Place an item See sizes in stock Ask the MODA assistant"
+    },
+    "kiosk-steps__icon#26": {
+     "x": 155,
+     "y": 557,
+     "w": 48,
+     "h": 48,
+     "t": ""
+    },
+    "kiosk-steps__icon#27": {
+     "x": 366,
+     "y": 557,
+     "w": 48,
+     "h": 48,
+     "t": ""
+    },
+    "kiosk-steps__icon#28": {
+     "x": 577,
+     "y": 557,
+     "w": 48,
+     "h": 48,
+     "t": ""
+    },
+    "kiosk-link#29": {
+     "x": 193,
+     "y": 669,
+     "w": 395,
+     "h": 48,
+     "t": "Or ask the assistant now — no scan needed →"
+    },
+    "kiosk-chat#30": {
+     "x": 780,
+     "y": 68,
+     "w": 400,
+     "h": 752,
+     "t": "MODA Assistant Ready to help Hi! I’m the MODA assistant. Place an item on the tray and I"
+    },
+    "assistant#31": {
+     "x": 781,
+     "y": 68,
+     "w": 399,
+     "h": 752,
+     "t": "MODA Assistant Ready to help Hi! I’m the MODA assistant. Place an item on the tray and I"
+    },
+    "assistant__icon-btn#32": {
+     "x": 1132,
+     "y": 78,
+     "w": 44,
+     "h": 44,
+     "t": ""
+    },
+    "assistant-msg#33": {
+     "x": 797,
+     "y": 148,
+     "w": 367,
+     "h": 115,
+     "t": "Hi! I’m the MODA assistant. Place an item on the tray and I’ll help with sizes, styling an"
+    },
+    "kiosk-prompts#34": {
+     "x": 781,
+     "y": 648,
+     "w": 399,
+     "h": 58,
+     "t": "A dress for a party Smart outfit for the office Returns policy"
+    },
+    "kiosk-prompt#35": {
+     "x": 793,
+     "y": 652,
+     "w": 167,
+     "h": 44,
+     "t": "A dress for a party"
+    },
+    "kiosk-prompt#36": {
+     "x": 968,
+     "y": 652,
+     "w": 214,
+     "h": 44,
+     "t": "Smart outfit for the office"
+    },
+    "kiosk-prompt#37": {
+     "x": 1190,
+     "y": 652,
+     "w": 136,
+     "h": 44,
+     "t": "Returns policy"
+    },
+    "assistant__send#38": {
+     "x": 1117,
+     "y": 713,
+     "w": 44,
+     "h": 44,
+     "t": ""
+    }
+   }
+  },
+  "k04-product-A": {
+   "at": 1796564781699,
+   "state": "product",
+   "boxes": {
+    "kiosk-top#0": {
+     "x": 0,
+     "y": 0,
+     "w": 1180,
+     "h": 68,
+     "t": "MODA Reader not connected Connect reader Simulate scan VI EN Start over Call staff"
+    },
+    "kiosk-brand#1": {
+     "x": 20,
+     "y": 17,
+     "w": 296,
+     "h": 33,
+     "t": "MODA Reader not connected"
+    },
+    "kiosk-brand__mark#2": {
+     "x": 20,
+     "y": 18,
+     "w": 88,
+     "h": 32,
+     "t": "MODA"
+    },
+    "kiosk-reader#3": {
+     "x": 124,
+     "y": 17,
+     "w": 191,
+     "h": 33,
+     "t": "Reader not connected"
+    },
+    "kiosk-reader__dot#4": {
+     "x": 137,
+     "y": 28,
+     "w": 10,
+     "h": 10,
+     "t": ""
+    },
+    "kiosk-top__actions#5": {
+     "x": 352,
+     "y": 8,
+     "w": 808,
+     "h": 52,
+     "t": "Connect reader Simulate scan VI EN Start over Call staff"
+    },
+    "kiosk-btn#6": {
+     "x": 352,
+     "y": 8,
+     "w": 192,
+     "h": 52,
+     "t": "Connect reader"
+    },
+    "kiosk-btn#7": {
+     "x": 553,
+     "y": 8,
+     "w": 179,
+     "h": 52,
+     "t": "Simulate scan"
+    },
+    "kiosk-lang#8": {
+     "x": 742,
+     "y": 8,
+     "w": 110,
+     "h": 52,
+     "t": "VI EN"
+    },
+    "button#9": {
+     "x": 745,
+     "y": 11,
+     "w": 52,
+     "h": 46,
+     "t": "VI"
+    },
+    "button#10": {
+     "x": 797,
+     "y": 11,
+     "w": 52,
+     "h": 46,
+     "t": "EN"
+    },
+    "kiosk-btn#11": {
+     "x": 862,
+     "y": 8,
+     "w": 148,
+     "h": 52,
+     "t": "Start over"
+    },
+    "kiosk-btn#12": {
+     "x": 1019,
+     "y": 8,
+     "w": 141,
+     "h": 52,
+     "t": "Call staff"
+    },
+    "kiosk-body#13": {
+     "x": 0,
+     "y": 68,
+     "w": 1180,
+     "h": 752,
+     "t": "You’re holding · XL JACKET · YODY Women's tweed jacket 399,500₫ You’re holding: Light B"
+    },
+    "kiosk-stage#14": {
+     "x": 0,
+     "y": 68,
+     "w": 780,
+     "h": 752,
+     "t": "You’re holding · XL JACKET · YODY Women's tweed jacket 399,500₫ You’re holding: Light B"
+    },
+    "kiosk-product#15": {
+     "x": 0,
+     "y": 68,
+     "w": 780,
+     "h": 974,
+     "t": "You’re holding · XL JACKET · YODY Women's tweed jacket 399,500₫ You’re holding: Light B"
+    },
+    "kiosk-product__main#16": {
+     "x": 28,
+     "y": 108,
+     "w": 724,
+     "h": 515,
+     "t": "You’re holding · XL JACKET · YODY Women's tweed jacket 399,500₫ You’re holding: Light B"
+    },
+    "kiosk-media#17": {
+     "x": 28,
+     "y": 108,
+     "w": 290,
+     "h": 470,
+     "t": "You’re holding · XL"
+    },
+    "kiosk-media__main#18": {
+     "x": 28,
+     "y": 108,
+     "w": 290,
+     "h": 386,
+     "t": "You’re holding · XL"
+    },
+    "kiosk-badge#19": {
+     "x": 40,
+     "y": 120,
+     "w": 148,
+     "h": 32,
+     "t": "You’re holding · XL"
+    },
+    "kiosk-media__thumbs#20": {
+     "x": 28,
+     "y": 504,
+     "w": 290,
+     "h": 75,
+     "t": ""
+    },
+    "button#21": {
+     "x": 28,
+     "y": 504,
+     "w": 56,
+     "h": 75,
+     "t": ""
+    },
+    "button#22": {
+     "x": 92,
+     "y": 504,
+     "w": 56,
+     "h": 75,
+     "t": ""
+    },
+    "button#23": {
+     "x": 156,
+     "y": 504,
+     "w": 56,
+     "h": 75,
+     "t": ""
+    },
+    "button#24": {
+     "x": 220,
+     "y": 504,
+     "w": 56,
+     "h": 75,
+     "t": ""
+    },
+    "kiosk-info#25": {
+     "x": 346,
+     "y": 108,
+     "w": 406,
+     "h": 515,
+     "t": "JACKET · YODY Women's tweed jacket 399,500₫ You’re holding: Light Blue · XL SAME STYLE,"
+    },
+    "kiosk-info__kicker#26": {
+     "x": 346,
+     "y": 108,
+     "w": 406,
+     "h": 19,
+     "t": "JACKET · YODY"
+    },
+    "kiosk-info__title#27": {
+     "x": 346,
+     "y": 132,
+     "w": 406,
+     "h": 34,
+     "t": "Women's tweed jacket"
+    },
+    "kiosk-price#28": {
+     "x": 346,
+     "y": 176,
+     "w": 406,
+     "h": 41,
+     "t": "399,500₫"
+    },
+    "kiosk-price__now#29": {
+     "x": 346,
+     "y": 176,
+     "w": 133,
+     "h": 41,
+     "t": "399,500₫"
+    },
+    "kiosk-holding#30": {
+     "x": 346,
+     "y": 235,
+     "w": 247,
+     "h": 38,
+     "t": "You’re holding: Light Blue · XL"
+    },
+    "kiosk-label#31": {
+     "x": 346,
+     "y": 290,
+     "w": 406,
+     "h": 19,
+     "t": "SAME STYLE, OTHER COLOURS"
+    },
+    "kiosk-swatches#32": {
+     "x": 346,
+     "y": 318,
+     "w": 406,
+     "h": 48,
+     "t": "Light Blue Black"
+    },
+    "kiosk-swatch#33": {
+     "x": 346,
+     "y": 318,
+     "w": 135,
+     "h": 48,
+     "t": "Light Blue"
+    },
+    "kiosk-swatch__dot#34": {
+     "x": 356,
+     "y": 329,
+     "w": 26,
+     "h": 26,
+     "t": ""
+    },
+    "kiosk-swatch#35": {
+     "x": 489,
+     "y": 318,
+     "w": 102,
+     "h": 48,
+     "t": "Black"
+    },
+    "kiosk-swatch__dot#36": {
+     "x": 499,
+     "y": 329,
+     "w": 26,
+     "h": 26,
+     "t": ""
+    },
+    "kiosk-label#37": {
+     "x": 346,
+     "y": 383,
+     "w": 406,
+     "h": 19,
+     "t": "SIZES IN THIS STORE"
+    },
+    "kiosk-sizes#38": {
+     "x": 346,
+     "y": 411,
+     "w": 406,
+     "h": 74,
+     "t": "S sold out XL last one"
+    },
+    "kiosk-size#39": {
+     "x": 346,
+     "y": 411,
+     "w": 94,
+     "h": 74,
+     "t": "S sold out"
+    },
+    "kiosk-size__name#40": {
+     "x": 386,
+     "y": 426,
+     "w": 14,
+     "h": 23,
+     "t": "S"
+    },
+    "kiosk-size__stock#41": {
+     "x": 368,
+     "y": 451,
+     "w": 50,
+     "h": 19,
+     "t": "sold out"
+    },
+    "kiosk-size#42": {
+     "x": 450,
+     "y": 411,
+     "w": 94,
+     "h": 74,
+     "t": "XL last one"
+    },
+    "kiosk-size__name#43": {
+     "x": 483,
+     "y": 426,
+     "w": 27,
+     "h": 23,
+     "t": "XL"
+    },
+    "kiosk-size__stock#44": {
+     "x": 472,
+     "y": 451,
+     "w": 49,
+     "h": 19,
+     "t": "last one"
+    },
+    "kiosk-size__held#45": {
+     "x": 532,
+     "y": 405,
+     "w": 18,
+     "h": 18,
+     "t": ""
+    },
+    "kiosk-hint#46": {
+     "x": 346,
+     "y": 496,
+     "w": 406,
+     "h": 22,
+     "t": "Only one size XL left in this store."
+    },
+    "kiosk-online#47": {
+     "x": 346,
+     "y": 524,
+     "w": 406,
+     "h": 20,
+     "t": "Online: in stock"
+    },
+    "kiosk-details#48": {
+     "x": 346,
+     "y": 562,
+     "w": 406,
+     "h": 53,
+     "t": "Fabric & details"
+    },
+    "kiosk-pairs#49": {
+     "x": 28,
+     "y": 643,
+     "w": 724,
+     "h": 297,
+     "t": "WEAR IT WITH Women's dress 149,000₫ Women's dress 199,000₫ Women's loose-fit pleated skir"
+    },
+    "kiosk-label#50": {
+     "x": 28,
+     "y": 643,
+     "w": 724,
+     "h": 19,
+     "t": "WEAR IT WITH"
+    },
+    "kiosk-pairs__list#51": {
+     "x": 28,
+     "y": 671,
+     "w": 724,
+     "h": 269,
+     "t": "Women's dress 149,000₫ Women's dress 199,000₫ Women's loose-fit pleated skirt 49,000₫ Wome"
+    },
+    "kiosk-mini#52": {
+     "x": 28,
+     "y": 671,
+     "w": 148,
+     "h": 247,
+     "t": "Women's dress 149,000₫"
+    },
+    "kiosk-mini__img#53": {
+     "x": 28,
+     "y": 671,
+     "w": 148,
+     "h": 197,
+     "t": ""
+    },
+    "kiosk-mini__title#54": {
+     "x": 28,
+     "y": 874,
+     "w": 148,
+     "h": 18,
+     "t": "Women's dress"
+    },
+    "kiosk-mini__price#55": {
+     "x": 28,
+     "y": 897,
+     "w": 148,
+     "h": 20,
+     "t": "149,000₫"
+    },
+    "kiosk-mini#56": {
+     "x": 188,
+     "y": 671,
+     "w": 148,
+     "h": 247,
+     "t": "Women's dress 199,000₫"
+    },
+    "kiosk-mini__img#57": {
+     "x": 188,
+     "y": 671,
+     "w": 148,
+     "h": 197,
+     "t": ""
+    },
+    "kiosk-mini__title#58": {
+     "x": 188,
+     "y": 874,
+     "w": 148,
+     "h": 18,
+     "t": "Women's dress"
+    },
+    "kiosk-mini__price#59": {
+     "x": 188,
+     "y": 897,
+     "w": 148,
+     "h": 20,
+     "t": "199,000₫"
+    },
+    "kiosk-mini#60": {
+     "x": 348,
+     "y": 671,
+     "w": 148,
+     "h": 265,
+     "t": "Women's loose-fit pleated skirt 49,000₫"
+    },
+    "kiosk-mini__img#61": {
+     "x": 348,
+     "y": 671,
+     "w": 148,
+     "h": 197,
+     "t": ""
+    },
+    "kiosk-mini__title#62": {
+     "x": 348,
+     "y": 874,
+     "w": 148,
+     "h": 36,
+     "t": "Women's loose-fit pleated skirt"
+    },
+    "kiosk-mini__price#63": {
+     "x": 348,
+     "y": 916,
+     "w": 148,
+     "h": 20,
+     "t": "49,000₫"
+    },
+    "kiosk-mini#64": {
+     "x": 508,
+     "y": 671,
+     "w": 148,
+     "h": 247,
+     "t": "Women's skirt 199,000₫"
+    },
+    "kiosk-mini__img#65": {
+     "x": 508,
+     "y": 671,
+     "w": 148,
+     "h": 197,
+     "t": ""
+    },
+    "kiosk-mini__title#66": {
+     "x": 508,
+     "y": 874,
+     "w": 148,
+     "h": 18,
+     "t": "Women's skirt"
+    },
+    "kiosk-mini__price#67": {
+     "x": 508,
+     "y": 897,
+     "w": 148,
+     "h": 20,
+     "t": "199,000₫"
+    },
+    "kiosk-bar#68": {
+     "x": 0,
+     "y": 738,
+     "w": 780,
+     "h": 82,
+     "t": "Find my size Bring me size XL Open on my phone"
+    },
+    "kiosk-btn#69": {
+     "x": 28,
+     "y": 754,
+     "w": 347,
+     "h": 52,
+     "t": "Find my size"
+    },
+    "kiosk-btn#70": {
+     "x": 384,
+     "y": 754,
+     "w": 171,
+     "h": 52,
+     "t": "Bring me size XL"
+    },
+    "kiosk-btn#71": {
+     "x": 565,
+     "y": 754,
+     "w": 188,
+     "h": 52,
+     "t": "Open on my phone"
+    },
+    "kiosk-chat#72": {
+     "x": 780,
+     "y": 68,
+     "w": 400,
+     "h": 752,
+     "t": "MODA Assistant Ready to help Hi! I’m the MODA assistant. Place an item on the tray and I"
+    },
+    "assistant#73": {
+     "x": 781,
+     "y": 68,
+     "w": 399,
+     "h": 752,
+     "t": "MODA Assistant Ready to help Hi! I’m the MODA assistant. Place an item on the tray and I"
+    },
+    "assistant__icon-btn#74": {
+     "x": 1132,
+     "y": 78,
+     "w": 44,
+     "h": 44,
+     "t": ""
+    },
+    "assistant-msg#75": {
+     "x": 797,
+     "y": 148,
+     "w": 367,
+     "h": 115,
+     "t": "Hi! I’m the MODA assistant. Place an item on the tray and I’ll help with sizes, styling an"
+    },
+    "kiosk-prompts#76": {
+     "x": 781,
+     "y": 648,
+     "w": 399,
+     "h": 58,
+     "t": "Which size am I? What goes with this? Which sizes are left? Fabric and care? Returns polic"
+    },
+    "kiosk-prompt#77": {
+     "x": 793,
+     "y": 652,
+     "w": 155,
+     "h": 44,
+     "t": "Which size am I?"
+    },
+    "kiosk-prompt#78": {
+     "x": 956,
+     "y": 652,
+     "w": 183,
+     "h": 44,
+     "t": "What goes with this?"
+    },
+    "kiosk-prompt#79": {
+     "x": 1148,
+     "y": 652,
+     "w": 182,
+     "h": 44,
+     "t": "Which sizes are left?"
+    },
+    "kiosk-prompt#80": {
+     "x": 1338,
+     "y": 652,
+     "w": 153,
+     "h": 44,
+     "t": "Fabric and care?"
+    },
+    "kiosk-prompt#81": {
+     "x": 1499,
+     "y": 652,
+     "w": 136,
+     "h": 44,
+     "t": "Returns policy"
+    },
+    "assistant__send#82": {
+     "x": 1117,
+     "y": 713,
+     "w": 44,
+     "h": 44,
+     "t": ""
+    }
+   },
+   "placeMs": 2002
+  },
+  "k05-chat-sent": {
+   "at": 1796564782846,
+   "state": "product",
+   "boxes": {
+    "kiosk-top#0": {
+     "x": 0,
+     "y": 0,
+     "w": 1180,
+     "h": 68,
+     "t": "MODA Reader not connected Connect reader Simulate scan VI EN Start over Call staff"
+    },
+    "kiosk-brand#1": {
+     "x": 20,
+     "y": 17,
+     "w": 296,
+     "h": 33,
+     "t": "MODA Reader not connected"
+    },
+    "kiosk-brand__mark#2": {
+     "x": 20,
+     "y": 18,
+     "w": 88,
+     "h": 32,
+     "t": "MODA"
+    },
+    "kiosk-reader#3": {
+     "x": 124,
+     "y": 17,
+     "w": 191,
+     "h": 33,
+     "t": "Reader not connected"
+    },
+    "kiosk-reader__dot#4": {
+     "x": 137,
+     "y": 28,
+     "w": 10,
+     "h": 10,
+     "t": ""
+    },
+    "kiosk-top__actions#5": {
+     "x": 352,
+     "y": 8,
+     "w": 808,
+     "h": 52,
+     "t": "Connect reader Simulate scan VI EN Start over Call staff"
+    },
+    "kiosk-btn#6": {
+     "x": 352,
+     "y": 8,
+     "w": 192,
+     "h": 52,
+     "t": "Connect reader"
+    },
+    "kiosk-btn#7": {
+     "x": 553,
+     "y": 8,
+     "w": 179,
+     "h": 52,
+     "t": "Simulate scan"
+    },
+    "kiosk-lang#8": {
+     "x": 742,
+     "y": 8,
+     "w": 110,
+     "h": 52,
+     "t": "VI EN"
+    },
+    "button#9": {
+     "x": 745,
+     "y": 11,
+     "w": 52,
+     "h": 46,
+     "t": "VI"
+    },
+    "button#10": {
+     "x": 797,
+     "y": 11,
+     "w": 52,
+     "h": 46,
+     "t": "EN"
+    },
+    "kiosk-btn#11": {
+     "x": 862,
+     "y": 8,
+     "w": 148,
+     "h": 52,
+     "t": "Start over"
+    },
+    "kiosk-btn#12": {
+     "x": 1019,
+     "y": 8,
+     "w": 141,
+     "h": 52,
+     "t": "Call staff"
+    },
+    "kiosk-body#13": {
+     "x": 0,
+     "y": 68,
+     "w": 1180,
+     "h": 752,
+     "t": "You’re holding · XL JACKET · YODY Women's tweed jacket 399,500₫ You’re holding: Light B"
+    },
+    "kiosk-stage#14": {
+     "x": 0,
+     "y": 68,
+     "w": 780,
+     "h": 752,
+     "t": "You’re holding · XL JACKET · YODY Women's tweed jacket 399,500₫ You’re holding: Light B"
+    },
+    "kiosk-product#15": {
+     "x": 0,
+     "y": 68,
+     "w": 780,
+     "h": 974,
+     "t": "You’re holding · XL JACKET · YODY Women's tweed jacket 399,500₫ You’re holding: Light B"
+    },
+    "kiosk-product__main#16": {
+     "x": 28,
+     "y": 108,
+     "w": 724,
+     "h": 515,
+     "t": "You’re holding · XL JACKET · YODY Women's tweed jacket 399,500₫ You’re holding: Light B"
+    },
+    "kiosk-media#17": {
+     "x": 28,
+     "y": 108,
+     "w": 290,
+     "h": 470,
+     "t": "You’re holding · XL"
+    },
+    "kiosk-media__main#18": {
+     "x": 28,
+     "y": 108,
+     "w": 290,
+     "h": 386,
+     "t": "You’re holding · XL"
+    },
+    "kiosk-badge#19": {
+     "x": 40,
+     "y": 120,
+     "w": 148,
+     "h": 32,
+     "t": "You’re holding · XL"
+    },
+    "kiosk-media__thumbs#20": {
+     "x": 28,
+     "y": 504,
+     "w": 290,
+     "h": 75,
+     "t": ""
+    },
+    "button#21": {
+     "x": 28,
+     "y": 504,
+     "w": 56,
+     "h": 75,
+     "t": ""
+    },
+    "button#22": {
+     "x": 92,
+     "y": 504,
+     "w": 56,
+     "h": 75,
+     "t": ""
+    },
+    "button#23": {
+     "x": 156,
+     "y": 504,
+     "w": 56,
+     "h": 75,
+     "t": ""
+    },
+    "button#24": {
+     "x": 220,
+     "y": 504,
+     "w": 56,
+     "h": 75,
+     "t": ""
+    },
+    "kiosk-info#25": {
+     "x": 346,
+     "y": 108,
+     "w": 406,
+     "h": 515,
+     "t": "JACKET · YODY Women's tweed jacket 399,500₫ You’re holding: Light Blue · XL SAME STYLE,"
+    },
+    "kiosk-info__kicker#26": {
+     "x": 346,
+     "y": 108,
+     "w": 406,
+     "h": 19,
+     "t": "JACKET · YODY"
+    },
+    "kiosk-info__title#27": {
+     "x": 346,
+     "y": 132,
+     "w": 406,
+     "h": 34,
+     "t": "Women's tweed jacket"
+    },
+    "kiosk-price#28": {
+     "x": 346,
+     "y": 176,
+     "w": 406,
+     "h": 41,
+     "t": "399,500₫"
+    },
+    "kiosk-price__now#29": {
+     "x": 346,
+     "y": 176,
+     "w": 133,
+     "h": 41,
+     "t": "399,500₫"
+    },
+    "kiosk-holding#30": {
+     "x": 346,
+     "y": 235,
+     "w": 247,
+     "h": 38,
+     "t": "You’re holding: Light Blue · XL"
+    },
+    "kiosk-label#31": {
+     "x": 346,
+     "y": 290,
+     "w": 406,
+     "h": 19,
+     "t": "SAME STYLE, OTHER COLOURS"
+    },
+    "kiosk-swatches#32": {
+     "x": 346,
+     "y": 318,
+     "w": 406,
+     "h": 48,
+     "t": "Light Blue Black"
+    },
+    "kiosk-swatch#33": {
+     "x": 346,
+     "y": 318,
+     "w": 135,
+     "h": 48,
+     "t": "Light Blue"
+    },
+    "kiosk-swatch__dot#34": {
+     "x": 356,
+     "y": 329,
+     "w": 26,
+     "h": 26,
+     "t": ""
+    },
+    "kiosk-swatch#35": {
+     "x": 489,
+     "y": 318,
+     "w": 102,
+     "h": 48,
+     "t": "Black"
+    },
+    "kiosk-swatch__dot#36": {
+     "x": 499,
+     "y": 329,
+     "w": 26,
+     "h": 26,
+     "t": ""
+    },
+    "kiosk-label#37": {
+     "x": 346,
+     "y": 383,
+     "w": 406,
+     "h": 19,
+     "t": "SIZES IN THIS STORE"
+    },
+    "kiosk-sizes#38": {
+     "x": 346,
+     "y": 411,
+     "w": 406,
+     "h": 74,
+     "t": "S sold out XL last one"
+    },
+    "kiosk-size#39": {
+     "x": 346,
+     "y": 411,
+     "w": 94,
+     "h": 74,
+     "t": "S sold out"
+    },
+    "kiosk-size__name#40": {
+     "x": 386,
+     "y": 426,
+     "w": 14,
+     "h": 23,
+     "t": "S"
+    },
+    "kiosk-size__stock#41": {
+     "x": 368,
+     "y": 451,
+     "w": 50,
+     "h": 19,
+     "t": "sold out"
+    },
+    "kiosk-size#42": {
+     "x": 450,
+     "y": 411,
+     "w": 94,
+     "h": 74,
+     "t": "XL last one"
+    },
+    "kiosk-size__name#43": {
+     "x": 483,
+     "y": 426,
+     "w": 27,
+     "h": 23,
+     "t": "XL"
+    },
+    "kiosk-size__stock#44": {
+     "x": 472,
+     "y": 451,
+     "w": 49,
+     "h": 19,
+     "t": "last one"
+    },
+    "kiosk-size__held#45": {
+     "x": 532,
+     "y": 405,
+     "w": 18,
+     "h": 18,
+     "t": ""
+    },
+    "kiosk-hint#46": {
+     "x": 346,
+     "y": 496,
+     "w": 406,
+     "h": 22,
+     "t": "Only one size XL left in this store."
+    },
+    "kiosk-online#47": {
+     "x": 346,
+     "y": 524,
+     "w": 406,
+     "h": 20,
+     "t": "Online: in stock"
+    },
+    "kiosk-details#48": {
+     "x": 346,
+     "y": 562,
+     "w": 406,
+     "h": 53,
+     "t": "Fabric & details"
+    },
+    "kiosk-pairs#49": {
+     "x": 28,
+     "y": 643,
+     "w": 724,
+     "h": 297,
+     "t": "WEAR IT WITH Women's dress 149,000₫ Women's dress 199,000₫ Women's loose-fit pleated skir"
+    },
+    "kiosk-label#50": {
+     "x": 28,
+     "y": 643,
+     "w": 724,
+     "h": 19,
+     "t": "WEAR IT WITH"
+    },
+    "kiosk-pairs__list#51": {
+     "x": 28,
+     "y": 671,
+     "w": 724,
+     "h": 269,
+     "t": "Women's dress 149,000₫ Women's dress 199,000₫ Women's loose-fit pleated skirt 49,000₫ Wome"
+    },
+    "kiosk-mini#52": {
+     "x": 28,
+     "y": 671,
+     "w": 148,
+     "h": 247,
+     "t": "Women's dress 149,000₫"
+    },
+    "kiosk-mini__img#53": {
+     "x": 28,
+     "y": 671,
+     "w": 148,
+     "h": 197,
+     "t": ""
+    },
+    "kiosk-mini__title#54": {
+     "x": 28,
+     "y": 874,
+     "w": 148,
+     "h": 18,
+     "t": "Women's dress"
+    },
+    "kiosk-mini__price#55": {
+     "x": 28,
+     "y": 897,
+     "w": 148,
+     "h": 20,
+     "t": "149,000₫"
+    },
+    "kiosk-mini#56": {
+     "x": 188,
+     "y": 671,
+     "w": 148,
+     "h": 247,
+     "t": "Women's dress 199,000₫"
+    },
+    "kiosk-mini__img#57": {
+     "x": 188,
+     "y": 671,
+     "w": 148,
+     "h": 197,
+     "t": ""
+    },
+    "kiosk-mini__title#58": {
+     "x": 188,
+     "y": 874,
+     "w": 148,
+     "h": 18,
+     "t": "Women's dress"
+    },
+    "kiosk-mini__price#59": {
+     "x": 188,
+     "y": 897,
+     "w": 148,
+     "h": 20,
+     "t": "199,000₫"
+    },
+    "kiosk-mini#60": {
+     "x": 348,
+     "y": 671,
+     "w": 148,
+     "h": 265,
+     "t": "Women's loose-fit pleated skirt 49,000₫"
+    },
+    "kiosk-mini__img#61": {
+     "x": 348,
+     "y": 671,
+     "w": 148,
+     "h": 197,
+     "t": ""
+    },
+    "kiosk-mini__title#62": {
+     "x": 348,
+     "y": 874,
+     "w": 148,
+     "h": 36,
+     "t": "Women's loose-fit pleated skirt"
+    },
+    "kiosk-mini__price#63": {
+     "x": 348,
+     "y": 916,
+     "w": 148,
+     "h": 20,
+     "t": "49,000₫"
+    },
+    "kiosk-mini#64": {
+     "x": 508,
+     "y": 671,
+     "w": 148,
+     "h": 247,
+     "t": "Women's skirt 199,000₫"
+    },
+    "kiosk-mini__img#65": {
+     "x": 508,
+     "y": 671,
+     "w": 148,
+     "h": 197,
+     "t": ""
+    },
+    "kiosk-mini__title#66": {
+     "x": 508,
+     "y": 874,
+     "w": 148,
+     "h": 18,
+     "t": "Women's skirt"
+    },
+    "kiosk-mini__price#67": {
+     "x": 508,
+     "y": 897,
+     "w": 148,
+     "h": 20,
+     "t": "199,000₫"
+    },
+    "kiosk-bar#68": {
+     "x": 0,
+     "y": 738,
+     "w": 780,
+     "h": 82,
+     "t": "Find my size Bring me size XL Open on my phone"
+    },
+    "kiosk-btn#69": {
+     "x": 28,
+     "y": 754,
+     "w": 347,
+     "h": 52,
+     "t": "Find my size"
+    },
+    "kiosk-btn#70": {
+     "x": 384,
+     "y": 754,
+     "w": 171,
+     "h": 52,
+     "t": "Bring me size XL"
+    },
+    "kiosk-btn#71": {
+     "x": 565,
+     "y": 754,
+     "w": 188,
+     "h": 52,
+     "t": "Open on my phone"
+    },
+    "kiosk-chat#72": {
+     "x": 780,
+     "y": 68,
+     "w": 400,
+     "h": 752,
+     "t": "MODA Assistant Ready to help Hi! I’m the MODA assistant. Place an item on the tray and I"
+    },
+    "assistant#73": {
+     "x": 781,
+     "y": 68,
+     "w": 399,
+     "h": 752,
+     "t": "MODA Assistant Ready to help Hi! I’m the MODA assistant. Place an item on the tray and I"
+    },
+    "assistant__icon-btn#74": {
+     "x": 1132,
+     "y": 78,
+     "w": 44,
+     "h": 44,
+     "t": ""
+    },
+    "assistant-msg#75": {
+     "x": 797,
+     "y": -535,
+     "w": 367,
+     "h": 115,
+     "t": "Hi! I’m the MODA assistant. Place an item on the tray and I’ll help with sizes, styling an"
+    },
+    "assistant-msg#76": {
+     "x": 797,
+     "y": -406,
+     "w": 367,
+     "h": 79,
+     "t": "What goes with this? Edit"
+    },
+    "assistant-msg__action#77": {
+     "x": 1108,
+     "y": -359,
+     "w": 56,
+     "h": 32,
+     "t": "Edit"
+    },
+    "assistant-msg#78": {
+     "x": 797,
+     "y": -313,
+     "w": 367,
+     "h": 940,
+     "t": "To wear with the Women's tweed jacket: a dress or a skirt. It’s a statement piece, so keep"
+    },
+    "assistant-card#79": {
+     "x": 831,
+     "y": -181,
+     "w": 163,
+     "h": 321,
+     "t": "YODY Women's dress 149,000₫ VIEW SIMILAR"
+    },
+    "assistant-card__similar#80": {
+     "x": 895,
+     "y": 90,
+     "w": 62,
+     "h": 40,
+     "t": "SIMILAR"
+    },
+    "assistant-card#81": {
+     "x": 1002,
+     "y": -181,
+     "w": 163,
+     "h": 321,
+     "t": "YODY Women's dress 199,000₫ VIEW SIMILAR"
+    },
+    "assistant-card__similar#82": {
+     "x": 1065,
+     "y": 90,
+     "w": 62,
+     "h": 40,
+     "t": "SIMILAR"
+    },
+    "assistant-card#83": {
+     "x": 831,
+     "y": 147,
+     "w": 163,
+     "h": 339,
+     "t": "YODY Women's loose-fit pleated skirt 49,000₫ VIEW SIMILAR"
+    },
+    "assistant-card__similar#84": {
+     "x": 895,
+     "y": 437,
+     "w": 62,
+     "h": 40,
+     "t": "SIMILAR"
+    },
+    "assistant-card#85": {
+     "x": 1002,
+     "y": 147,
+     "w": 163,
+     "h": 339,
+     "t": "YODY Women's skirt 199,000₫ VIEW SIMILAR"
+    },
+    "assistant-card__similar#86": {
+     "x": 1065,
+     "y": 437,
+     "w": 62,
+     "h": 40,
+     "t": "SIMILAR"
+    },
+    "assistant__chip#87": {
+     "x": 831,
+     "y": 495,
+     "w": 182,
+     "h": 44,
+     "t": "Which sizes are left?"
+    },
+    "assistant__chip#88": {
+     "x": 1020,
+     "y": 495,
+     "w": 140,
+     "h": 44,
+     "t": "Other colours?"
+    },
+    "assistant__chip#89": {
+     "x": 831,
+     "y": 546,
+     "w": 153,
+     "h": 44,
+     "t": "Fabric and care?"
+    },
+    "assistant-msg__action#90": {
+     "x": 831,
+     "y": 594,
+     "w": 65,
+     "h": 32,
+     "t": "Retry"
+    },
+    "kiosk-prompts#91": {
+     "x": 781,
+     "y": 648,
+     "w": 399,
+     "h": 58,
+     "t": "Which size am I? What goes with this? Which sizes are left? Fabric and care? Returns polic"
+    },
+    "kiosk-prompt#92": {
+     "x": 793,
+     "y": 652,
+     "w": 155,
+     "h": 44,
+     "t": "Which size am I?"
+    },
+    "kiosk-prompt#93": {
+     "x": 956,
+     "y": 652,
+     "w": 183,
+     "h": 44,
+     "t": "What goes with this?"
+    },
+    "kiosk-prompt#94": {
+     "x": 1148,
+     "y": 652,
+     "w": 182,
+     "h": 44,
+     "t": "Which sizes are left?"
+    },
+    "kiosk-prompt#95": {
+     "x": 1338,
+     "y": 652,
+     "w": 153,
+     "h": 44,
+     "t": "Fabric and care?"
+    },
+    "kiosk-prompt#96": {
+     "x": 1499,
+     "y": 652,
+     "w": 136,
+     "h": 44,
+     "t": "Returns policy"
+    },
+    "assistant__send#97": {
+     "x": 1117,
+     "y": 713,
+     "w": 44,
+     "h": 44,
+     "t": ""
+    }
+   }
+  },
+  "k06-chat-answer": {
+   "at": 1796564786346,
+   "state": "product",
+   "boxes": {
+    "kiosk-top#0": {
+     "x": 0,
+     "y": 0,
+     "w": 1180,
+     "h": 68,
+     "t": "MODA Reader not connected Connect reader Simulate scan VI EN Start over Call staff"
+    },
+    "kiosk-brand#1": {
+     "x": 20,
+     "y": 17,
+     "w": 296,
+     "h": 33,
+     "t": "MODA Reader not connected"
+    },
+    "kiosk-brand__mark#2": {
+     "x": 20,
+     "y": 18,
+     "w": 88,
+     "h": 32,
+     "t": "MODA"
+    },
+    "kiosk-reader#3": {
+     "x": 124,
+     "y": 17,
+     "w": 191,
+     "h": 33,
+     "t": "Reader not connected"
+    },
+    "kiosk-reader__dot#4": {
+     "x": 137,
+     "y": 28,
+     "w": 10,
+     "h": 10,
+     "t": ""
+    },
+    "kiosk-top__actions#5": {
+     "x": 352,
+     "y": 8,
+     "w": 808,
+     "h": 52,
+     "t": "Connect reader Simulate scan VI EN Start over Call staff"
+    },
+    "kiosk-btn#6": {
+     "x": 352,
+     "y": 8,
+     "w": 192,
+     "h": 52,
+     "t": "Connect reader"
+    },
+    "kiosk-btn#7": {
+     "x": 553,
+     "y": 8,
+     "w": 179,
+     "h": 52,
+     "t": "Simulate scan"
+    },
+    "kiosk-lang#8": {
+     "x": 742,
+     "y": 8,
+     "w": 110,
+     "h": 52,
+     "t": "VI EN"
+    },
+    "button#9": {
+     "x": 745,
+     "y": 11,
+     "w": 52,
+     "h": 46,
+     "t": "VI"
+    },
+    "button#10": {
+     "x": 797,
+     "y": 11,
+     "w": 52,
+     "h": 46,
+     "t": "EN"
+    },
+    "kiosk-btn#11": {
+     "x": 862,
+     "y": 8,
+     "w": 148,
+     "h": 52,
+     "t": "Start over"
+    },
+    "kiosk-btn#12": {
+     "x": 1019,
+     "y": 8,
+     "w": 141,
+     "h": 52,
+     "t": "Call staff"
+    },
+    "kiosk-body#13": {
+     "x": 0,
+     "y": 68,
+     "w": 1180,
+     "h": 752,
+     "t": "You’re holding · XL JACKET · YODY Women's tweed jacket 399,500₫ You’re holding: Light B"
+    },
+    "kiosk-stage#14": {
+     "x": 0,
+     "y": 68,
+     "w": 780,
+     "h": 752,
+     "t": "You’re holding · XL JACKET · YODY Women's tweed jacket 399,500₫ You’re holding: Light B"
+    },
+    "kiosk-product#15": {
+     "x": 0,
+     "y": 68,
+     "w": 780,
+     "h": 974,
+     "t": "You’re holding · XL JACKET · YODY Women's tweed jacket 399,500₫ You’re holding: Light B"
+    },
+    "kiosk-product__main#16": {
+     "x": 28,
+     "y": 108,
+     "w": 724,
+     "h": 515,
+     "t": "You’re holding · XL JACKET · YODY Women's tweed jacket 399,500₫ You’re holding: Light B"
+    },
+    "kiosk-media#17": {
+     "x": 28,
+     "y": 108,
+     "w": 290,
+     "h": 470,
+     "t": "You’re holding · XL"
+    },
+    "kiosk-media__main#18": {
+     "x": 28,
+     "y": 108,
+     "w": 290,
+     "h": 386,
+     "t": "You’re holding · XL"
+    },
+    "kiosk-badge#19": {
+     "x": 40,
+     "y": 120,
+     "w": 148,
+     "h": 32,
+     "t": "You’re holding · XL"
+    },
+    "kiosk-media__thumbs#20": {
+     "x": 28,
+     "y": 504,
+     "w": 290,
+     "h": 75,
+     "t": ""
+    },
+    "button#21": {
+     "x": 28,
+     "y": 504,
+     "w": 56,
+     "h": 75,
+     "t": ""
+    },
+    "button#22": {
+     "x": 92,
+     "y": 504,
+     "w": 56,
+     "h": 75,
+     "t": ""
+    },
+    "button#23": {
+     "x": 156,
+     "y": 504,
+     "w": 56,
+     "h": 75,
+     "t": ""
+    },
+    "button#24": {
+     "x": 220,
+     "y": 504,
+     "w": 56,
+     "h": 75,
+     "t": ""
+    },
+    "kiosk-info#25": {
+     "x": 346,
+     "y": 108,
+     "w": 406,
+     "h": 515,
+     "t": "JACKET · YODY Women's tweed jacket 399,500₫ You’re holding: Light Blue · XL SAME STYLE,"
+    },
+    "kiosk-info__kicker#26": {
+     "x": 346,
+     "y": 108,
+     "w": 406,
+     "h": 19,
+     "t": "JACKET · YODY"
+    },
+    "kiosk-info__title#27": {
+     "x": 346,
+     "y": 132,
+     "w": 406,
+     "h": 34,
+     "t": "Women's tweed jacket"
+    },
+    "kiosk-price#28": {
+     "x": 346,
+     "y": 176,
+     "w": 406,
+     "h": 41,
+     "t": "399,500₫"
+    },
+    "kiosk-price__now#29": {
+     "x": 346,
+     "y": 176,
+     "w": 133,
+     "h": 41,
+     "t": "399,500₫"
+    },
+    "kiosk-holding#30": {
+     "x": 346,
+     "y": 235,
+     "w": 247,
+     "h": 38,
+     "t": "You’re holding: Light Blue · XL"
+    },
+    "kiosk-label#31": {
+     "x": 346,
+     "y": 290,
+     "w": 406,
+     "h": 19,
+     "t": "SAME STYLE, OTHER COLOURS"
+    },
+    "kiosk-swatches#32": {
+     "x": 346,
+     "y": 318,
+     "w": 406,
+     "h": 48,
+     "t": "Light Blue Black"
+    },
+    "kiosk-swatch#33": {
+     "x": 346,
+     "y": 318,
+     "w": 135,
+     "h": 48,
+     "t": "Light Blue"
+    },
+    "kiosk-swatch__dot#34": {
+     "x": 356,
+     "y": 329,
+     "w": 26,
+     "h": 26,
+     "t": ""
+    },
+    "kiosk-swatch#35": {
+     "x": 489,
+     "y": 318,
+     "w": 102,
+     "h": 48,
+     "t": "Black"
+    },
+    "kiosk-swatch__dot#36": {
+     "x": 499,
+     "y": 329,
+     "w": 26,
+     "h": 26,
+     "t": ""
+    },
+    "kiosk-label#37": {
+     "x": 346,
+     "y": 383,
+     "w": 406,
+     "h": 19,
+     "t": "SIZES IN THIS STORE"
+    },
+    "kiosk-sizes#38": {
+     "x": 346,
+     "y": 411,
+     "w": 406,
+     "h": 74,
+     "t": "S sold out XL last one"
+    },
+    "kiosk-size#39": {
+     "x": 346,
+     "y": 411,
+     "w": 94,
+     "h": 74,
+     "t": "S sold out"
+    },
+    "kiosk-size__name#40": {
+     "x": 386,
+     "y": 426,
+     "w": 14,
+     "h": 23,
+     "t": "S"
+    },
+    "kiosk-size__stock#41": {
+     "x": 368,
+     "y": 451,
+     "w": 50,
+     "h": 19,
+     "t": "sold out"
+    },
+    "kiosk-size#42": {
+     "x": 450,
+     "y": 411,
+     "w": 94,
+     "h": 74,
+     "t": "XL last one"
+    },
+    "kiosk-size__name#43": {
+     "x": 483,
+     "y": 426,
+     "w": 27,
+     "h": 23,
+     "t": "XL"
+    },
+    "kiosk-size__stock#44": {
+     "x": 472,
+     "y": 451,
+     "w": 49,
+     "h": 19,
+     "t": "last one"
+    },
+    "kiosk-size__held#45": {
+     "x": 532,
+     "y": 405,
+     "w": 18,
+     "h": 18,
+     "t": ""
+    },
+    "kiosk-hint#46": {
+     "x": 346,
+     "y": 496,
+     "w": 406,
+     "h": 22,
+     "t": "Only one size XL left in this store."
+    },
+    "kiosk-online#47": {
+     "x": 346,
+     "y": 524,
+     "w": 406,
+     "h": 20,
+     "t": "Online: in stock"
+    },
+    "kiosk-details#48": {
+     "x": 346,
+     "y": 562,
+     "w": 406,
+     "h": 53,
+     "t": "Fabric & details"
+    },
+    "kiosk-pairs#49": {
+     "x": 28,
+     "y": 643,
+     "w": 724,
+     "h": 297,
+     "t": "WEAR IT WITH Women's dress 149,000₫ Women's dress 199,000₫ Women's loose-fit pleated skir"
+    },
+    "kiosk-label#50": {
+     "x": 28,
+     "y": 643,
+     "w": 724,
+     "h": 19,
+     "t": "WEAR IT WITH"
+    },
+    "kiosk-pairs__list#51": {
+     "x": 28,
+     "y": 671,
+     "w": 724,
+     "h": 269,
+     "t": "Women's dress 149,000₫ Women's dress 199,000₫ Women's loose-fit pleated skirt 49,000₫ Wome"
+    },
+    "kiosk-mini#52": {
+     "x": 28,
+     "y": 671,
+     "w": 148,
+     "h": 247,
+     "t": "Women's dress 149,000₫"
+    },
+    "kiosk-mini__img#53": {
+     "x": 28,
+     "y": 671,
+     "w": 148,
+     "h": 197,
+     "t": ""
+    },
+    "kiosk-mini__title#54": {
+     "x": 28,
+     "y": 874,
+     "w": 148,
+     "h": 18,
+     "t": "Women's dress"
+    },
+    "kiosk-mini__price#55": {
+     "x": 28,
+     "y": 897,
+     "w": 148,
+     "h": 20,
+     "t": "149,000₫"
+    },
+    "kiosk-mini#56": {
+     "x": 188,
+     "y": 671,
+     "w": 148,
+     "h": 247,
+     "t": "Women's dress 199,000₫"
+    },
+    "kiosk-mini__img#57": {
+     "x": 188,
+     "y": 671,
+     "w": 148,
+     "h": 197,
+     "t": ""
+    },
+    "kiosk-mini__title#58": {
+     "x": 188,
+     "y": 874,
+     "w": 148,
+     "h": 18,
+     "t": "Women's dress"
+    },
+    "kiosk-mini__price#59": {
+     "x": 188,
+     "y": 897,
+     "w": 148,
+     "h": 20,
+     "t": "199,000₫"
+    },
+    "kiosk-mini#60": {
+     "x": 348,
+     "y": 671,
+     "w": 148,
+     "h": 265,
+     "t": "Women's loose-fit pleated skirt 49,000₫"
+    },
+    "kiosk-mini__img#61": {
+     "x": 348,
+     "y": 671,
+     "w": 148,
+     "h": 197,
+     "t": ""
+    },
+    "kiosk-mini__title#62": {
+     "x": 348,
+     "y": 874,
+     "w": 148,
+     "h": 36,
+     "t": "Women's loose-fit pleated skirt"
+    },
+    "kiosk-mini__price#63": {
+     "x": 348,
+     "y": 916,
+     "w": 148,
+     "h": 20,
+     "t": "49,000₫"
+    },
+    "kiosk-mini#64": {
+     "x": 508,
+     "y": 671,
+     "w": 148,
+     "h": 247,
+     "t": "Women's skirt 199,000₫"
+    },
+    "kiosk-mini__img#65": {
+     "x": 508,
+     "y": 671,
+     "w": 148,
+     "h": 197,
+     "t": ""
+    },
+    "kiosk-mini__title#66": {
+     "x": 508,
+     "y": 874,
+     "w": 148,
+     "h": 18,
+     "t": "Women's skirt"
+    },
+    "kiosk-mini__price#67": {
+     "x": 508,
+     "y": 897,
+     "w": 148,
+     "h": 20,
+     "t": "199,000₫"
+    },
+    "kiosk-bar#68": {
+     "x": 0,
+     "y": 738,
+     "w": 780,
+     "h": 82,
+     "t": "Find my size Bring me size XL Open on my phone"
+    },
+    "kiosk-btn#69": {
+     "x": 28,
+     "y": 754,
+     "w": 347,
+     "h": 52,
+     "t": "Find my size"
+    },
+    "kiosk-btn#70": {
+     "x": 384,
+     "y": 754,
+     "w": 171,
+     "h": 52,
+     "t": "Bring me size XL"
+    },
+    "kiosk-btn#71": {
+     "x": 565,
+     "y": 754,
+     "w": 188,
+     "h": 52,
+     "t": "Open on my phone"
+    },
+    "kiosk-chat#72": {
+     "x": 780,
+     "y": 68,
+     "w": 400,
+     "h": 752,
+     "t": "MODA Assistant Ready to help Hi! I’m the MODA assistant. Place an item on the tray and I"
+    },
+    "assistant#73": {
+     "x": 781,
+     "y": 68,
+     "w": 399,
+     "h": 752,
+     "t": "MODA Assistant Ready to help Hi! I’m the MODA assistant. Place an item on the tray and I"
+    },
+    "assistant__icon-btn#74": {
+     "x": 1132,
+     "y": 78,
+     "w": 44,
+     "h": 44,
+     "t": ""
+    },
+    "assistant-msg#75": {
+     "x": 797,
+     "y": 19,
+     "w": 367,
+     "h": 115,
+     "t": "Hi! I’m the MODA assistant. Place an item on the tray and I’ll help with sizes, styling an"
+    },
+    "assistant-msg#76": {
+     "x": 797,
+     "y": 148,
+     "w": 367,
+     "h": 79,
+     "t": "What goes with this? Edit"
+    },
+    "assistant-msg__action#77": {
+     "x": 1108,
+     "y": 195,
+     "w": 56,
+     "h": 32,
+     "t": "Edit"
+    },
+    "assistant-msg#78": {
+     "x": 797,
+     "y": 241,
+     "w": 367,
+     "h": 940,
+     "t": "To wear with the Women's tweed jacket: a dress or a skirt. It’s a statement piece, so keep"
+    },
+    "assistant-card#79": {
+     "x": 831,
+     "y": 373,
+     "w": 163,
+     "h": 321,
+     "t": "YODY Women's dress 149,000₫ VIEW SIMILAR"
+    },
+    "assistant-card__similar#80": {
+     "x": 895,
+     "y": 644,
+     "w": 62,
+     "h": 40,
+     "t": "SIMILAR"
+    },
+    "assistant-card#81": {
+     "x": 1002,
+     "y": 373,
+     "w": 163,
+     "h": 321,
+     "t": "YODY Women's dress 199,000₫ VIEW SIMILAR"
+    },
+    "assistant-card__similar#82": {
+     "x": 1065,
+     "y": 644,
+     "w": 62,
+     "h": 40,
+     "t": "SIMILAR"
+    },
+    "assistant-card#83": {
+     "x": 831,
+     "y": 701,
+     "w": 163,
+     "h": 339,
+     "t": "YODY Women's loose-fit pleated skirt 49,000₫ VIEW SIMILAR"
+    },
+    "assistant-card__similar#84": {
+     "x": 895,
+     "y": 991,
+     "w": 62,
+     "h": 40,
+     "t": "SIMILAR"
+    },
+    "assistant-card#85": {
+     "x": 1002,
+     "y": 701,
+     "w": 163,
+     "h": 339,
+     "t": "YODY Women's skirt 199,000₫ VIEW SIMILAR"
+    },
+    "assistant-card__similar#86": {
+     "x": 1065,
+     "y": 991,
+     "w": 62,
+     "h": 40,
+     "t": "SIMILAR"
+    },
+    "assistant__chip#87": {
+     "x": 831,
+     "y": 1049,
+     "w": 182,
+     "h": 44,
+     "t": "Which sizes are left?"
+    },
+    "assistant__chip#88": {
+     "x": 1020,
+     "y": 1049,
+     "w": 140,
+     "h": 44,
+     "t": "Other colours?"
+    },
+    "assistant__chip#89": {
+     "x": 831,
+     "y": 1100,
+     "w": 153,
+     "h": 44,
+     "t": "Fabric and care?"
+    },
+    "assistant-msg__action#90": {
+     "x": 831,
+     "y": 1148,
+     "w": 65,
+     "h": 32,
+     "t": "Retry"
+    },
+    "kiosk-prompts#91": {
+     "x": 781,
+     "y": 648,
+     "w": 399,
+     "h": 58,
+     "t": "Which size am I? What goes with this? Which sizes are left? Fabric and care? Returns polic"
+    },
+    "kiosk-prompt#92": {
+     "x": 793,
+     "y": 652,
+     "w": 155,
+     "h": 44,
+     "t": "Which size am I?"
+    },
+    "kiosk-prompt#93": {
+     "x": 956,
+     "y": 652,
+     "w": 183,
+     "h": 44,
+     "t": "What goes with this?"
+    },
+    "kiosk-prompt#94": {
+     "x": 1148,
+     "y": 652,
+     "w": 182,
+     "h": 44,
+     "t": "Which sizes are left?"
+    },
+    "kiosk-prompt#95": {
+     "x": 1338,
+     "y": 652,
+     "w": 153,
+     "h": 44,
+     "t": "Fabric and care?"
+    },
+    "kiosk-prompt#96": {
+     "x": 1499,
+     "y": 652,
+     "w": 136,
+     "h": 44,
+     "t": "Returns policy"
+    },
+    "assistant__send#97": {
+     "x": 1117,
+     "y": 713,
+     "w": 44,
+     "h": 44,
+     "t": ""
+    }
+   },
+   "reply": [
+    "assistant-msg assistant-msg--bot :: Hi! I’m the MODA assistant. Place an item on the tray and I’ll help with sizes, styling and stock — or just ask me anything.",
+    "assistant-msg assistant-msg--user :: What goes with this? Edit",
+    "assistant-msg assistant-msg--bot assistant-msg--cards :: To wear with the Women's tweed jacket: a dress or a skirt. It’s a statement piece, so keep the rest neutral — black, white or beige. YODY Women's dress 149,000₫ VIEW SIMILAR YODY Women's dress 199,000₫ VIEW SIMILAR YODY Women's loose-fit pleated skirt 49,000₫ VIEW SIMILAR YODY Women's skirt 199,000₫ VIEW SIMILAR Which sizes are left? Other colours? Fabric and care? Retry"
+   ]
+  },
+  "k08-swipe-B": {
+   "at": 1796564790338,
+   "state": "product",
+   "boxes": {
+    "kiosk-top#0": {
+     "x": 0,
+     "y": 0,
+     "w": 1180,
+     "h": 68,
+     "t": "MODA Reader not connected Connect reader Simulate scan VI EN Start over Call staff"
+    },
+    "kiosk-brand#1": {
+     "x": 20,
+     "y": 17,
+     "w": 296,
+     "h": 33,
+     "t": "MODA Reader not connected"
+    },
+    "kiosk-brand__mark#2": {
+     "x": 20,
+     "y": 18,
+     "w": 88,
+     "h": 32,
+     "t": "MODA"
+    },
+    "kiosk-reader#3": {
+     "x": 124,
+     "y": 17,
+     "w": 191,
+     "h": 33,
+     "t": "Reader not connected"
+    },
+    "kiosk-reader__dot#4": {
+     "x": 137,
+     "y": 28,
+     "w": 10,
+     "h": 10,
+     "t": ""
+    },
+    "kiosk-top__actions#5": {
+     "x": 352,
+     "y": 8,
+     "w": 808,
+     "h": 52,
+     "t": "Connect reader Simulate scan VI EN Start over Call staff"
+    },
+    "kiosk-btn#6": {
+     "x": 352,
+     "y": 8,
+     "w": 192,
+     "h": 52,
+     "t": "Connect reader"
+    },
+    "kiosk-btn#7": {
+     "x": 553,
+     "y": 8,
+     "w": 179,
+     "h": 52,
+     "t": "Simulate scan"
+    },
+    "kiosk-lang#8": {
+     "x": 742,
+     "y": 8,
+     "w": 110,
+     "h": 52,
+     "t": "VI EN"
+    },
+    "button#9": {
+     "x": 745,
+     "y": 11,
+     "w": 52,
+     "h": 46,
+     "t": "VI"
+    },
+    "button#10": {
+     "x": 797,
+     "y": 11,
+     "w": 52,
+     "h": 46,
+     "t": "EN"
+    },
+    "kiosk-btn#11": {
+     "x": 862,
+     "y": 8,
+     "w": 148,
+     "h": 52,
+     "t": "Start over"
+    },
+    "kiosk-btn#12": {
+     "x": 1019,
+     "y": 8,
+     "w": 141,
+     "h": 52,
+     "t": "Call staff"
+    },
+    "kiosk-body#13": {
+     "x": 0,
+     "y": 68,
+     "w": 1180,
+     "h": 752,
+     "t": "You’re holding · XL JACKET · YODY Women's tweed jacket 399,500₫ You’re holding: Light B"
+    },
+    "kiosk-stage#14": {
+     "x": 0,
+     "y": 68,
+     "w": 780,
+     "h": 752,
+     "t": "You’re holding · XL JACKET · YODY Women's tweed jacket 399,500₫ You’re holding: Light B"
+    },
+    "kiosk-product#15": {
+     "x": 0,
+     "y": 68,
+     "w": 780,
+     "h": 974,
+     "t": "You’re holding · XL JACKET · YODY Women's tweed jacket 399,500₫ You’re holding: Light B"
+    },
+    "kiosk-product__main#16": {
+     "x": 28,
+     "y": 108,
+     "w": 724,
+     "h": 515,
+     "t": "You’re holding · XL JACKET · YODY Women's tweed jacket 399,500₫ You’re holding: Light B"
+    },
+    "kiosk-media#17": {
+     "x": 28,
+     "y": 108,
+     "w": 290,
+     "h": 470,
+     "t": "You’re holding · XL"
+    },
+    "kiosk-media__main#18": {
+     "x": 28,
+     "y": 108,
+     "w": 290,
+     "h": 386,
+     "t": "You’re holding · XL"
+    },
+    "kiosk-badge#19": {
+     "x": 40,
+     "y": 120,
+     "w": 148,
+     "h": 32,
+     "t": "You’re holding · XL"
+    },
+    "kiosk-media__thumbs#20": {
+     "x": 28,
+     "y": 504,
+     "w": 290,
+     "h": 75,
+     "t": ""
+    },
+    "button#21": {
+     "x": 28,
+     "y": 504,
+     "w": 56,
+     "h": 75,
+     "t": ""
+    },
+    "button#22": {
+     "x": 92,
+     "y": 504,
+     "w": 56,
+     "h": 75,
+     "t": ""
+    },
+    "button#23": {
+     "x": 156,
+     "y": 504,
+     "w": 56,
+     "h": 75,
+     "t": ""
+    },
+    "button#24": {
+     "x": 220,
+     "y": 504,
+     "w": 56,
+     "h": 75,
+     "t": ""
+    },
+    "kiosk-info#25": {
+     "x": 346,
+     "y": 108,
+     "w": 406,
+     "h": 515,
+     "t": "JACKET · YODY Women's tweed jacket 399,500₫ You’re holding: Light Blue · XL SAME STYLE,"
+    },
+    "kiosk-info__kicker#26": {
+     "x": 346,
+     "y": 108,
+     "w": 406,
+     "h": 19,
+     "t": "JACKET · YODY"
+    },
+    "kiosk-info__title#27": {
+     "x": 346,
+     "y": 132,
+     "w": 406,
+     "h": 34,
+     "t": "Women's tweed jacket"
+    },
+    "kiosk-price#28": {
+     "x": 346,
+     "y": 176,
+     "w": 406,
+     "h": 41,
+     "t": "399,500₫"
+    },
+    "kiosk-price__now#29": {
+     "x": 346,
+     "y": 176,
+     "w": 133,
+     "h": 41,
+     "t": "399,500₫"
+    },
+    "kiosk-holding#30": {
+     "x": 346,
+     "y": 235,
+     "w": 247,
+     "h": 38,
+     "t": "You’re holding: Light Blue · XL"
+    },
+    "kiosk-label#31": {
+     "x": 346,
+     "y": 290,
+     "w": 406,
+     "h": 19,
+     "t": "SAME STYLE, OTHER COLOURS"
+    },
+    "kiosk-swatches#32": {
+     "x": 346,
+     "y": 318,
+     "w": 406,
+     "h": 48,
+     "t": "Light Blue Black"
+    },
+    "kiosk-swatch#33": {
+     "x": 346,
+     "y": 318,
+     "w": 135,
+     "h": 48,
+     "t": "Light Blue"
+    },
+    "kiosk-swatch__dot#34": {
+     "x": 356,
+     "y": 329,
+     "w": 26,
+     "h": 26,
+     "t": ""
+    },
+    "kiosk-swatch#35": {
+     "x": 489,
+     "y": 318,
+     "w": 102,
+     "h": 48,
+     "t": "Black"
+    },
+    "kiosk-swatch__dot#36": {
+     "x": 499,
+     "y": 329,
+     "w": 26,
+     "h": 26,
+     "t": ""
+    },
+    "kiosk-label#37": {
+     "x": 346,
+     "y": 383,
+     "w": 406,
+     "h": 19,
+     "t": "SIZES IN THIS STORE"
+    },
+    "kiosk-sizes#38": {
+     "x": 346,
+     "y": 411,
+     "w": 406,
+     "h": 74,
+     "t": "S sold out XL last one"
+    },
+    "kiosk-size#39": {
+     "x": 346,
+     "y": 411,
+     "w": 94,
+     "h": 74,
+     "t": "S sold out"
+    },
+    "kiosk-size__name#40": {
+     "x": 386,
+     "y": 426,
+     "w": 14,
+     "h": 23,
+     "t": "S"
+    },
+    "kiosk-size__stock#41": {
+     "x": 368,
+     "y": 451,
+     "w": 50,
+     "h": 19,
+     "t": "sold out"
+    },
+    "kiosk-size#42": {
+     "x": 450,
+     "y": 411,
+     "w": 94,
+     "h": 74,
+     "t": "XL last one"
+    },
+    "kiosk-size__name#43": {
+     "x": 483,
+     "y": 426,
+     "w": 27,
+     "h": 23,
+     "t": "XL"
+    },
+    "kiosk-size__stock#44": {
+     "x": 472,
+     "y": 451,
+     "w": 49,
+     "h": 19,
+     "t": "last one"
+    },
+    "kiosk-size__held#45": {
+     "x": 532,
+     "y": 405,
+     "w": 18,
+     "h": 18,
+     "t": ""
+    },
+    "kiosk-hint#46": {
+     "x": 346,
+     "y": 496,
+     "w": 406,
+     "h": 22,
+     "t": "Only one size XL left in this store."
+    },
+    "kiosk-online#47": {
+     "x": 346,
+     "y": 524,
+     "w": 406,
+     "h": 20,
+     "t": "Online: in stock"
+    },
+    "kiosk-details#48": {
+     "x": 346,
+     "y": 562,
+     "w": 406,
+     "h": 53,
+     "t": "Fabric & details"
+    },
+    "kiosk-pairs#49": {
+     "x": 28,
+     "y": 643,
+     "w": 724,
+     "h": 297,
+     "t": "WEAR IT WITH Women's dress 149,000₫ Women's dress 199,000₫ Women's loose-fit pleated skir"
+    },
+    "kiosk-label#50": {
+     "x": 28,
+     "y": 643,
+     "w": 724,
+     "h": 19,
+     "t": "WEAR IT WITH"
+    },
+    "kiosk-pairs__list#51": {
+     "x": 28,
+     "y": 671,
+     "w": 724,
+     "h": 269,
+     "t": "Women's dress 149,000₫ Women's dress 199,000₫ Women's loose-fit pleated skirt 49,000₫ Wome"
+    },
+    "kiosk-mini#52": {
+     "x": 28,
+     "y": 671,
+     "w": 148,
+     "h": 247,
+     "t": "Women's dress 149,000₫"
+    },
+    "kiosk-mini__img#53": {
+     "x": 28,
+     "y": 671,
+     "w": 148,
+     "h": 197,
+     "t": ""
+    },
+    "kiosk-mini__title#54": {
+     "x": 28,
+     "y": 874,
+     "w": 148,
+     "h": 18,
+     "t": "Women's dress"
+    },
+    "kiosk-mini__price#55": {
+     "x": 28,
+     "y": 897,
+     "w": 148,
+     "h": 20,
+     "t": "149,000₫"
+    },
+    "kiosk-mini#56": {
+     "x": 188,
+     "y": 671,
+     "w": 148,
+     "h": 247,
+     "t": "Women's dress 199,000₫"
+    },
+    "kiosk-mini__img#57": {
+     "x": 188,
+     "y": 671,
+     "w": 148,
+     "h": 197,
+     "t": ""
+    },
+    "kiosk-mini__title#58": {
+     "x": 188,
+     "y": 874,
+     "w": 148,
+     "h": 18,
+     "t": "Women's dress"
+    },
+    "kiosk-mini__price#59": {
+     "x": 188,
+     "y": 897,
+     "w": 148,
+     "h": 20,
+     "t": "199,000₫"
+    },
+    "kiosk-mini#60": {
+     "x": 348,
+     "y": 671,
+     "w": 148,
+     "h": 265,
+     "t": "Women's loose-fit pleated skirt 49,000₫"
+    },
+    "kiosk-mini__img#61": {
+     "x": 348,
+     "y": 671,
+     "w": 148,
+     "h": 197,
+     "t": ""
+    },
+    "kiosk-mini__title#62": {
+     "x": 348,
+     "y": 874,
+     "w": 148,
+     "h": 36,
+     "t": "Women's loose-fit pleated skirt"
+    },
+    "kiosk-mini__price#63": {
+     "x": 348,
+     "y": 916,
+     "w": 148,
+     "h": 20,
+     "t": "49,000₫"
+    },
+    "kiosk-mini#64": {
+     "x": 508,
+     "y": 671,
+     "w": 148,
+     "h": 247,
+     "t": "Women's skirt 199,000₫"
+    },
+    "kiosk-mini__img#65": {
+     "x": 508,
+     "y": 671,
+     "w": 148,
+     "h": 197,
+     "t": ""
+    },
+    "kiosk-mini__title#66": {
+     "x": 508,
+     "y": 874,
+     "w": 148,
+     "h": 18,
+     "t": "Women's skirt"
+    },
+    "kiosk-mini__price#67": {
+     "x": 508,
+     "y": 897,
+     "w": 148,
+     "h": 20,
+     "t": "199,000₫"
+    },
+    "kiosk-bar#68": {
+     "x": 0,
+     "y": 738,
+     "w": 780,
+     "h": 82,
+     "t": "Find my size Bring me size XL Open on my phone"
+    },
+    "kiosk-btn#69": {
+     "x": 28,
+     "y": 754,
+     "w": 347,
+     "h": 52,
+     "t": "Find my size"
+    },
+    "kiosk-btn#70": {
+     "x": 384,
+     "y": 754,
+     "w": 171,
+     "h": 52,
+     "t": "Bring me size XL"
+    },
+    "kiosk-btn#71": {
+     "x": 565,
+     "y": 754,
+     "w": 188,
+     "h": 52,
+     "t": "Open on my phone"
+    },
+    "kiosk-chat#72": {
+     "x": 780,
+     "y": 68,
+     "w": 400,
+     "h": 752,
+     "t": "MODA Assistant Ready to help Hi! I’m the MODA assistant. Place an item on the tray and I"
+    },
+    "assistant#73": {
+     "x": 781,
+     "y": 68,
+     "w": 399,
+     "h": 752,
+     "t": "MODA Assistant Ready to help Hi! I’m the MODA assistant. Place an item on the tray and I"
+    },
+    "assistant__icon-btn#74": {
+     "x": 1132,
+     "y": 78,
+     "w": 44,
+     "h": 44,
+     "t": ""
+    },
+    "assistant-msg#75": {
+     "x": 797,
+     "y": 19,
+     "w": 367,
+     "h": 115,
+     "t": "Hi! I’m the MODA assistant. Place an item on the tray and I’ll help with sizes, styling an"
+    },
+    "assistant-msg#76": {
+     "x": 797,
+     "y": 148,
+     "w": 367,
+     "h": 79,
+     "t": "What goes with this? Edit"
+    },
+    "assistant-msg__action#77": {
+     "x": 1108,
+     "y": 195,
+     "w": 56,
+     "h": 32,
+     "t": "Edit"
+    },
+    "assistant-msg#78": {
+     "x": 797,
+     "y": 241,
+     "w": 367,
+     "h": 940,
+     "t": "To wear with the Women's tweed jacket: a dress or a skirt. It’s a statement piece, so keep"
+    },
+    "assistant-card#79": {
+     "x": 831,
+     "y": 373,
+     "w": 163,
+     "h": 321,
+     "t": "YODY Women's dress 149,000₫ VIEW SIMILAR"
+    },
+    "assistant-card__similar#80": {
+     "x": 895,
+     "y": 644,
+     "w": 62,
+     "h": 40,
+     "t": "SIMILAR"
+    },
+    "assistant-card#81": {
+     "x": 1002,
+     "y": 373,
+     "w": 163,
+     "h": 321,
+     "t": "YODY Women's dress 199,000₫ VIEW SIMILAR"
+    },
+    "assistant-card__similar#82": {
+     "x": 1065,
+     "y": 644,
+     "w": 62,
+     "h": 40,
+     "t": "SIMILAR"
+    },
+    "assistant-card#83": {
+     "x": 831,
+     "y": 701,
+     "w": 163,
+     "h": 339,
+     "t": "YODY Women's loose-fit pleated skirt 49,000₫ VIEW SIMILAR"
+    },
+    "assistant-card__similar#84": {
+     "x": 895,
+     "y": 991,
+     "w": 62,
+     "h": 40,
+     "t": "SIMILAR"
+    },
+    "assistant-card#85": {
+     "x": 1002,
+     "y": 701,
+     "w": 163,
+     "h": 339,
+     "t": "YODY Women's skirt 199,000₫ VIEW SIMILAR"
+    },
+    "assistant-card__similar#86": {
+     "x": 1065,
+     "y": 991,
+     "w": 62,
+     "h": 40,
+     "t": "SIMILAR"
+    },
+    "assistant__chip#87": {
+     "x": 831,
+     "y": 1049,
+     "w": 182,
+     "h": 44,
+     "t": "Which sizes are left?"
+    },
+    "assistant__chip#88": {
+     "x": 1020,
+     "y": 1049,
+     "w": 140,
+     "h": 44,
+     "t": "Other colours?"
+    },
+    "assistant__chip#89": {
+     "x": 831,
+     "y": 1100,
+     "w": 153,
+     "h": 44,
+     "t": "Fabric and care?"
+    },
+    "assistant-msg__action#90": {
+     "x": 831,
+     "y": 1148,
+     "w": 65,
+     "h": 32,
+     "t": "Retry"
+    },
+    "kiosk-prompts#91": {
+     "x": 781,
+     "y": 648,
+     "w": 399,
+     "h": 58,
+     "t": "Which size am I? What goes with this? Which sizes are left? Fabric and care? Returns polic"
+    },
+    "kiosk-prompt#92": {
+     "x": 793,
+     "y": 652,
+     "w": 155,
+     "h": 44,
+     "t": "Which size am I?"
+    },
+    "kiosk-prompt#93": {
+     "x": 956,
+     "y": 652,
+     "w": 183,
+     "h": 44,
+     "t": "What goes with this?"
+    },
+    "kiosk-prompt#94": {
+     "x": 1148,
+     "y": 652,
+     "w": 182,
+     "h": 44,
+     "t": "Which sizes are left?"
+    },
+    "kiosk-prompt#95": {
+     "x": 1338,
+     "y": 652,
+     "w": 153,
+     "h": 44,
+     "t": "Fabric and care?"
+    },
+    "kiosk-prompt#96": {
+     "x": 1499,
+     "y": 652,
+     "w": 136,
+     "h": 44,
+     "t": "Returns policy"
+    },
+    "assistant__send#97": {
+     "x": 1117,
+     "y": 713,
+     "w": 44,
+     "h": 44,
+     "t": ""
+    },
+    "kiosk-log__head#98": {
+     "x": 26,
+     "y": 519,
+     "w": 302,
+     "h": 40,
+     "t": "What the reader sees"
+    },
+    "kiosk-icon-btn#99": {
+     "x": 288,
+     "y": 519,
+     "w": 40,
+     "h": 40,
+     "t": ""
+    },
+    "kiosk-log__rule#100": {
+     "x": 26,
+     "y": 566,
+     "w": 302,
+     "h": 32,
+     "t": "Accepts an item that rests on the tray for 0.5 s or more, with a signal stronger than -55 "
+    },
+    "kiosk-log__list#101": {
+     "x": 26,
+     "y": 606,
+     "w": 302,
+     "h": 105,
+     "t": "Ignored Tag …A4818D Only swept past the tray (0.3 s). Accepted Women's tweed jacket · XL R"
+    },
+    "kiosk-log__item#102": {
+     "x": 26,
+     "y": 606,
+     "w": 302,
+     "h": 49,
+     "t": "Ignored Tag …A4818D Only swept past the tray (0.3 s)."
+    },
+    "kiosk-log__verdict#103": {
+     "x": 35,
+     "y": 613,
+     "w": 57,
+     "h": 18,
+     "t": "Ignored"
+    },
+    "kiosk-log__what#104": {
+     "x": 101,
+     "y": 613,
+     "w": 219,
+     "h": 18,
+     "t": "Tag …A4818D"
+    },
+    "kiosk-log__why#105": {
+     "x": 101,
+     "y": 630,
+     "w": 219,
+     "h": 18,
+     "t": "Only swept past the tray (0.3 s)."
+    },
+    "kiosk-log__item#106": {
+     "x": 26,
+     "y": 661,
+     "w": 302,
+     "h": 49,
+     "t": "Accepted Women's tweed jacket · XL Rested on the tray for 0.6 s."
+    },
+    "kiosk-log__verdict#107": {
+     "x": 35,
+     "y": 668,
+     "w": 68,
+     "h": 18,
+     "t": "Accepted"
+    },
+    "kiosk-log__what#108": {
+     "x": 111,
+     "y": 668,
+     "w": 208,
+     "h": 18,
+     "t": "Women's tweed jacket · XL"
+    },
+    "kiosk-log__why#109": {
+     "x": 111,
+     "y": 685,
+     "w": 208,
+     "h": 18,
+     "t": "Rested on the tray for 0.6 s."
+    }
+   },
+   "log": [
+    "Ignored Tag …A4818D Only swept past the tray (0.3 s).",
+    "Accepted Women's tweed jacket · XL Rested on the tray for 0.6 s."
+   ]
+  },
+  "k09-nearby-C": {
+   "at": 1796564793183,
+   "state": "product",
+   "boxes": {
+    "kiosk-top#0": {
+     "x": 0,
+     "y": 0,
+     "w": 1180,
+     "h": 68,
+     "t": "MODA Reader not connected Connect reader Simulate scan VI EN Start over Call staff"
+    },
+    "kiosk-brand#1": {
+     "x": 20,
+     "y": 17,
+     "w": 296,
+     "h": 33,
+     "t": "MODA Reader not connected"
+    },
+    "kiosk-brand__mark#2": {
+     "x": 20,
+     "y": 18,
+     "w": 88,
+     "h": 32,
+     "t": "MODA"
+    },
+    "kiosk-reader#3": {
+     "x": 124,
+     "y": 17,
+     "w": 191,
+     "h": 33,
+     "t": "Reader not connected"
+    },
+    "kiosk-reader__dot#4": {
+     "x": 137,
+     "y": 28,
+     "w": 10,
+     "h": 10,
+     "t": ""
+    },
+    "kiosk-top__actions#5": {
+     "x": 352,
+     "y": 8,
+     "w": 808,
+     "h": 52,
+     "t": "Connect reader Simulate scan VI EN Start over Call staff"
+    },
+    "kiosk-btn#6": {
+     "x": 352,
+     "y": 8,
+     "w": 192,
+     "h": 52,
+     "t": "Connect reader"
+    },
+    "kiosk-btn#7": {
+     "x": 553,
+     "y": 8,
+     "w": 179,
+     "h": 52,
+     "t": "Simulate scan"
+    },
+    "kiosk-lang#8": {
+     "x": 742,
+     "y": 8,
+     "w": 110,
+     "h": 52,
+     "t": "VI EN"
+    },
+    "button#9": {
+     "x": 745,
+     "y": 11,
+     "w": 52,
+     "h": 46,
+     "t": "VI"
+    },
+    "button#10": {
+     "x": 797,
+     "y": 11,
+     "w": 52,
+     "h": 46,
+     "t": "EN"
+    },
+    "kiosk-btn#11": {
+     "x": 862,
+     "y": 8,
+     "w": 148,
+     "h": 52,
+     "t": "Start over"
+    },
+    "kiosk-btn#12": {
+     "x": 1019,
+     "y": 8,
+     "w": 141,
+     "h": 52,
+     "t": "Call staff"
+    },
+    "kiosk-body#13": {
+     "x": 0,
+     "y": 68,
+     "w": 1180,
+     "h": 752,
+     "t": "You’re holding · XL JACKET · YODY Women's tweed jacket 399,500₫ You’re holding: Light B"
+    },
+    "kiosk-stage#14": {
+     "x": 0,
+     "y": 68,
+     "w": 780,
+     "h": 752,
+     "t": "You’re holding · XL JACKET · YODY Women's tweed jacket 399,500₫ You’re holding: Light B"
+    },
+    "kiosk-product#15": {
+     "x": 0,
+     "y": 68,
+     "w": 780,
+     "h": 974,
+     "t": "You’re holding · XL JACKET · YODY Women's tweed jacket 399,500₫ You’re holding: Light B"
+    },
+    "kiosk-product__main#16": {
+     "x": 28,
+     "y": 108,
+     "w": 724,
+     "h": 515,
+     "t": "You’re holding · XL JACKET · YODY Women's tweed jacket 399,500₫ You’re holding: Light B"
+    },
+    "kiosk-media#17": {
+     "x": 28,
+     "y": 108,
+     "w": 290,
+     "h": 470,
+     "t": "You’re holding · XL"
+    },
+    "kiosk-media__main#18": {
+     "x": 28,
+     "y": 108,
+     "w": 290,
+     "h": 386,
+     "t": "You’re holding · XL"
+    },
+    "kiosk-badge#19": {
+     "x": 40,
+     "y": 120,
+     "w": 148,
+     "h": 32,
+     "t": "You’re holding · XL"
+    },
+    "kiosk-media__thumbs#20": {
+     "x": 28,
+     "y": 504,
+     "w": 290,
+     "h": 75,
+     "t": ""
+    },
+    "button#21": {
+     "x": 28,
+     "y": 504,
+     "w": 56,
+     "h": 75,
+     "t": ""
+    },
+    "button#22": {
+     "x": 92,
+     "y": 504,
+     "w": 56,
+     "h": 75,
+     "t": ""
+    },
+    "button#23": {
+     "x": 156,
+     "y": 504,
+     "w": 56,
+     "h": 75,
+     "t": ""
+    },
+    "button#24": {
+     "x": 220,
+     "y": 504,
+     "w": 56,
+     "h": 75,
+     "t": ""
+    },
+    "kiosk-info#25": {
+     "x": 346,
+     "y": 108,
+     "w": 406,
+     "h": 515,
+     "t": "JACKET · YODY Women's tweed jacket 399,500₫ You’re holding: Light Blue · XL SAME STYLE,"
+    },
+    "kiosk-info__kicker#26": {
+     "x": 346,
+     "y": 108,
+     "w": 406,
+     "h": 19,
+     "t": "JACKET · YODY"
+    },
+    "kiosk-info__title#27": {
+     "x": 346,
+     "y": 132,
+     "w": 406,
+     "h": 34,
+     "t": "Women's tweed jacket"
+    },
+    "kiosk-price#28": {
+     "x": 346,
+     "y": 176,
+     "w": 406,
+     "h": 41,
+     "t": "399,500₫"
+    },
+    "kiosk-price__now#29": {
+     "x": 346,
+     "y": 176,
+     "w": 133,
+     "h": 41,
+     "t": "399,500₫"
+    },
+    "kiosk-holding#30": {
+     "x": 346,
+     "y": 235,
+     "w": 247,
+     "h": 38,
+     "t": "You’re holding: Light Blue · XL"
+    },
+    "kiosk-label#31": {
+     "x": 346,
+     "y": 290,
+     "w": 406,
+     "h": 19,
+     "t": "SAME STYLE, OTHER COLOURS"
+    },
+    "kiosk-swatches#32": {
+     "x": 346,
+     "y": 318,
+     "w": 406,
+     "h": 48,
+     "t": "Light Blue Black"
+    },
+    "kiosk-swatch#33": {
+     "x": 346,
+     "y": 318,
+     "w": 135,
+     "h": 48,
+     "t": "Light Blue"
+    },
+    "kiosk-swatch__dot#34": {
+     "x": 356,
+     "y": 329,
+     "w": 26,
+     "h": 26,
+     "t": ""
+    },
+    "kiosk-swatch#35": {
+     "x": 489,
+     "y": 318,
+     "w": 102,
+     "h": 48,
+     "t": "Black"
+    },
+    "kiosk-swatch__dot#36": {
+     "x": 499,
+     "y": 329,
+     "w": 26,
+     "h": 26,
+     "t": ""
+    },
+    "kiosk-label#37": {
+     "x": 346,
+     "y": 383,
+     "w": 406,
+     "h": 19,
+     "t": "SIZES IN THIS STORE"
+    },
+    "kiosk-sizes#38": {
+     "x": 346,
+     "y": 411,
+     "w": 406,
+     "h": 74,
+     "t": "S sold out XL last one"
+    },
+    "kiosk-size#39": {
+     "x": 346,
+     "y": 411,
+     "w": 94,
+     "h": 74,
+     "t": "S sold out"
+    },
+    "kiosk-size__name#40": {
+     "x": 386,
+     "y": 426,
+     "w": 14,
+     "h": 23,
+     "t": "S"
+    },
+    "kiosk-size__stock#41": {
+     "x": 368,
+     "y": 451,
+     "w": 50,
+     "h": 19,
+     "t": "sold out"
+    },
+    "kiosk-size#42": {
+     "x": 450,
+     "y": 411,
+     "w": 94,
+     "h": 74,
+     "t": "XL last one"
+    },
+    "kiosk-size__name#43": {
+     "x": 483,
+     "y": 426,
+     "w": 27,
+     "h": 23,
+     "t": "XL"
+    },
+    "kiosk-size__stock#44": {
+     "x": 472,
+     "y": 451,
+     "w": 49,
+     "h": 19,
+     "t": "last one"
+    },
+    "kiosk-size__held#45": {
+     "x": 532,
+     "y": 405,
+     "w": 18,
+     "h": 18,
+     "t": ""
+    },
+    "kiosk-hint#46": {
+     "x": 346,
+     "y": 496,
+     "w": 406,
+     "h": 22,
+     "t": "Only one size XL left in this store."
+    },
+    "kiosk-online#47": {
+     "x": 346,
+     "y": 524,
+     "w": 406,
+     "h": 20,
+     "t": "Online: in stock"
+    },
+    "kiosk-details#48": {
+     "x": 346,
+     "y": 562,
+     "w": 406,
+     "h": 53,
+     "t": "Fabric & details"
+    },
+    "kiosk-pairs#49": {
+     "x": 28,
+     "y": 643,
+     "w": 724,
+     "h": 297,
+     "t": "WEAR IT WITH Women's dress 149,000₫ Women's dress 199,000₫ Women's loose-fit pleated skir"
+    },
+    "kiosk-label#50": {
+     "x": 28,
+     "y": 643,
+     "w": 724,
+     "h": 19,
+     "t": "WEAR IT WITH"
+    },
+    "kiosk-pairs__list#51": {
+     "x": 28,
+     "y": 671,
+     "w": 724,
+     "h": 269,
+     "t": "Women's dress 149,000₫ Women's dress 199,000₫ Women's loose-fit pleated skirt 49,000₫ Wome"
+    },
+    "kiosk-mini#52": {
+     "x": 28,
+     "y": 671,
+     "w": 148,
+     "h": 247,
+     "t": "Women's dress 149,000₫"
+    },
+    "kiosk-mini__img#53": {
+     "x": 28,
+     "y": 671,
+     "w": 148,
+     "h": 197,
+     "t": ""
+    },
+    "kiosk-mini__title#54": {
+     "x": 28,
+     "y": 874,
+     "w": 148,
+     "h": 18,
+     "t": "Women's dress"
+    },
+    "kiosk-mini__price#55": {
+     "x": 28,
+     "y": 897,
+     "w": 148,
+     "h": 20,
+     "t": "149,000₫"
+    },
+    "kiosk-mini#56": {
+     "x": 188,
+     "y": 671,
+     "w": 148,
+     "h": 247,
+     "t": "Women's dress 199,000₫"
+    },
+    "kiosk-mini__img#57": {
+     "x": 188,
+     "y": 671,
+     "w": 148,
+     "h": 197,
+     "t": ""
+    },
+    "kiosk-mini__title#58": {
+     "x": 188,
+     "y": 874,
+     "w": 148,
+     "h": 18,
+     "t": "Women's dress"
+    },
+    "kiosk-mini__price#59": {
+     "x": 188,
+     "y": 897,
+     "w": 148,
+     "h": 20,
+     "t": "199,000₫"
+    },
+    "kiosk-mini#60": {
+     "x": 348,
+     "y": 671,
+     "w": 148,
+     "h": 265,
+     "t": "Women's loose-fit pleated skirt 49,000₫"
+    },
+    "kiosk-mini__img#61": {
+     "x": 348,
+     "y": 671,
+     "w": 148,
+     "h": 197,
+     "t": ""
+    },
+    "kiosk-mini__title#62": {
+     "x": 348,
+     "y": 874,
+     "w": 148,
+     "h": 36,
+     "t": "Women's loose-fit pleated skirt"
+    },
+    "kiosk-mini__price#63": {
+     "x": 348,
+     "y": 916,
+     "w": 148,
+     "h": 20,
+     "t": "49,000₫"
+    },
+    "kiosk-mini#64": {
+     "x": 508,
+     "y": 671,
+     "w": 148,
+     "h": 247,
+     "t": "Women's skirt 199,000₫"
+    },
+    "kiosk-mini__img#65": {
+     "x": 508,
+     "y": 671,
+     "w": 148,
+     "h": 197,
+     "t": ""
+    },
+    "kiosk-mini__title#66": {
+     "x": 508,
+     "y": 874,
+     "w": 148,
+     "h": 18,
+     "t": "Women's skirt"
+    },
+    "kiosk-mini__price#67": {
+     "x": 508,
+     "y": 897,
+     "w": 148,
+     "h": 20,
+     "t": "199,000₫"
+    },
+    "kiosk-bar#68": {
+     "x": 0,
+     "y": 738,
+     "w": 780,
+     "h": 82,
+     "t": "Find my size Bring me size XL Open on my phone"
+    },
+    "kiosk-btn#69": {
+     "x": 28,
+     "y": 754,
+     "w": 347,
+     "h": 52,
+     "t": "Find my size"
+    },
+    "kiosk-btn#70": {
+     "x": 384,
+     "y": 754,
+     "w": 171,
+     "h": 52,
+     "t": "Bring me size XL"
+    },
+    "kiosk-btn#71": {
+     "x": 565,
+     "y": 754,
+     "w": 188,
+     "h": 52,
+     "t": "Open on my phone"
+    },
+    "kiosk-chat#72": {
+     "x": 780,
+     "y": 68,
+     "w": 400,
+     "h": 752,
+     "t": "MODA Assistant Ready to help Hi! I’m the MODA assistant. Place an item on the tray and I"
+    },
+    "assistant#73": {
+     "x": 781,
+     "y": 68,
+     "w": 399,
+     "h": 752,
+     "t": "MODA Assistant Ready to help Hi! I’m the MODA assistant. Place an item on the tray and I"
+    },
+    "assistant__icon-btn#74": {
+     "x": 1132,
+     "y": 78,
+     "w": 44,
+     "h": 44,
+     "t": ""
+    },
+    "assistant-msg#75": {
+     "x": 797,
+     "y": 19,
+     "w": 367,
+     "h": 115,
+     "t": "Hi! I’m the MODA assistant. Place an item on the tray and I’ll help with sizes, styling an"
+    },
+    "assistant-msg#76": {
+     "x": 797,
+     "y": 148,
+     "w": 367,
+     "h": 79,
+     "t": "What goes with this? Edit"
+    },
+    "assistant-msg__action#77": {
+     "x": 1108,
+     "y": 195,
+     "w": 56,
+     "h": 32,
+     "t": "Edit"
+    },
+    "assistant-msg#78": {
+     "x": 797,
+     "y": 241,
+     "w": 367,
+     "h": 940,
+     "t": "To wear with the Women's tweed jacket: a dress or a skirt. It’s a statement piece, so keep"
+    },
+    "assistant-card#79": {
+     "x": 831,
+     "y": 373,
+     "w": 163,
+     "h": 321,
+     "t": "YODY Women's dress 149,000₫ VIEW SIMILAR"
+    },
+    "assistant-card__similar#80": {
+     "x": 895,
+     "y": 644,
+     "w": 62,
+     "h": 40,
+     "t": "SIMILAR"
+    },
+    "assistant-card#81": {
+     "x": 1002,
+     "y": 373,
+     "w": 163,
+     "h": 321,
+     "t": "YODY Women's dress 199,000₫ VIEW SIMILAR"
+    },
+    "assistant-card__similar#82": {
+     "x": 1065,
+     "y": 644,
+     "w": 62,
+     "h": 40,
+     "t": "SIMILAR"
+    },
+    "assistant-card#83": {
+     "x": 831,
+     "y": 701,
+     "w": 163,
+     "h": 339,
+     "t": "YODY Women's loose-fit pleated skirt 49,000₫ VIEW SIMILAR"
+    },
+    "assistant-card__similar#84": {
+     "x": 895,
+     "y": 991,
+     "w": 62,
+     "h": 40,
+     "t": "SIMILAR"
+    },
+    "assistant-card#85": {
+     "x": 1002,
+     "y": 701,
+     "w": 163,
+     "h": 339,
+     "t": "YODY Women's skirt 199,000₫ VIEW SIMILAR"
+    },
+    "assistant-card__similar#86": {
+     "x": 1065,
+     "y": 991,
+     "w": 62,
+     "h": 40,
+     "t": "SIMILAR"
+    },
+    "assistant__chip#87": {
+     "x": 831,
+     "y": 1049,
+     "w": 182,
+     "h": 44,
+     "t": "Which sizes are left?"
+    },
+    "assistant__chip#88": {
+     "x": 1020,
+     "y": 1049,
+     "w": 140,
+     "h": 44,
+     "t": "Other colours?"
+    },
+    "assistant__chip#89": {
+     "x": 831,
+     "y": 1100,
+     "w": 153,
+     "h": 44,
+     "t": "Fabric and care?"
+    },
+    "assistant-msg__action#90": {
+     "x": 831,
+     "y": 1148,
+     "w": 65,
+     "h": 32,
+     "t": "Retry"
+    },
+    "kiosk-prompts#91": {
+     "x": 781,
+     "y": 648,
+     "w": 399,
+     "h": 58,
+     "t": "Which size am I? What goes with this? Which sizes are left? Fabric and care? Returns polic"
+    },
+    "kiosk-prompt#92": {
+     "x": 793,
+     "y": 652,
+     "w": 155,
+     "h": 44,
+     "t": "Which size am I?"
+    },
+    "kiosk-prompt#93": {
+     "x": 956,
+     "y": 652,
+     "w": 183,
+     "h": 44,
+     "t": "What goes with this?"
+    },
+    "kiosk-prompt#94": {
+     "x": 1148,
+     "y": 652,
+     "w": 182,
+     "h": 44,
+     "t": "Which sizes are left?"
+    },
+    "kiosk-prompt#95": {
+     "x": 1338,
+     "y": 652,
+     "w": 153,
+     "h": 44,
+     "t": "Fabric and care?"
+    },
+    "kiosk-prompt#96": {
+     "x": 1499,
+     "y": 652,
+     "w": 136,
+     "h": 44,
+     "t": "Returns policy"
+    },
+    "assistant__send#97": {
+     "x": 1117,
+     "y": 713,
+     "w": 44,
+     "h": 44,
+     "t": ""
+    },
+    "kiosk-log__head#98": {
+     "x": 26,
+     "y": 446,
+     "w": 302,
+     "h": 40,
+     "t": "What the reader sees"
+    },
+    "kiosk-icon-btn#99": {
+     "x": 288,
+     "y": 446,
+     "w": 40,
+     "h": 40,
+     "t": ""
+    },
+    "kiosk-log__rule#100": {
+     "x": 26,
+     "y": 494,
+     "w": 302,
+     "h": 32,
+     "t": "Accepts an item that rests on the tray for 0.5 s or more, with a signal stronger than -55 "
+    },
+    "kiosk-log__list#101": {
+     "x": 26,
+     "y": 533,
+     "w": 302,
+     "h": 177,
+     "t": "Ignored Men's colour-block bomber jacket · L Weak signal (-69 dBm): stock away from the tr"
+    },
+    "kiosk-log__item#102": {
+     "x": 26,
+     "y": 533,
+     "w": 302,
+     "h": 67,
+     "t": "Ignored Men's colour-block bomber jacket · L Weak signal (-69 dBm): stock away from the tr"
+    },
+    "kiosk-log__verdict#103": {
+     "x": 35,
+     "y": 540,
+     "w": 57,
+     "h": 18,
+     "t": "Ignored"
+    },
+    "kiosk-log__what#104": {
+     "x": 101,
+     "y": 540,
+     "w": 219,
+     "h": 18,
+     "t": "Men's colour-block bomber jacket · L"
+    },
+    "kiosk-log__why#105": {
+     "x": 101,
+     "y": 558,
+     "w": 219,
+     "h": 35,
+     "t": "Weak signal (-69 dBm): stock away from the tray."
+    },
+    "kiosk-log__item#106": {
+     "x": 26,
+     "y": 606,
+     "w": 302,
+     "h": 49,
+     "t": "Ignored Tag …A4818D Only swept past the tray (0.3 s)."
+    },
+    "kiosk-log__verdict#107": {
+     "x": 35,
+     "y": 613,
+     "w": 57,
+     "h": 18,
+     "t": "Ignored"
+    },
+    "kiosk-log__what#108": {
+     "x": 101,
+     "y": 613,
+     "w": 219,
+     "h": 18,
+     "t": "Tag …A4818D"
+    },
+    "kiosk-log__why#109": {
+     "x": 101,
+     "y": 630,
+     "w": 219,
+     "h": 18,
+     "t": "Only swept past the tray (0.3 s)."
+    },
+    "kiosk-log__item#110": {
+     "x": 26,
+     "y": 661,
+     "w": 302,
+     "h": 49,
+     "t": "Accepted Women's tweed jacket · XL Rested on the tray for 0.6 s."
+    },
+    "kiosk-log__verdict#111": {
+     "x": 35,
+     "y": 668,
+     "w": 68,
+     "h": 18,
+     "t": "Accepted"
+    },
+    "kiosk-log__what#112": {
+     "x": 111,
+     "y": 668,
+     "w": 208,
+     "h": 18,
+     "t": "Women's tweed jacket · XL"
+    },
+    "kiosk-log__why#113": {
+     "x": 111,
+     "y": 685,
+     "w": 208,
+     "h": 18,
+     "t": "Rested on the tray for 0.6 s."
+    }
+   },
+   "log": [
+    "Ignored Men's colour-block bomber jacket · L Weak signal (-69 dBm): stock away from the tray.",
+    "Ignored Tag …A4818D Only swept past the tray (0.3 s).",
+    "Accepted Women's tweed jacket · XL Rested on the tray for 0.6 s."
+   ]
+  },
+  "k10-place-B": {
+   "at": 1796564797454,
+   "state": "product",
+   "boxes": {
+    "kiosk-top#0": {
+     "x": 0,
+     "y": 0,
+     "w": 1180,
+     "h": 68,
+     "t": "MODA Reader not connected Connect reader Simulate scan VI EN Start over Call staff"
+    },
+    "kiosk-brand#1": {
+     "x": 20,
+     "y": 17,
+     "w": 296,
+     "h": 33,
+     "t": "MODA Reader not connected"
+    },
+    "kiosk-brand__mark#2": {
+     "x": 20,
+     "y": 18,
+     "w": 88,
+     "h": 32,
+     "t": "MODA"
+    },
+    "kiosk-reader#3": {
+     "x": 124,
+     "y": 17,
+     "w": 191,
+     "h": 33,
+     "t": "Reader not connected"
+    },
+    "kiosk-reader__dot#4": {
+     "x": 137,
+     "y": 28,
+     "w": 10,
+     "h": 10,
+     "t": ""
+    },
+    "kiosk-top__actions#5": {
+     "x": 352,
+     "y": 8,
+     "w": 808,
+     "h": 52,
+     "t": "Connect reader Simulate scan VI EN Start over Call staff"
+    },
+    "kiosk-btn#6": {
+     "x": 352,
+     "y": 8,
+     "w": 192,
+     "h": 52,
+     "t": "Connect reader"
+    },
+    "kiosk-btn#7": {
+     "x": 553,
+     "y": 8,
+     "w": 179,
+     "h": 52,
+     "t": "Simulate scan"
+    },
+    "kiosk-lang#8": {
+     "x": 742,
+     "y": 8,
+     "w": 110,
+     "h": 52,
+     "t": "VI EN"
+    },
+    "button#9": {
+     "x": 745,
+     "y": 11,
+     "w": 52,
+     "h": 46,
+     "t": "VI"
+    },
+    "button#10": {
+     "x": 797,
+     "y": 11,
+     "w": 52,
+     "h": 46,
+     "t": "EN"
+    },
+    "kiosk-btn#11": {
+     "x": 862,
+     "y": 8,
+     "w": 148,
+     "h": 52,
+     "t": "Start over"
+    },
+    "kiosk-btn#12": {
+     "x": 1019,
+     "y": 8,
+     "w": 141,
+     "h": 52,
+     "t": "Call staff"
+    },
+    "kiosk-body#13": {
+     "x": 0,
+     "y": 68,
+     "w": 1180,
+     "h": 752,
+     "t": "On the tray: 2 Women's tweed jacket · XL Women's sun-protectiv… · L You’re holding · L SU"
+    },
+    "kiosk-stage#14": {
+     "x": 0,
+     "y": 68,
+     "w": 780,
+     "h": 752,
+     "t": "On the tray: 2 Women's tweed jacket · XL Women's sun-protectiv… · L You’re holding · L SU"
+    },
+    "kiosk-product#15": {
+     "x": 0,
+     "y": 68,
+     "w": 780,
+     "h": 1042,
+     "t": "On the tray: 2 Women's tweed jacket · XL Women's sun-protectiv… · L You’re holding · L SU"
+    },
+    "kiosk-tray-strip#16": {
+     "x": 28,
+     "y": 88,
+     "w": 724,
+     "h": 52,
+     "t": "On the tray: 2 Women's tweed jacket · XL Women's sun-protectiv… · L"
+    },
+    "kiosk-tray-strip__label#17": {
+     "x": 28,
+     "y": 104,
+     "w": 91,
+     "h": 20,
+     "t": "On the tray: 2"
+    },
+    "kiosk-tray-item#18": {
+     "x": 129,
+     "y": 88,
+     "w": 259,
+     "h": 52,
+     "t": "Women's tweed jacket · XL"
+    },
+    "kiosk-tray-item#19": {
+     "x": 398,
+     "y": 88,
+     "w": 267,
+     "h": 52,
+     "t": "Women's sun-protectiv… · L"
+    },
+    "kiosk-product__main#20": {
+     "x": 28,
+     "y": 160,
+     "w": 724,
+     "h": 549,
+     "t": "You’re holding · L SUN PROTECTION JACKET · YODY Women's sun-protective sun protection ja"
+    },
+    "kiosk-media#21": {
+     "x": 28,
+     "y": 160,
+     "w": 290,
+     "h": 470,
+     "t": "You’re holding · L"
+    },
+    "kiosk-media__main#22": {
+     "x": 28,
+     "y": 160,
+     "w": 290,
+     "h": 386,
+     "t": "You’re holding · L"
+    },
+    "kiosk-badge#23": {
+     "x": 40,
+     "y": 172,
+     "w": 138,
+     "h": 32,
+     "t": "You’re holding · L"
+    },
+    "kiosk-media__thumbs#24": {
+     "x": 28,
+     "y": 556,
+     "w": 290,
+     "h": 75,
+     "t": ""
+    },
+    "button#25": {
+     "x": 28,
+     "y": 556,
+     "w": 56,
+     "h": 75,
+     "t": ""
+    },
+    "button#26": {
+     "x": 92,
+     "y": 556,
+     "w": 56,
+     "h": 75,
+     "t": ""
+    },
+    "button#27": {
+     "x": 156,
+     "y": 556,
+     "w": 56,
+     "h": 75,
+     "t": ""
+    },
+    "button#28": {
+     "x": 220,
+     "y": 556,
+     "w": 56,
+     "h": 75,
+     "t": ""
+    },
+    "kiosk-info#29": {
+     "x": 346,
+     "y": 160,
+     "w": 406,
+     "h": 549,
+     "t": "SUN PROTECTION JACKET · YODY Women's sun-protective sun protection jacket 49,000₫ You’re"
+    },
+    "kiosk-info__kicker#30": {
+     "x": 346,
+     "y": 160,
+     "w": 406,
+     "h": 19,
+     "t": "SUN PROTECTION JACKET · YODY"
+    },
+    "kiosk-info__title#31": {
+     "x": 346,
+     "y": 184,
+     "w": 406,
+     "h": 69,
+     "t": "Women's sun-protective sun protection jacket"
+    },
+    "kiosk-price#32": {
+     "x": 346,
+     "y": 263,
+     "w": 406,
+     "h": 41,
+     "t": "49,000₫"
+    },
+    "kiosk-price__now#33": {
+     "x": 346,
+     "y": 263,
+     "w": 117,
+     "h": 41,
+     "t": "49,000₫"
+    },
+    "kiosk-holding#34": {
+     "x": 346,
+     "y": 321,
+     "w": 198,
+     "h": 38,
+     "t": "You’re holding: Grey · L"
+    },
+    "kiosk-label#35": {
+     "x": 346,
+     "y": 376,
+     "w": 406,
+     "h": 19,
+     "t": "SAME STYLE, OTHER COLOURS"
+    },
+    "kiosk-swatches#36": {
+     "x": 346,
+     "y": 404,
+     "w": 406,
+     "h": 48,
+     "t": "Grey Light Blue Dark Blue"
+    },
+    "kiosk-swatch#37": {
+     "x": 346,
+     "y": 404,
+     "w": 97,
+     "h": 48,
+     "t": "Grey"
+    },
+    "kiosk-swatch__dot#38": {
+     "x": 356,
+     "y": 415,
+     "w": 26,
+     "h": 26,
+     "t": ""
+    },
+    "kiosk-swatch#39": {
+     "x": 451,
+     "y": 404,
+     "w": 134,
+     "h": 48,
+     "t": "Light Blue"
+    },
+    "kiosk-swatch__dot#40": {
+     "x": 461,
+     "y": 415,
+     "w": 26,
+     "h": 26,
+     "t": ""
+    },
+    "kiosk-swatch#41": {
+     "x": 592,
+     "y": 404,
+     "w": 132,
+     "h": 48,
+     "t": "Dark Blue"
+    },
+    "kiosk-swatch__dot#42": {
+     "x": 603,
+     "y": 415,
+     "w": 26,
+     "h": 26,
+     "t": ""
+    },
+    "kiosk-label#43": {
+     "x": 346,
+     "y": 470,
+     "w": 406,
+     "h": 19,
+     "t": "SIZES IN THIS STORE"
+    },
+    "kiosk-sizes#44": {
+     "x": 346,
+     "y": 497,
+     "w": 406,
+     "h": 74,
+     "t": "S sold out M sold out L last one XL sold out"
+    },
+    "kiosk-size#45": {
+     "x": 346,
+     "y": 497,
+     "w": 94,
+     "h": 74,
+     "t": "S sold out"
+    },
+    "kiosk-size__name#46": {
+     "x": 386,
+     "y": 512,
+     "w": 14,
+     "h": 23,
+     "t": "S"
+    },
+    "kiosk-size__stock#47": {
+     "x": 368,
+     "y": 537,
+     "w": 50,
+     "h": 19,
+     "t": "sold out"
+    },
+    "kiosk-size#48": {
+     "x": 450,
+     "y": 497,
+     "w": 94,
+     "h": 74,
+     "t": "M sold out"
+    },
+    "kiosk-size__name#49": {
+     "x": 487,
+     "y": 512,
+     "w": 20,
+     "h": 23,
+     "t": "M"
+    },
+    "kiosk-size__stock#50": {
+     "x": 472,
+     "y": 537,
+     "w": 50,
+     "h": 19,
+     "t": "sold out"
+    },
+    "kiosk-size#51": {
+     "x": 554,
+     "y": 497,
+     "w": 94,
+     "h": 74,
+     "t": "L last one"
+    },
+    "kiosk-size__name#52": {
+     "x": 595,
+     "y": 512,
+     "w": 12,
+     "h": 23,
+     "t": "L"
+    },
+    "kiosk-size__stock#53": {
+     "x": 576,
+     "y": 537,
+     "w": 49,
+     "h": 19,
+     "t": "last one"
+    },
+    "kiosk-size__held#54": {
+     "x": 636,
+     "y": 491,
+     "w": 18,
+     "h": 18,
+     "t": ""
+    },
+    "kiosk-size#55": {
+     "x": 658,
+     "y": 497,
+     "w": 94,
+     "h": 74,
+     "t": "XL sold out"
+    },
+    "kiosk-size__name#56": {
+     "x": 691,
+     "y": 512,
+     "w": 27,
+     "h": 23,
+     "t": "XL"
+    },
+    "kiosk-size__stock#57": {
+     "x": 680,
+     "y": 537,
+     "w": 50,
+     "h": 19,
+     "t": "sold out"
+    },
+    "kiosk-hint#58": {
+     "x": 346,
+     "y": 582,
+     "w": 406,
+     "h": 22,
+     "t": "Only one size L left in this store."
+    },
+    "kiosk-online#59": {
+     "x": 346,
+     "y": 610,
+     "w": 406,
+     "h": 20,
+     "t": "Online: in stock"
+    },
+    "kiosk-details#60": {
+     "x": 346,
+     "y": 648,
+     "w": 406,
+     "h": 53,
+     "t": "Fabric & details"
+    },
+    "kiosk-pairs#61": {
+     "x": 28,
+     "y": 729,
+     "w": 724,
+     "h": 279,
+     "t": "WEAR IT WITH Men's denim jacket 449,500₫ Men's bomber jacket 599,500₫ Kids' sweater 49,00"
+    },
+    "kiosk-label#62": {
+     "x": 28,
+     "y": 729,
+     "w": 724,
+     "h": 19,
+     "t": "WEAR IT WITH"
+    },
+    "kiosk-pairs__list#63": {
+     "x": 28,
+     "y": 757,
+     "w": 724,
+     "h": 251,
+     "t": "Men's denim jacket 449,500₫ Men's bomber jacket 599,500₫ Kids' sweater 49,000₫ Kids' pique"
+    },
+    "kiosk-mini#64": {
+     "x": 28,
+     "y": 757,
+     "w": 148,
+     "h": 247,
+     "t": "Men's denim jacket 449,500₫"
+    },
+    "kiosk-mini__img#65": {
+     "x": 28,
+     "y": 757,
+     "w": 148,
+     "h": 197,
+     "t": ""
+    },
+    "kiosk-mini__title#66": {
+     "x": 28,
+     "y": 960,
+     "w": 148,
+     "h": 18,
+     "t": "Men's denim jacket"
+    },
+    "kiosk-mini__price#67": {
+     "x": 28,
+     "y": 984,
+     "w": 148,
+     "h": 20,
+     "t": "449,500₫"
+    },
+    "kiosk-mini#68": {
+     "x": 188,
+     "y": 757,
+     "w": 148,
+     "h": 247,
+     "t": "Men's bomber jacket 599,500₫"
+    },
+    "kiosk-mini__img#69": {
+     "x": 188,
+     "y": 757,
+     "w": 148,
+     "h": 197,
+     "t": ""
+    },
+    "kiosk-mini__title#70": {
+     "x": 188,
+     "y": 960,
+     "w": 148,
+     "h": 18,
+     "t": "Men's bomber jacket"
+    },
+    "kiosk-mini__price#71": {
+     "x": 188,
+     "y": 984,
+     "w": 148,
+     "h": 20,
+     "t": "599,500₫"
+    },
+    "kiosk-mini#72": {
+     "x": 348,
+     "y": 757,
+     "w": 148,
+     "h": 247,
+     "t": "Kids' sweater 49,000₫"
+    },
+    "kiosk-mini__img#73": {
+     "x": 348,
+     "y": 757,
+     "w": 148,
+     "h": 197,
+     "t": ""
+    },
+    "kiosk-mini__title#74": {
+     "x": 348,
+     "y": 960,
+     "w": 148,
+     "h": 18,
+     "t": "Kids' sweater"
+    },
+    "kiosk-mini__price#75": {
+     "x": 348,
+     "y": 984,
+     "w": 148,
+     "h": 20,
+     "t": "49,000₫"
+    },
+    "kiosk-mini#76": {
+     "x": 508,
+     "y": 757,
+     "w": 148,
+     "h": 247,
+     "t": "Kids' pique polo shirt 49,000₫"
+    },
+    "kiosk-mini__img#77": {
+     "x": 508,
+     "y": 757,
+     "w": 148,
+     "h": 197,
+     "t": ""
+    },
+    "kiosk-mini__title#78": {
+     "x": 508,
+     "y": 960,
+     "w": 148,
+     "h": 18,
+     "t": "Kids' pique polo shirt"
+    },
+    "kiosk-mini__price#79": {
+     "x": 508,
+     "y": 984,
+     "w": 148,
+     "h": 20,
+     "t": "49,000₫"
+    },
+    "kiosk-bar#80": {
+     "x": 0,
+     "y": 738,
+     "w": 780,
+     "h": 82,
+     "t": "Find my size Bring me size L Open on my phone"
+    },
+    "kiosk-btn#81": {
+     "x": 28,
+     "y": 754,
+     "w": 358,
+     "h": 52,
+     "t": "Find my size"
+    },
+    "kiosk-btn#82": {
+     "x": 396,
+     "y": 754,
+     "w": 159,
+     "h": 52,
+     "t": "Bring me size L"
+    },
+    "kiosk-btn#83": {
+     "x": 565,
+     "y": 754,
+     "w": 188,
+     "h": 52,
+     "t": "Open on my phone"
+    },
+    "kiosk-chat#84": {
+     "x": 780,
+     "y": 68,
+     "w": 400,
+     "h": 752,
+     "t": "MODA Assistant Ready to help Hi! I’m the MODA assistant. Place an item on the tray and I"
+    },
+    "assistant#85": {
+     "x": 781,
+     "y": 68,
+     "w": 399,
+     "h": 752,
+     "t": "MODA Assistant Ready to help Hi! I’m the MODA assistant. Place an item on the tray and I"
+    },
+    "assistant__icon-btn#86": {
+     "x": 1132,
+     "y": 78,
+     "w": 44,
+     "h": 44,
+     "t": ""
+    },
+    "assistant-msg#87": {
+     "x": 797,
+     "y": 19,
+     "w": 367,
+     "h": 115,
+     "t": "Hi! I’m the MODA assistant. Place an item on the tray and I’ll help with sizes, styling an"
+    },
+    "assistant-msg#88": {
+     "x": 797,
+     "y": 148,
+     "w": 367,
+     "h": 79,
+     "t": "What goes with this? Edit"
+    },
+    "assistant-msg__action#89": {
+     "x": 1108,
+     "y": 195,
+     "w": 56,
+     "h": 32,
+     "t": "Edit"
+    },
+    "assistant-msg#90": {
+     "x": 797,
+     "y": 241,
+     "w": 367,
+     "h": 940,
+     "t": "To wear with the Women's tweed jacket: a dress or a skirt. It’s a statement piece, so keep"
+    },
+    "assistant-card#91": {
+     "x": 831,
+     "y": 373,
+     "w": 163,
+     "h": 321,
+     "t": "YODY Women's dress 149,000₫ VIEW SIMILAR"
+    },
+    "assistant-card__similar#92": {
+     "x": 895,
+     "y": 644,
+     "w": 62,
+     "h": 40,
+     "t": "SIMILAR"
+    },
+    "assistant-card#93": {
+     "x": 1002,
+     "y": 373,
+     "w": 163,
+     "h": 321,
+     "t": "YODY Women's dress 199,000₫ VIEW SIMILAR"
+    },
+    "assistant-card__similar#94": {
+     "x": 1065,
+     "y": 644,
+     "w": 62,
+     "h": 40,
+     "t": "SIMILAR"
+    },
+    "assistant-card#95": {
+     "x": 831,
+     "y": 701,
+     "w": 163,
+     "h": 339,
+     "t": "YODY Women's loose-fit pleated skirt 49,000₫ VIEW SIMILAR"
+    },
+    "assistant-card__similar#96": {
+     "x": 895,
+     "y": 991,
+     "w": 62,
+     "h": 40,
+     "t": "SIMILAR"
+    },
+    "assistant-card#97": {
+     "x": 1002,
+     "y": 701,
+     "w": 163,
+     "h": 339,
+     "t": "YODY Women's skirt 199,000₫ VIEW SIMILAR"
+    },
+    "assistant-card__similar#98": {
+     "x": 1065,
+     "y": 991,
+     "w": 62,
+     "h": 40,
+     "t": "SIMILAR"
+    },
+    "assistant__chip#99": {
+     "x": 831,
+     "y": 1049,
+     "w": 182,
+     "h": 44,
+     "t": "Which sizes are left?"
+    },
+    "assistant__chip#100": {
+     "x": 1020,
+     "y": 1049,
+     "w": 140,
+     "h": 44,
+     "t": "Other colours?"
+    },
+    "assistant__chip#101": {
+     "x": 831,
+     "y": 1100,
+     "w": 153,
+     "h": 44,
+     "t": "Fabric and care?"
+    },
+    "assistant-msg__action#102": {
+     "x": 831,
+     "y": 1148,
+     "w": 65,
+     "h": 32,
+     "t": "Retry"
+    },
+    "assistant__jump#103": {
+     "x": 908,
+     "y": 600,
+     "w": 145,
+     "h": 36,
+     "t": "New messages"
+    },
+    "kiosk-prompts#104": {
+     "x": 781,
+     "y": 648,
+     "w": 399,
+     "h": 58,
+     "t": "Which size am I? What goes with this? Which sizes are left? Fabric and care? Returns polic"
+    },
+    "kiosk-prompt#105": {
+     "x": 793,
+     "y": 652,
+     "w": 155,
+     "h": 44,
+     "t": "Which size am I?"
+    },
+    "kiosk-prompt#106": {
+     "x": 956,
+     "y": 652,
+     "w": 183,
+     "h": 44,
+     "t": "What goes with this?"
+    },
+    "kiosk-prompt#107": {
+     "x": 1148,
+     "y": 652,
+     "w": 182,
+     "h": 44,
+     "t": "Which sizes are left?"
+    },
+    "kiosk-prompt#108": {
+     "x": 1338,
+     "y": 652,
+     "w": 153,
+     "h": 44,
+     "t": "Fabric and care?"
+    },
+    "kiosk-prompt#109": {
+     "x": 1499,
+     "y": 652,
+     "w": 136,
+     "h": 44,
+     "t": "Returns policy"
+    },
+    "assistant__send#110": {
+     "x": 1117,
+     "y": 713,
+     "w": 44,
+     "h": 44,
+     "t": ""
+    },
+    "kiosk-log__head#111": {
+     "x": 26,
+     "y": 391,
+     "w": 302,
+     "h": 40,
+     "t": "What the reader sees"
+    },
+    "kiosk-icon-btn#112": {
+     "x": 288,
+     "y": 391,
+     "w": 40,
+     "h": 40,
+     "t": ""
+    },
+    "kiosk-log__rule#113": {
+     "x": 26,
+     "y": 438,
+     "w": 302,
+     "h": 32,
+     "t": "Accepts an item that rests on the tray for 0.5 s or more, with a signal stronger than -55 "
+    },
+    "kiosk-log__list#114": {
+     "x": 26,
+     "y": 478,
+     "w": 302,
+     "h": 232,
+     "t": "Accepted Women's sun-protective sun protection jacket · L Rested on the tray for 0.7 s. Ig"
+    },
+    "kiosk-log__item#115": {
+     "x": 26,
+     "y": 478,
+     "w": 302,
+     "h": 49,
+     "t": "Accepted Women's sun-protective sun protection jacket · L Rested on the tray for 0.7 s."
+    },
+    "kiosk-log__verdict#116": {
+     "x": 35,
+     "y": 485,
+     "w": 68,
+     "h": 18,
+     "t": "Accepted"
+    },
+    "kiosk-log__what#117": {
+     "x": 111,
+     "y": 485,
+     "w": 208,
+     "h": 18,
+     "t": "Women's sun-protective sun protection jacket · L"
+    },
+    "kiosk-log__why#118": {
+     "x": 111,
+     "y": 503,
+     "w": 208,
+     "h": 18,
+     "t": "Rested on the tray for 0.7 s."
+    },
+    "kiosk-log__item#119": {
+     "x": 26,
+     "y": 533,
+     "w": 302,
+     "h": 67,
+     "t": "Ignored Men's colour-block bomber jacket · L Weak signal (-69 dBm): stock away from the tr"
+    },
+    "kiosk-log__verdict#120": {
+     "x": 35,
+     "y": 540,
+     "w": 57,
+     "h": 18,
+     "t": "Ignored"
+    },
+    "kiosk-log__what#121": {
+     "x": 101,
+     "y": 540,
+     "w": 219,
+     "h": 18,
+     "t": "Men's colour-block bomber jacket · L"
+    },
+    "kiosk-log__why#122": {
+     "x": 101,
+     "y": 558,
+     "w": 219,
+     "h": 35,
+     "t": "Weak signal (-69 dBm): stock away from the tray."
+    },
+    "kiosk-log__item#123": {
+     "x": 26,
+     "y": 606,
+     "w": 302,
+     "h": 49,
+     "t": "Ignored Women's sun-protective sun protection jacket · L Only swept past the tray (0.3 s)."
+    },
+    "kiosk-log__verdict#124": {
+     "x": 35,
+     "y": 613,
+     "w": 57,
+     "h": 18,
+     "t": "Ignored"
+    },
+    "kiosk-log__what#125": {
+     "x": 101,
+     "y": 613,
+     "w": 219,
+     "h": 18,
+     "t": "Women's sun-protective sun protection jacket · L"
+    },
+    "kiosk-log__why#126": {
+     "x": 101,
+     "y": 630,
+     "w": 219,
+     "h": 18,
+     "t": "Only swept past the tray (0.3 s)."
+    },
+    "kiosk-log__item#127": {
+     "x": 26,
+     "y": 661,
+     "w": 302,
+     "h": 49,
+     "t": "Accepted Women's tweed jacket · XL Rested on the tray for 0.6 s."
+    },
+    "kiosk-log__verdict#128": {
+     "x": 35,
+     "y": 668,
+     "w": 68,
+     "h": 18,
+     "t": "Accepted"
+    },
+    "kiosk-log__what#129": {
+     "x": 111,
+     "y": 668,
+     "w": 208,
+     "h": 18,
+     "t": "Women's tweed jacket · XL"
+    },
+    "kiosk-log__why#130": {
+     "x": 111,
+     "y": 685,
+     "w": 208,
+     "h": 18,
+     "t": "Rested on the tray for 0.6 s."
+    }
+   },
+   "log": [
+    "Accepted Women's sun-protective sun protection jacket · L Rested on the tray for 0.7 s.",
+    "Ignored Men's colour-block bomber jacket · L Weak signal (-69 dBm): stock away from the tray.",
+    "Ignored Women's sun-protective sun protection jacket · L Only swept past the tray (0.3 s).",
+    "Accepted Women's tweed jacket · XL Rested on the tray for 0.6 s."
+   ]
+  },
+  "k12-lift-A": {
+   "at": 1796564859592,
+   "state": "product",
+   "boxes": {
+    "kiosk-top#0": {
+     "x": 0,
+     "y": 0,
+     "w": 1180,
+     "h": 68,
+     "t": "MODA Reader not connected Connect reader Simulate scan VI EN Start over Call staff"
+    },
+    "kiosk-brand#1": {
+     "x": 20,
+     "y": 17,
+     "w": 296,
+     "h": 33,
+     "t": "MODA Reader not connected"
+    },
+    "kiosk-brand__mark#2": {
+     "x": 20,
+     "y": 18,
+     "w": 88,
+     "h": 32,
+     "t": "MODA"
+    },
+    "kiosk-reader#3": {
+     "x": 124,
+     "y": 17,
+     "w": 191,
+     "h": 33,
+     "t": "Reader not connected"
+    },
+    "kiosk-reader__dot#4": {
+     "x": 137,
+     "y": 28,
+     "w": 10,
+     "h": 10,
+     "t": ""
+    },
+    "kiosk-top__actions#5": {
+     "x": 352,
+     "y": 8,
+     "w": 808,
+     "h": 52,
+     "t": "Connect reader Simulate scan VI EN Start over Call staff"
+    },
+    "kiosk-btn#6": {
+     "x": 352,
+     "y": 8,
+     "w": 192,
+     "h": 52,
+     "t": "Connect reader"
+    },
+    "kiosk-btn#7": {
+     "x": 553,
+     "y": 8,
+     "w": 179,
+     "h": 52,
+     "t": "Simulate scan"
+    },
+    "kiosk-lang#8": {
+     "x": 742,
+     "y": 8,
+     "w": 110,
+     "h": 52,
+     "t": "VI EN"
+    },
+    "button#9": {
+     "x": 745,
+     "y": 11,
+     "w": 52,
+     "h": 46,
+     "t": "VI"
+    },
+    "button#10": {
+     "x": 797,
+     "y": 11,
+     "w": 52,
+     "h": 46,
+     "t": "EN"
+    },
+    "kiosk-btn#11": {
+     "x": 862,
+     "y": 8,
+     "w": 148,
+     "h": 52,
+     "t": "Start over"
+    },
+    "kiosk-btn#12": {
+     "x": 1019,
+     "y": 8,
+     "w": 141,
+     "h": 52,
+     "t": "Call staff"
+    },
+    "kiosk-body#13": {
+     "x": 0,
+     "y": 68,
+     "w": 1180,
+     "h": 752,
+     "t": "You’re holding · L SUN PROTECTION JACKET · YODY Women's sun-protective sun protection ja"
+    },
+    "kiosk-stage#14": {
+     "x": 0,
+     "y": 68,
+     "w": 780,
+     "h": 752,
+     "t": "You’re holding · L SUN PROTECTION JACKET · YODY Women's sun-protective sun protection ja"
+    },
+    "kiosk-product#15": {
+     "x": 0,
+     "y": 68,
+     "w": 780,
+     "h": 990,
+     "t": "You’re holding · L SUN PROTECTION JACKET · YODY Women's sun-protective sun protection ja"
+    },
+    "kiosk-product__main#16": {
+     "x": 28,
+     "y": 108,
+     "w": 724,
+     "h": 549,
+     "t": "You’re holding · L SUN PROTECTION JACKET · YODY Women's sun-protective sun protection ja"
+    },
+    "kiosk-media#17": {
+     "x": 28,
+     "y": 108,
+     "w": 290,
+     "h": 470,
+     "t": "You’re holding · L"
+    },
+    "kiosk-media__main#18": {
+     "x": 28,
+     "y": 108,
+     "w": 290,
+     "h": 386,
+     "t": "You’re holding · L"
+    },
+    "kiosk-badge#19": {
+     "x": 40,
+     "y": 120,
+     "w": 138,
+     "h": 32,
+     "t": "You’re holding · L"
+    },
+    "kiosk-media__thumbs#20": {
+     "x": 28,
+     "y": 504,
+     "w": 290,
+     "h": 75,
+     "t": ""
+    },
+    "button#21": {
+     "x": 28,
+     "y": 504,
+     "w": 56,
+     "h": 75,
+     "t": ""
+    },
+    "button#22": {
+     "x": 92,
+     "y": 504,
+     "w": 56,
+     "h": 75,
+     "t": ""
+    },
+    "button#23": {
+     "x": 156,
+     "y": 504,
+     "w": 56,
+     "h": 75,
+     "t": ""
+    },
+    "button#24": {
+     "x": 220,
+     "y": 504,
+     "w": 56,
+     "h": 75,
+     "t": ""
+    },
+    "kiosk-info#25": {
+     "x": 346,
+     "y": 108,
+     "w": 406,
+     "h": 549,
+     "t": "SUN PROTECTION JACKET · YODY Women's sun-protective sun protection jacket 49,000₫ You’re"
+    },
+    "kiosk-info__kicker#26": {
+     "x": 346,
+     "y": 108,
+     "w": 406,
+     "h": 19,
+     "t": "SUN PROTECTION JACKET · YODY"
+    },
+    "kiosk-info__title#27": {
+     "x": 346,
+     "y": 132,
+     "w": 406,
+     "h": 69,
+     "t": "Women's sun-protective sun protection jacket"
+    },
+    "kiosk-price#28": {
+     "x": 346,
+     "y": 211,
+     "w": 406,
+     "h": 41,
+     "t": "49,000₫"
+    },
+    "kiosk-price__now#29": {
+     "x": 346,
+     "y": 211,
+     "w": 117,
+     "h": 41,
+     "t": "49,000₫"
+    },
+    "kiosk-holding#30": {
+     "x": 346,
+     "y": 269,
+     "w": 198,
+     "h": 38,
+     "t": "You’re holding: Grey · L"
+    },
+    "kiosk-label#31": {
+     "x": 346,
+     "y": 324,
+     "w": 406,
+     "h": 19,
+     "t": "SAME STYLE, OTHER COLOURS"
+    },
+    "kiosk-swatches#32": {
+     "x": 346,
+     "y": 352,
+     "w": 406,
+     "h": 48,
+     "t": "Grey Light Blue Dark Blue"
+    },
+    "kiosk-swatch#33": {
+     "x": 346,
+     "y": 352,
+     "w": 97,
+     "h": 48,
+     "t": "Grey"
+    },
+    "kiosk-swatch__dot#34": {
+     "x": 356,
+     "y": 363,
+     "w": 26,
+     "h": 26,
+     "t": ""
+    },
+    "kiosk-swatch#35": {
+     "x": 451,
+     "y": 352,
+     "w": 134,
+     "h": 48,
+     "t": "Light Blue"
+    },
+    "kiosk-swatch__dot#36": {
+     "x": 461,
+     "y": 363,
+     "w": 26,
+     "h": 26,
+     "t": ""
+    },
+    "kiosk-swatch#37": {
+     "x": 592,
+     "y": 352,
+     "w": 132,
+     "h": 48,
+     "t": "Dark Blue"
+    },
+    "kiosk-swatch__dot#38": {
+     "x": 603,
+     "y": 363,
+     "w": 26,
+     "h": 26,
+     "t": ""
+    },
+    "kiosk-label#39": {
+     "x": 346,
+     "y": 418,
+     "w": 406,
+     "h": 19,
+     "t": "SIZES IN THIS STORE"
+    },
+    "kiosk-sizes#40": {
+     "x": 346,
+     "y": 445,
+     "w": 406,
+     "h": 74,
+     "t": "S sold out M sold out L last one XL sold out"
+    },
+    "kiosk-size#41": {
+     "x": 346,
+     "y": 445,
+     "w": 94,
+     "h": 74,
+     "t": "S sold out"
+    },
+    "kiosk-size__name#42": {
+     "x": 386,
+     "y": 460,
+     "w": 14,
+     "h": 23,
+     "t": "S"
+    },
+    "kiosk-size__stock#43": {
+     "x": 368,
+     "y": 485,
+     "w": 50,
+     "h": 19,
+     "t": "sold out"
+    },
+    "kiosk-size#44": {
+     "x": 450,
+     "y": 445,
+     "w": 94,
+     "h": 74,
+     "t": "M sold out"
+    },
+    "kiosk-size__name#45": {
+     "x": 487,
+     "y": 460,
+     "w": 20,
+     "h": 23,
+     "t": "M"
+    },
+    "kiosk-size__stock#46": {
+     "x": 472,
+     "y": 485,
+     "w": 50,
+     "h": 19,
+     "t": "sold out"
+    },
+    "kiosk-size#47": {
+     "x": 554,
+     "y": 445,
+     "w": 94,
+     "h": 74,
+     "t": "L last one"
+    },
+    "kiosk-size__name#48": {
+     "x": 595,
+     "y": 460,
+     "w": 12,
+     "h": 23,
+     "t": "L"
+    },
+    "kiosk-size__stock#49": {
+     "x": 576,
+     "y": 485,
+     "w": 49,
+     "h": 19,
+     "t": "last one"
+    },
+    "kiosk-size__held#50": {
+     "x": 636,
+     "y": 439,
+     "w": 18,
+     "h": 18,
+     "t": ""
+    },
+    "kiosk-size#51": {
+     "x": 658,
+     "y": 445,
+     "w": 94,
+     "h": 74,
+     "t": "XL sold out"
+    },
+    "kiosk-size__name#52": {
+     "x": 691,
+     "y": 460,
+     "w": 27,
+     "h": 23,
+     "t": "XL"
+    },
+    "kiosk-size__stock#53": {
+     "x": 680,
+     "y": 485,
+     "w": 50,
+     "h": 19,
+     "t": "sold out"
+    },
+    "kiosk-hint#54": {
+     "x": 346,
+     "y": 530,
+     "w": 406,
+     "h": 22,
+     "t": "Only one size L left in this store."
+    },
+    "kiosk-online#55": {
+     "x": 346,
+     "y": 558,
+     "w": 406,
+     "h": 20,
+     "t": "Online: in stock"
+    },
+    "kiosk-details#56": {
+     "x": 346,
+     "y": 596,
+     "w": 406,
+     "h": 53,
+     "t": "Fabric & details"
+    },
+    "kiosk-pairs#57": {
+     "x": 28,
+     "y": 677,
+     "w": 724,
+     "h": 279,
+     "t": "WEAR IT WITH Men's denim jacket 449,500₫ Men's bomber jacket 599,500₫ Kids' sweater 49,00"
+    },
+    "kiosk-label#58": {
+     "x": 28,
+     "y": 677,
+     "w": 724,
+     "h": 19,
+     "t": "WEAR IT WITH"
+    },
+    "kiosk-pairs__list#59": {
+     "x": 28,
+     "y": 705,
+     "w": 724,
+     "h": 251,
+     "t": "Men's denim jacket 449,500₫ Men's bomber jacket 599,500₫ Kids' sweater 49,000₫ Kids' pique"
+    },
+    "kiosk-mini#60": {
+     "x": 28,
+     "y": 705,
+     "w": 148,
+     "h": 247,
+     "t": "Men's denim jacket 449,500₫"
+    },
+    "kiosk-mini__img#61": {
+     "x": 28,
+     "y": 705,
+     "w": 148,
+     "h": 197,
+     "t": ""
+    },
+    "kiosk-mini__title#62": {
+     "x": 28,
+     "y": 908,
+     "w": 148,
+     "h": 18,
+     "t": "Men's denim jacket"
+    },
+    "kiosk-mini__price#63": {
+     "x": 28,
+     "y": 932,
+     "w": 148,
+     "h": 20,
+     "t": "449,500₫"
+    },
+    "kiosk-mini#64": {
+     "x": 188,
+     "y": 705,
+     "w": 148,
+     "h": 247,
+     "t": "Men's bomber jacket 599,500₫"
+    },
+    "kiosk-mini__img#65": {
+     "x": 188,
+     "y": 705,
+     "w": 148,
+     "h": 197,
+     "t": ""
+    },
+    "kiosk-mini__title#66": {
+     "x": 188,
+     "y": 908,
+     "w": 148,
+     "h": 18,
+     "t": "Men's bomber jacket"
+    },
+    "kiosk-mini__price#67": {
+     "x": 188,
+     "y": 932,
+     "w": 148,
+     "h": 20,
+     "t": "599,500₫"
+    },
+    "kiosk-mini#68": {
+     "x": 348,
+     "y": 705,
+     "w": 148,
+     "h": 247,
+     "t": "Kids' sweater 49,000₫"
+    },
+    "kiosk-mini__img#69": {
+     "x": 348,
+     "y": 705,
+     "w": 148,
+     "h": 197,
+     "t": ""
+    },
+    "kiosk-mini__title#70": {
+     "x": 348,
+     "y": 908,
+     "w": 148,
+     "h": 18,
+     "t": "Kids' sweater"
+    },
+    "kiosk-mini__price#71": {
+     "x": 348,
+     "y": 932,
+     "w": 148,
+     "h": 20,
+     "t": "49,000₫"
+    },
+    "kiosk-mini#72": {
+     "x": 508,
+     "y": 705,
+     "w": 148,
+     "h": 247,
+     "t": "Kids' pique polo shirt 49,000₫"
+    },
+    "kiosk-mini__img#73": {
+     "x": 508,
+     "y": 705,
+     "w": 148,
+     "h": 197,
+     "t": ""
+    },
+    "kiosk-mini__title#74": {
+     "x": 508,
+     "y": 908,
+     "w": 148,
+     "h": 18,
+     "t": "Kids' pique polo shirt"
+    },
+    "kiosk-mini__price#75": {
+     "x": 508,
+     "y": 932,
+     "w": 148,
+     "h": 20,
+     "t": "49,000₫"
+    },
+    "kiosk-bar#76": {
+     "x": 0,
+     "y": 738,
+     "w": 780,
+     "h": 82,
+     "t": "Find my size Bring me size L Open on my phone"
+    },
+    "kiosk-btn#77": {
+     "x": 28,
+     "y": 754,
+     "w": 358,
+     "h": 52,
+     "t": "Find my size"
+    },
+    "kiosk-btn#78": {
+     "x": 396,
+     "y": 754,
+     "w": 159,
+     "h": 52,
+     "t": "Bring me size L"
+    },
+    "kiosk-btn#79": {
+     "x": 565,
+     "y": 754,
+     "w": 188,
+     "h": 52,
+     "t": "Open on my phone"
+    },
+    "kiosk-chat#80": {
+     "x": 780,
+     "y": 68,
+     "w": 400,
+     "h": 752,
+     "t": "MODA Assistant Ready to help Hi! I’m the MODA assistant. Place an item on the tray and I"
+    },
+    "assistant#81": {
+     "x": 781,
+     "y": 68,
+     "w": 399,
+     "h": 752,
+     "t": "MODA Assistant Ready to help Hi! I’m the MODA assistant. Place an item on the tray and I"
+    },
+    "assistant__icon-btn#82": {
+     "x": 1132,
+     "y": 78,
+     "w": 44,
+     "h": 44,
+     "t": ""
+    },
+    "assistant-msg#83": {
+     "x": 797,
+     "y": 19,
+     "w": 367,
+     "h": 115,
+     "t": "Hi! I’m the MODA assistant. Place an item on the tray and I’ll help with sizes, styling an"
+    },
+    "assistant-msg#84": {
+     "x": 797,
+     "y": 148,
+     "w": 367,
+     "h": 79,
+     "t": "What goes with this? Edit"
+    },
+    "assistant-msg__action#85": {
+     "x": 1108,
+     "y": 195,
+     "w": 56,
+     "h": 32,
+     "t": "Edit"
+    },
+    "assistant-msg#86": {
+     "x": 797,
+     "y": 241,
+     "w": 367,
+     "h": 940,
+     "t": "To wear with the Women's tweed jacket: a dress or a skirt. It’s a statement piece, so keep"
+    },
+    "assistant-card#87": {
+     "x": 831,
+     "y": 373,
+     "w": 163,
+     "h": 321,
+     "t": "YODY Women's dress 149,000₫ VIEW SIMILAR"
+    },
+    "assistant-card__similar#88": {
+     "x": 895,
+     "y": 644,
+     "w": 62,
+     "h": 40,
+     "t": "SIMILAR"
+    },
+    "assistant-card#89": {
+     "x": 1002,
+     "y": 373,
+     "w": 163,
+     "h": 321,
+     "t": "YODY Women's dress 199,000₫ VIEW SIMILAR"
+    },
+    "assistant-card__similar#90": {
+     "x": 1065,
+     "y": 644,
+     "w": 62,
+     "h": 40,
+     "t": "SIMILAR"
+    },
+    "assistant-card#91": {
+     "x": 831,
+     "y": 701,
+     "w": 163,
+     "h": 339,
+     "t": "YODY Women's loose-fit pleated skirt 49,000₫ VIEW SIMILAR"
+    },
+    "assistant-card__similar#92": {
+     "x": 895,
+     "y": 991,
+     "w": 62,
+     "h": 40,
+     "t": "SIMILAR"
+    },
+    "assistant-card#93": {
+     "x": 1002,
+     "y": 701,
+     "w": 163,
+     "h": 339,
+     "t": "YODY Women's skirt 199,000₫ VIEW SIMILAR"
+    },
+    "assistant-card__similar#94": {
+     "x": 1065,
+     "y": 991,
+     "w": 62,
+     "h": 40,
+     "t": "SIMILAR"
+    },
+    "assistant__chip#95": {
+     "x": 831,
+     "y": 1049,
+     "w": 182,
+     "h": 44,
+     "t": "Which sizes are left?"
+    },
+    "assistant__chip#96": {
+     "x": 1020,
+     "y": 1049,
+     "w": 140,
+     "h": 44,
+     "t": "Other colours?"
+    },
+    "assistant__chip#97": {
+     "x": 831,
+     "y": 1100,
+     "w": 153,
+     "h": 44,
+     "t": "Fabric and care?"
+    },
+    "assistant-msg__action#98": {
+     "x": 831,
+     "y": 1148,
+     "w": 65,
+     "h": 32,
+     "t": "Retry"
+    },
+    "assistant__jump#99": {
+     "x": 908,
+     "y": 600,
+     "w": 145,
+     "h": 36,
+     "t": "New messages"
+    },
+    "kiosk-prompts#100": {
+     "x": 781,
+     "y": 648,
+     "w": 399,
+     "h": 58,
+     "t": "Which size am I? What goes with this? Which sizes are left? Fabric and care? Returns polic"
+    },
+    "kiosk-prompt#101": {
+     "x": 793,
+     "y": 652,
+     "w": 155,
+     "h": 44,
+     "t": "Which size am I?"
+    },
+    "kiosk-prompt#102": {
+     "x": 956,
+     "y": 652,
+     "w": 183,
+     "h": 44,
+     "t": "What goes with this?"
+    },
+    "kiosk-prompt#103": {
+     "x": 1148,
+     "y": 652,
+     "w": 182,
+     "h": 44,
+     "t": "Which sizes are left?"
+    },
+    "kiosk-prompt#104": {
+     "x": 1338,
+     "y": 652,
+     "w": 153,
+     "h": 44,
+     "t": "Fabric and care?"
+    },
+    "kiosk-prompt#105": {
+     "x": 1499,
+     "y": 652,
+     "w": 136,
+     "h": 44,
+     "t": "Returns policy"
+    },
+    "assistant__send#106": {
+     "x": 1117,
+     "y": 713,
+     "w": 44,
+     "h": 44,
+     "t": ""
+    },
+    "kiosk-log__head#107": {
+     "x": 26,
+     "y": 391,
+     "w": 302,
+     "h": 40,
+     "t": "What the reader sees"
+    },
+    "kiosk-icon-btn#108": {
+     "x": 288,
+     "y": 391,
+     "w": 40,
+     "h": 40,
+     "t": ""
+    },
+    "kiosk-log__rule#109": {
+     "x": 26,
+     "y": 438,
+     "w": 302,
+     "h": 32,
+     "t": "Accepts an item that rests on the tray for 0.5 s or more, with a signal stronger than -55 "
+    },
+    "kiosk-log__list#110": {
+     "x": 26,
+     "y": 478,
+     "w": 302,
+     "h": 232,
+     "t": "Lifted Tag …A4CD8D No longer on the tray. Accepted Women's sun-protective sun protection j"
+    },
+    "kiosk-log__item#111": {
+     "x": 26,
+     "y": 478,
+     "w": 302,
+     "h": 49,
+     "t": "Lifted Tag …A4CD8D No longer on the tray."
+    },
+    "kiosk-log__verdict#112": {
+     "x": 35,
+     "y": 485,
+     "w": 47,
+     "h": 18,
+     "t": "Lifted"
+    },
+    "kiosk-log__what#113": {
+     "x": 90,
+     "y": 485,
+     "w": 229,
+     "h": 18,
+     "t": "Tag …A4CD8D"
+    },
+    "kiosk-log__why#114": {
+     "x": 90,
+     "y": 503,
+     "w": 229,
+     "h": 18,
+     "t": "No longer on the tray."
+    },
+    "kiosk-log__item#115": {
+     "x": 26,
+     "y": 533,
+     "w": 302,
+     "h": 49,
+     "t": "Accepted Women's sun-protective sun protection jacket · L Rested on the tray for 0.7 s."
+    },
+    "kiosk-log__verdict#116": {
+     "x": 35,
+     "y": 540,
+     "w": 68,
+     "h": 18,
+     "t": "Accepted"
+    },
+    "kiosk-log__what#117": {
+     "x": 111,
+     "y": 540,
+     "w": 208,
+     "h": 18,
+     "t": "Women's sun-protective sun protection jacket · L"
+    },
+    "kiosk-log__why#118": {
+     "x": 111,
+     "y": 558,
+     "w": 208,
+     "h": 18,
+     "t": "Rested on the tray for 0.7 s."
+    },
+    "kiosk-log__item#119": {
+     "x": 26,
+     "y": 588,
+     "w": 302,
+     "h": 67,
+     "t": "Ignored Men's colour-block bomber jacket · L Weak signal (-69 dBm): stock away from the tr"
+    },
+    "kiosk-log__verdict#120": {
+     "x": 35,
+     "y": 595,
+     "w": 57,
+     "h": 18,
+     "t": "Ignored"
+    },
+    "kiosk-log__what#121": {
+     "x": 101,
+     "y": 595,
+     "w": 219,
+     "h": 18,
+     "t": "Men's colour-block bomber jacket · L"
+    },
+    "kiosk-log__why#122": {
+     "x": 101,
+     "y": 613,
+     "w": 219,
+     "h": 35,
+     "t": "Weak signal (-69 dBm): stock away from the tray."
+    },
+    "kiosk-log__item#123": {
+     "x": 26,
+     "y": 661,
+     "w": 302,
+     "h": 49,
+     "t": "Ignored Women's sun-protective sun protection jacket · L Only swept past the tray (0.3 s)."
+    },
+    "kiosk-log__verdict#124": {
+     "x": 35,
+     "y": 668,
+     "w": 57,
+     "h": 18,
+     "t": "Ignored"
+    },
+    "kiosk-log__what#125": {
+     "x": 101,
+     "y": 668,
+     "w": 219,
+     "h": 18,
+     "t": "Women's sun-protective sun protection jacket · L"
+    },
+    "kiosk-log__why#126": {
+     "x": 101,
+     "y": 685,
+     "w": 219,
+     "h": 18,
+     "t": "Only swept past the tray (0.3 s)."
+    }
+   },
+   "log": [
+    "Lifted Tag …A4CD8D No longer on the tray.",
+    "Accepted Women's sun-protective sun protection jacket · L Rested on the tray for 0.7 s.",
+    "Ignored Men's colour-block bomber jacket · L Weak signal (-69 dBm): stock away from the tray.",
+    "Ignored Women's sun-protective sun protection jacket · L Only swept past the tray (0.3 s)."
+   ]
+  }
+ }
+}

@@ -1,0 +1,113 @@
+<template>
+  <style>
+#root{position:absolute;inset:0;overflow:hidden;background:#F4F1EB;font-family:Inter,sans-serif;color:#111111}
+#root *{box-sizing:border-box}
+.abs{position:absolute}
+.eyebrow{position:absolute;font:700 22px/1 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#E11D48}
+.h1{position:absolute;font:800 78px/1.02 Inter,sans-serif;letter-spacing:-.035em;color:#111111}
+.lab{font:700 21px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#6b665e}
+.card{position:absolute;background:#fff;border-radius:22px;box-shadow:0 22px 54px rgba(17,17,17,.13),0 2px 6px rgba(17,17,17,.06)}
+.dev{position:absolute;background:#17171a;border-radius:46px;padding:22px;box-shadow:0 44px 110px rgba(17,17,17,.30),inset 0 0 0 2px #2c2c31}
+.dev .cam-dot{position:absolute;left:50%;top:8px;width:7px;height:7px;margin-left:-3px;border-radius:50%;background:#34343a}
+.view{position:relative;overflow:hidden;background:#fff;border-radius:20px}
+.cam{position:absolute;left:0;top:0;width:1180px;height:820px;transform-origin:0 0}
+.cam img{position:absolute;left:0;top:0;width:1180px;height:820px}
+.ov{position:absolute;inset:0;pointer-events:none}
+.hl{position:absolute;border:4px solid #E11D48;border-radius:14px;box-shadow:0 0 0 7px rgba(225,29,72,.16)}
+.hl b{position:absolute;left:-4px;bottom:calc(100% + 10px);white-space:nowrap;background:#E11D48;color:#fff;font:700 22px/1 Inter,sans-serif;padding:10px 14px;border-radius:10px}
+.hl.below b{bottom:auto;top:calc(100% + 10px)}
+.hl.r b{left:auto;right:-4px}
+.hl.side b{left:calc(100% + 16px);bottom:auto;top:50%;transform:translateY(-50%)}
+.note{position:absolute;background:#111111;color:#fff;border-radius:16px;padding:16px 22px;font:600 26px/1.3 Inter,sans-serif;box-shadow:0 14px 34px rgba(0,0,0,.28);white-space:nowrap}
+.note em{font-style:normal;color:#FF8FA8}
+.note small{display:block;font:500 19px/1.3 'JetBrains Mono',monospace;color:#bdb6ab;margin-top:6px}
+.mono{font-family:'JetBrains Mono',monospace}
+.w{display:inline-block}
+.verdict{display:inline-flex;align-items:center;gap:10px;border-radius:12px;padding:10px 16px;font:700 24px/1 Inter,sans-serif;color:#fff;white-space:nowrap}
+.verdict.ok{background:#15803D}
+.verdict.no{background:#C2410C}
+</style>
+  <div id="root" data-composition-id="s15" data-width="1920" data-height="1080">
+<div class="abs" id="s15-dark" style="inset:0;background:#0f0f10"></div>
+<div class="abs" id="s15-logo" style="left:0;right:0;top:250px;text-align:center;font:900 200px/1 Inter,sans-serif;letter-spacing:.06em;color:#fff"><span class="w">M</span><span class="w">O</span><span class="w">D</span><span class="w">A</span></div>
+<div class="abs" id="s15-three" style="left:0;right:0;top:500px;text-align:center;font:700 64px/1 Inter,sans-serif;letter-spacing:-.02em;color:#fff"><span class="w" style="margin:0 18px;">reads.</span><span class="w" style="margin:0 18px;color:#E11D48">looks.</span><span class="w" style="margin:0 18px;">remembers.</span></div>
+<div class="abs" id="s15-next" style="left:560px;top:650px;width:800px;height:120px;border-radius:22px;border:2px solid rgba(255,255,255,.25);display:flex;align-items:center;gap:26px;padding:0 30px;color:#fff;transform-origin:50% 50%">
+    <svg width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="#E11D48" stroke-width="1.6" stroke-linecap="round"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/><path d="M2 9a6 6 0 0 0 0 6M22 9a6 6 0 0 1 0 6"/></svg>
+    <div><div id="s15-next-k" style="font:700 18px/1 'JetBrains Mono',monospace;letter-spacing:.16em;color:#E11D48">NEXT UP</div><div style="font:700 38px/1.2 Inter,sans-serif;margin-top:8px">RFID self-scan kiosk</div></div></div>
+<div class="abs" id="s15-cred" style="left:0;right:0;top:880px;text-align:center;font:500 19px/1.6 'JetBrains Mono',monospace;color:#8f8a82">YODY catalogue · Next.js · FastAPI · Qdrant · FashionSigLIP · Grounding DINO · Qwen3 1.7B (Ollama)<br>Voice: VoxCPM2 · Video: HyperFrames · Music: Sascha Ende, ende.app (CC BY 4.0) · SFX: Kenney (CC0)</div>
+<div class="abs" id="s15-floor" style="left:0;right:0;top:0;bottom:0;opacity:0"></div>
+<div class="abs" id="s15-tray" style="left:260px;top:800px;width:600px;height:86px;border-radius:22px;background:linear-gradient(#2a2a2e,#141416);box-shadow:0 24px 50px rgba(17,17,17,.28),inset 0 2px 0 rgba(255,255,255,.12);opacity:0">
+    <div style="position:absolute;left:26px;top:31px;width:12px;height:12px;border-radius:50%;background:#E11D48;box-shadow:0 0 12px #E11D48"></div>
+    <div class="mono" style="position:absolute;left:52px;top:29px;font-size:18px;letter-spacing:.18em;color:#cfc9bf">RFID READER · TRAY</div></div>
+<div class="abs" id="s15-ring0" style="left:260px;top:510px;width:600px;height:600px;border-radius:50%;border:5px solid #E11D48;opacity:0;clip-path:inset(0 0 50% 0)"></div>
+<div class="abs" id="s15-ring1" style="left:260px;top:510px;width:600px;height:600px;border-radius:50%;border:5px solid #E11D48;opacity:0;clip-path:inset(0 0 50% 0)"></div>
+<div class="abs" id="s15-ring2" style="left:260px;top:510px;width:600px;height:600px;border-radius:50%;border:5px solid #E11D48;opacity:0;clip-path:inset(0 0 50% 0)"></div>
+<div class="abs" id="s15-ring3" style="left:260px;top:510px;width:600px;height:600px;border-radius:50%;border:5px solid #E11D48;opacity:0;clip-path:inset(0 0 50% 0)"></div>
+<div class="abs" id="s15-piece" style="left:370px;top:330px;width:330px;height:460px;opacity:0">
+    <div class="card" style="left:0;top:0;width:300px;height:440px;padding:12px;overflow:hidden"><img src="assets/img/tweed_jacket.jpg" style="width:276px;height:416px;object-fit:cover;border-radius:12px;display:block"></div>
+    <svg class="abs" style="left:252px;top:20px" width="90" height="80"><path d="M10 10 C 40 0, 70 30, 72 66" fill="none" stroke="#8f8a82" stroke-width="2.5"/></svg>
+    <div class="abs" id="s15-tag" style="width:150px;height:236px;background:#fff;border-radius:14px;box-shadow:0 16px 36px rgba(17,17,17,.22);padding:18px 14px">
+    <div style="position:absolute;left:50%;top:12px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#F4F1EB;box-shadow:inset 0 0 0 2px #d8d2c8"></div>
+    <div class="mono" style="margin-top:22px;text-align:center;font-weight:800;font-size:22px;letter-spacing:.22em">MODA</div>
+    <div style="margin:10px auto 0;width:96px;height:30px;background:repeating-linear-gradient(90deg,#111111 0 2px,transparent 2px 4px,#111111 4px 5px,transparent 5px 8px)"></div>
+    <div id="s15-tag-inlay" style="position:relative;margin:16px auto 0;width:122px;height:100px;border-radius:10px;background:rgba(225,29,72,.06);border:1.5px dashed rgba(225,29,72,.45)">
+      <svg viewBox="0 0 182 60" width="100%" height="100%" style="position:absolute;inset:0"><path d="M14 30 h10 v-12 h10 v12 h10 v-12 h10 v12 h10 v-12 h10 v12 h10 M84 30 h10 v12 h10 v-12 h10 v12 h10 v-12 h10 v12 h10" transform="translate(-6,0) scale(.9,1)" fill="none" stroke="#B4883E" stroke-width="3" stroke-linejoin="round"/></svg>
+      <div id="s15-tag-chip" style="position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;background:#111111;border-radius:3px;box-shadow:0 0 0 0 rgba(225,29,72,0)"></div>
+    </div>
+  </div>
+  </div>
+<div class="abs" id="s15-lens" style="left:1010px;top:250px;width:380px;height:250px;border-radius:24px;background:#fff;box-shadow:0 24px 60px rgba(17,17,17,.18);opacity:0;padding:22px 26px">
+    <div class="lab">inside the tag</div>
+    <svg viewBox="0 0 300 120" width="300" height="120" style="margin-top:14px"><path d="M10 60 h22 v-30 h22 v30 h22 v-30 h22 v30 h20 M188 60 h20 v30 h22 v-30 h22 v30 h22 v-30 h22" fill="none" stroke="#B4883E" stroke-width="5" stroke-linejoin="round"/><rect x="130" y="42" width="38" height="38" rx="5" fill="#111111"/></svg>
+    <div class="mono" style="display:flex;justify-content:space-between;font-size:19px;color:#57534d;margin-top:8px"><span>antenna</span><span style="color:#111111;font-weight:700">chip</span><span>antenna</span></div>
+  </div>
+<svg class="abs" id="s15-path" style="left:0;top:0;overflow:visible" width="1920" height="1080"><path id="s15-path-a" d="M 782 544 C 890 544, 900 604, 1000 604" fill="none" stroke="#E11D48" stroke-width="3" stroke-dasharray="10 10" opacity="0"/><path id="s15-path-b" d="M 1040 676 L 1040 706" fill="none" stroke="#111111" stroke-width="3" opacity="0"/></svg>
+<div class="abs" id="s15-code" style="left:1010px;top:540px;border-radius:20px;background:#111111;color:#fff;opacity:0;padding:20px 26px">
+    <div class="mono" style="font-size:17px;letter-spacing:.16em;color:#FF8FA8">TAG ANSWERS · EPC</div>
+    <div class="mono" id="s15-epc" style="font-size:36px;font-weight:700;letter-spacing:.04em;margin-top:12px;white-space:nowrap">E280 6915 0000 502A 18A4 CD8D</div></div>
+<div class="abs" id="s15-look-k" style="left:1010px;top:712px;opacity:0"><span class="lab">looked up in the tag registry</span></div>
+<div class="abs" id="s15-look" style="left:1010px;top:752px;width:860px;opacity:0;display:flex;align-items:center;gap:16px">
+    <div class="verdict" id="s15-k0" style="background:#111111;opacity:0">Women's tweed jacket</div>
+    <div class="verdict" id="s15-k1" style="background:#5DA9E9;opacity:0">Light Blue</div>
+    <div class="verdict" id="s15-k2" style="background:#E11D48;opacity:0">XL</div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.to("#s15-logo, #s15-three, #s15-cred",{opacity:0,filter:"blur(10px)",duration:.5,ease:"power2.in"},0.25);
+    tl.to("#s15-next",{y:-300,scale:1.25,duration:.8,ease:"power3.inOut"},0.35);
+    tl.set("#s15-next-k",{textContent:"PART 8"},0.7);
+    tl.to("#s15-dark",{opacity:0,duration:.7,ease:"power2.inOut"},2.7);
+    tl.to("#s15-next",{x:-538,y:-600,scale:.78,borderColor:"rgba(17,17,17,.18)",color:"#111111",duration:.8,ease:"power3.inOut"},2.7);
+    tl.set("#s15-tag",{left:262,top:96,rotation:-6},0);
+    tl.fromTo("#s15-floor",Object.assign({opacity:0},{}),{opacity:1,x:0,y:0,scale:1,duration:0.4,ease:"power3.out"},2.7);
+    tl.fromTo("#s15-tray",{opacity:0,y:40},{opacity:1,y:0,duration:0.6,ease:"expo.out"},2.9);
+    tl.fromTo("#s15-piece",{opacity:0,y:-520,rotation:-4},{opacity:1,y:0,rotation:0,duration:.9,ease:"bounce.out"},3.2);
+    tl.to("#s15-tag",{rotation:4,scale:1.12,duration:.35,ease:"power2.out",yoyo:true,repeat:1},7.323);
+    tl.fromTo("#s15-lens",Object.assign({opacity:0},{x:-30}),{opacity:1,x:0,y:0,scale:1,duration:0.45,ease:"power3.out"},7.423);
+    tl.fromTo("#s15-ring0",{opacity:.95,scale:.12},{opacity:0,scale:1.15,duration:.95,ease:"power1.out",immediateRender:false},9.243);
+    tl.fromTo("#s15-ring1",{opacity:.95,scale:.12},{opacity:0,scale:1.15,duration:.95,ease:"power1.out",immediateRender:false},9.493);
+    tl.fromTo("#s15-ring2",{opacity:.95,scale:.12},{opacity:0,scale:1.15,duration:.95,ease:"power1.out",immediateRender:false},9.743);
+    tl.fromTo("#s15-ring3",{opacity:.95,scale:.12},{opacity:0,scale:1.15,duration:.95,ease:"power1.out",immediateRender:false},9.993);
+    tl.fromTo("#s15-ring0",{opacity:.95,scale:.12},{opacity:0,scale:1.15,duration:.95,ease:"power1.out",immediateRender:false},10.243);
+    tl.fromTo("#s15-ring1",{opacity:.95,scale:.12},{opacity:0,scale:1.15,duration:.95,ease:"power1.out",immediateRender:false},10.493);
+    tl.fromTo("#s15-ring2",{opacity:.95,scale:.12},{opacity:0,scale:1.15,duration:.95,ease:"power1.out",immediateRender:false},10.743);
+    tl.fromTo("#s15-ring3",{opacity:.95,scale:.12},{opacity:0,scale:1.15,duration:.95,ease:"power1.out",immediateRender:false},10.993);
+    tl.fromTo("#s15-ring0",{opacity:.95,scale:.12},{opacity:0,scale:1.15,duration:.95,ease:"power1.out",immediateRender:false},11.243);
+    tl.fromTo("#s15-ring1",{opacity:.95,scale:.12},{opacity:0,scale:1.15,duration:.95,ease:"power1.out",immediateRender:false},11.493);
+    tl.fromTo("#s15-ring2",{opacity:.95,scale:.12},{opacity:0,scale:1.15,duration:.95,ease:"power1.out",immediateRender:false},11.743);
+    tl.fromTo("#s15-ring3",{opacity:.95,scale:.12},{opacity:0,scale:1.15,duration:.95,ease:"power1.out",immediateRender:false},11.993);
+    tl.to("#s15-tag-chip",{background:"#E11D48",boxShadow:"0 0 0 10px rgba(225,29,72,.25)",duration:.25,yoyo:true,repeat:3},10.797);
+    tl.to("#s15-lens",{opacity:0,duration:0.25,ease:"power2.in"},10.697);
+    tl.fromTo("#s15-code",Object.assign({opacity:0},{x:-30}),{opacity:1,x:0,y:0,scale:1,duration:0.4,ease:"power3.out"},10.797);
+    tl.fromTo("#s15-path-a",{opacity:0,strokeDashoffset:200},{opacity:1,strokeDashoffset:0,duration:.6,ease:"power2.out"},10.647);
+    tl.fromTo("#s15-epc",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:1.1,ease:"steps(29)"},11.047);
+    tl.fromTo("#s15-look, #s15-look-k",Object.assign({opacity:0},{}),{opacity:1,x:0,y:0,scale:1,duration:0.3,ease:"power3.out"},13.347);
+    tl.fromTo("#s15-path-b",Object.assign({opacity:0},{}),{opacity:1,x:0,y:0,scale:1,duration:0.3,ease:"power3.out"},13.247);
+    tl.fromTo("#s15-k0",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.4,ease:"back.out(1.5)"},15.771);
+    tl.fromTo("#s15-k1",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.4,ease:"back.out(1.5)"},16.328);
+    tl.fromTo("#s15-k2",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.4,ease:"back.out(1.5)"},17.008);
+    tl.to("#s15-piece, #s15-tray, #s15-code, #s15-look, #s15-look-k, #s15-next, #s15-path",{opacity:0,filter:"blur(8px)",duration:0.3,ease:"power2.in"},19.142);
+    tl.set({}, {}, 19.492);
+    window.__timelines["s15"] = tl;
+  </script>
+</template>

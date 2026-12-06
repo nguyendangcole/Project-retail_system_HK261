@@ -1,6 +1,6 @@
 # AI Retail Assistant (YODY) — Demo Video Script & Test Plan
 
-> **Rendered film:** [`output/moda_demo.mp4`](output/moda_demo.mp4) (4:30, 1080p, English voice + subtitles; made from this revision of the plan, all nine Part 7 cases). Source, rebuild steps and where the live run differs from this plan: [`video/`](video/README.md).
+> **Rendered film:** [`output/moda_demo.mp4`](output/moda_demo.mp4) (5:45, 1080p, English voice + subtitles): parts 0–7 from this revision of the plan, all nine Part 7 cases (4:23), then part 8, the RFID self-scan kiosk (1:22). Source, rebuild steps and where the live run differs from this plan: [`video/`](video/README.md) and [`video-rfid/`](video-rfid/README.md).
 
 This folder contains the **end-to-end demo script**, **verified passing queries** from our evaluation suites, and **reference + target images** for every AI pipeline in the system.
 
