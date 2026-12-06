@@ -28,6 +28,7 @@
 .hl{position:absolute;border:4px solid #E11D48;border-radius:16px;box-shadow:0 0 0 7px rgba(225,29,72,.16)}
 .hl b{position:absolute;left:-4px;bottom:calc(100% + 10px);white-space:nowrap;background:#E11D48;color:#fff;font:700 22px/1 Inter,sans-serif;padding:10px 14px;border-radius:10px}
 .hl.below b{bottom:auto;top:calc(100% + 10px)}
+.hl.r b{left:auto;right:-4px}
 .note{position:absolute;background:#111111;color:#fff;border-radius:16px;padding:16px 22px;font:600 26px/1.3 Inter,sans-serif;box-shadow:0 14px 34px rgba(0,0,0,.28);white-space:nowrap}
 .note em{font-style:normal;color:#FF8FA8}
 .note small{display:block;font:500 19px/1.3 'JetBrains Mono',monospace;color:#bdb6ab;margin-top:6px}
@@ -46,39 +47,41 @@
 <div class="pill" id="s09-q" style="left:130px;top:420px;font-size:30px;opacity:0"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5 14.2 9 21 11.5l-6.8 2.5L12 20.5 9.8 14 3 11.5 9.8 9 12 2.5Z"/></svg></span><span class="tx" id="s09-q-tx">Do you have men's polo shirts, and how many days do I have to return full-price items?</span></div>
 <div class="chip" id="s09-sub0" style="left:130px;top:600px;opacity:0;font-size:24px">Have you men's polo shirts?</div>
 <div class="chip" id="s09-sub1" style="left:760px;top:600px;opacity:0;font-size:24px">How many days do I have to return full-price items?</div>
-<div class="lab abs" id="s09-pl" style="left:130px;top:560px;opacity:0">planner sub-questions (from the live plan)</div></div>
+<div class="lab abs" id="s09-pl" style="left:130px;top:560px;opacity:0">planner sub-questions (live plan · route: policy)</div></div>
 <div class="win" id="s09-w" style="left:192px;top:24px;width:1536px;height:900px;z-index:5;opacity:0">
   <div class="win-bar"><i></i><i></i><i></i><div class="win-url" id="s09-w-url">localhost:3000/assistant</div></div>
   <div class="view" style="width:1536px;height:864px">
-    <div class="cam" id="s09-w-cam"><img id="s09-w-i0" src="assets/ui/p5_mixed-typed.jpg" alt="" style="opacity:1"><img id="s09-w-i1" src="assets/ui/p5_mixed-sent.jpg" alt="" style="opacity:0"><img id="s09-w-i2" src="assets/ui/p5_mixed-bottom.jpg" alt="" style="opacity:0"></div>
+    <div class="cam" id="s09-w-cam"><img id="s09-w-i0" src="assets/ui/p5_mixed-typed.jpg" alt="" style="opacity:1"><img id="s09-w-i1" src="assets/ui/p5_mixed-sent.jpg" alt="" style="opacity:0"><img id="s09-w-i2" src="assets/ui/p5_mixed-top.jpg" alt="" style="opacity:0"></div>
     <div class="ov" id="s09-w-ov"><div class="cover" id="s09-cover1" style="left:386.133px;top:734.55px;width:729.6px;height:32px;opacity:1"></div>
-<div class="hl" id="s09-hl2" style="left:84.091px;top:238.838px;width:1318.92px;height:162.97px;opacity:0"><b>both answered · 30 days for full-price returns</b></div>
-<div class="hl below" id="s09-hl3" style="left:87.881px;top:392.333px;width:371.42px;height:87.17px;opacity:0"><b>policy source</b></div></div>
+<div class="hl" id="s09-hl2" style="left:107.024px;top:399.719px;width:1277.432px;height:149.872px;opacity:0"><b>both answered · polos: yes · returns: 30 days</b></div>
+<div class="hl" id="s09-hl3" style="left:110.716px;top:548.668px;width:310.128px;height:77.532px;opacity:0"></div>
+<div class="note" id="s09-note4" style="left:330px;top:26px;opacity:0">live route: <em>policy</em> · no product cards</div></div>
   </div></div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
     tl.fromTo("#s09-eb",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.2,ease:"power2.out"},0.3);
     tl.fromTo("#s09-h1",{opacity:0,filter:"blur(10px)"},{opacity:1,filter:"blur(0px)",duration:.22,ease:"power2.out"},0.4);
-    tl.fromTo("#s09-lab0",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.2,ease:"power2.out"},0.4);
-    tl.fromTo("#s09-q",Object.assign({opacity:0},{y:24}),{opacity:1,x:0,y:0,scale:1,duration:0.3,ease:"power3.out"},0.45);
-    tl.fromTo("#s09-q-tx",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:1.72,ease:"steps(86)"},0.6);
-    tl.fromTo("#s09-sub0",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.42,ease:"back.out(1.5)"},5.771);
-    tl.fromTo("#s09-sub1",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.42,ease:"back.out(1.5)"},5.951);
-    tl.fromTo("#s09-pl",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.2,ease:"power2.out"},5.671);
+    tl.fromTo("#s09-lab0",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.2,ease:"power2.out"},1.856);
+    tl.fromTo("#s09-q",Object.assign({opacity:0},{y:24}),{opacity:1,x:0,y:0,scale:1,duration:0.3,ease:"power3.out"},1.906);
+    tl.fromTo("#s09-q-tx",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:1.564,ease:"steps(86)"},2.056);
+    tl.fromTo("#s09-sub0",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.42,ease:"back.out(1.5)"},6.185);
+    tl.fromTo("#s09-sub1",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.42,ease:"back.out(1.5)"},6.335);
+    tl.fromTo("#s09-pl",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.2,ease:"power2.out"},6.285);
     tl.set("#s09-w-cam",{scale:1.067,x:0,y:0},0);
-    tl.to("#s09-stage",{opacity:0,y:-40,duration:.35,ease:"power3.in"},8.235);
-    tl.fromTo("#s09-w",{opacity:0,y:70,scale:.97},{opacity:1,y:0,scale:1,duration:.65,ease:"expo.out"},8.335);
-    tl.fromTo("#s09-cover1",{scaleX:1},{scaleX:0,duration:1.7,ease:"steps(86)"},8.735);
-    tl.set("#s09-cover1",{opacity:0},10.445);
-    tl.to("#s09-w-i1",{opacity:1,duration:0.08,ease:"power1.inOut"},10.555);
-    tl.set("#s09-w-i0",{opacity:0},10.645);
-    tl.to("#s09-w-i2",{opacity:1,duration:0.3,ease:"power1.inOut"},11.235);
-    tl.set("#s09-w-i1",{opacity:0},11.545);
-    tl.to("#s09-w-cam",{scale:1.895,x:-567.789,y:-492.632,duration:0.8,ease:"power2.inOut"},11.435);
-    tl.fromTo("#s09-hl2",{opacity:0,scale:1.05},{opacity:1,scale:1,duration:.32,ease:"power3.out"},12.235);
-    tl.fromTo("#s09-hl3",{opacity:0,scale:1.05},{opacity:1,scale:1,duration:.32,ease:"power3.out"},12.735);
-    tl.set({}, {}, 14.173);
+    tl.to("#s09-stage",{opacity:0,y:-40,duration:.35,ease:"power3.in"},9.111);
+    tl.fromTo("#s09-w",{opacity:0,y:70,scale:.97},{opacity:1,y:0,scale:1,duration:.65,ease:"expo.out"},9.211);
+    tl.fromTo("#s09-cover1",{scaleX:1},{scaleX:0,duration:1.7,ease:"steps(86)"},9.611);
+    tl.set("#s09-cover1",{opacity:0},11.321);
+    tl.to("#s09-w-i1",{opacity:1,duration:0.08,ease:"power1.inOut"},11.431);
+    tl.set("#s09-w-i0",{opacity:0},11.521);
+    tl.to("#s09-w-i2",{opacity:1,duration:0.3,ease:"power1.inOut"},12.111);
+    tl.set("#s09-w-i1",{opacity:0},12.421);
+    tl.to("#s09-w-cam",{scale:1.846,x:-533.538,y:-317.337,duration:0.8,ease:"power2.inOut"},12.311);
+    tl.fromTo("#s09-hl2",{opacity:0,scale:1.05},{opacity:1,scale:1,duration:.32,ease:"power3.out"},13.111);
+    tl.fromTo("#s09-hl3",{opacity:0,scale:1.05},{opacity:1,scale:1,duration:.32,ease:"power3.out"},13.611);
+    tl.fromTo("#s09-note4",{opacity:0,y:14},{opacity:1,y:0,duration:.4,ease:"expo.out"},12.461);
+    tl.set({}, {}, 14.41);
     window.__timelines["s09"] = tl;
   </script>
 </template>

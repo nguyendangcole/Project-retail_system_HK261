@@ -1,6 +1,6 @@
 {
-  "total": 204.37,
-  "lastVoiceEnd": 201.07,
+  "total": 269.866,
+  "lastVoiceEnd": 267.066,
   "scenes": [
     {
       "id": "s01",
@@ -12,67 +12,79 @@
       "id": "s02",
       "name": "Meet MODA",
       "start": 5.836,
-      "dur": 13.101
+      "dur": 15.599
     },
     {
       "id": "s03",
       "name": "How it works",
-      "start": 18.937,
-      "dur": 14.729
+      "start": 21.435,
+      "dur": 14.393
     },
     {
       "id": "s04",
       "name": "Part 0 · Saved chats",
-      "start": 33.666,
-      "dur": 7.951
+      "start": 35.828,
+      "dur": 13.586
     },
     {
       "id": "s05",
       "name": "Part 1 · Chitchat",
-      "start": 41.617,
-      "dur": 12.01
+      "start": 49.414,
+      "dur": 11.086
     },
     {
       "id": "s06",
       "name": "Part 2 · Policy Q&A",
-      "start": 53.627,
-      "dur": 21.904
+      "start": 60.5,
+      "dur": 20.97
     },
     {
       "id": "s07",
       "name": "Part 3 · Text search + filters",
-      "start": 75.531,
-      "dur": 29.374
+      "start": 81.47,
+      "dur": 33.666
     },
     {
       "id": "s08",
       "name": "Part 4 · Clarification",
-      "start": 104.905,
-      "dur": 14.447
+      "start": 115.136,
+      "dur": 15.853
     },
     {
       "id": "s09",
       "name": "Part 5 · Mixed intent",
-      "start": 119.352,
-      "dur": 14.173
+      "start": 130.989,
+      "dur": 14.41
     },
     {
       "id": "s10",
       "name": "Part 6 · Image search",
-      "start": 133.525,
-      "dur": 20.518
+      "start": 145.399,
+      "dur": 22.61
     },
     {
       "id": "s11",
-      "name": "Part 7 · Multimodal search",
-      "start": 154.043,
-      "dur": 39.525
+      "name": "Part 7 · Multimodal · how it routes",
+      "start": 168.009,
+      "dur": 25.35
     },
     {
       "id": "s12",
+      "name": "Part 7 · Multimodal · cases",
+      "start": 193.359,
+      "dur": 37.449
+    },
+    {
+      "id": "s13",
+      "name": "Part 7 · Limitations",
+      "start": 230.808,
+      "dur": 29.338
+    },
+    {
+      "id": "s14",
       "name": "Outro",
-      "start": 193.568,
-      "dur": 10.802
+      "start": 260.146,
+      "dur": 9.72
     }
   ]
 }

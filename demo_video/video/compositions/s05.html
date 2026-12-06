@@ -28,6 +28,7 @@
 .hl{position:absolute;border:4px solid #E11D48;border-radius:16px;box-shadow:0 0 0 7px rgba(225,29,72,.16)}
 .hl b{position:absolute;left:-4px;bottom:calc(100% + 10px);white-space:nowrap;background:#E11D48;color:#fff;font:700 22px/1 Inter,sans-serif;padding:10px 14px;border-radius:10px}
 .hl.below b{bottom:auto;top:calc(100% + 10px)}
+.hl.r b{left:auto;right:-4px}
 .note{position:absolute;background:#111111;color:#fff;border-radius:16px;padding:16px 22px;font:600 26px/1.3 Inter,sans-serif;box-shadow:0 14px 34px rgba(0,0,0,.28);white-space:nowrap}
 .note em{font-style:normal;color:#FF8FA8}
 .note small{display:block;font:500 19px/1.3 'JetBrains Mono',monospace;color:#bdb6ab;margin-top:6px}
@@ -40,7 +41,7 @@
 .w{display:inline-block}
 </style>
   <div id="root" data-composition-id="s05" data-width="1920" data-height="1080">
-<div class="abs" id="s05-stage" style="inset:0"><div class="eyebrow" id="s05-eb" style="left:130px;top:120px;opacity:0">Part 1 · Semantic routing</div>
+<div class="abs" id="s05-stage" style="inset:0"><div class="eyebrow" id="s05-eb" style="left:130px;top:120px;opacity:0">Part 1 · Semantic routing pipeline</div>
 <div class="h1" id="s05-h1" style="left:130px;top:164px;opacity:0">Chitchat</div>
 <div class="lab abs" id="s05-lab0" style="left:130px;top:420px;opacity:0">Sample</div>
 <div class="pill" id="s05-q" style="left:130px;top:462px;font-size:34px;opacity:0"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5 14.2 9 21 11.5l-6.8 2.5L12 20.5 9.8 14 3 11.5 9.8 9 12 2.5Z"/></svg></span><span class="tx" id="s05-q-tx">Hello! Can you help me?</span></div>
@@ -48,41 +49,41 @@
 <div class="chip" id="s05-r1" style="left:360px;top:660px;width:210px;justify-content:center;opacity:0">policy</div>
 <div class="chip" id="s05-r2" style="left:590px;top:660px;width:210px;justify-content:center;opacity:0">product</div>
 <div class="chip" id="s05-r3" style="left:820px;top:660px;width:210px;justify-content:center;opacity:0">mixed</div>
-<div class="abs" id="s05-x" style="left:130px;top:760px;font:600 26px/1 'JetBrains Mono',monospace;color:#6b665e;opacity:0">product retrieval: <s>skipped</s></div></div>
+<div class="abs" id="s05-x" style="left:130px;top:760px;font:600 26px/1 'JetBrains Mono',monospace;color:#6b665e;opacity:0">route: chitchat · retrieval <s>skipped</s></div></div>
 <div class="win" id="s05-w" style="left:192px;top:24px;width:1536px;height:900px;z-index:5;opacity:0">
   <div class="win-bar"><i></i><i></i><i></i><div class="win-url" id="s05-w-url">localhost:3000/assistant</div></div>
   <div class="view" style="width:1536px;height:864px">
     <div class="cam" id="s05-w-cam"><img id="s05-w-i0" src="assets/ui/p1_chitchat-typed.jpg" alt="" style="opacity:1"><img id="s05-w-i1" src="assets/ui/p1_chitchat-sent.jpg" alt="" style="opacity:0"><img id="s05-w-i2" src="assets/ui/p1_chitchat-top.jpg" alt="" style="opacity:0"></div>
     <div class="ov" id="s05-w-ov"><div class="cover" id="s05-cover1" style="left:386.133px;top:734.55px;width:213.653px;height:32px;opacity:1"></div>
-<div class="note" id="s05-note2" style="left:1050px;top:560px;opacity:0">route = <em>chitchat</em><small>LLM reply · no product search</small></div></div>
+<div class="hl" id="s05-hl2" style="left:122.655px;top:458.747px;width:609.893px;height:108.518px;opacity:0"><b>a friendly reply · no cards</b></div></div>
   </div></div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
     tl.fromTo("#s05-eb",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.2,ease:"power2.out"},0.3);
     tl.fromTo("#s05-h1",{opacity:0,filter:"blur(10px)"},{opacity:1,filter:"blur(0px)",duration:.22,ease:"power2.out"},0.4);
-    tl.fromTo("#s05-lab0",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.2,ease:"power2.out"},1.594);
-    tl.fromTo("#s05-q",Object.assign({opacity:0},{y:24}),{opacity:1,x:0,y:0,scale:1,duration:0.3,ease:"power3.out"},1.744);
-    tl.fromTo("#s05-q-tx",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:0.767,ease:"steps(23)"},1.894);
-    tl.fromTo("#s05-r0",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.35,ease:"back.out(1.5)"},3.448);
-    tl.fromTo("#s05-r1",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.35,ease:"back.out(1.5)"},3.518);
-    tl.fromTo("#s05-r2",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.35,ease:"back.out(1.5)"},3.588);
-    tl.fromTo("#s05-r3",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.35,ease:"back.out(1.5)"},3.658);
-    tl.to("#s05-r0",{backgroundColor:"#E11D48",borderColor:"#E11D48",color:"#fff",duration:.2},5.608);
-    tl.to("#s05-r1,#s05-r2,#s05-r3",{opacity:.3,duration:.3},5.608);
-    tl.fromTo("#s05-x",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.2,ease:"power2.out"},5.858);
+    tl.fromTo("#s05-lab0",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.2,ease:"power2.out"},1.982);
+    tl.fromTo("#s05-q",Object.assign({opacity:0},{y:24}),{opacity:1,x:0,y:0,scale:1,duration:0.3,ease:"power3.out"},2.132);
+    tl.fromTo("#s05-q-tx",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:0.767,ease:"steps(23)"},2.282);
+    tl.fromTo("#s05-r0",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.35,ease:"back.out(1.5)"},3.437);
+    tl.fromTo("#s05-r1",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.35,ease:"back.out(1.5)"},3.507);
+    tl.fromTo("#s05-r2",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.35,ease:"back.out(1.5)"},3.577);
+    tl.fromTo("#s05-r3",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.35,ease:"back.out(1.5)"},3.647);
+    tl.to("#s05-r0",{backgroundColor:"#E11D48",borderColor:"#E11D48",color:"#fff",duration:.2},5.515);
+    tl.to("#s05-r1,#s05-r2,#s05-r3",{opacity:.3,duration:.3},5.515);
+    tl.fromTo("#s05-x",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.2,ease:"power2.out"},5.565);
     tl.set("#s05-w-cam",{scale:1.067,x:0,y:0},0);
-    tl.to("#s05-stage",{opacity:0,y:-40,duration:.35,ease:"power3.in"},6.812);
-    tl.fromTo("#s05-w",{opacity:0,y:70,scale:.97},{opacity:1,y:0,scale:1,duration:.65,ease:"expo.out"},6.912);
-    tl.fromTo("#s05-cover1",{scaleX:1},{scaleX:0,duration:0.548,ease:"steps(23)"},7.412);
-    tl.set("#s05-cover1",{opacity:0},7.97);
-    tl.to("#s05-w-i1",{opacity:1,duration:0.08,ease:"power1.inOut"},8.08);
-    tl.set("#s05-w-i0",{opacity:0},8.17);
-    tl.to("#s05-w-i2",{opacity:1,duration:0.3,ease:"power1.inOut"},8.76);
-    tl.set("#s05-w-i1",{opacity:0},9.07);
-    tl.to("#s05-w-cam",{scale:1.895,x:-567.789,y:-473.684,duration:0.8,ease:"power2.inOut"},8.91);
-    tl.fromTo("#s05-note2",{opacity:0,y:14},{opacity:1,y:0,duration:.4,ease:"expo.out"},9.66);
-    tl.set({}, {}, 12.01);
+    tl.to("#s05-stage",{opacity:0,y:-40,duration:.35,ease:"power3.in"},7.265);
+    tl.fromTo("#s05-w",{opacity:0,y:70,scale:.97},{opacity:1,y:0,scale:1,duration:.65,ease:"expo.out"},7.365);
+    tl.fromTo("#s05-cover1",{scaleX:1},{scaleX:0,duration:0.383,ease:"steps(23)"},7.615);
+    tl.set("#s05-cover1",{opacity:0},8.008);
+    tl.to("#s05-w-i1",{opacity:1,duration:0.08,ease:"power1.inOut"},8.118);
+    tl.set("#s05-w-i0",{opacity:0},8.208);
+    tl.to("#s05-w-i2",{opacity:1,duration:0.3,ease:"power1.inOut"},8.798);
+    tl.set("#s05-w-i1",{opacity:0},9.108);
+    tl.to("#s05-w-cam",{scale:1.803,x:-502.986,y:-241.606,duration:0.8,ease:"power2.inOut"},8.948);
+    tl.fromTo("#s05-hl2",{opacity:0,scale:1.05},{opacity:1,scale:1,duration:.32,ease:"power3.out"},9.698);
+    tl.set({}, {}, 11.086);
     window.__timelines["s05"] = tl;
   </script>
 </template>

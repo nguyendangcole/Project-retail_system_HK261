@@ -1,0 +1,22 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { launch, BASE } from './lib.mjs';
+const OUT = process.argv[2];
+const metaFile = path.join(OUT, 'meta.json');
+const meta = JSON.parse(fs.readFileSync(metaFile, 'utf8'));
+const { browser, page } = await launch({ state: path.join(OUT, 'state.json') });
+await page.goto(BASE + '/collections/all', { waitUntil: 'load' });
+await page.waitForTimeout(2500);
+const box = (sel) => page.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, label: e.getAttribute('aria-label') || e.textContent.trim().slice(0, 40) }; }, sel);
+const header = { toggle: await box('header [data-assistant-toggle], [data-assistant-toggle]'), account: await box('header a[href*="/account"]') };
+const toggles = await page.evaluate(() => [...document.querySelectorAll('[data-assistant-toggle]')].map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, label: e.getAttribute('aria-label') }; }));
+meta.p0.header = header;
+meta.p0.toggles = toggles;
+// the M1_003 target's product page (stock)
+await page.goto(BASE + '/products/mens-patterned-polo-shirt-apm7440', { waitUntil: 'load' });
+await page.waitForTimeout(2500);
+await page.screenshot({ path: path.join(OUT, 'pdp_apm7440.png') });
+meta.pdp_apm7440 = await page.evaluate(() => ({ url: location.pathname, title: document.title, sold: /sold out|out of stock|unavailable/i.test(document.body.innerText), btn: [...document.querySelectorAll('button')].map((b) => b.textContent.trim()).filter((t) => /cart|sold|unavailable|notify/i.test(t)).slice(0, 4) }));
+fs.writeFileSync(metaFile, JSON.stringify(meta, null, 2));
+console.log(JSON.stringify({ header, toggles, pdp: meta.pdp_apm7440 }, null, 1));
+await browser.close();

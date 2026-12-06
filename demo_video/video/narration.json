@@ -25,7 +25,11 @@
         },
         {
           "id": "s02_b",
-          "text": "Over eleven hundred products, eleven thousand colour and size variants, and more than ten thousand studio and model photos."
+          "text": "Eleven hundred and eighty-five product styles."
+        },
+        {
+          "id": "s02_c",
+          "text": "Four hundred eighty-three for women, four hundred seventy-four for men, two hundred fourteen for kids, and eleven unisex."
         }
       ]
     },
@@ -53,6 +57,10 @@
       "lines": [
         {
           "id": "s04_a",
+          "text": "Part zero: your account. Sign in, then open the assistant from the chat bubble."
+        },
+        {
+          "id": "s04_b",
           "text": "Signed-in shoppers keep their conversations. Reopen an old thread, delete it, or start a new chat."
         }
       ]
@@ -63,7 +71,7 @@
       "lines": [
         {
           "id": "s05_a",
-          "text": "Let's start simple. Our first sample is just a greeting."
+          "text": "Part one: semantic routing. Our first sample is a greeting."
         },
         {
           "id": "s05_b",
@@ -77,7 +85,7 @@
       "lines": [
         {
           "id": "s06_a",
-          "text": "Next, three policy questions: the return window, discounted items, and a cut-off RFID tag."
+          "text": "Part two: the RAG policy pipeline, with three sample questions."
         },
         {
           "id": "s06_b",
@@ -85,7 +93,7 @@
         },
         {
           "id": "s06_c",
-          "text": "Each answer comes from the right section, with its source attached."
+          "text": "Each answer is grounded in the policy text, with a link to its page."
         }
       ]
     },
@@ -95,7 +103,7 @@
       "lines": [
         {
           "id": "s07_a",
-          "text": "Now, product search. This request packs four constraints into one sentence."
+          "text": "Part three: text search, with LLM query understanding and filters. One sentence, four constraints."
         },
         {
           "id": "s07_b",
@@ -107,7 +115,11 @@
         },
         {
           "id": "s07_d",
-          "text": "And occasions. A job interview, or a picnic, each gets its own outfit ideas."
+          "text": "Occasions use multi-query translation: one vague request becomes several concrete searches."
+        },
+        {
+          "id": "s07_e",
+          "text": "So a job interview and a picnic get their own ideas."
         }
       ]
     },
@@ -117,7 +129,7 @@
       "lines": [
         {
           "id": "s08_a",
-          "text": "When a request is too vague, the assistant asks instead of guessing."
+          "text": "Part four: clarification. When a request is too vague, the assistant asks instead of guessing."
         },
         {
           "id": "s08_b",
@@ -131,7 +143,7 @@
       "lines": [
         {
           "id": "s09_a",
-          "text": "One message, two questions: polo shirts, and the return window."
+          "text": "Part five: mixed intent. Polo shirts and the return window, in one message."
         },
         {
           "id": "s09_b",
@@ -145,7 +157,7 @@
       "lines": [
         {
           "id": "s10_a",
-          "text": "Photo search. Our sample is a model photo, with no text at all."
+          "text": "Part six: image search. Attach a model photo with the paperclip, and send it with no text."
         },
         {
           "id": "s10_b",
@@ -153,46 +165,102 @@
         },
         {
           "id": "s10_c",
-          "text": "The exact sweatpants come back. The card may show another colourway, but the product page still has the colour from the photo."
+          "text": "The exact sweatpants come back, shown in khaki, because the matched studio photo is khaki."
+        },
+        {
+          "id": "s10_d",
+          "text": "On the product page, the photo's colour is right there."
         }
       ]
     },
     {
       "id": "s11",
-      "name": "Part 7 · Multimodal search",
+      "name": "Part 7 · Multimodal · how it routes",
       "lines": [
         {
           "id": "s11_a",
-          "text": "Finally, multimodal search: a photo, plus an instruction."
+          "text": "Part seven: multimodal search, or composed image retrieval. A photo, plus an instruction."
         },
         {
           "id": "s11_b",
-          "text": "Show a grey sun-protection jacket, ask for it in blue, and the blue version comes right back."
+          "text": "An auto router reads the instruction."
         },
         {
           "id": "s11_c",
-          "text": "Keep the black polyester, but make it a jacket. Or stack constraints: black, a jacket, and made for kids."
+          "text": "Edit words like but, same, or a new colour mean blend: photo and words become one search."
         },
         {
           "id": "s11_d",
-          "text": "An auto router picks blending or rank fusion, and Qwen3 decides how much the words should weigh."
+          "text": "Qwen3 sets how much the photo weighs."
         },
         {
           "id": "s11_e",
-          "text": "Ask for a different colour, and the card switches to another colourway on its own."
-        },
-        {
-          "id": "s11_f",
-          "text": "Limits remain. On a noisy customer photo, near-identical puffer jackets can outrank the exact one."
+          "text": "A plain description gets rank fusion: photo and words search separately, then their rankings merge."
         }
       ]
     },
     {
       "id": "s12",
-      "name": "Outro",
+      "name": "Part 7 · Multimodal · cases",
       "lines": [
         {
           "id": "s12_a",
+          "text": "Case M1, target grounding, runs rank fusion: red tops, but not the model's exact one."
+        },
+        {
+          "id": "s12_b",
+          "text": "Case M2, colour change: a grey jacket, asked in blue. The blue target comes back second."
+        },
+        {
+          "id": "s12_c",
+          "text": "Case M3, attribute preservation: same black polyester, but as a jacket. The target comes back third."
+        },
+        {
+          "id": "s12_d",
+          "text": "Case M4, multi-constraint: black, and a bomber. Here the expected bomber misses the top four."
+        },
+        {
+          "id": "s12_e",
+          "text": "Add made for kids, and the kids' black jacket comes back second."
+        },
+        {
+          "id": "s12_f",
+          "text": "The most common ask, a different colour: the card switches colourway on its own."
+        }
+      ]
+    },
+    {
+      "id": "s13",
+      "name": "Part 7 · Limitations",
+      "lines": [
+        {
+          "id": "s13_a",
+          "text": "Now the limits: fine-grained look-alikes."
+        },
+        {
+          "id": "s13_b",
+          "text": "The feedback-photo case: a real customer photo with clutter, a hand and hangtag in front, and uneven light."
+        },
+        {
+          "id": "s13_c",
+          "text": "Near-identical black puffers outrank the exact jacket; the backend ranks it eleventh."
+        },
+        {
+          "id": "s13_d",
+          "text": "Look-alike polo: the right shirt ranks fourth, behind near-twins, and it's sold out, so the shop hides it."
+        },
+        {
+          "id": "s13_e",
+          "text": "And the sibling SKU: similar lounge sets, but not the exact one."
+        }
+      ]
+    },
+    {
+      "id": "s14",
+      "name": "Outro",
+      "lines": [
+        {
+          "id": "s14_a",
           "text": "MODA. One assistant that reads, looks, and remembers. Next up: the in-store RFID self-scan kiosk."
         }
       ]

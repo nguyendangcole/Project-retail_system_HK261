@@ -1,107 +1,209 @@
 {
-  "intro": {
-    "files": [
-      "home.png",
-      "home-full.png",
-      "collection.png",
-      "collection-full.png"
-    ]
-  },
-  "login": {
-    "url": "http://localhost:3000/account"
-  },
   "p1_chitchat": {
     "text": "Hello! Can you help me?",
     "image": null,
-    "ms": 3992,
+    "ms": 5718,
+    "reply": "Hello! Of course! How can I assist you today?",
     "shots": {
       "typed": "p1_chitchat-typed.png",
       "sent": "p1_chitchat-sent.png",
       "top": {
         "file": "p1_chitchat-top.png",
-        "cards": []
+        "cards": [],
+        "bubble": {
+          "x": 353,
+          "y": 394.4375,
+          "w": 326.265625,
+          "h": 48.1875
+        },
+        "notice": null,
+        "user": {
+          "box": {
+            "x": 319,
+            "y": 304.65625,
+            "w": 772,
+            "h": 76.1875
+          },
+          "photo": null
+        }
       },
       "bottom": {
         "file": "p1_chitchat-bottom.png",
-        "cards": []
+        "cards": [],
+        "bubble": {
+          "x": 353,
+          "y": 394.4375,
+          "w": 326.265625,
+          "h": 48.1875
+        },
+        "notice": null,
+        "user": {
+          "box": {
+            "x": 319,
+            "y": 304.65625,
+            "w": 772,
+            "h": 76.1875
+          },
+          "photo": null
+        }
       }
-    },
-    "reply": {
-      "className": "assistant-msg assistant-msg--bot",
-      "text": "Hello! Of course! How can I assist you today?",
-      "cards": []
     }
   },
   "p2_q01": {
     "text": "How many days do I have to return or exchange full-price items?",
     "image": null,
-    "ms": 10344,
+    "ms": 8903,
+    "reply": "The policy states that full-price items can be returned or exchanged within 30 days from the date of receipt. If the item is not suitable, it can be returned within 30 days and the customer will be responsible for the shipping fee.",
     "shots": {
       "typed": "p2_q01-typed.png",
       "sent": "p2_q01-sent.png",
       "top": {
         "file": "p2_q01-top.png",
-        "cards": []
+        "cards": [],
+        "bubble": {
+          "x": 353,
+          "y": 394.4375,
+          "w": 680,
+          "h": 90.1875
+        },
+        "notice": null,
+        "user": {
+          "box": {
+            "x": 319,
+            "y": 304.65625,
+            "w": 772,
+            "h": 76.1875
+          },
+          "photo": null
+        }
       },
       "bottom": {
         "file": "p2_q01-bottom.png",
-        "cards": []
+        "cards": [],
+        "bubble": {
+          "x": 353,
+          "y": 394.4375,
+          "w": 680,
+          "h": 90.1875
+        },
+        "notice": null,
+        "user": {
+          "box": {
+            "x": 319,
+            "y": 304.65625,
+            "w": 772,
+            "h": 76.1875
+          },
+          "photo": null
+        }
       }
-    },
-    "reply": {
-      "className": "assistant-msg assistant-msg--bot",
-      "text": "The policy states that full-price items can be returned or exchanged within 30 days from the date of receipt. If the item is not eligible for return, it will be sent back to the customer (who will bear the shipping costs) or kept at the store for 30 days for the customer to pick up.",
-      "cards": []
     }
   },
   "p2_q02": {
     "text": "Can I get a refund on items discounted by 30%?",
     "image": null,
-    "ms": 5817,
+    "ms": 6771,
+    "reply": "Can I get a refund on items discounted by 30%?\n\nAccording to the store policy, discounted items under 50% can be exchanged (no refund) within 14 days. Clearance items at 50% off or more cannot be returned, unless there is a manufacturing fault.",
     "shots": {
       "typed": "p2_q02-typed.png",
       "sent": "p2_q02-sent.png",
       "top": {
         "file": "p2_q02-top.png",
-        "cards": []
+        "cards": [],
+        "bubble": {
+          "x": 353,
+          "y": 414.796875,
+          "w": 680,
+          "h": 115.1875
+        },
+        "notice": null,
+        "user": {
+          "box": {
+            "x": 319,
+            "y": 325.015625,
+            "w": 772,
+            "h": 76.1875
+          },
+          "photo": null
+        }
       },
       "bottom": {
         "file": "p2_q02-bottom.png",
-        "cards": []
+        "cards": [],
+        "bubble": {
+          "x": 353,
+          "y": 414.796875,
+          "w": 680,
+          "h": 115.1875
+        },
+        "notice": null,
+        "user": {
+          "box": {
+            "x": 319,
+            "y": 325.015625,
+            "w": 772,
+            "h": 76.1875
+          },
+          "photo": null
+        }
       }
-    },
-    "reply": {
-      "className": "assistant-msg assistant-msg--bot",
-      "text": "Can I get a refund on items discounted by 30%?\n\nAccording to the store policy, discounted items under 50% can be exchanged (no refund) within 14 days. Clearance items at 50% off or more cannot be returned, unless there is a manufacturing fault.",
-      "cards": []
     }
   },
   "p2_q03": {
     "text": "Can I still return an item if I already cut off the RFID tag?",
     "image": null,
-    "ms": 6260,
+    "ms": 6972,
+    "reply": "Can I still return an item if I already cut off the RFID tag?\n\nAccording to the store policy, items whose RFID tag has been cut off cannot be returned because of a change of mind or the wrong size. The 90-day warranty against manufacturing faults still applies, though — all you need is the receipt or your membership phone number.",
     "shots": {
       "typed": "p2_q03-typed.png",
       "sent": "p2_q03-sent.png",
       "top": {
         "file": "p2_q03-top.png",
-        "cards": []
+        "cards": [],
+        "bubble": {
+          "x": 353,
+          "y": 414.15625,
+          "w": 680,
+          "h": 115.1875
+        },
+        "notice": null,
+        "user": {
+          "box": {
+            "x": 319,
+            "y": 324.375,
+            "w": 772,
+            "h": 76.1875
+          },
+          "photo": null
+        }
       },
       "bottom": {
         "file": "p2_q03-bottom.png",
-        "cards": []
+        "cards": [],
+        "bubble": {
+          "x": 353,
+          "y": 414.15625,
+          "w": 680,
+          "h": 115.1875
+        },
+        "notice": null,
+        "user": {
+          "box": {
+            "x": 319,
+            "y": 324.375,
+            "w": 772,
+            "h": 76.1875
+          },
+          "photo": null
+        }
       }
-    },
-    "reply": {
-      "className": "assistant-msg assistant-msg--bot",
-      "text": "Can I still return an item if I already cut off the RFID tag?\n\nAccording to the store policy, items whose RFID tag has been cut off cannot be returned because of a change of mind or the wrong size. The 90-day warranty against manufacturing faults still applies, though — all you need is the receipt or your membership phone number.",
-      "cards": []
     }
   },
   "p3_c9": {
     "text": "Find me a Black Men's polo shirt in size L under 350,000 VND",
     "image": null,
-    "ms": 11399,
+    "ms": 10069,
+    "reply": "Looking for a Black Men's polo shirt in size L under 350,000 VND:\n\nProduct 2 (MCPO25S045): Men's stretch polo shirt in Black, size L, price 299,000₫, available.\nProduct 3 (MCPO25A532): Men's slim-fit polo shirt in Black, size 3XL, price 149,000₫, available.\n\nBoth products meet the criteria (Black, Men's, size L, under 350,000 VND). Product 2 is closer to the price limit.",
     "shots": {
       "typed": "p3_c9-typed.png",
       "sent": "p3_c9-sent.png",
@@ -109,128 +211,131 @@
         "file": "p3_c9-top.png",
         "cards": [
           {
-            "sku": "SKU: MAPO25S174",
+            "sku": "MCPO25S045",
+            "title": "Men's stretch polo shirt",
+            "price": "299,000₫",
+            "note": "SKU: MCPO25S045",
             "x": 501,
             "y": 294.4375,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: MCPO25S045",
+            "sku": "MCPO25A532",
+            "title": "Men's slim-fit polo shirt",
+            "price": "149,000₫",
+            "note": "SKU: MCPO25A532",
             "x": 724.5,
             "y": 294.4375,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: MCPO25A532",
+            "sku": "MAPO25S174",
+            "title": "Men's cooling colour-block Ponte Roma knit polo shirt",
+            "price": "244,300₫",
+            "note": "SKU: MAPO25S174",
             "x": 948,
             "y": 294.4375,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: MCPO25S095",
+            "sku": "MCPO25S095",
+            "title": "Men's striped polo shirt",
+            "price": "149,000₫",
+            "note": "SKU: MCPO25S095",
             "x": 1171.5,
             "y": 294.4375,
             "w": 215.5,
             "h": 417.484375
           }
-        ]
+        ],
+        "bubble": {
+          "x": 87,
+          "y": 294.4375,
+          "w": 390,
+          "h": 231.1875
+        },
+        "notice": null,
+        "user": {
+          "box": {
+            "x": 53,
+            "y": 204.65625,
+            "w": 1334,
+            "h": 76.1875
+          },
+          "photo": null
+        }
       },
       "bottom": {
         "file": "p3_c9-bottom.png",
         "cards": [
           {
-            "sku": "SKU: MAPO25S174",
+            "sku": "MCPO25S045",
+            "title": "Men's stretch polo shirt",
+            "price": "299,000₫",
+            "note": "SKU: MCPO25S045",
             "x": 501,
-            "y": 14.4375,
+            "y": 237.4375,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: MCPO25S045",
+            "sku": "MCPO25A532",
+            "title": "Men's slim-fit polo shirt",
+            "price": "149,000₫",
+            "note": "SKU: MCPO25A532",
             "x": 724.5,
-            "y": 14.4375,
+            "y": 237.4375,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: MCPO25A532",
+            "sku": "MAPO25S174",
+            "title": "Men's cooling colour-block Ponte Roma knit polo shirt",
+            "price": "244,300₫",
+            "note": "SKU: MAPO25S174",
             "x": 948,
-            "y": 14.4375,
+            "y": 237.4375,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: MCPO25S095",
+            "sku": "MCPO25S095",
+            "title": "Men's striped polo shirt",
+            "price": "149,000₫",
+            "note": "SKU: MCPO25S095",
             "x": 1171.5,
-            "y": 14.4375,
+            "y": 237.4375,
             "w": 215.5,
             "h": 417.484375
           }
-        ]
-      }
-    },
-    "reply": {
-      "className": "assistant-msg assistant-msg--bot assistant-msg--cards",
-      "text": "Looking for a Black Men's polo shirt in size L under 350,000 VND, here are the options:\n\nMen's cooling colour-block Ponte Roma knit polo shirt (SKU: MAPO25S174)\nPrice: 244,300 VND\nAvailable Sizes: S, M, 3XL\nThis is under 350,000 VND and available.\nMen's stretch polo shirt (SKU: MCPO25S045)\nPrice: 299,000 VND\nAvailable Sizes: L, XL, 2XL\nThis is under 350,000 VND and available.\nMen's slim-fit polo shirt (SKU: MCPO25A532)\nPrice: 149,000 VND\nAvailable Sizes: 3XL\nThis is under 350,000 VND and available.\nMen's striped pique polo shirt (SKU: APM7453)\nPrice: 49,000 VND\nAvailable Sizes: Not specified\nThis is under 350,000 VND but out of stock.\n\nRecommendation:\n\nMen's cooling colour-block Ponte Roma knit polo shirt (SKU: MAPO25S174) is the most suitable option, as it is Black, Men's, size L, and under 350,000 VND.",
-      "cards": [
-        {
-          "title": "Men's cooling colour-block Ponte Roma knit polo shirt",
-          "note": "SKU: MAPO25S174",
-          "price": "244,300₫",
-          "href": "/products/mens-cooling-colour-block-ponte-roma-knit-polo-shirt-mapo25s174",
-          "box": {
-            "x": 501,
-            "y": 14.4375,
-            "w": 215.5,
-            "h": 417.484375
-          }
+        ],
+        "bubble": {
+          "x": 87,
+          "y": 237.4375,
+          "w": 390,
+          "h": 231.1875
         },
-        {
-          "title": "Men's stretch polo shirt",
-          "note": "SKU: MCPO25S045",
-          "price": "299,000₫",
-          "href": "/products/mens-stretch-polo-shirt-mcpo25s045",
+        "notice": null,
+        "user": {
           "box": {
-            "x": 724.5,
-            "y": 14.4375,
-            "w": 215.5,
-            "h": 417.484375
-          }
-        },
-        {
-          "title": "Men's slim-fit polo shirt",
-          "note": "SKU: MCPO25A532",
-          "price": "149,000₫",
-          "href": "/products/mens-slim-fit-polo-shirt-mcpo25a532",
-          "box": {
-            "x": 948,
-            "y": 14.4375,
-            "w": 215.5,
-            "h": 417.484375
-          }
-        },
-        {
-          "title": "Men's striped polo shirt",
-          "note": "SKU: MCPO25S095",
-          "price": "149,000₫",
-          "href": "/products/mens-striped-polo-shirt-mcpo25s095",
-          "box": {
-            "x": 1171.5,
-            "y": 14.4375,
-            "w": 215.5,
-            "h": 417.484375
-          }
+            "x": 53,
+            "y": 147.65625,
+            "w": 1334,
+            "h": 76.1875
+          },
+          "photo": null
         }
-      ]
+      }
     }
   },
   "p3_c5": {
     "text": "Men's polo shirt without stripes",
     "image": null,
-    "ms": 9959,
+    "ms": 10154,
+    "reply": "The customer is looking for a men's polo shirt without stripes. Based on the available products:\n\nProduct 1 (MCPO25S041): This is a breathable cotton polo shirt with no stripes. It is available in S, XL, 2XL.\nProduct 2 (MCPO26A023): This is a breathable polyester polo shirt with no stripes. It is available in S, M, L, XL, 2XL, 3XL.\nProduct 3 (MAPO26A072): This is a slim-fit denim polo shirt with side slits and breathable fabric. It is available in M, L, XL, 2XL, 3XL.\nProduct 4 (MAPO26A002): This is a patterned nylon polo shirt with no stripes. It is available in M, 2XL, 3XL.\n\nOptions:\n\nProduct 1 and Product 2 are both without stripes and available in multiple sizes.\nProduct 3 is a denim shirt with side slits and breathable fabric, but it is not without stripes.\nProduct 4 is patterned but without stripes and available in larger sizes.\n\nRecommendation:\n\nProduct 1 (MCPO25S041) and Product 2 (MCPO26A023) are both suitable without stripes and available in multiple sizes.",
     "shots": {
       "typed": "p3_c5-typed.png",
       "sent": "p3_c5-sent.png",
@@ -238,128 +343,131 @@
         "file": "p3_c5-top.png",
         "cards": [
           {
-            "sku": "SKU: MCPO25S041",
+            "sku": "MCPO25S041",
+            "title": "Men's breathable polo shirt",
+            "price": "349,000₫",
+            "note": "SKU: MCPO25S041",
             "x": 501,
             "y": 294.4375,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: MCPO26A023",
+            "sku": "MCPO26A023",
+            "title": "Men's breathable polo shirt",
+            "price": "199,000₫",
+            "note": "SKU: MCPO26A023",
             "x": 724.5,
             "y": 294.4375,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: MAPO26A072",
+            "sku": "MAPO26A072",
+            "title": "Men's slim-fit breathable printed denim polo shirt",
+            "price": "229,000₫",
+            "note": "SKU: MAPO26A072",
             "x": 948,
             "y": 294.4375,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: MAPO26A002",
+            "sku": "MAPO26A002",
+            "title": "Men's patterned polo shirt",
+            "price": "499,000₫",
+            "note": "SKU: MAPO26A002",
             "x": 1171.5,
             "y": 294.4375,
             "w": 215.5,
             "h": 417.484375
           }
-        ]
+        ],
+        "bubble": {
+          "x": 87,
+          "y": 294.4375,
+          "w": 390,
+          "h": 599.1875
+        },
+        "notice": null,
+        "user": {
+          "box": {
+            "x": 53,
+            "y": 204.65625,
+            "w": 1334,
+            "h": 76.1875
+          },
+          "photo": null
+        }
       },
       "bottom": {
         "file": "p3_c5-bottom.png",
         "cards": [
           {
-            "sku": "SKU: MCPO25S041",
+            "sku": "MCPO25S041",
+            "title": "Men's breathable polo shirt",
+            "price": "349,000₫",
+            "note": "SKU: MCPO25S041",
             "x": 501,
-            "y": 73.4375,
+            "y": 20.4375,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: MCPO26A023",
+            "sku": "MCPO26A023",
+            "title": "Men's breathable polo shirt",
+            "price": "199,000₫",
+            "note": "SKU: MCPO26A023",
             "x": 724.5,
-            "y": 73.4375,
+            "y": 20.4375,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: MAPO26A072",
+            "sku": "MAPO26A072",
+            "title": "Men's slim-fit breathable printed denim polo shirt",
+            "price": "229,000₫",
+            "note": "SKU: MAPO26A072",
             "x": 948,
-            "y": 73.4375,
+            "y": 20.4375,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: MAPO26A002",
+            "sku": "MAPO26A002",
+            "title": "Men's patterned polo shirt",
+            "price": "499,000₫",
+            "note": "SKU: MAPO26A002",
             "x": 1171.5,
-            "y": 73.4375,
+            "y": 20.4375,
             "w": 215.5,
             "h": 417.484375
           }
-        ]
-      }
-    },
-    "reply": {
-      "className": "assistant-msg assistant-msg--bot assistant-msg--cards",
-      "text": "The customer is looking for a men's polo shirt without stripes. Based on the provided data:\n\nProduct 1 (MCPO25S041): No stripe pattern, available in white, pink, grey, blue, and black. Available sizes: S, XL, 2XL.\nProduct 2 (MCPO26A023): No stripe pattern, available in white, red, blue, yellow, and pink. Available sizes: S, M, L, XL, 2XL, 3XL.\nProduct 3 (MAPO26A072): Has a printed pattern, so it does not meet the requirement.\nProduct 4 (MAPO26A002): No stripe pattern, available in blue and white. Available sizes: M, 2XL, 3XL.\n\nOptions:\n\nProduct 1 and Product 2 are both suitable without stripes. Product 1 is priced at 349,000₫ and available in S, XL, 2XL. Product 2 is priced at 199,000₫ and available in S, M, L, XL, 2XL, 3XL.\nProduct 4 is also suitable without stripes, priced at 499,000₫ and available in M, 2XL, 3XL.\n\nRecommendation: Product 2 (MCPO26A023) is the most affordable option without stripes, available in multiple sizes.",
-      "cards": [
-        {
-          "title": "Men's breathable polo shirt",
-          "note": "SKU: MCPO25S041",
-          "price": "349,000₫",
-          "href": "/products/mens-breathable-polo-shirt-mcpo25s041",
-          "box": {
-            "x": 501,
-            "y": 73.4375,
-            "w": 215.5,
-            "h": 417.484375
-          }
+        ],
+        "bubble": {
+          "x": 87,
+          "y": 20.4375,
+          "w": 390,
+          "h": 599.1875
         },
-        {
-          "title": "Men's breathable polo shirt",
-          "note": "SKU: MCPO26A023",
-          "price": "199,000₫",
-          "href": "/products/mens-breathable-polo-shirt-mcpo26a023",
+        "notice": null,
+        "user": {
           "box": {
-            "x": 724.5,
-            "y": 73.4375,
-            "w": 215.5,
-            "h": 417.484375
-          }
-        },
-        {
-          "title": "Men's slim-fit breathable printed denim polo shirt",
-          "note": "SKU: MAPO26A072",
-          "price": "229,000₫",
-          "href": "/products/mens-slim-fit-breathable-printed-denim-polo-shirt-mapo26a072",
-          "box": {
-            "x": 948,
-            "y": 73.4375,
-            "w": 215.5,
-            "h": 417.484375
-          }
-        },
-        {
-          "title": "Men's patterned polo shirt",
-          "note": "SKU: MAPO26A002",
-          "price": "499,000₫",
-          "href": "/products/mens-patterned-polo-shirt-mapo26a002",
-          "box": {
-            "x": 1171.5,
-            "y": 73.4375,
-            "w": 215.5,
-            "h": 417.484375
-          }
+            "x": 53,
+            "y": -69.34375,
+            "w": 1334,
+            "h": 76.1875
+          },
+          "photo": null
         }
-      ]
+      }
     }
   },
   "p3_b1a": {
     "text": "What should I wear to a job interview?",
     "image": null,
-    "ms": 10142,
+    "ms": 14246,
+    "reply": "For a job interview, it's best to choose professional and appropriate clothing. Here are the most relevant options based on your requirements:\n\nMen's long-sleeve wrinkle-resistant checked shirt (SKU: MOSH26A005)\nType: Shirt\nColor: Grey, Blue, Beige\nTarget Group: Men\nDescription: Regular-fit shirt in polyester with long sleeves, a collar, buttons, wrinkle resistance and shape retention.\nPrice: 599,000₫\nAvailability: In stock\nAvailable Sizes: M, L, XL, 2XL, 3XL\nMen's slim-fit wrinkle-resistant shirt (SKU: MOSH26A019)\nType: Shirt\nColor: White, Grey, Blue\nTarget Group: Men\nDescription: Slim-fit shirt in polyester with a collar, buttons, wrinkle resistance and a soft hand feel.\nPrice: 399,000₫\nAvailability: In stock\nAvailable Sizes: 2XL, 3XL, L, XL, M\nMen's long-sleeve coffee yarn shirt (SKU: SMM6103)\nType: Shirt\nColor: Blue, White, Black\nTarget Group: Men\nDescription: Shirt in polyester coffee yarn with long sleeves, a collar, buttons, UV protection, quick-drying fabric, high absorbency, recycled fibres and eco-friendly materials.\nPrice: 49,000₫\nAvailability: In stock\nAvailable Sizes: M, L, 2XL, 3XL, XL\nMen's long-sleeve nano polyester shirt (SKU: SMM4073)\nType: Shirt\nColor: Blue, White, Black\nTarget Group: Men\nDescription: Shirt in nano polyester with long sleeves, a collar, buttons, UPF 50+ sun protection, UV protection, quick-drying fabric, high absorbency, wrinkle resistance, a lightweight build and a soft hand feel.\nPrice: 199,000₫\nAvailability: In stock\nAvailable Sizes: 2XL\n\nRecommendation:\n\nThe Men's slim-fit wrinkle-resistant shirt (SKU: MOSH26A019) is a good choice for a professional look, with a slim fit and wrinkle resistance.\nThe Men's long-sleeve nano polyester shirt (SKU: SMM4073) offers excellent UV protection and a lightweight, soft feel, making it suitable for a formal interview.\nThe Men's long-sleeve coffee yarn shirt (SKU: SMM6103) is ideal for a more casual yet professional appearance, with UV protection and eco-friendly features.\n\nPlease choose based on your preference for fit, comfort, and style.",
     "shots": {
       "typed": "p3_b1a-typed.png",
       "sent": "p3_b1a-sent.png",
@@ -367,128 +475,131 @@
         "file": "p3_b1a-top.png",
         "cards": [
           {
-            "sku": "SKU: MOSH26A005",
+            "sku": "MOSH26A005",
+            "title": "Men's long-sleeve wrinkle-resistant checked shirt",
+            "price": "599,000₫",
+            "note": "SKU: MOSH26A005",
             "x": 501,
             "y": 294.4375,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: MOSH26A019",
+            "sku": "MOSH26A019",
+            "title": "Men's slim-fit wrinkle-resistant shirt",
+            "price": "399,000₫",
+            "note": "SKU: MOSH26A019",
             "x": 724.5,
             "y": 294.4375,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: SMM6103",
+            "sku": "SMM6103",
+            "title": "Men's long-sleeve coffee yarn shirt",
+            "price": "49,000₫",
+            "note": "SKU: SMM6103",
             "x": 948,
             "y": 294.4375,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: SMM4073",
+            "sku": "SMM4073",
+            "title": "Men's long-sleeve nano polyester shirt",
+            "price": "199,000₫",
+            "note": "SKU: SMM4073",
             "x": 1171.5,
             "y": 294.4375,
             "w": 215.5,
             "h": 417.484375
           }
-        ]
+        ],
+        "bubble": {
+          "x": 87,
+          "y": 294.4375,
+          "w": 390,
+          "h": 1482.1875
+        },
+        "notice": null,
+        "user": {
+          "box": {
+            "x": 53,
+            "y": 204.65625,
+            "w": 1334,
+            "h": 76.1875
+          },
+          "photo": null
+        }
       },
       "bottom": {
         "file": "p3_b1a-bottom.png",
         "cards": [
           {
-            "sku": "SKU: MOSH26A005",
+            "sku": "MOSH26A005",
+            "title": "Men's long-sleeve wrinkle-resistant checked shirt",
+            "price": "599,000₫",
+            "note": "SKU: MOSH26A005",
             "x": 501,
-            "y": -280.5625,
+            "y": -862.5625,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: MOSH26A019",
+            "sku": "MOSH26A019",
+            "title": "Men's slim-fit wrinkle-resistant shirt",
+            "price": "399,000₫",
+            "note": "SKU: MOSH26A019",
             "x": 724.5,
-            "y": -280.5625,
+            "y": -862.5625,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: SMM6103",
+            "sku": "SMM6103",
+            "title": "Men's long-sleeve coffee yarn shirt",
+            "price": "49,000₫",
+            "note": "SKU: SMM6103",
             "x": 948,
-            "y": -280.5625,
+            "y": -862.5625,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: SMM4073",
+            "sku": "SMM4073",
+            "title": "Men's long-sleeve nano polyester shirt",
+            "price": "199,000₫",
+            "note": "SKU: SMM4073",
             "x": 1171.5,
-            "y": -280.5625,
+            "y": -862.5625,
             "w": 215.5,
             "h": 417.484375
           }
-        ]
-      }
-    },
-    "reply": {
-      "className": "assistant-msg assistant-msg--bot assistant-msg--cards",
-      "text": "When preparing for a job interview, it's important to choose professional and appropriate clothing. Based on the available products, here are the most relevant options:\n\nMen's long-sleeve wrinkle-resistant checked shirt (SKU: MOSH26A005)\nA classic choice for a professional look. It is wrinkle-resistant and offers a regular-fit design.\nAvailable sizes: M, L, XL, 2XL, 3XL.\nMen's slim-fit wrinkle-resistant shirt (SKU: MOSH26A019)\nA more tailored option with a slim fit. It is also wrinkle-resistant and has a soft hand feel.\nAvailable sizes: 2XL, 3XL, L, XL, M.\nMen's long-sleeve coffee yarn shirt (SKU: SMM6103)\nA stylish option with a coffee yarn fabric, offering UV protection and quick-drying properties.\nAvailable sizes: M, L, 2XL, 3XL, XL.\nMen's long-sleeve nano polyester shirt (SKU: SMM4073)\nA lightweight, soft, and professional option with UPF 50+ sun protection and wrinkle resistance.\nAvailable sizes: 2XL.\n\nRecommendation:\n\nIf you prefer a classic and professional look, the Men's long-sleeve wrinkle-resistant checked shirt (SKU: MOSH26A005) is a solid choice.\nIf you want a more tailored fit, the Men's slim-fit wrinkle-resistant shirt (SKU: MOSH26A019) is ideal.\nFor a stylish and eco-friendly option, the Men's long-sleeve coffee yarn shirt (SKU: SMM6103) is suitable.\nThe Men's long-sleeve nano polyester shirt (SKU: SMM4073) is a lightweight and professional option with added sun protection.\n\nAll products are available in stock.",
-      "cards": [
-        {
-          "title": "Men's long-sleeve wrinkle-resistant checked shirt",
-          "note": "SKU: MOSH26A005",
-          "price": "599,000₫",
-          "href": "/products/mens-long-sleeve-wrinkle-resistant-checked-shirt-mosh26a005",
-          "box": {
-            "x": 501,
-            "y": -280.5625,
-            "w": 215.5,
-            "h": 417.484375
-          }
+        ],
+        "bubble": {
+          "x": 87,
+          "y": -862.5625,
+          "w": 390,
+          "h": 1482.1875
         },
-        {
-          "title": "Men's slim-fit wrinkle-resistant shirt",
-          "note": "SKU: MOSH26A019",
-          "price": "399,000₫",
-          "href": "/products/mens-slim-fit-wrinkle-resistant-shirt-mosh26a019",
+        "notice": null,
+        "user": {
           "box": {
-            "x": 724.5,
-            "y": -280.5625,
-            "w": 215.5,
-            "h": 417.484375
-          }
-        },
-        {
-          "title": "Men's long-sleeve coffee yarn shirt",
-          "note": "SKU: SMM6103",
-          "price": "49,000₫",
-          "href": "/products/mens-long-sleeve-coffee-yarn-shirt-smm6103",
-          "box": {
-            "x": 948,
-            "y": -280.5625,
-            "w": 215.5,
-            "h": 417.484375
-          }
-        },
-        {
-          "title": "Men's long-sleeve nano polyester shirt",
-          "note": "SKU: SMM4073",
-          "price": "199,000₫",
-          "href": "/products/mens-long-sleeve-nano-polyester-shirt-smm4073",
-          "box": {
-            "x": 1171.5,
-            "y": -280.5625,
-            "w": 215.5,
-            "h": 417.484375
-          }
+            "x": 53,
+            "y": -952.34375,
+            "w": 1334,
+            "h": 76.1875
+          },
+          "photo": null
         }
-      ]
+      }
     }
   },
   "p3_b1b": {
     "text": "What should I wear for the picnic",
     "image": null,
-    "ms": 9564,
+    "ms": 9427,
+    "reply": "For a picnic, consider the following options based on your preferences and needs:\n\nWomen's loose-fit lounge set (WCST25S033): This is a comfortable and stylish option with a loose fit. It is available in S, M, and L sizes and comes in beige, yellow, and green. It is in stock.\nWomen's lounge set (WCST26S009): This is a more formal option with a cotton fabric and available in red and black. It is in stock and available in S, M, and L sizes.\nMen's short-sleeve checked nano polyester shirt (SCM7106): This is a lightweight and comfortable shirt with features like UV protection and quick-drying fabric. It is available in M, L, XL, 2XL, and 3XL sizes and is in stock.\n\nIf you're looking for something casual and comfortable, the Women's loose-fit lounge set (WCST25S033) is a good choice. If you prefer a more formal look, the Women's lounge set (WCST26S009) is available. The Men's short-sleeve checked nano polyester shirt (SCM7106) is a great option for a lightweight and functional outfit.",
     "shots": {
       "typed": "p3_b1b-typed.png",
       "sent": "p3_b1b-sent.png",
@@ -496,150 +607,181 @@
         "file": "p3_b1b-top.png",
         "cards": [
           {
-            "sku": "SKU: WCST25S033",
+            "sku": "WCST25S033",
+            "title": "Women's loose-fit lounge set",
+            "price": "249,500₫",
+            "note": "SKU: WCST25S033",
             "x": 501,
             "y": 294.4375,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: WCST26S009",
+            "sku": "WCST26S009",
+            "title": "Women's lounge set",
+            "price": "503,200₫",
+            "note": "SKU: WCST26S009",
             "x": 724.5,
             "y": 294.4375,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: SCM7106",
+            "sku": "SCM7106",
+            "title": "Men's short-sleeve checked nano polyester shirt",
+            "price": "99,000₫",
+            "note": "SKU: SCM7106",
             "x": 948,
             "y": 294.4375,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: MCST25S053",
+            "sku": "MCST25S053",
+            "title": "Men's printed lounge set",
+            "price": "324,500₫",
+            "note": "SKU: MCST25S053",
             "x": 1171.5,
             "y": 294.4375,
             "w": 215.5,
             "h": 417.484375
           }
-        ]
+        ],
+        "bubble": {
+          "x": 87,
+          "y": 294.4375,
+          "w": 390,
+          "h": 513.1875
+        },
+        "notice": null,
+        "user": {
+          "box": {
+            "x": 53,
+            "y": 204.65625,
+            "w": 1334,
+            "h": 76.1875
+          },
+          "photo": null
+        }
       },
       "bottom": {
         "file": "p3_b1b-bottom.png",
         "cards": [
           {
-            "sku": "SKU: WCST25S033",
+            "sku": "WCST25S033",
+            "title": "Women's loose-fit lounge set",
+            "price": "249,500₫",
+            "note": "SKU: WCST25S033",
             "x": 501,
-            "y": 127.4375,
+            "y": 106.4375,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: WCST26S009",
+            "sku": "WCST26S009",
+            "title": "Women's lounge set",
+            "price": "503,200₫",
+            "note": "SKU: WCST26S009",
             "x": 724.5,
-            "y": 127.4375,
+            "y": 106.4375,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: SCM7106",
+            "sku": "SCM7106",
+            "title": "Men's short-sleeve checked nano polyester shirt",
+            "price": "99,000₫",
+            "note": "SKU: SCM7106",
             "x": 948,
-            "y": 127.4375,
+            "y": 106.4375,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: MCST25S053",
+            "sku": "MCST25S053",
+            "title": "Men's printed lounge set",
+            "price": "324,500₫",
+            "note": "SKU: MCST25S053",
             "x": 1171.5,
-            "y": 127.4375,
+            "y": 106.4375,
             "w": 215.5,
             "h": 417.484375
           }
-        ]
-      }
-    },
-    "reply": {
-      "className": "assistant-msg assistant-msg--bot assistant-msg--cards",
-      "text": "For a picnic, consider the following options based on your preferences and needs:\n\nWomen's loose-fit lounge set (WCST25S033): This is a comfortable and stylish option with a loose-fit design. It is available in sizes S, M, L and comes in beige, yellow, and green. It is in stock.\nWomen's lounge set (WCST26S009): This is a cotton lounge set in red and black, available in sizes S, M, L. It is in stock.\nMen's short-sleeve checked nano polyester shirt (SCM7106): This is a lightweight, soft, and functional shirt with features like UV protection and quick-drying fabric. It is available in sizes M, L, XL, 2XL, 3XL and is in stock.\n\nIf you're looking for something more casual and comfortable, the Women's loose-fit lounge set (WCST25S033) is a good choice. If you prefer a more formal look, the Women's lounge set (WCST26S009) is also available. The Men's short-sleeve checked nano polyester shirt is a versatile and practical option for a picnic.",
-      "cards": [
-        {
-          "title": "Women's loose-fit lounge set",
-          "note": "SKU: WCST25S033",
-          "price": "249,500₫",
-          "href": "/products/womens-loose-fit-lounge-set-wcst25s033",
-          "box": {
-            "x": 501,
-            "y": 127.4375,
-            "w": 215.5,
-            "h": 417.484375
-          }
+        ],
+        "bubble": {
+          "x": 87,
+          "y": 106.4375,
+          "w": 390,
+          "h": 513.1875
         },
-        {
-          "title": "Women's lounge set",
-          "note": "SKU: WCST26S009",
-          "price": "503,200₫",
-          "href": "/products/womens-lounge-set-wcst26s009",
+        "notice": null,
+        "user": {
           "box": {
-            "x": 724.5,
-            "y": 127.4375,
-            "w": 215.5,
-            "h": 417.484375
-          }
-        },
-        {
-          "title": "Men's short-sleeve checked nano polyester shirt",
-          "note": "SKU: SCM7106",
-          "price": "99,000₫",
-          "href": "/products/mens-short-sleeve-checked-nano-polyester-shirt-scm7106",
-          "box": {
-            "x": 948,
-            "y": 127.4375,
-            "w": 215.5,
-            "h": 417.484375
-          }
-        },
-        {
-          "title": "Men's printed lounge set",
-          "note": "SKU: MCST25S053",
-          "price": "324,500₫",
-          "href": "/products/mens-printed-lounge-set-mcst25s053",
-          "box": {
-            "x": 1171.5,
-            "y": 127.4375,
-            "w": 215.5,
-            "h": 417.484375
-          }
+            "x": 53,
+            "y": 16.65625,
+            "w": 1334,
+            "h": 76.1875
+          },
+          "photo": null
         }
-      ]
+      }
     }
   },
   "p4_t1": {
     "text": "I want to look better, recommend me something.",
     "image": null,
-    "ms": 1589,
+    "ms": 1779,
+    "reply": "What kind of clothes or occasion are you shopping for?",
     "shots": {
       "typed": "p4_t1-typed.png",
       "sent": "p4_t1-sent.png",
       "top": {
         "file": "p4_t1-top.png",
-        "cards": []
+        "cards": [],
+        "bubble": {
+          "x": 353,
+          "y": 426.03125,
+          "w": 392.71875,
+          "h": 48.1875
+        },
+        "notice": null,
+        "user": {
+          "box": {
+            "x": 319,
+            "y": 304.65625,
+            "w": 772,
+            "h": 76.1875
+          },
+          "photo": null
+        }
       },
       "bottom": {
         "file": "p4_t1-bottom.png",
-        "cards": []
+        "cards": [],
+        "bubble": {
+          "x": 353,
+          "y": 426.03125,
+          "w": 392.71875,
+          "h": 48.1875
+        },
+        "notice": null,
+        "user": {
+          "box": {
+            "x": 319,
+            "y": 304.65625,
+            "w": 772,
+            "h": 76.1875
+          },
+          "photo": null
+        }
       }
-    },
-    "reply": {
-      "className": "assistant-msg assistant-msg--bot",
-      "text": "What kind of clothes or occasion are you shopping for?",
-      "cards": []
     }
   },
   "p4_t2": {
     "text": "A dark-colored jacket for men under 500,000 VND",
     "image": null,
-    "ms": 8007,
+    "ms": 8832,
+    "reply": "You are looking for a dark-colored jacket for men under 500,000 VND. The available options are:\n\nMen's fleece jacket (SWM7001): This is a black, brown, grey, or blue fleece jacket. It is available in stock and priced at 289,500 VND. Available sizes: M, L, XL, 2XL.\nMen's fleece jacket (SWM7004): This is a black, grey, or brown fleece jacket. It is out of stock.\n\nSince the customer is looking for a dark-colored jacket for men under 500,000 VND, the best option is the Men's fleece jacket (SWM7001), which is available in stock and priced under 500,000 VND.\n\nNo other products are relevant for men's dark-colored jackets under the specified price range.",
     "shots": {
       "typed": "p4_t2-typed.png",
       "sent": "p4_t2-sent.png",
@@ -647,150 +789,181 @@
         "file": "p4_t2-top.png",
         "cards": [
           {
-            "sku": "SKU: SWM7001",
+            "sku": "SWM7001",
+            "title": "Men's fleece jacket",
+            "price": "289,500₫",
+            "note": "SKU: SWM7001",
             "x": 501,
             "y": 294.59375,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: WCWC26S001",
+            "sku": "WCWC26S001",
+            "title": "Women's colour-block windbreaker",
+            "price": "399,000₫",
+            "note": "SKU: WCWC26S001",
             "x": 724.5,
             "y": 294.59375,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: WCWC26A001",
+            "sku": "WCWC26A001",
+            "title": "Women's windproof colour-block windbreaker",
+            "price": "399,000₫",
+            "note": "SKU: WCWC26A001",
             "x": 948,
             "y": 294.59375,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: AJM7001",
+            "sku": "AJM7001",
+            "title": "Men's denim jacket",
+            "price": "99,000₫",
+            "note": "SKU: AJM7001",
             "x": 1171.5,
             "y": 294.59375,
             "w": 215.5,
             "h": 417.484375
           }
-        ]
+        ],
+        "bubble": {
+          "x": 87,
+          "y": 294.59375,
+          "w": 390,
+          "h": 343.1875
+        },
+        "notice": null,
+        "user": {
+          "box": {
+            "x": 53,
+            "y": 204.8125,
+            "w": 1334,
+            "h": 76.1875
+          },
+          "photo": null
+        }
       },
       "bottom": {
         "file": "p4_t2-bottom.png",
         "cards": [
           {
-            "sku": "SKU: SWM7001",
+            "sku": "SWM7001",
+            "title": "Men's fleece jacket",
+            "price": "289,500₫",
+            "note": "SKU: SWM7001",
             "x": 501,
             "y": 237.59375,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: WCWC26S001",
+            "sku": "WCWC26S001",
+            "title": "Women's colour-block windbreaker",
+            "price": "399,000₫",
+            "note": "SKU: WCWC26S001",
             "x": 724.5,
             "y": 237.59375,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: WCWC26A001",
+            "sku": "WCWC26A001",
+            "title": "Women's windproof colour-block windbreaker",
+            "price": "399,000₫",
+            "note": "SKU: WCWC26A001",
             "x": 948,
             "y": 237.59375,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "SKU: AJM7001",
+            "sku": "AJM7001",
+            "title": "Men's denim jacket",
+            "price": "99,000₫",
+            "note": "SKU: AJM7001",
             "x": 1171.5,
             "y": 237.59375,
             "w": 215.5,
             "h": 417.484375
           }
-        ]
-      }
-    },
-    "reply": {
-      "className": "assistant-msg assistant-msg--bot assistant-msg--cards",
-      "text": "You are looking for a dark-colored jacket for men under 500,000 VND. The available options are:\n\nMen's fleece jacket (SWM7001): This is a black, brown, grey, or blue fleece jacket. It is available in stock and priced at 289,500 VND. Available sizes: M, L, XL, 2XL.\nMen's fleece jacket (SWM7004): This is a black, grey, or brown fleece jacket. It is out of stock.\n\nSince the customer is looking for a dark-colored jacket, the Men's fleece jacket (SWM7001) is the most relevant option. It is available in stock and matches the color requirement. The price is within the specified limit of under 500,000 VND.\n\nNo other products are relevant for men's jackets under this price range.",
-      "cards": [
-        {
-          "title": "Men's fleece jacket",
-          "note": "SKU: SWM7001",
-          "price": "289,500₫",
-          "href": "/products/mens-fleece-jacket-swm7001",
-          "box": {
-            "x": 501,
-            "y": 237.59375,
-            "w": 215.5,
-            "h": 417.484375
-          }
+        ],
+        "bubble": {
+          "x": 87,
+          "y": 237.59375,
+          "w": 390,
+          "h": 343.1875
         },
-        {
-          "title": "Women's colour-block windbreaker",
-          "note": "SKU: WCWC26S001",
-          "price": "399,000₫",
-          "href": "/products/womens-colour-block-windbreaker-wcwc26s001",
+        "notice": null,
+        "user": {
           "box": {
-            "x": 724.5,
-            "y": 237.59375,
-            "w": 215.5,
-            "h": 417.484375
-          }
-        },
-        {
-          "title": "Women's windproof colour-block windbreaker",
-          "note": "SKU: WCWC26A001",
-          "price": "399,000₫",
-          "href": "/products/womens-windproof-colour-block-windbreaker-wcwc26a001",
-          "box": {
-            "x": 948,
-            "y": 237.59375,
-            "w": 215.5,
-            "h": 417.484375
-          }
-        },
-        {
-          "title": "Men's denim jacket",
-          "note": "SKU: AJM7001",
-          "price": "99,000₫",
-          "href": "/products/mens-denim-jacket-ajm7001",
-          "box": {
-            "x": 1171.5,
-            "y": 237.59375,
-            "w": 215.5,
-            "h": 417.484375
-          }
+            "x": 53,
+            "y": 147.8125,
+            "w": 1334,
+            "h": 76.1875
+          },
+          "photo": null
         }
-      ]
+      }
     }
   },
   "p5_mixed": {
     "text": "Do you have men's polo shirts, and how many days do I have to return full-price items?",
     "image": null,
-    "ms": 9042,
+    "ms": 6550,
+    "reply": "Yes, we do have men's polo shirts. For full-price items, you have 30 days to return or exchange them. The return window starts on the receipt date in store, or the delivery date online.",
     "shots": {
       "typed": "p5_mixed-typed.png",
       "sent": "p5_mixed-sent.png",
       "top": {
         "file": "p5_mixed-top.png",
-        "cards": []
+        "cards": [],
+        "bubble": {
+          "x": 353,
+          "y": 394.4375,
+          "w": 680,
+          "h": 69.1875
+        },
+        "notice": null,
+        "user": {
+          "box": {
+            "x": 319,
+            "y": 304.65625,
+            "w": 772,
+            "h": 76.1875
+          },
+          "photo": null
+        }
       },
       "bottom": {
         "file": "p5_mixed-bottom.png",
-        "cards": []
+        "cards": [],
+        "bubble": {
+          "x": 353,
+          "y": 394.4375,
+          "w": 680,
+          "h": 69.1875
+        },
+        "notice": null,
+        "user": {
+          "box": {
+            "x": 319,
+            "y": 304.65625,
+            "w": 772,
+            "h": 76.1875
+          },
+          "photo": null
+        }
       }
-    },
-    "reply": {
-      "className": "assistant-msg assistant-msg--bot",
-      "text": "Yes, we do have men's polo shirts. For full-price items, you have 30 days to return or exchange them. The return window starts on the receipt date in store, or the delivery date online.",
-      "cards": []
     }
   },
   "p6_m1007": {
     "text": "",
-    "image": "/Users/nguyencuong/Downloads/Project-retail_system_HK261/demo_video/assets/image_search/query/M1_007_query_BCSP25F020_SV012_01.jpg",
-    "ms": 10413,
+    "image": "M1_007_query_BCSP25F020_SV012_01.jpg",
+    "ms": 10140,
+    "reply": "Here are the visually similar products based on the shopper's photo:\n\nProduct 1\n\nType: Sweatpants\nColor: Greenish-khaki, dark-blue, black\nDescription: Cotton fleece sweatpants with breathable fabric, stretch, soft hand feel, and pockets.\nPrice: 299,000₫\n\nProduct 3\n\nType: Sweatpants\nColor: Dark-blue, brown, black\nDescription: Polyester fleece sweatpants with breathable fabric, high absorbency, wrinkle resistance, lightweight build, and soft hand feel.\nPrice: 299,000₫\n\nProduct 2\n\nType: Chinos\nColor: Beige, black, dark-grey\nDescription: Cotton khaki twill chinos with pockets.\nPrice: 49,000₫\n\nProduct 4\n\nType: Lounge set\nColor: Red, dark-blue\nDescription: Cotton lounge set.\nPrice: 599,000₫\n\nComparison:\n\nProduct 1 & 3 are both fleece sweatpants with similar features (breathable, stretch, soft hand feel), but differ in material (cotton vs. polyester) and color options.\nProduct 2 is chinos with a more casual look and lower price compared to the sweatpants.\nProduct 4 is a lounge set, which is a different product type and more expensive.\n\nLet me know if you'd like to compare specific features or prices.",
     "shots": {
       "typed": "p6_m1007-typed.png",
       "sent": "p6_m1007-sent.png",
@@ -798,132 +971,155 @@
         "file": "p6_m1007-top.png",
         "cards": [
           {
+            "sku": "BCSP25F020",
+            "title": "Kids' fleece sweatpants",
+            "price": "299,000₫",
             "x": 501,
             "y": 405.84375,
             "w": 215.5,
             "h": 380.15625
           },
           {
+            "sku": "QJK7033",
+            "title": "Kids' khaki twill chinos",
+            "price": "49,000₫",
             "x": 724.5,
             "y": 405.84375,
             "w": 215.5,
             "h": 380.15625
           },
           {
+            "sku": "BCSP25F002",
+            "title": "Kids' fleece sweatpants",
+            "price": "299,000₫",
             "x": 948,
             "y": 405.84375,
             "w": 215.5,
             "h": 380.15625
           },
           {
+            "sku": "KCSL26F003",
+            "title": "Kids' lounge set",
+            "price": "599,000₫",
             "x": 1171.5,
             "y": 405.84375,
             "w": 215.5,
             "h": 380.15625
           }
-        ]
+        ],
+        "bubble": {
+          "x": 87,
+          "y": 405.84375,
+          "w": 390,
+          "h": 910.1875
+        },
+        "notice": {
+          "text": "Photo search · 4 similar pieces",
+          "box": {
+            "x": 53,
+            "y": 374.25,
+            "w": 1334,
+            "h": 18
+          }
+        },
+        "user": {
+          "box": {
+            "x": 53,
+            "y": 204.65625,
+            "w": 1334,
+            "h": 156
+          },
+          "photo": {
+            "x": 1267,
+            "y": 204.65625,
+            "w": 120,
+            "h": 120
+          }
+        }
       },
       "bottom": {
         "file": "p6_m1007-bottom.png",
         "cards": [
           {
+            "sku": "BCSP25F020",
+            "title": "Kids' fleece sweatpants",
+            "price": "299,000₫",
             "x": 501,
             "y": -291.15625,
             "w": 215.5,
             "h": 380.15625
           },
           {
+            "sku": "QJK7033",
+            "title": "Kids' khaki twill chinos",
+            "price": "49,000₫",
             "x": 724.5,
             "y": -291.15625,
             "w": 215.5,
             "h": 380.15625
           },
           {
+            "sku": "BCSP25F002",
+            "title": "Kids' fleece sweatpants",
+            "price": "299,000₫",
             "x": 948,
             "y": -291.15625,
             "w": 215.5,
             "h": 380.15625
           },
           {
+            "sku": "KCSL26F003",
+            "title": "Kids' lounge set",
+            "price": "599,000₫",
             "x": 1171.5,
             "y": -291.15625,
             "w": 215.5,
             "h": 380.15625
           }
-        ]
-      }
-    },
-    "reply": {
-      "className": "assistant-msg assistant-msg--bot assistant-msg--cards",
-      "text": "Here are the visually similar products based on the shopper's photo:\n\nProduct 1\n\nType: Sweatpants\nColor: Greenish-khaki, dark-blue, black\nDescription: Cotton fleece sweatpants with breathable fabric, stretch, soft hand feel, and pockets.\nPrice: 299,000₫\n\nProduct 3\n\nType: Sweatpants\nColor: Dark-blue, brown, black\nDescription: Polyester fleece sweatpants with breathable fabric, high absorbency, wrinkle resistance, lightweight build, and soft hand feel.\nPrice: 299,000₫\n\nProduct 2\n\nType: Chinos\nColor: Beige, black, dark-grey\nDescription: Cotton khaki twill chinos with pockets.\nPrice: 49,000₫\n\nProduct 4\n\nType: Lounge set\nColor: Red, dark-blue\nDescription: Cotton lounge set.\nPrice: 599,000₫\n\nComparison:\n\nProduct 1 & 3 are both fleece sweatpants with similar features (breathable, stretch, soft hand feel), but differ in material (cotton vs. polyester) and color options.\nProduct 2 is chinos with a more casual look and lower price compared to the sweatpants.\nProduct 4 is a lounge set, offering a more luxurious appearance and higher price.\n\nLet me know if you'd like help selecting the best match based on your preferences!",
-      "cards": [
-        {
-          "title": "Kids' fleece sweatpants",
-          "price": "299,000₫",
-          "href": "/products/kids-fleece-sweatpants-bcsp25f020",
+        ],
+        "bubble": {
+          "x": 87,
+          "y": -291.15625,
+          "w": 390,
+          "h": 910.1875
+        },
+        "notice": {
+          "text": "Photo search · 4 similar pieces",
           "box": {
-            "x": 501,
-            "y": -291.15625,
-            "w": 215.5,
-            "h": 380.15625
+            "x": 53,
+            "y": -322.75,
+            "w": 1334,
+            "h": 18
           }
         },
-        {
-          "title": "Kids' khaki twill chinos",
-          "price": "49,000₫",
-          "href": "/products/kids-khaki-twill-chinos-qjk7033",
+        "user": {
           "box": {
-            "x": 724.5,
-            "y": -291.15625,
-            "w": 215.5,
-            "h": 380.15625
-          }
-        },
-        {
-          "title": "Kids' fleece sweatpants",
-          "price": "299,000₫",
-          "href": "/products/kids-fleece-sweatpants-bcsp25f002",
-          "box": {
-            "x": 948,
-            "y": -291.15625,
-            "w": 215.5,
-            "h": 380.15625
-          }
-        },
-        {
-          "title": "Kids' lounge set",
-          "price": "599,000₫",
-          "href": "/products/kids-lounge-set-kcsl26f003",
-          "box": {
-            "x": 1171.5,
-            "y": -291.15625,
-            "w": 215.5,
-            "h": 380.15625
+            "x": 53,
+            "y": -492.34375,
+            "w": 1334,
+            "h": 156
+          },
+          "photo": {
+            "x": 1267,
+            "y": -492.34375,
+            "w": 120,
+            "h": 120
           }
         }
-      ]
-    }
-  },
-  "p6_pdp": {
-    "href": "/products/kids-fleece-sweatpants-bcsp25f020",
-    "swatch": {
-      "x": 913.328125,
-      "y": 399.796875,
-      "width": 44,
-      "height": 44
+      }
     },
-    "colorLine": {
-      "text": "Color: Dark Blue",
-      "x": 861.328125,
-      "y": 369.8125,
-      "w": 546.671875,
-      "h": 73.984375
+    "attach": {
+      "x": 300,
+      "y": 594,
+      "w": 520,
+      "h": 140
     }
   },
   "p7_m1": {
     "text": "Find the red t-shirt the model is wearing.",
-    "image": "/Users/nguyencuong/Downloads/Project-retail_system_HK261/demo_video/assets/multimodal/query/M1_ATN7020_DDO_01.jpg",
-    "ms": 8888,
+    "image": "M1_ATN7020_DDO_01.jpg",
+    "ms": 11446,
+    "reply": "The customer is looking for a red t-shirt. The best matches from the available products are:\n\nMen's t-shirt (MCTS26S026): This product is a red t-shirt in cotton with short sleeves. It matches the customer's request perfectly.\nWomen's printed t-shirt (WCTS26S029): This product is a red t-shirt in cotton with short sleeves. It also matches the customer's request.\nKids' t-shirt (KCTS26S003): This product is a red t-shirt in cotton with short sleeves. It matches the customer's request.\n\nThe Men's t-shirt (MCTS26S026) has the exact color (red) and type (t-shirt) that matches the customer's request. It is also priced at 249,000₫, which is the highest price among the options. The Women's printed t-shirt (WCTS26S029) is slightly cheaper but also matches the request. The Kids' t-shirt (KCTS26S003) is the cheapest but still matches the request.\n\nRecommendation: The Men's t-shirt (MCTS26S026) is the best match due to its exact color and type.",
     "shots": {
       "typed": "p7_m1-typed.png",
       "sent": "p7_m1-sent.png",
@@ -931,128 +1127,157 @@
         "file": "p7_m1-top.png",
         "cards": [
           {
-            "sku": "Red · MCTS26S026",
+            "sku": "MCTS26S026",
+            "title": "Men's t-shirt",
+            "price": "249,000₫",
+            "note": "Red · MCTS26S026",
             "x": 501,
             "y": 454.828125,
             "w": 215.5,
             "h": 399.8125
           },
           {
-            "sku": "Red · ATN7016",
+            "sku": "ATN7016",
+            "title": "Women's sweater",
+            "price": "215,200₫",
+            "note": "Red · ATN7016",
             "x": 724.5,
             "y": 454.828125,
             "w": 215.5,
             "h": 399.8125
           },
           {
-            "sku": "Red · WCTS26S029",
+            "sku": "WCTS26S029",
+            "title": "Women's printed t-shirt",
+            "price": "199,200₫",
+            "note": "Red · WCTS26S029",
             "x": 948,
             "y": 454.828125,
             "w": 215.5,
             "h": 399.8125
           },
           {
-            "sku": "Red · KCTS26S003",
+            "sku": "KCTS26S003",
+            "title": "Kids' t-shirt",
+            "price": "139,300₫",
+            "note": "Red · KCTS26S003",
             "x": 1171.5,
             "y": 454.828125,
             "w": 215.5,
             "h": 399.8125
           }
-        ]
+        ],
+        "bubble": {
+          "x": 87,
+          "y": 454.828125,
+          "w": 390,
+          "h": 490.1875
+        },
+        "notice": {
+          "text": "Multimodal search (auto) · 4 matches",
+          "box": {
+            "x": 53,
+            "y": 423.234375,
+            "w": 1334,
+            "h": 18
+          }
+        },
+        "user": {
+          "box": {
+            "x": 53,
+            "y": 204.65625,
+            "w": 1334,
+            "h": 204.984375
+          },
+          "photo": {
+            "x": 1267,
+            "y": 204.65625,
+            "w": 120,
+            "h": 120
+          }
+        }
       },
       "bottom": {
         "file": "p7_m1-bottom.png",
         "cards": [
           {
-            "sku": "Red · MCTS26S026",
+            "sku": "MCTS26S026",
+            "title": "Men's t-shirt",
+            "price": "249,000₫",
+            "note": "Red · MCTS26S026",
             "x": 501,
             "y": 128.828125,
             "w": 215.5,
             "h": 399.8125
           },
           {
-            "sku": "Red · ATN7016",
+            "sku": "ATN7016",
+            "title": "Women's sweater",
+            "price": "215,200₫",
+            "note": "Red · ATN7016",
             "x": 724.5,
             "y": 128.828125,
             "w": 215.5,
             "h": 399.8125
           },
           {
-            "sku": "Red · WCTS26S029",
+            "sku": "WCTS26S029",
+            "title": "Women's printed t-shirt",
+            "price": "199,200₫",
+            "note": "Red · WCTS26S029",
             "x": 948,
             "y": 128.828125,
             "w": 215.5,
             "h": 399.8125
           },
           {
-            "sku": "Red · KCTS26S003",
+            "sku": "KCTS26S003",
+            "title": "Kids' t-shirt",
+            "price": "139,300₫",
+            "note": "Red · KCTS26S003",
             "x": 1171.5,
             "y": 128.828125,
             "w": 215.5,
             "h": 399.8125
           }
-        ]
-      }
-    },
-    "reply": {
-      "className": "assistant-msg assistant-msg--bot assistant-msg--cards",
-      "text": "The customer is looking for a red t-shirt. The best matches from the available products are:\n\nMen's t-shirt (MCTS26S026): This product is a red t-shirt in cotton with short sleeves. It matches the customer's request perfectly.\nKids' t-shirt (KCTS26S003): This product is a red t-shirt in cotton with short sleeves. It also matches the customer's request perfectly.\nWomen's printed t-shirt (WCTS26S029): This product is a red t-shirt in cotton with short sleeves. It matches the customer's request perfectly.\n\nThe Men's t-shirt (MCTS26S026) has the highest price at 249,000₫, while the Kids' t-shirt (KCTS26S003) has the lowest price at 139,300₫. Both are red t-shirts in cotton with short sleeves. The Women's printed t-shirt (WCTS26S029) is also a red t-shirt in cotton with short sleeves but is not listed as a \"men's\" or \"kids' t-shirt,\" so it may not be the best match for the customer's specific request.\n\nRecommended best match: Men's t-shirt (MCTS26S026)",
-      "cards": [
-        {
-          "title": "Men's t-shirt",
-          "note": "Red · MCTS26S026",
-          "price": "249,000₫",
-          "href": "/products/mens-t-shirt-mcts26s026?variant=30498009",
+        ],
+        "bubble": {
+          "x": 87,
+          "y": 128.828125,
+          "w": 390,
+          "h": 490.1875
+        },
+        "notice": {
+          "text": "Multimodal search (auto) · 4 matches",
           "box": {
-            "x": 501,
-            "y": 128.828125,
-            "w": 215.5,
-            "h": 399.8125
+            "x": 53,
+            "y": 97.234375,
+            "w": 1334,
+            "h": 18
           }
         },
-        {
-          "title": "Women's sweater",
-          "note": "Red · ATN7016",
-          "price": "215,200₫",
-          "href": "/products/womens-sweater-atn7016?variant=30058007",
+        "user": {
           "box": {
-            "x": 724.5,
-            "y": 128.828125,
-            "w": 215.5,
-            "h": 399.8125
-          }
-        },
-        {
-          "title": "Women's printed t-shirt",
-          "note": "Red · WCTS26S029",
-          "price": "199,200₫",
-          "href": "/products/womens-printed-t-shirt-wcts26s029?variant=31129005",
-          "box": {
-            "x": 948,
-            "y": 128.828125,
-            "w": 215.5,
-            "h": 399.8125
-          }
-        },
-        {
-          "title": "Kids' t-shirt",
-          "note": "Red · KCTS26S003",
-          "price": "139,300₫",
-          "href": "/products/kids-t-shirt-kcts26s003?variant=30268010",
-          "box": {
-            "x": 1171.5,
-            "y": 128.828125,
-            "w": 215.5,
-            "h": 399.8125
+            "x": 53,
+            "y": -121.34375,
+            "w": 1334,
+            "h": 204.984375
+          },
+          "photo": {
+            "x": 1267,
+            "y": -121.34375,
+            "w": 120,
+            "h": 120
           }
         }
-      ]
+      }
     }
   },
   "p7_m2": {
     "text": "Find a similar women's sun protection jacket but in blue color.",
-    "image": "/Users/nguyencuong/Downloads/Project-retail_system_HK261/demo_video/assets/multimodal/query/M2_002_query_ACN6010_GXM_01.jpg",
-    "ms": 9930,
+    "image": "M2_002_query_ACN6010_GXM_01.jpg",
+    "ms": 9430,
+    "reply": "The customer is looking for a similar women's sun protection jacket in the blue color. The available products are:\n\nProduct 1: Available in grey, light-blue, and dark-blue. Blue is one of the available colors.\nProduct 2: Available in grey, greyish-blue, and dark-blue. Blue is not explicitly listed, but dark-blue is available.\nProduct 3: Available in dark-blue, grey, and blue. Blue is explicitly listed.\nProduct 4: Available in turquoise, 2xl, 3xl, dark-blue-sv006, black, and dark-blue-sv090. Blue is not explicitly listed.\n\nBest matches:\n\nProduct 3 (SKU: WESJ25S002) is the most relevant as it explicitly lists blue and matches the target group (women's sun protection jacket).\nProduct 1 (SKU: ACN6010) is also a good match as it lists light-blue and is a women's sun protection jacket.\n\nRecommendation:\n\nProduct 3 (Women's sun-protective sun protection jacket, SKU: WESJ25S002) is the best match for the blue color and target group.\nProduct 1 (Women's sun-protective sun protection jacket, SKU: ACN6010) is a good alternative if light-blue is preferred.\n\nPrice comparison:\n\nProduct 3: 559,300₫\nProduct 1: 49,000₫\n\nRecommendation:\n\nProduct 3 is the best match for the blue color and target group.",
     "shots": {
       "typed": "p7_m2-typed.png",
       "sent": "p7_m2-sent.png",
@@ -1060,119 +1285,151 @@
         "file": "p7_m2-top.png",
         "cards": [
           {
+            "sku": "ACN6010",
+            "title": "Women's sun-protective sun protection jacket",
+            "price": "49,000₫",
             "x": 501,
             "y": 454.828125,
             "w": 215.5,
             "h": 417.484375
           },
           {
+            "sku": "ACN6002",
+            "title": "Women's sun-protective sun protection jacket",
+            "price": "49,000₫",
             "x": 724.5,
             "y": 454.828125,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "Blue · WESJ25S002",
+            "sku": "WESJ25S002",
+            "title": "Women's sun-protective sun protection jacket",
+            "price": "559,300₫",
+            "note": "Blue · WESJ25S002",
             "x": 948,
             "y": 454.828125,
             "w": 215.5,
             "h": 417.484375
           },
           {
+            "sku": "MEJA25S007",
+            "title": "Men's sun-protective sun protection jacket",
+            "price": "669,000₫",
             "x": 1171.5,
             "y": 454.828125,
             "w": 215.5,
             "h": 417.484375
           }
-        ]
+        ],
+        "bubble": {
+          "x": 87,
+          "y": 454.828125,
+          "w": 390,
+          "h": 794.1875
+        },
+        "notice": {
+          "text": "Multimodal search (auto) · 4 matches",
+          "box": {
+            "x": 53,
+            "y": 423.234375,
+            "w": 1334,
+            "h": 18
+          }
+        },
+        "user": {
+          "box": {
+            "x": 53,
+            "y": 204.65625,
+            "w": 1334,
+            "h": 204.984375
+          },
+          "photo": {
+            "x": 1267,
+            "y": 204.65625,
+            "w": 120,
+            "h": 120
+          }
+        }
       },
       "bottom": {
         "file": "p7_m2-bottom.png",
         "cards": [
           {
+            "sku": "ACN6010",
+            "title": "Women's sun-protective sun protection jacket",
+            "price": "49,000₫",
             "x": 501,
-            "y": -154.171875,
+            "y": -175.171875,
             "w": 215.5,
             "h": 417.484375
           },
           {
+            "sku": "ACN6002",
+            "title": "Women's sun-protective sun protection jacket",
+            "price": "49,000₫",
             "x": 724.5,
-            "y": -154.171875,
+            "y": -175.171875,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "Blue · WESJ25S002",
+            "sku": "WESJ25S002",
+            "title": "Women's sun-protective sun protection jacket",
+            "price": "559,300₫",
+            "note": "Blue · WESJ25S002",
             "x": 948,
-            "y": -154.171875,
+            "y": -175.171875,
             "w": 215.5,
             "h": 417.484375
           },
           {
+            "sku": "MEJA25S007",
+            "title": "Men's sun-protective sun protection jacket",
+            "price": "669,000₫",
             "x": 1171.5,
-            "y": -154.171875,
+            "y": -175.171875,
             "w": 215.5,
             "h": 417.484375
           }
-        ]
-      }
-    },
-    "reply": {
-      "className": "assistant-msg assistant-msg--bot assistant-msg--cards",
-      "text": "The customer is looking for a similar women's sun protection jacket in the blue color. The available products are:\n\nProduct 1: Available in grey, light-blue, and dark-blue. Blue is one of the available colors.\nProduct 2: Available in grey, greyish-blue, and dark-blue. Blue is not explicitly listed, but dark-blue is available.\nProduct 3: Available in dark-blue, grey, and blue. Blue is explicitly listed.\nProduct 4: Available in turquoise, 2xl, 3xl, dark-blue-sv006, black, and dark-blue-sv090. Blue is not explicitly listed.\n\nBest matches:\n\nProduct 3 (SKU: WESJ25S002) is the most relevant as it explicitly lists blue and matches the type and category.\nProduct 1 (SKU: ACN6010) is a good match as it lists light-blue and is similar in type and description.\n\nRecommendation:\n\nProduct 3 (Women's sun-protective sun protection jacket, SKU: WESJ25S002) is the best match for the blue color and matches the requested category.\nProduct 1 (Women's sun-protective sun protection jacket, SKU: ACN6010) is a good alternative if light-blue is preferred.\n\nPrice comparison:\n\nProduct 3: 559,300₫\nProduct 1: 49,000₫\n\nRecommendation:\n\nProduct 3 is the best match for the blue color and meets all the requested criteria.",
-      "cards": [
-        {
-          "title": "Women's sun-protective sun protection jacket",
-          "price": "49,000₫",
-          "href": "/products/womens-sun-protective-sun-protection-jacket-acn6010",
+        ],
+        "bubble": {
+          "x": 87,
+          "y": -175.171875,
+          "w": 390,
+          "h": 794.1875
+        },
+        "notice": {
+          "text": "Multimodal search (auto) · 4 matches",
           "box": {
-            "x": 501,
-            "y": -154.171875,
-            "w": 215.5,
-            "h": 417.484375
+            "x": 53,
+            "y": -206.765625,
+            "w": 1334,
+            "h": 18
           }
         },
-        {
-          "title": "Women's sun-protective sun protection jacket",
-          "price": "49,000₫",
-          "href": "/products/womens-sun-protective-sun-protection-jacket-acn6002",
+        "user": {
           "box": {
-            "x": 724.5,
-            "y": -154.171875,
-            "w": 215.5,
-            "h": 417.484375
-          }
-        },
-        {
-          "title": "Women's sun-protective sun protection jacket",
-          "note": "Blue · WESJ25S002",
-          "price": "559,300₫",
-          "href": "/products/womens-sun-protective-sun-protection-jacket-wesj25s002?variant=31154009",
-          "box": {
-            "x": 948,
-            "y": -154.171875,
-            "w": 215.5,
-            "h": 417.484375
-          }
-        },
-        {
-          "title": "Men's sun-protective sun protection jacket",
-          "price": "669,000₫",
-          "href": "/products/mens-sun-protective-sun-protection-jacket-meja25s007",
-          "box": {
-            "x": 1171.5,
-            "y": -154.171875,
-            "w": 215.5,
-            "h": 417.484375
+            "x": 53,
+            "y": -425.34375,
+            "w": 1334,
+            "h": 204.984375
+          },
+          "photo": {
+            "x": 1267,
+            "y": -425.34375,
+            "w": 120,
+            "h": 120
           }
         }
-      ]
+      }
     }
   },
   "p7_m3": {
     "text": "Same black style and polyester fabric, but as a jacket.",
-    "image": "/Users/nguyencuong/Downloads/Project-retail_system_HK261/demo_video/assets/multimodal/query/M3_010_query_AKM7018_DEN_10.jpg",
-    "ms": 8073,
+    "image": "M3_010_query_AKM7018_DEN_10.jpg",
+    "ms": 9302,
+    "reply": "The customer is looking for a black style bomber jacket made of polyester fabric. Here are the best matches from the available products:\n\nMen's bomber jacket (AKM7018) - This product matches the customer's request perfectly. It is black, made of polyester, and is a bomber jacket. The price is 599,500₫.\nMen's bomber jacket (AKM7021) - This product is also a bomber jacket, but it is made of nylon instead of polyester. While it matches the style, the fabric is different, so it is not the best match.\nMen's jacket (AKM7019) - This product is a jacket, not a bomber jacket, and it is made of polyester. It is black and has long sleeves, a lining, and pockets. It is a good match but not a bomber jacket.\nWomen's wool felt coat (WCJA25F071) - This product is a coat, not a bomber jacket, and it is made of polyester wool felt. It is black and brown, but it is not a bomber jacket, so it is not a match.\n\nRecommendation: The best match is the Men's bomber jacket (AKM7018), as it matches the customer's request for a black style bomber jacket made of polyester fabric.",
     "shots": {
       "typed": "p7_m3-typed.png",
       "sent": "p7_m3-sent.png",
@@ -1180,128 +1437,157 @@
         "file": "p7_m3-top.png",
         "cards": [
           {
-            "sku": "Black · AKM7018",
+            "sku": "AKM7018",
+            "title": "Men's bomber jacket",
+            "price": "599,500₫",
+            "note": "Black · AKM7018",
             "x": 501,
             "y": 454.828125,
             "w": 215.5,
             "h": 399.8125
           },
           {
-            "sku": "Black · AKM7021",
+            "sku": "AKM7021",
+            "title": "Men's bomber jacket",
+            "price": "399,500₫",
+            "note": "Black · AKM7021",
             "x": 724.5,
             "y": 454.828125,
             "w": 215.5,
             "h": 399.8125
           },
           {
-            "sku": "Black · AKM7019",
+            "sku": "AKM7019",
+            "title": "Men's jacket",
+            "price": "699,500₫",
+            "note": "Black · AKM7019",
             "x": 948,
             "y": 454.828125,
             "w": 215.5,
             "h": 399.8125
           },
           {
-            "sku": "Black · WCJA25F071",
+            "sku": "WCJA25F071",
+            "title": "Women's wool felt coat",
+            "price": "719,200₫",
+            "note": "Black · WCJA25F071",
             "x": 1171.5,
             "y": 454.828125,
             "w": 215.5,
             "h": 399.8125
           }
-        ]
+        ],
+        "bubble": {
+          "x": 87,
+          "y": 454.828125,
+          "w": 390,
+          "h": 540.1875
+        },
+        "notice": {
+          "text": "Multimodal search (auto) · 4 matches",
+          "box": {
+            "x": 53,
+            "y": 423.234375,
+            "w": 1334,
+            "h": 18
+          }
+        },
+        "user": {
+          "box": {
+            "x": 53,
+            "y": 204.65625,
+            "w": 1334,
+            "h": 204.984375
+          },
+          "photo": {
+            "x": 1267,
+            "y": 204.65625,
+            "w": 120,
+            "h": 120
+          }
+        }
       },
       "bottom": {
         "file": "p7_m3-bottom.png",
         "cards": [
           {
-            "sku": "Black · AKM7018",
+            "sku": "AKM7018",
+            "title": "Men's bomber jacket",
+            "price": "599,500₫",
+            "note": "Black · AKM7018",
             "x": 501,
-            "y": 99.828125,
+            "y": 78.828125,
             "w": 215.5,
             "h": 399.8125
           },
           {
-            "sku": "Black · AKM7021",
+            "sku": "AKM7021",
+            "title": "Men's bomber jacket",
+            "price": "399,500₫",
+            "note": "Black · AKM7021",
             "x": 724.5,
-            "y": 99.828125,
+            "y": 78.828125,
             "w": 215.5,
             "h": 399.8125
           },
           {
-            "sku": "Black · AKM7019",
+            "sku": "AKM7019",
+            "title": "Men's jacket",
+            "price": "699,500₫",
+            "note": "Black · AKM7019",
             "x": 948,
-            "y": 99.828125,
+            "y": 78.828125,
             "w": 215.5,
             "h": 399.8125
           },
           {
-            "sku": "Black · WCJA25F071",
+            "sku": "WCJA25F071",
+            "title": "Women's wool felt coat",
+            "price": "719,200₫",
+            "note": "Black · WCJA25F071",
             "x": 1171.5,
-            "y": 99.828125,
+            "y": 78.828125,
             "w": 215.5,
             "h": 399.8125
           }
-        ]
-      }
-    },
-    "reply": {
-      "className": "assistant-msg assistant-msg--bot assistant-msg--cards",
-      "text": "The customer is looking for a black style bomber jacket made of polyester fabric. Here are the best matches from the available products:\n\nMen's bomber jacket (AKM7018) - This product matches the customer's request perfectly. It is a bomber jacket in polyester, black color, and available in 2xl and 3xl sizes. The price is 599,500₫.\nMen's bomber jacket (AKM7021) - This product is also a bomber jacket in polyester, but it has a grey color and is available in 2xl, 3xl, and dark-blue. It does not match the black style requirement.\nMen's jacket (AKM7019) - This product is a jacket in polyester, but it is not a bomber jacket and does not match the customer's request for a bomber style.\nWomen's wool felt coat (WCJA25F071) - This product is a coat in polyester wool felt, but it is not a bomber jacket and does not match the customer's request for a jacket.\n\nRecommendation: The best match is the Men's bomber jacket (AKM7018), as it matches the black style, polyester fabric, and bomber jacket type.",
-      "cards": [
-        {
-          "title": "Men's bomber jacket",
-          "note": "Black · AKM7018",
-          "price": "599,500₫",
-          "href": "/products/mens-bomber-jacket-akm7018?variant=30011004",
+        ],
+        "bubble": {
+          "x": 87,
+          "y": 78.828125,
+          "w": 390,
+          "h": 540.1875
+        },
+        "notice": {
+          "text": "Multimodal search (auto) · 4 matches",
           "box": {
-            "x": 501,
-            "y": 99.828125,
-            "w": 215.5,
-            "h": 399.8125
+            "x": 53,
+            "y": 47.234375,
+            "w": 1334,
+            "h": 18
           }
         },
-        {
-          "title": "Men's bomber jacket",
-          "note": "Black · AKM7021",
-          "price": "399,500₫",
-          "href": "/products/mens-bomber-jacket-akm7021?variant=30013001",
+        "user": {
           "box": {
-            "x": 724.5,
-            "y": 99.828125,
-            "w": 215.5,
-            "h": 399.8125
-          }
-        },
-        {
-          "title": "Men's jacket",
-          "note": "Black · AKM7019",
-          "price": "699,500₫",
-          "href": "/products/mens-jacket-akm7019?variant=30012003",
-          "box": {
-            "x": 948,
-            "y": 99.828125,
-            "w": 215.5,
-            "h": 399.8125
-          }
-        },
-        {
-          "title": "Women's wool felt coat",
-          "note": "Black · WCJA25F071",
-          "price": "719,200₫",
-          "href": "/products/womens-wool-felt-coat-wcja25f071?variant=30932003",
-          "box": {
-            "x": 1171.5,
-            "y": 99.828125,
-            "w": 215.5,
-            "h": 399.8125
+            "x": 53,
+            "y": -171.34375,
+            "w": 1334,
+            "h": 204.984375
+          },
+          "photo": {
+            "x": 1267,
+            "y": -171.34375,
+            "w": 120,
+            "h": 120
           }
         }
-      ]
+      }
     }
   },
   "p7_m4a": {
     "text": "Find a similar item but in black color, designed as a bomber jacket.",
-    "image": "/Users/nguyencuong/Downloads/Project-retail_system_HK261/demo_video/assets/multimodal/query/M4_014_query_AKM5037_XTH_01.jpg",
-    "ms": 8187,
+    "image": "M4_014_query_AKM5037_XTH_01.jpg",
+    "ms": 7816,
+    "reply": "The customer is looking for a black color bomber jacket. Among the available products, only Product 1 is a windbreaker, and it is available in black. The other products are windbreakers but do not match the specific criteria of being a bomber jacket.\n\nThe best match is Men's stretch windbreaker (AKM7015), as it is available in black and meets the criteria of being a windbreaker. It is the only product that matches the requested color and type.\n\nRecommended match: Men's stretch windbreaker (AKM7015)",
     "shots": {
       "typed": "p7_m4a-typed.png",
       "sent": "p7_m4a-sent.png",
@@ -1309,128 +1595,157 @@
         "file": "p7_m4a-top.png",
         "cards": [
           {
-            "sku": "Black · AKM7015",
+            "sku": "AKM7015",
+            "title": "Men's stretch windbreaker",
+            "price": "384,500₫",
+            "note": "Black · AKM7015",
             "x": 501,
             "y": 454.828125,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "Black · WCJA25F092",
+            "sku": "WCJA25F092",
+            "title": "Women's windbreaker",
+            "price": "399,200₫",
+            "note": "Black · WCJA25F092",
             "x": 724.5,
             "y": 454.828125,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "Black · WCWC26A001",
+            "sku": "WCWC26S001",
+            "title": "Women's colour-block windbreaker",
+            "price": "399,000₫",
+            "note": "Black · WCWC26S001",
             "x": 948,
             "y": 454.828125,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "Black · WCWC26S001",
+            "sku": "WCWC26A001",
+            "title": "Women's windproof colour-block windbreaker",
+            "price": "399,000₫",
+            "note": "Black · WCWC26A001",
             "x": 1171.5,
             "y": 454.828125,
             "w": 215.5,
             "h": 417.484375
           }
-        ]
+        ],
+        "bubble": {
+          "x": 87,
+          "y": 454.828125,
+          "w": 390,
+          "h": 266.1875
+        },
+        "notice": {
+          "text": "Multimodal search (auto) · 4 matches",
+          "box": {
+            "x": 53,
+            "y": 423.234375,
+            "w": 1334,
+            "h": 18
+          }
+        },
+        "user": {
+          "box": {
+            "x": 53,
+            "y": 204.65625,
+            "w": 1334,
+            "h": 204.984375
+          },
+          "photo": {
+            "x": 1267,
+            "y": 204.65625,
+            "w": 120,
+            "h": 120
+          }
+        }
       },
       "bottom": {
         "file": "p7_m4a-bottom.png",
         "cards": [
           {
-            "sku": "Black · AKM7015",
+            "sku": "AKM7015",
+            "title": "Men's stretch windbreaker",
+            "price": "384,500₫",
+            "note": "Black · AKM7015",
             "x": 501,
-            "y": -8.171875,
+            "y": 237.828125,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "Black · WCJA25F092",
+            "sku": "WCJA25F092",
+            "title": "Women's windbreaker",
+            "price": "399,200₫",
+            "note": "Black · WCJA25F092",
             "x": 724.5,
-            "y": -8.171875,
+            "y": 237.828125,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "Black · WCWC26A001",
+            "sku": "WCWC26S001",
+            "title": "Women's colour-block windbreaker",
+            "price": "399,000₫",
+            "note": "Black · WCWC26S001",
             "x": 948,
-            "y": -8.171875,
+            "y": 237.828125,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "Black · WCWC26S001",
+            "sku": "WCWC26A001",
+            "title": "Women's windproof colour-block windbreaker",
+            "price": "399,000₫",
+            "note": "Black · WCWC26A001",
             "x": 1171.5,
-            "y": -8.171875,
+            "y": 237.828125,
             "w": 215.5,
             "h": 417.484375
           }
-        ]
-      }
-    },
-    "reply": {
-      "className": "assistant-msg assistant-msg--bot assistant-msg--cards",
-      "text": "The customer is looking for a black color bomber jacket. Among the available products, the following are relevant:\n\nProduct 1: Men's stretch windbreaker in black color. It is a windbreaker, not a bomber jacket, but it is available in black.\nProduct 2: Women's windbreaker in dark-blue, black, and pink. It is a windbreaker, not a bomber jacket.\nProduct 3: Women's windproof colour-block windbreaker in dark-blue, brown, and black. It is a windbreaker, not a bomber jacket.\nProduct 4: Women's colour-block windbreaker in black, dark-blue, and grey. It is a windbreaker, not a bomber jacket.\n\nNone of the products are explicitly described as bomber jackets. However, Product 1 is a men's stretch windbreaker in black, which is the closest match to the customer's request. It is available in black and is a windbreaker, which is similar to a bomber jacket in function and design.\n\nRecommendation:\n\nProduct 1 (Men's stretch windbreaker, SKU: AKM7015) is the best match for the customer's request, as it is black and a windbreaker, which is similar to a bomber jacket in function and design. It is available in black and is a windbreaker.",
-      "cards": [
-        {
-          "title": "Men's stretch windbreaker",
-          "note": "Black · AKM7015",
-          "price": "384,500₫",
-          "href": "/products/mens-stretch-windbreaker-akm7015?variant=30010013",
+        ],
+        "bubble": {
+          "x": 87,
+          "y": 237.828125,
+          "w": 390,
+          "h": 266.1875
+        },
+        "notice": {
+          "text": "Multimodal search (auto) · 4 matches",
           "box": {
-            "x": 501,
-            "y": -8.171875,
-            "w": 215.5,
-            "h": 417.484375
+            "x": 53,
+            "y": 206.234375,
+            "w": 1334,
+            "h": 18
           }
         },
-        {
-          "title": "Women's windbreaker",
-          "note": "Black · WCJA25F092",
-          "price": "399,200₫",
-          "href": "/products/womens-windbreaker-wcja25f092?variant=30933011",
+        "user": {
           "box": {
-            "x": 724.5,
-            "y": -8.171875,
-            "w": 215.5,
-            "h": 417.484375
-          }
-        },
-        {
-          "title": "Women's windproof colour-block windbreaker",
-          "note": "Black · WCWC26A001",
-          "price": "399,000₫",
-          "href": "/products/womens-windproof-colour-block-windbreaker-wcwc26a001?variant=31147009",
-          "box": {
-            "x": 948,
-            "y": -8.171875,
-            "w": 215.5,
-            "h": 417.484375
-          }
-        },
-        {
-          "title": "Women's colour-block windbreaker",
-          "note": "Black · WCWC26S001",
-          "price": "399,000₫",
-          "href": "/products/womens-colour-block-windbreaker-wcwc26s001?variant=31152001",
-          "box": {
-            "x": 1171.5,
-            "y": -8.171875,
-            "w": 215.5,
-            "h": 417.484375
+            "x": 53,
+            "y": -12.34375,
+            "w": 1334,
+            "h": 204.984375
+          },
+          "photo": {
+            "x": 1267,
+            "y": -12.34375,
+            "w": 120,
+            "h": 120
           }
         }
-      ]
+      }
     }
   },
   "p7_m4b": {
     "text": "Find a similar item but in black color, designed as a jacket, tailored for kids.",
-    "image": "/Users/nguyencuong/Downloads/Project-retail_system_HK261/demo_video/assets/multimodal/query/M4_018_query_AKM7015_TIT_12.jpg",
-    "ms": 8785,
+    "image": "M4_018_query_AKM7015_TIT_12.jpg",
+    "ms": 6931,
+    "reply": "The customer is looking for a similar item in black color, designed as a jacket, tailored for kids. Here are the best matches from the available products:\n\nProduct 2: Kids' jacket (SKU: AKK7002)\nType: Jacket\nColor: black\nDescription: Jacket in polyester with long sleeves, a hood and a lining.\nPrice: 249,500₫\nProduct 4: Men's sun-protective sun protection jacket (SKU: MEJA25S007)\nType: Sun protection jacket\nColor: black\nDescription: Sun protection jacket in nylon with long sleeves, sun protection and breathable fabric.\nPrice: 669,000₫\n\nRecommendation:\n\nProduct 2 is the most relevant match, as it is specifically designed for kids, matches the black color requirement, and is a jacket. It is also the most affordable option among the available products.",
     "shots": {
       "typed": "p7_m4b-typed.png",
       "sent": "p7_m4b-sent.png",
@@ -1438,128 +1753,157 @@
         "file": "p7_m4b-top.png",
         "cards": [
           {
-            "sku": "Black · AKM7015",
+            "sku": "AKM7015",
+            "title": "Men's stretch windbreaker",
+            "price": "384,500₫",
+            "note": "Black · AKM7015",
             "x": 501,
             "y": 454.828125,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "Black · AKK7002",
+            "sku": "AKK7002",
+            "title": "Kids' jacket",
+            "price": "249,500₫",
+            "note": "Black · AKK7002",
             "x": 724.5,
             "y": 454.828125,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "Black · WCWC25F045",
+            "sku": "WCWC25F045",
+            "title": "Women's stretch windbreaker",
+            "price": "559,200₫",
+            "note": "Black · WCWC25F045",
             "x": 948,
             "y": 454.828125,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "Black · MEJA25S007",
+            "sku": "MEJA25S007",
+            "title": "Men's sun-protective sun protection jacket",
+            "price": "669,000₫",
+            "note": "Black · MEJA25S007",
             "x": 1171.5,
             "y": 454.828125,
             "w": 215.5,
             "h": 417.484375
           }
-        ]
+        ],
+        "bubble": {
+          "x": 87,
+          "y": 454.828125,
+          "w": 390,
+          "h": 518.1875
+        },
+        "notice": {
+          "text": "Multimodal search (auto) · 4 matches",
+          "box": {
+            "x": 53,
+            "y": 423.234375,
+            "w": 1334,
+            "h": 18
+          }
+        },
+        "user": {
+          "box": {
+            "x": 53,
+            "y": 204.65625,
+            "w": 1334,
+            "h": 204.984375
+          },
+          "photo": {
+            "x": 1267,
+            "y": 204.65625,
+            "w": 120,
+            "h": 120
+          }
+        }
       },
       "bottom": {
         "file": "p7_m4b-bottom.png",
         "cards": [
           {
-            "sku": "Black · AKM7015",
+            "sku": "AKM7015",
+            "title": "Men's stretch windbreaker",
+            "price": "384,500₫",
+            "note": "Black · AKM7015",
             "x": 501,
             "y": 100.828125,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "Black · AKK7002",
+            "sku": "AKK7002",
+            "title": "Kids' jacket",
+            "price": "249,500₫",
+            "note": "Black · AKK7002",
             "x": 724.5,
             "y": 100.828125,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "Black · WCWC25F045",
+            "sku": "WCWC25F045",
+            "title": "Women's stretch windbreaker",
+            "price": "559,200₫",
+            "note": "Black · WCWC25F045",
             "x": 948,
             "y": 100.828125,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "Black · MEJA25S007",
+            "sku": "MEJA25S007",
+            "title": "Men's sun-protective sun protection jacket",
+            "price": "669,000₫",
+            "note": "Black · MEJA25S007",
             "x": 1171.5,
             "y": 100.828125,
             "w": 215.5,
             "h": 417.484375
           }
-        ]
-      }
-    },
-    "reply": {
-      "className": "assistant-msg assistant-msg--bot assistant-msg--cards",
-      "text": "The customer is looking for a similar item in black color, designed as a jacket, tailored for kids. Here are the best matches from the available products:\n\nProduct 2: Kids' jacket (SKU: AKK7002)\nType: Jacket\nColor: black\nDescription: Jacket in polyester with long sleeves, a hood and a lining.\nPrice: 249,500₫\nProduct 4: Men's sun-protective sun protection jacket (SKU: MEJA25S007)\nType: Sun protection jacket\nColor: black\nDescription: Sun protection jacket in nylon with long sleeves, sun protection and breathable fabric.\nPrice: 669,000₫\n\nRecommendation:\n\nProduct 2 is the most relevant match, as it is specifically designed for kids, matches the black color requirement, and is a jacket. It is also the most affordable option among the available products.",
-      "cards": [
-        {
-          "title": "Men's stretch windbreaker",
-          "note": "Black · AKM7015",
-          "price": "384,500₫",
-          "href": "/products/mens-stretch-windbreaker-akm7015?variant=30010013",
+        ],
+        "bubble": {
+          "x": 87,
+          "y": 100.828125,
+          "w": 390,
+          "h": 518.1875
+        },
+        "notice": {
+          "text": "Multimodal search (auto) · 4 matches",
           "box": {
-            "x": 501,
-            "y": 100.828125,
-            "w": 215.5,
-            "h": 417.484375
+            "x": 53,
+            "y": 69.234375,
+            "w": 1334,
+            "h": 18
           }
         },
-        {
-          "title": "Kids' jacket",
-          "note": "Black · AKK7002",
-          "price": "249,500₫",
-          "href": "/products/kids-jacket-akk7002?variant=30005002",
+        "user": {
           "box": {
-            "x": 724.5,
-            "y": 100.828125,
-            "w": 215.5,
-            "h": 417.484375
-          }
-        },
-        {
-          "title": "Women's stretch windbreaker",
-          "note": "Black · WCWC25F045",
-          "price": "559,200₫",
-          "href": "/products/womens-stretch-windbreaker-wcwc25f045?variant=31146013",
-          "box": {
-            "x": 948,
-            "y": 100.828125,
-            "w": 215.5,
-            "h": 417.484375
-          }
-        },
-        {
-          "title": "Men's sun-protective sun protection jacket",
-          "note": "Black · MEJA25S007",
-          "price": "669,000₫",
-          "href": "/products/mens-sun-protective-sun-protection-jacket-meja25s007?variant=30541009",
-          "box": {
-            "x": 1171.5,
-            "y": 100.828125,
-            "w": 215.5,
-            "h": 417.484375
+            "x": 53,
+            "y": -149.34375,
+            "w": 1334,
+            "h": 204.984375
+          },
+          "photo": {
+            "x": 1267,
+            "y": -149.34375,
+            "w": 120,
+            "h": 120
           }
         }
-      ]
+      }
     }
   },
   "p7_diff": {
     "text": "Find me a similar product but in a different color",
-    "image": "/Users/nguyencuong/Downloads/Project-retail_system_HK261/demo_video/assets/multimodal/query/DiffColor_query_AKM7018_DEN_10.jpg",
-    "ms": 8004,
+    "image": "DiffColor_query_AKM7018_DEN_10.jpg",
+    "ms": 8645,
+    "reply": "The customer is looking for a similar product but in a different color. Here are the best matches based on the available products:\n\nMen's bomber jacket (AKM7018) - This is a dark-grey bomber jacket with 2xl, 3xl, and black sizes. It is a good match for the color \"dark-grey\" and has similar features to the other products.\nMen's bomber jacket (AKM7021) - This is a black bomber jacket with 2xl, 3xl, grey, and dark-blue sizes. It is a good match for the color \"black\" and has similar features to the other products.\nMen's jacket (AKM7019) - This is a brown jacket with 2xl, 3xl, and black sizes. It is a good match for the color \"brown\" and has similar features to the other products.\nMen's colour-block bomber jacket (AKM7011) - This is a beige bomber jacket with 2xl, 3xl, dark-grey, dark-blue, and black sizes. It is a good match for the color \"beige\" and has similar features to the other products.\n\nThe best matches for the customer's request are Men's bomber jacket (AKM7018) and Men's bomber jacket (AKM7021), as they are the closest in color to the original product and share similar features.",
     "shots": {
       "typed": "p7_diff-typed.png",
       "sent": "p7_diff-sent.png",
@@ -1567,128 +1911,157 @@
         "file": "p7_diff-top.png",
         "cards": [
           {
-            "sku": "Dark Grey · AKM7018",
+            "sku": "AKM7018",
+            "title": "Men's bomber jacket",
+            "price": "599,500₫",
+            "note": "Dark Grey · AKM7018",
             "x": 501,
             "y": 454.828125,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "Black · AKM7021",
+            "sku": "AKM7021",
+            "title": "Men's bomber jacket",
+            "price": "399,500₫",
+            "note": "Black · AKM7021",
             "x": 724.5,
             "y": 454.828125,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "Brown · AKM7019",
+            "sku": "AKM7019",
+            "title": "Men's jacket",
+            "price": "699,500₫",
+            "note": "Brown · AKM7019",
             "x": 948,
             "y": 454.828125,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "Beige · AKM7011",
+            "sku": "AKM7011",
+            "title": "Men's colour-block bomber jacket",
+            "price": "899,000₫",
+            "note": "Beige · AKM7011",
             "x": 1171.5,
             "y": 454.828125,
             "w": 215.5,
             "h": 417.484375
           }
-        ]
+        ],
+        "bubble": {
+          "x": 87,
+          "y": 454.828125,
+          "w": 390,
+          "h": 552.1875
+        },
+        "notice": {
+          "text": "Multimodal search (auto) · 4 matches",
+          "box": {
+            "x": 53,
+            "y": 423.234375,
+            "w": 1334,
+            "h": 18
+          }
+        },
+        "user": {
+          "box": {
+            "x": 53,
+            "y": 204.65625,
+            "w": 1334,
+            "h": 204.984375
+          },
+          "photo": {
+            "x": 1267,
+            "y": 204.65625,
+            "w": 120,
+            "h": 120
+          }
+        }
       },
       "bottom": {
         "file": "p7_diff-bottom.png",
         "cards": [
           {
-            "sku": "Dark Grey · AKM7018",
+            "sku": "AKM7018",
+            "title": "Men's bomber jacket",
+            "price": "599,500₫",
+            "note": "Dark Grey · AKM7018",
             "x": 501,
             "y": 66.828125,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "Black · AKM7021",
+            "sku": "AKM7021",
+            "title": "Men's bomber jacket",
+            "price": "399,500₫",
+            "note": "Black · AKM7021",
             "x": 724.5,
             "y": 66.828125,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "Brown · AKM7019",
+            "sku": "AKM7019",
+            "title": "Men's jacket",
+            "price": "699,500₫",
+            "note": "Brown · AKM7019",
             "x": 948,
             "y": 66.828125,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "Beige · AKM7011",
+            "sku": "AKM7011",
+            "title": "Men's colour-block bomber jacket",
+            "price": "899,000₫",
+            "note": "Beige · AKM7011",
             "x": 1171.5,
             "y": 66.828125,
             "w": 215.5,
             "h": 417.484375
           }
-        ]
-      }
-    },
-    "reply": {
-      "className": "assistant-msg assistant-msg--bot assistant-msg--cards",
-      "text": "The customer is looking for a similar product but in a different color. Here are the best matches based on the available products:\n\nMen's bomber jacket (AKM7018) - This is a dark-grey bomber jacket with 2xl, 3xl, and black sizes. It is a good match for the color \"dark-grey\" and has similar features to the other products.\nMen's bomber jacket (AKM7021) - This is a black bomber jacket with 2xl, 3xl, grey, and dark-blue sizes. It is a good match for the color \"black\" and has similar features to the other products.\nMen's jacket (AKM7019) - This is a brown jacket with 2xl, 3xl, and black sizes. It is a good match for the color \"brown\" and has similar features to the other products.\nMen's colour-block bomber jacket (AKM7011) - This is a beige bomber jacket with 2xl, 3xl, dark-grey, dark-blue, and black sizes. It is a good match for the color \"beige\" and has similar features to the other products.\n\nThe best matches for the customer's request are Men's bomber jacket (AKM7018) and Men's bomber jacket (AKM7021), as they are in different colors and have similar features.",
-      "cards": [
-        {
-          "title": "Men's bomber jacket",
-          "note": "Dark Grey · AKM7018",
-          "price": "599,500₫",
-          "href": "/products/mens-bomber-jacket-akm7018?variant=30011001",
+        ],
+        "bubble": {
+          "x": 87,
+          "y": 66.828125,
+          "w": 390,
+          "h": 552.1875
+        },
+        "notice": {
+          "text": "Multimodal search (auto) · 4 matches",
           "box": {
-            "x": 501,
-            "y": 66.828125,
-            "w": 215.5,
-            "h": 417.484375
+            "x": 53,
+            "y": 35.234375,
+            "w": 1334,
+            "h": 18
           }
         },
-        {
-          "title": "Men's bomber jacket",
-          "note": "Black · AKM7021",
-          "price": "399,500₫",
-          "href": "/products/mens-bomber-jacket-akm7021?variant=30013001",
+        "user": {
           "box": {
-            "x": 724.5,
-            "y": 66.828125,
-            "w": 215.5,
-            "h": 417.484375
-          }
-        },
-        {
-          "title": "Men's jacket",
-          "note": "Brown · AKM7019",
-          "price": "699,500₫",
-          "href": "/products/mens-jacket-akm7019?variant=30012001",
-          "box": {
-            "x": 948,
-            "y": 66.828125,
-            "w": 215.5,
-            "h": 417.484375
-          }
-        },
-        {
-          "title": "Men's colour-block bomber jacket",
-          "note": "Beige · AKM7011",
-          "price": "899,000₫",
-          "href": "/products/mens-colour-block-bomber-jacket-akm7011?variant=30009001",
-          "box": {
-            "x": 1171.5,
-            "y": 66.828125,
-            "w": 215.5,
-            "h": 417.484375
+            "x": 53,
+            "y": -183.34375,
+            "w": 1334,
+            "h": 204.984375
+          },
+          "photo": {
+            "x": 1267,
+            "y": -183.34375,
+            "w": 120,
+            "h": 120
           }
         }
-      ]
+      }
     }
   },
   "p7_limit": {
     "text": "Find a similar black hooded puffer jacket for kids.",
-    "image": "/Users/nguyencuong/Downloads/Project-retail_system_HK261/demo_video/assets/multimodal/query/KCPJ25F038_f060.jpg",
-    "ms": 9688,
+    "image": "KCPJ25F038_f060.jpg",
+    "ms": 9967,
+    "reply": "The customer is looking for a similar black hooded puffer jacket for kids. Here are the best matches from the available products:\n\nMen's thermal puffer jacket (MCPJ26F011)\nColor: black\nSize: 2xl, 3xl\nFeatures: Thermal insulation, lightweight build, hood\nPrice: 529,000₫\nWomen's thermal puffer jacket (WCPJ26F011)\nColor: black, dark-blue\nFeatures: Thermal insulation, lightweight build, hood\nPrice: 399,200₫\nWomen's thermal puffer jacket (PHN4000)\nColor: dark-blue\nFeatures: Windproof shell fabric, waterproof build, thermal insulation, pockets\nPrice: 99,000₫\nMen's thermal puffer jacket (MCPJ26F008)\nColor: black\nSize: 2xl, 3xl\nFeatures: Thermal insulation, lightweight build, hood\nPrice: 549,000₫\n\nRecommendation:\n\nBest match: Men's thermal puffer jacket (MCPJ26F011)\nIt is black, has a hood, and is suitable for kids. It is priced at 529,000₫.\n\nOther options are available, but the most relevant match for the customer's request is the Men's thermal puffer jacket (MCPJ26F011).",
     "shots": {
       "typed": "p7_limit-typed.png",
       "sent": "p7_limit-sent.png",
@@ -1696,126 +2069,472 @@
         "file": "p7_limit-top.png",
         "cards": [
           {
-            "sku": "Black · MCPJ26F011",
+            "sku": "MCPJ26F011",
+            "title": "Men's thermal puffer jacket",
+            "price": "529,000₫",
+            "note": "Black · MCPJ26F011",
             "x": 501,
             "y": 454.828125,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "Black · WCPJ26F011",
+            "sku": "WCPJ26F011",
+            "title": "Women's thermal puffer jacket",
+            "price": "399,200₫",
+            "note": "Black · WCPJ26F011",
             "x": 724.5,
             "y": 454.828125,
             "w": 215.5,
             "h": 417.484375
           },
           {
+            "sku": "PHN4000",
+            "title": "Women's thermal puffer jacket",
+            "price": "99,000₫",
             "x": 948,
             "y": 454.828125,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "Black · MCPJ26F008",
+            "sku": "MCPJ26F008",
+            "title": "Men's thermal puffer jacket",
+            "price": "549,000₫",
+            "note": "Black · MCPJ26F008",
             "x": 1171.5,
             "y": 454.828125,
             "w": 215.5,
             "h": 417.484375
           }
-        ]
+        ],
+        "bubble": {
+          "x": 87,
+          "y": 454.828125,
+          "w": 390,
+          "h": 807.1875
+        },
+        "notice": {
+          "text": "Multimodal search (auto) · 4 matches",
+          "box": {
+            "x": 53,
+            "y": 423.234375,
+            "w": 1334,
+            "h": 18
+          }
+        },
+        "user": {
+          "box": {
+            "x": 53,
+            "y": 204.65625,
+            "w": 1334,
+            "h": 204.984375
+          },
+          "photo": {
+            "x": 1267,
+            "y": 204.65625,
+            "w": 120,
+            "h": 120
+          }
+        }
       },
       "bottom": {
         "file": "p7_limit-bottom.png",
         "cards": [
           {
-            "sku": "Black · MCPJ26F011",
+            "sku": "MCPJ26F011",
+            "title": "Men's thermal puffer jacket",
+            "price": "529,000₫",
+            "note": "Black · MCPJ26F011",
             "x": 501,
-            "y": -275.171875,
+            "y": -188.171875,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "Black · WCPJ26F011",
+            "sku": "WCPJ26F011",
+            "title": "Women's thermal puffer jacket",
+            "price": "399,200₫",
+            "note": "Black · WCPJ26F011",
             "x": 724.5,
-            "y": -275.171875,
+            "y": -188.171875,
             "w": 215.5,
             "h": 417.484375
           },
           {
+            "sku": "PHN4000",
+            "title": "Women's thermal puffer jacket",
+            "price": "99,000₫",
             "x": 948,
-            "y": -275.171875,
+            "y": -188.171875,
             "w": 215.5,
             "h": 417.484375
           },
           {
-            "sku": "Black · MCPJ26F008",
+            "sku": "MCPJ26F008",
+            "title": "Men's thermal puffer jacket",
+            "price": "549,000₫",
+            "note": "Black · MCPJ26F008",
             "x": 1171.5,
-            "y": -275.171875,
+            "y": -188.171875,
             "w": 215.5,
             "h": 417.484375
           }
-        ]
-      }
-    },
-    "reply": {
-      "className": "assistant-msg assistant-msg--bot assistant-msg--cards",
-      "text": "The customer is looking for a similar black hooded puffer jacket for kids. Here are the best matches from the available products:\n\nMen's thermal puffer jacket (MCPJ26F011)\nColor: Black\nSize: 2xl, 3xl\nDescription: Puffer jacket in polyester with long sleeves, a hood, thermal insulation and a lightweight build.\nPrice: 529,000₫\nWomen's thermal puffer jacket (WCPJ26F011)\nColor: Black, dark-blue\nDescription: Puffer jacket in polyester with long sleeves, thermal insulation and a lightweight build.\nPrice: 399,200₫\nWomen's thermal puffer jacket (PHN4000)\nColor: Dark-blue\nDescription: Puffer jacket in windproof shell fabric with long sleeves, a hood, a waterproof build, wind protection, thermal insulation, a lightweight build, anti-static treatment and pockets.\nPrice: 99,000₫\nMen's thermal puffer jacket (MCPJ26F008)\nColor: Black\nSize: 2xl, 3xl\nDescription: Puffer jacket in polyester with long sleeves, thermal insulation and a lightweight build.\nPrice: 549,000₫\n\nRecommendation:\n\nBest match: Men's thermal puffer jacket (MCPJ26F011)\nIt is black, suitable for kids, and has a lightweight build with a hood.\nPrice: 529,000₫\n\nOther options are available, but the most relevant match for a black hooded puffer jacket for kids is the Men's thermal puffer jacket (MCPJ26F011).",
-      "cards": [
-        {
-          "title": "Men's thermal puffer jacket",
-          "note": "Black · MCPJ26F011",
-          "price": "529,000₫",
-          "href": "/products/mens-thermal-puffer-jacket-mcpj26f011?variant=30418001",
+        ],
+        "bubble": {
+          "x": 87,
+          "y": -188.171875,
+          "w": 390,
+          "h": 807.1875
+        },
+        "notice": {
+          "text": "Multimodal search (auto) · 4 matches",
           "box": {
-            "x": 501,
-            "y": -275.171875,
-            "w": 215.5,
-            "h": 417.484375
+            "x": 53,
+            "y": -219.765625,
+            "w": 1334,
+            "h": 18
           }
         },
-        {
-          "title": "Women's thermal puffer jacket",
-          "note": "Black · WCPJ26F011",
-          "price": "399,200₫",
-          "href": "/products/womens-thermal-puffer-jacket-wcpj26f011?variant=30979001",
+        "user": {
           "box": {
-            "x": 724.5,
-            "y": -275.171875,
-            "w": 215.5,
-            "h": 417.484375
-          }
-        },
-        {
-          "title": "Women's thermal puffer jacket",
-          "price": "99,000₫",
-          "href": "/products/womens-thermal-puffer-jacket-phn4000",
-          "box": {
-            "x": 948,
-            "y": -275.171875,
-            "w": 215.5,
-            "h": 417.484375
-          }
-        },
-        {
-          "title": "Men's thermal puffer jacket",
-          "note": "Black · MCPJ26F008",
-          "price": "549,000₫",
-          "href": "/products/mens-thermal-puffer-jacket-mcpj26f008?variant=30417001",
-          "box": {
-            "x": 1171.5,
-            "y": -275.171875,
-            "w": 215.5,
-            "h": 417.484375
+            "x": 53,
+            "y": -438.34375,
+            "w": 1334,
+            "h": 204.984375
+          },
+          "photo": {
+            "x": 1267,
+            "y": -438.34375,
+            "w": 120,
+            "h": 120
           }
         }
-      ]
+      }
     }
+  },
+  "p7_m1003": {
+    "text": "Find the black polo shirt the model is wearing.",
+    "image": "M1_003_query_APM7440.jpg",
+    "ms": 6923,
+    "reply": "The customer is looking for a black polo shirt. The best matches from the available products are:\n\nProduct 1: Men's cooling colour-block Ponte Roma knit polo shirt (Color: black) - Matches the request.\nProduct 2: Men's slim-fit polo shirt (Color: black) - Matches the request.\nProduct 4: Men's stretch polo shirt (Color: black) - Matches the request.\n\nRecommendation:\n\nProduct 1 is the most matching based on color and type. It has a cool-touch feel and is priced at 244,300₫.\n\nProduct 2 and 4 are also good matches but have slightly different features.",
+    "shots": {
+      "typed": "p7_m1003-typed.png",
+      "sent": "p7_m1003-sent.png",
+      "top": {
+        "file": "p7_m1003-top.png",
+        "cards": [
+          {
+            "sku": "MAPO25S174",
+            "title": "Men's cooling colour-block Ponte Roma knit polo shirt",
+            "price": "244,300₫",
+            "note": "Black · MAPO25S174",
+            "x": 501,
+            "y": 454.828125,
+            "w": 215.5,
+            "h": 417.484375
+          },
+          {
+            "sku": "MCPO25A532",
+            "title": "Men's slim-fit polo shirt",
+            "price": "149,000₫",
+            "note": "Black · MCPO25A532",
+            "x": 724.5,
+            "y": 454.828125,
+            "w": 215.5,
+            "h": 417.484375
+          },
+          {
+            "sku": "MAPO26A036",
+            "title": "Men's breathable polo shirt",
+            "price": "269,000₫",
+            "note": "Black · MAPO26A036",
+            "x": 948,
+            "y": 454.828125,
+            "w": 215.5,
+            "h": 417.484375
+          },
+          {
+            "sku": "MCPO25S045",
+            "title": "Men's stretch polo shirt",
+            "price": "299,000₫",
+            "note": "Black · MCPO25S045",
+            "x": 1171.5,
+            "y": 454.828125,
+            "w": 215.5,
+            "h": 417.484375
+          }
+        ],
+        "bubble": {
+          "x": 87,
+          "y": 454.828125,
+          "w": 390,
+          "h": 347.1875
+        },
+        "notice": {
+          "text": "Multimodal search (auto) · 4 matches",
+          "box": {
+            "x": 53,
+            "y": 423.234375,
+            "w": 1334,
+            "h": 18
+          }
+        },
+        "user": {
+          "box": {
+            "x": 53,
+            "y": 204.65625,
+            "w": 1334,
+            "h": 204.984375
+          },
+          "photo": {
+            "x": 1267,
+            "y": 204.65625,
+            "w": 120,
+            "h": 120
+          }
+        }
+      },
+      "bottom": {
+        "file": "p7_m1003-bottom.png",
+        "cards": [
+          {
+            "sku": "MAPO25S174",
+            "title": "Men's cooling colour-block Ponte Roma knit polo shirt",
+            "price": "244,300₫",
+            "note": "Black · MAPO25S174",
+            "x": 501,
+            "y": 237.828125,
+            "w": 215.5,
+            "h": 417.484375
+          },
+          {
+            "sku": "MCPO25A532",
+            "title": "Men's slim-fit polo shirt",
+            "price": "149,000₫",
+            "note": "Black · MCPO25A532",
+            "x": 724.5,
+            "y": 237.828125,
+            "w": 215.5,
+            "h": 417.484375
+          },
+          {
+            "sku": "MAPO26A036",
+            "title": "Men's breathable polo shirt",
+            "price": "269,000₫",
+            "note": "Black · MAPO26A036",
+            "x": 948,
+            "y": 237.828125,
+            "w": 215.5,
+            "h": 417.484375
+          },
+          {
+            "sku": "MCPO25S045",
+            "title": "Men's stretch polo shirt",
+            "price": "299,000₫",
+            "note": "Black · MCPO25S045",
+            "x": 1171.5,
+            "y": 237.828125,
+            "w": 215.5,
+            "h": 417.484375
+          }
+        ],
+        "bubble": {
+          "x": 87,
+          "y": 237.828125,
+          "w": 390,
+          "h": 347.1875
+        },
+        "notice": {
+          "text": "Multimodal search (auto) · 4 matches",
+          "box": {
+            "x": 53,
+            "y": 206.234375,
+            "w": 1334,
+            "h": 18
+          }
+        },
+        "user": {
+          "box": {
+            "x": 53,
+            "y": -12.34375,
+            "w": 1334,
+            "h": 204.984375
+          },
+          "photo": {
+            "x": 1267,
+            "y": -12.34375,
+            "w": 120,
+            "h": 120
+          }
+        }
+      }
+    }
+  },
+  "p7_m1010": {
+    "text": "Find the dark blue lounge set the model is wearing.",
+    "image": "M1_010_query_BTN7006.jpg",
+    "ms": 8384,
+    "reply": "The customer is looking for a \"dark blue lounge set.\" Based on the available products, the best matches are:\n\nProduct 1: Men's fleece sports set (MASL25F041) - This is a dark-blue color variant, but it's a sports set, not a lounge set. It is not a matching product.\nProduct 3: Men's colour-block lounge set (MCST25S055) - This is a lounge set with dark-blue color and 2xl size. It matches the customer's request.\nProduct 4: Kids' printed lounge set (GKST25S008) - This is a lounge set with dark-blue color and 2-3 size. It matches the customer's request.\nProduct 2: Kids' lounge set (KCST25S003) - This is a lounge set with multiple colors, including dark-blue, but it's for kids and not a matching product.\n\nBest Match: Men's colour-block lounge set (MCST25S055) - This is a dark-blue color variant and a lounge set, matching the customer's request.",
+    "shots": {
+      "typed": "p7_m1010-typed.png",
+      "sent": "p7_m1010-sent.png",
+      "top": {
+        "file": "p7_m1010-top.png",
+        "cards": [
+          {
+            "sku": "MASL25F041",
+            "title": "Men's fleece sports set",
+            "price": "799,000₫",
+            "x": 501,
+            "y": 454.828125,
+            "w": 215.5,
+            "h": 397.828125
+          },
+          {
+            "sku": "KCST25S003",
+            "title": "Kids' lounge set",
+            "price": "69,000₫",
+            "x": 724.5,
+            "y": 454.828125,
+            "w": 215.5,
+            "h": 397.828125
+          },
+          {
+            "sku": "MCST25S055",
+            "title": "Men's colour-block lounge set",
+            "price": "299,000₫",
+            "x": 948,
+            "y": 454.828125,
+            "w": 215.5,
+            "h": 397.828125
+          },
+          {
+            "sku": "GKST25S008",
+            "title": "Kids' printed lounge set",
+            "price": "69,000₫",
+            "x": 1171.5,
+            "y": 454.828125,
+            "w": 215.5,
+            "h": 397.828125
+          }
+        ],
+        "bubble": {
+          "x": 87,
+          "y": 454.828125,
+          "w": 390,
+          "h": 426.1875
+        },
+        "notice": {
+          "text": "Multimodal search (auto) · 4 matches",
+          "box": {
+            "x": 53,
+            "y": 423.234375,
+            "w": 1334,
+            "h": 18
+          }
+        },
+        "user": {
+          "box": {
+            "x": 53,
+            "y": 204.65625,
+            "w": 1334,
+            "h": 204.984375
+          },
+          "photo": {
+            "x": 1267,
+            "y": 204.65625,
+            "w": 120,
+            "h": 120
+          }
+        }
+      },
+      "bottom": {
+        "file": "p7_m1010-bottom.png",
+        "cards": [
+          {
+            "sku": "MASL25F041",
+            "title": "Men's fleece sports set",
+            "price": "799,000₫",
+            "x": 501,
+            "y": 192.828125,
+            "w": 215.5,
+            "h": 397.828125
+          },
+          {
+            "sku": "KCST25S003",
+            "title": "Kids' lounge set",
+            "price": "69,000₫",
+            "x": 724.5,
+            "y": 192.828125,
+            "w": 215.5,
+            "h": 397.828125
+          },
+          {
+            "sku": "MCST25S055",
+            "title": "Men's colour-block lounge set",
+            "price": "299,000₫",
+            "x": 948,
+            "y": 192.828125,
+            "w": 215.5,
+            "h": 397.828125
+          },
+          {
+            "sku": "GKST25S008",
+            "title": "Kids' printed lounge set",
+            "price": "69,000₫",
+            "x": 1171.5,
+            "y": 192.828125,
+            "w": 215.5,
+            "h": 397.828125
+          }
+        ],
+        "bubble": {
+          "x": 87,
+          "y": 192.828125,
+          "w": 390,
+          "h": 426.1875
+        },
+        "notice": {
+          "text": "Multimodal search (auto) · 4 matches",
+          "box": {
+            "x": 53,
+            "y": 161.234375,
+            "w": 1334,
+            "h": 18
+          }
+        },
+        "user": {
+          "box": {
+            "x": 53,
+            "y": -57.34375,
+            "w": 1334,
+            "h": 204.984375
+          },
+          "photo": {
+            "x": 1267,
+            "y": -57.34375,
+            "w": 120,
+            "h": 120
+          }
+        }
+      }
+    }
+  },
+  "composer": {
+    "x": 360,
+    "y": 685.640625,
+    "w": 690,
+    "h": 36,
+    "font": "16px / 24px Inter, \"Helvetica Neue\", Arial, sans-serif",
+    "padL": "4px",
+    "color": "rgb(17, 17, 17)"
   },
   "p0": {
     "items": [
       {
-        "name": "Find a similar black hooded puffer jacket for kids.",
-        "meta": "Today 03:19 · 2 messages",
+        "name": "Find the dark blue lounge set the model is wearing.",
+        "meta": "Today 14:50 · 2 messages",
         "x": 1057,
         "y": 166.78125,
         "w": 367,
@@ -1828,8 +2547,8 @@
         }
       },
       {
-        "name": "Find me a similar product but in a different color",
-        "meta": "Today 03:19 · 2 messages",
+        "name": "Find the black polo shirt the model is wearing.",
+        "meta": "Today 14:50 · 2 messages",
         "x": 1057,
         "y": 244.9375,
         "w": 367,
@@ -1842,8 +2561,8 @@
         }
       },
       {
-        "name": "Find a similar item but in black color, designed as a…",
-        "meta": "Today 03:18 · 2 messages",
+        "name": "Find a similar black hooded puffer jacket for kids.",
+        "meta": "Today 14:50 · 2 messages",
         "x": 1057,
         "y": 323.09375,
         "w": 367,
@@ -1856,8 +2575,8 @@
         }
       },
       {
-        "name": "Find a similar item but in black color, designed as a…",
-        "meta": "Today 03:18 · 2 messages",
+        "name": "Find me a similar product but in a different color",
+        "meta": "Today 14:49 · 2 messages",
         "x": 1057,
         "y": 401.25,
         "w": 367,
@@ -1870,8 +2589,8 @@
         }
       },
       {
-        "name": "Same black style and polyester fabric, but as a jacket.",
-        "meta": "Today 03:18 · 2 messages",
+        "name": "Find a similar item but in black color, designed as a…",
+        "meta": "Today 14:49 · 2 messages",
         "x": 1057,
         "y": 479.40625,
         "w": 367,
@@ -1884,8 +2603,8 @@
         }
       },
       {
-        "name": "Find a similar women's sun protection jacket but in blue…",
-        "meta": "Today 03:17 · 2 messages",
+        "name": "Find a similar item but in black color, designed as a…",
+        "meta": "Today 14:49 · 2 messages",
         "x": 1057,
         "y": 557.5625,
         "w": 367,
@@ -1898,141 +2617,407 @@
         }
       },
       {
-        "name": "Find the red t-shirt the model is wearing.",
-        "meta": "Today 03:17 · 2 messages",
+        "name": "Same black style and polyester fabric, but as a jacket.",
+        "meta": "Today 14:49 · 2 messages",
         "x": 1057,
         "y": 635.71875,
+        "w": 367,
+        "h": 75.765625,
+        "del": {
+          "x": 1384,
+          "y": 653.59375,
+          "w": 40,
+          "h": 40
+        }
+      },
+      {
+        "name": "Find a similar women's sun protection jacket but in blue…",
+        "meta": "Today 14:48 · 2 messages",
+        "x": 1057,
+        "y": 713.875,
+        "w": 367,
+        "h": 75.765625,
+        "del": {
+          "x": 1384,
+          "y": 731.75,
+          "w": 40,
+          "h": 40
+        }
+      },
+      {
+        "name": "Find the red t-shirt the model is wearing.",
+        "meta": "Today 14:48 · 2 messages",
+        "x": 1057,
+        "y": 792.03125,
         "w": 367,
         "h": 56.875,
         "del": {
           "x": 1384,
-          "y": 644.15625,
+          "y": 800.46875,
           "w": 40,
           "h": 40
         }
       },
       {
         "name": "Photo search",
-        "meta": "Today 03:16 · 2 messages",
+        "meta": "Today 14:47 · 2 messages",
         "x": 1057,
-        "y": 694.984375,
+        "y": 851.296875,
         "w": 367,
         "h": 56.875,
         "del": {
           "x": 1384,
-          "y": 703.421875,
+          "y": 859.734375,
           "w": 40,
           "h": 40
         }
       },
       {
         "name": "Do you have men's polo shirts, and how many days do I have…",
-        "meta": "Today 03:16 · 2 messages",
+        "meta": "Today 14:47 · 2 messages",
         "x": 1057,
-        "y": 754.25,
+        "y": 910.5625,
         "w": 367,
         "h": 75.765625,
         "del": {
           "x": 1384,
-          "y": 772.125,
+          "y": 928.4375,
           "w": 40,
           "h": 40
         }
       },
       {
         "name": "I want to look better, recommend me something.",
-        "meta": "Today 03:16 · 4 messages",
+        "meta": "Today 14:47 · 4 messages",
         "x": 1057,
-        "y": 832.40625,
+        "y": 988.71875,
         "w": 367,
         "h": 75.765625,
         "del": {
           "x": 1384,
-          "y": 850.28125,
+          "y": 1006.59375,
           "w": 40,
           "h": 40
         }
       },
       {
         "name": "What should I wear for the picnic",
-        "meta": "Today 03:15 · 2 messages",
+        "meta": "Today 14:46 · 2 messages",
         "x": 1057,
-        "y": 910.5625,
+        "y": 1066.875,
         "w": 367,
         "h": 56.875,
         "del": {
           "x": 1384,
-          "y": 919,
+          "y": 1075.3125,
           "w": 40,
           "h": 40
         }
       },
       {
         "name": "What should I wear to a job interview?",
-        "meta": "Today 03:15 · 2 messages",
+        "meta": "Today 14:46 · 2 messages",
         "x": 1057,
-        "y": 969.828125,
+        "y": 1126.140625,
         "w": 367,
         "h": 56.875,
         "del": {
           "x": 1384,
-          "y": 978.265625,
+          "y": 1134.578125,
           "w": 40,
           "h": 40
         }
       },
       {
         "name": "Men's polo shirt without stripes",
-        "meta": "Today 03:15 · 2 messages",
+        "meta": "Today 14:46 · 2 messages",
         "x": 1057,
-        "y": 1029.09375,
+        "y": 1185.40625,
         "w": 367,
         "h": 56.875,
         "del": {
           "x": 1384,
-          "y": 1037.53125,
+          "y": 1193.84375,
           "w": 40,
           "h": 40
         }
       },
       {
         "name": "Find me a Black Men's polo shirt in size L under 350,000 VND",
-        "meta": "Today 03:15 · 2 messages",
+        "meta": "Today 14:45 · 2 messages",
         "x": 1057,
-        "y": 1088.359375,
+        "y": 1244.671875,
         "w": 367,
         "h": 75.765625,
         "del": {
           "x": 1384,
-          "y": 1106.234375,
+          "y": 1262.546875,
           "w": 40,
           "h": 40
         }
       },
       {
         "name": "How many days do I have to return or exchange full-price…",
-        "meta": "Today 03:14 · 6 messages",
+        "meta": "Today 14:45 · 6 messages",
         "x": 1057,
-        "y": 1166.515625,
+        "y": 1322.828125,
         "w": 367,
         "h": 75.765625,
         "del": {
           "x": 1384,
-          "y": 1184.390625,
+          "y": 1340.703125,
           "w": 40,
           "h": 40
         }
       },
       {
         "name": "Hello! Can you help me?",
-        "meta": "Today 03:13 · 2 messages",
+        "meta": "Today 14:44 · 2 messages",
         "x": 1057,
-        "y": 1244.671875,
+        "y": 1400.984375,
         "w": 367,
         "h": 56.875,
         "del": {
           "x": 1384,
-          "y": 1253.109375,
+          "y": 1409.421875,
+          "w": 40,
+          "h": 40
+        }
+      },
+      {
+        "name": "Find the dark blue lounge set the model is wearing.",
+        "meta": "Today 14:43 · 2 messages",
+        "x": 1057,
+        "y": 1460.25,
+        "w": 367,
+        "h": 75.765625,
+        "del": {
+          "x": 1384,
+          "y": 1478.125,
+          "w": 40,
+          "h": 40
+        }
+      },
+      {
+        "name": "Find a similar black hooded puffer jacket for kids.",
+        "meta": "4 Dec · 2 messages",
+        "x": 1057,
+        "y": 1538.40625,
+        "w": 367,
+        "h": 75.765625,
+        "del": {
+          "x": 1384,
+          "y": 1556.28125,
+          "w": 40,
+          "h": 40
+        }
+      },
+      {
+        "name": "Find me a similar product but in a different color",
+        "meta": "4 Dec · 2 messages",
+        "x": 1057,
+        "y": 1616.5625,
+        "w": 367,
+        "h": 75.765625,
+        "del": {
+          "x": 1384,
+          "y": 1634.4375,
+          "w": 40,
+          "h": 40
+        }
+      },
+      {
+        "name": "Find a similar item but in black color, designed as a…",
+        "meta": "4 Dec · 2 messages",
+        "x": 1057,
+        "y": 1694.71875,
+        "w": 367,
+        "h": 75.765625,
+        "del": {
+          "x": 1384,
+          "y": 1712.59375,
+          "w": 40,
+          "h": 40
+        }
+      },
+      {
+        "name": "Find a similar item but in black color, designed as a…",
+        "meta": "4 Dec · 2 messages",
+        "x": 1057,
+        "y": 1772.875,
+        "w": 367,
+        "h": 75.765625,
+        "del": {
+          "x": 1384,
+          "y": 1790.75,
+          "w": 40,
+          "h": 40
+        }
+      },
+      {
+        "name": "Same black style and polyester fabric, but as a jacket.",
+        "meta": "4 Dec · 2 messages",
+        "x": 1057,
+        "y": 1851.03125,
+        "w": 367,
+        "h": 75.765625,
+        "del": {
+          "x": 1384,
+          "y": 1868.90625,
+          "w": 40,
+          "h": 40
+        }
+      },
+      {
+        "name": "Find a similar women's sun protection jacket but in blue…",
+        "meta": "4 Dec · 2 messages",
+        "x": 1057,
+        "y": 1929.1875,
+        "w": 367,
+        "h": 75.765625,
+        "del": {
+          "x": 1384,
+          "y": 1947.0625,
+          "w": 40,
+          "h": 40
+        }
+      },
+      {
+        "name": "Find the red t-shirt the model is wearing.",
+        "meta": "4 Dec · 2 messages",
+        "x": 1057,
+        "y": 2007.34375,
+        "w": 367,
+        "h": 56.875,
+        "del": {
+          "x": 1384,
+          "y": 2015.78125,
+          "w": 40,
+          "h": 40
+        }
+      },
+      {
+        "name": "Photo search",
+        "meta": "4 Dec · 2 messages",
+        "x": 1057,
+        "y": 2066.609375,
+        "w": 367,
+        "h": 56.875,
+        "del": {
+          "x": 1384,
+          "y": 2075.046875,
+          "w": 40,
+          "h": 40
+        }
+      },
+      {
+        "name": "Do you have men's polo shirts, and how many days do I have…",
+        "meta": "4 Dec · 2 messages",
+        "x": 1057,
+        "y": 2125.875,
+        "w": 367,
+        "h": 75.765625,
+        "del": {
+          "x": 1384,
+          "y": 2143.75,
+          "w": 40,
+          "h": 40
+        }
+      },
+      {
+        "name": "I want to look better, recommend me something.",
+        "meta": "4 Dec · 4 messages",
+        "x": 1057,
+        "y": 2204.03125,
+        "w": 367,
+        "h": 75.765625,
+        "del": {
+          "x": 1384,
+          "y": 2221.90625,
+          "w": 40,
+          "h": 40
+        }
+      },
+      {
+        "name": "What should I wear for the picnic",
+        "meta": "4 Dec · 2 messages",
+        "x": 1057,
+        "y": 2282.1875,
+        "w": 367,
+        "h": 56.875,
+        "del": {
+          "x": 1384,
+          "y": 2290.625,
+          "w": 40,
+          "h": 40
+        }
+      },
+      {
+        "name": "What should I wear to a job interview?",
+        "meta": "4 Dec · 2 messages",
+        "x": 1057,
+        "y": 2341.453125,
+        "w": 367,
+        "h": 56.875,
+        "del": {
+          "x": 1384,
+          "y": 2349.890625,
+          "w": 40,
+          "h": 40
+        }
+      },
+      {
+        "name": "Men's polo shirt without stripes",
+        "meta": "4 Dec · 2 messages",
+        "x": 1057,
+        "y": 2400.71875,
+        "w": 367,
+        "h": 56.875,
+        "del": {
+          "x": 1384,
+          "y": 2409.15625,
+          "w": 40,
+          "h": 40
+        }
+      },
+      {
+        "name": "Find me a Black Men's polo shirt in size L under 350,000 VND",
+        "meta": "4 Dec · 2 messages",
+        "x": 1057,
+        "y": 2459.984375,
+        "w": 367,
+        "h": 75.765625,
+        "del": {
+          "x": 1384,
+          "y": 2477.859375,
+          "w": 40,
+          "h": 40
+        }
+      },
+      {
+        "name": "How many days do I have to return or exchange full-price…",
+        "meta": "4 Dec · 6 messages",
+        "x": 1057,
+        "y": 2538.140625,
+        "w": 367,
+        "h": 75.765625,
+        "del": {
+          "x": 1384,
+          "y": 2556.015625,
+          "w": 40,
+          "h": 40
+        }
+      },
+      {
+        "name": "Hello! Can you help me?",
+        "meta": "4 Dec · 2 messages",
+        "x": 1057,
+        "y": 2616.296875,
+        "w": 367,
+        "h": 56.875,
+        "del": {
+          "x": 1384,
+          "y": 2624.734375,
           "w": 40,
           "h": 40
         }
@@ -2058,26 +3043,153 @@
     },
     "reopened": {
       "name": "What should I wear to a job interview?",
-      "meta": "Today 03:15 · 2 messages",
+      "meta": "Today 14:46 · 2 messages",
       "x": 1057,
-      "y": 969.828125,
+      "y": 1126.140625,
       "w": 367,
       "h": 56.875,
       "del": {
         "x": 1384,
-        "y": 978.265625,
+        "y": 1134.578125,
         "w": 40,
         "h": 40
       }
-    }
+    },
+    "header": {
+      "toggle": {
+        "x": 16,
+        "y": 742,
+        "w": 52,
+        "h": 52,
+        "label": "Chat with the MODA Assistant"
+      },
+      "account": {
+        "x": 1276,
+        "y": 53.09375,
+        "w": 44,
+        "h": 44,
+        "label": "My account"
+      }
+    },
+    "toggles": [
+      {
+        "x": 16,
+        "y": 742,
+        "w": 52,
+        "h": 52,
+        "label": "Chat with the MODA Assistant"
+      }
+    ]
   },
-  "composer": {
-    "x": 360,
-    "y": 685.640625,
-    "w": 690,
-    "h": 36,
-    "font": "16px / 24px Inter, \"Helvetica Neue\", Arial, sans-serif",
-    "padL": "4px",
-    "color": "rgb(17, 17, 17)"
+  "p6_pdp": {
+    "href": "/products/kids-fleece-sweatpants-bcsp25f020",
+    "swatch": {
+      "x": 913.328125,
+      "y": 399.796875,
+      "width": 44,
+      "height": 44
+    },
+    "colorLine": {
+      "text": "Color: Dark Blue",
+      "x": 861.328125,
+      "y": 369.8125,
+      "w": 546.671875,
+      "h": 73.984375
+    },
+    "swatches": [
+      "Greenish Khaki",
+      "Dark Blue",
+      "Black"
+    ]
+  },
+  "pdp_apm7440": {
+    "url": "/products/mens-patterned-polo-shirt-apm7440",
+    "title": "Men's patterned polo shirt | MODA",
+    "sold": true,
+    "btn": [
+      "Sold out",
+      "Notify me",
+      "Add to cart"
+    ]
+  },
+  "live": {
+    "alpha": 0.7,
+    "mm": {
+      "p7_m1": {
+        "mode": "rrf",
+        "alpha": null
+      },
+      "p7_m2": {
+        "mode": "blend",
+        "alpha": 0.7
+      },
+      "p7_m3": {
+        "mode": "blend",
+        "alpha": 0.7
+      },
+      "p7_m4a": {
+        "mode": "blend",
+        "alpha": 0.7
+      },
+      "p7_m4b": {
+        "mode": "blend",
+        "alpha": 0.7
+      },
+      "p7_diff": {
+        "mode": "blend",
+        "alpha": 0.7
+      },
+      "p7_limit": {
+        "mode": "rrf",
+        "alpha": null
+      },
+      "p7_m1003": {
+        "mode": "rrf",
+        "alpha": null
+      },
+      "p7_m1010": {
+        "mode": "rrf",
+        "alpha": null
+      }
+    },
+    "dino007": {
+      "box": [
+        183,
+        0,
+        1002,
+        1572
+      ],
+      "conf": 0.5616
+    },
+    "limitRank": 11,
+    "m1003Rank": 4,
+    "m1010SiblingRank": 5,
+    "m1010TargetRank": null,
+    "p6CardColour": "Greenish Khaki",
+    "policySections": [
+      [
+        "§2.4",
+        "Return & refund methods"
+      ],
+      [
+        "§2.6",
+        "Returns for online orders"
+      ],
+      [
+        "§2.1",
+        "Return window"
+      ]
+    ],
+    "policyAnswerAt": 2,
+    "picnicQueries": [
+      "picnic shirt and shorts",
+      "lightweight casual wear for a picnic",
+      "summer casual outfit for a picnic"
+    ],
+    "mixedSubs": [
+      "Have you men's polo shirts?",
+      "How many days do I have to return full-price items?"
+    ],
+    "mixedRoute": "policy"
   }
 }
