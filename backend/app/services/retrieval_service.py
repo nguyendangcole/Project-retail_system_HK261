@@ -464,8 +464,11 @@ class SearchService:
 
         can_maxsim = use_maxsim and hasattr(self._repo, "search_maxsim")
         img_search_fn = self._repo.search_maxsim if can_maxsim else self._repo.search_image_vector
-        # TEMP disabled for testing (original: {"group_size": 3} if can_maxsim and has_both_modalities and "group_size" in inspect.signature(img_search_fn).parameters else {})
-        maxsim_extra: dict[str, object] = {}
+        maxsim_extra: dict[str, object] = (
+            {"group_size": 3}
+            if can_maxsim and has_both_modalities and "group_size" in inspect.signature(img_search_fn).parameters
+            else {}
+        )
 
         def run(active_filter: ProductFilter | None) -> tuple[list[FusedItem], str]:
             # Single-signal shortcut: no fusion needed, keep the native similarity score.

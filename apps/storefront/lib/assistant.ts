@@ -1068,7 +1068,7 @@ async function imageAnswer(
       const isMultimodal = rawMessage.length > 0;
       if (isMultimodal) {
         form.append('query', rawMessage);
-        form.append('mode', 'auto');
+        form.append('mode', 'blend');
       }
 
       const endpoint = isMultimodal ? `${backend}/api/v1/search/multimodal` : `${backend}/api/v1/search/image`;
@@ -1089,8 +1089,8 @@ async function imageAnswer(
         !asked.colors.length &&
         /(?:different\s+colou?r|other\s+colou?r|another\s+colou?r|màu\s+khác|đổi\s+màu|khác\s+màu)/i.test(rawMessage);
       const avoidColor = colorHint ? handleize(colorHint === 'grey' ? 'gray' : colorHint) : null;
-      // TEMP disabled pickVariantCard for testing (original: (p: Product) => pickVariantCard(p, fmt, asked.colors, wantsDifferentColor ? avoidColor : null, wantsDifferentColor))
-      const cardFor = undefined;
+      const cardFor = (p: Product) =>
+        pickVariantCard(p, fmt, asked.colors, wantsDifferentColor ? avoidColor : null, wantsDifferentColor);
       const genQuery = rawMessage
         ? `Visual search already matched these ${shown.length} products from the shopper's uploaded image. Reply in the same language as the shopper's request and recommend the best matches from these products (do not ask for the image again). Shopper's request: "${rawMessage.slice(0, 240)}"`
         : 'Visual search matched these products from the shopper’s photo. Introduce and compare these visually similar products concisely for the shopper.';
