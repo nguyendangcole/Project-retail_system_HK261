@@ -17,43 +17,11 @@
   },
   "s02_b": {
     "file": "s02_b.wav",
-    "duration": 2.616,
+    "duration": 4.282,
     "seed": 11,
-    "rate": 2.68,
+    "rate": 2.8,
     "ok": true,
-    "text": "Eleven hundred and eighty-five product styles."
-  },
-  "s02_c": {
-    "file": "s02_c.wav",
-    "duration": 7.454,
-    "seed": 11,
-    "rate": 2.68,
-    "ok": true,
-    "text": "Four hundred eighty-three for women, four hundred seventy-four for men, two hundred fourteen for kids, and eleven unisex."
-  },
-  "s03_a": {
-    "file": "s03_a.wav",
-    "duration": 4.418,
-    "seed": 11,
-    "rate": 2.49,
-    "ok": true,
-    "text": "Behind the chat bubble, every message first meets a semantic router."
-  },
-  "s03_b": {
-    "file": "s03_b.wav",
-    "duration": 4.647,
-    "seed": 11,
-    "rate": 2.58,
-    "ok": true,
-    "text": "It decides: small talk, store policy, product search, or both at once."
-  },
-  "s03_c": {
-    "file": "s03_c.wav",
-    "duration": 4.686,
-    "seed": 11,
-    "rate": 2.77,
-    "ok": true,
-    "text": "Then the matching pipeline runs, and a local Qwen3 model writes the reply."
+    "text": "Eleven hundred and eighty-five product styles, for women, men and kids."
   },
   "s04_a": {
     "file": "s04_a.wav",
@@ -225,43 +193,19 @@
   },
   "s11_b": {
     "file": "s11_b.wav",
-    "duration": 2.298,
+    "duration": 5.248,
     "seed": 11,
-    "rate": 2.61,
+    "rate": 3.62,
     "ok": true,
-    "text": "An auto router reads the instruction."
-  },
-  "s11_c": {
-    "file": "s11_c.wav",
-    "duration": 6.817,
-    "seed": 11,
-    "rate": 2.49,
-    "ok": true,
-    "text": "Edit words like but, same, or a new colour mean blend: photo and words become one search."
-  },
-  "s11_d": {
-    "file": "s11_d.wav",
-    "duration": 2.089,
-    "seed": 11,
-    "rate": 3.35,
-    "ok": true,
-    "text": "Qwen3 sets how much the photo weighs."
-  },
-  "s11_e": {
-    "file": "s11_e.wav",
-    "duration": 5.831,
-    "seed": 11,
-    "rate": 2.57,
-    "ok": true,
-    "text": "A plain description gets rank fusion: photo and words search separately, then their rankings merge."
+    "text": "The shop blends them into one search, and Qwen3 reads the instruction to set how much the photo weighs."
   },
   "s12_a": {
     "file": "s12_a.wav",
-    "duration": 6.258,
+    "duration": 4.94,
     "seed": 11,
-    "rate": 2.4,
+    "rate": 2.43,
     "ok": true,
-    "text": "Case M1, target grounding, runs rank fusion: red tops, but not the model's exact one."
+    "text": "Case M1, target grounding: the model's exact red top comes back fourth."
   },
   "s12_b": {
     "file": "s12_b.wav",
@@ -321,34 +265,66 @@
   },
   "s13_c": {
     "file": "s13_c.wav",
-    "duration": 5.059,
+    "duration": 3.914,
     "seed": 11,
-    "rate": 2.57,
+    "rate": 3.07,
     "ok": true,
-    "text": "Near-identical black puffers outrank the exact jacket; the backend ranks it eleventh."
+    "text": "A very close puffer comes first, but the exact jacket is missed."
   },
   "s13_d": {
     "file": "s13_d.wav",
-    "duration": 6.295,
+    "duration": 5.304,
     "seed": 11,
-    "rate": 3.18,
+    "rate": 3.2,
     "ok": true,
-    "text": "Look-alike polo: the right shirt ranks fourth, behind near-twins, and it's sold out, so the shop hides it."
+    "text": "Look-alike polo: the right shirt ranks second, but it's sold out, so the shop hides it."
   },
   "s13_e": {
     "file": "s13_e.wav",
-    "duration": 4.134,
+    "duration": 4.969,
     "seed": 11,
-    "rate": 2.9,
+    "rate": 2.82,
     "ok": true,
-    "text": "And the sibling SKU: similar lounge sets, but not the exact one."
+    "text": "And the sibling SKU: its twin set comes back first, not the exact one."
   },
   "s14_a": {
     "file": "s14_a.wav",
-    "duration": 7.63,
+    "duration": 5.14,
     "seed": 11,
-    "rate": 2.23,
+    "rate": 2.53,
     "ok": true,
-    "text": "MODA. One assistant that reads, looks, and remembers. Next up: the in-store RFID self-scan kiosk."
+    "text": "MODA. One assistant that reads, looks, and remembers, online and in the store."
+  },
+  "s15_a": {
+    "file": "s15_a.wav",
+    "duration": 3.281,
+    "seed": 11,
+    "rate": 2.13,
+    "ok": true,
+    "text": "Part eight: the RFID self-scan kiosk."
+  },
+  "s15_b": {
+    "file": "s15_b.wav",
+    "duration": 6.257,
+    "seed": 11,
+    "rate": 3.36,
+    "ok": true,
+    "text": "Each piece wears a small tag. The reader in the tray sends out radio, and the tag answers with its code."
+  },
+  "s15_c": {
+    "file": "s15_c.wav",
+    "duration": 4.288,
+    "seed": 11,
+    "rate": 2.8,
+    "ok": true,
+    "text": "The kiosk looks that code up: the exact product, colour and size."
+  },
+  "s15_d": {
+    "file": "s15_d.wav",
+    "duration": 6.143,
+    "seed": 11,
+    "rate": 3.26,
+    "ok": true,
+    "text": "And it only counts a piece that rests on the tray, so a swipe past or stock nearby changes nothing."
   }
 }

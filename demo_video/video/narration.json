@@ -29,29 +29,7 @@
         },
         {
           "id": "s02_b",
-          "text": "Eleven hundred and eighty-five product styles."
-        },
-        {
-          "id": "s02_c",
-          "text": "Four hundred eighty-three for women, four hundred seventy-four for men, two hundred fourteen for kids, and eleven unisex."
-        }
-      ]
-    },
-    {
-      "id": "s03",
-      "name": "How it works",
-      "lines": [
-        {
-          "id": "s03_a",
-          "text": "Behind the chat bubble, every message first meets a semantic router."
-        },
-        {
-          "id": "s03_b",
-          "text": "It decides: small talk, store policy, product search, or both at once."
-        },
-        {
-          "id": "s03_c",
-          "text": "Then the matching pipeline runs, and a local Qwen3 model writes the reply."
+          "text": "Eleven hundred and eighty-five product styles, for women, men and kids."
         }
       ]
     },
@@ -179,7 +157,7 @@
     },
     {
       "id": "s11",
-      "name": "Part 7 · Multimodal · how it routes",
+      "name": "Part 7 · Multimodal · one blended search",
       "lines": [
         {
           "id": "s11_a",
@@ -187,19 +165,7 @@
         },
         {
           "id": "s11_b",
-          "text": "An auto router reads the instruction."
-        },
-        {
-          "id": "s11_c",
-          "text": "Edit words like but, same, or a new colour mean blend: photo and words become one search."
-        },
-        {
-          "id": "s11_d",
-          "text": "Qwen3 sets how much the photo weighs."
-        },
-        {
-          "id": "s11_e",
-          "text": "A plain description gets rank fusion: photo and words search separately, then their rankings merge."
+          "text": "The shop blends them into one search, and Qwen3 reads the instruction to set how much the photo weighs."
         }
       ]
     },
@@ -209,7 +175,7 @@
       "lines": [
         {
           "id": "s12_a",
-          "text": "Case M1, target grounding, runs rank fusion: red tops, but not the model's exact one."
+          "text": "Case M1, target grounding: the model's exact red top comes back fourth."
         },
         {
           "id": "s12_b",
@@ -247,15 +213,37 @@
         },
         {
           "id": "s13_c",
-          "text": "Near-identical black puffers outrank the exact jacket; the backend ranks it eleventh."
+          "text": "A very close puffer comes first, but the exact jacket is missed."
         },
         {
           "id": "s13_d",
-          "text": "Look-alike polo: the right shirt ranks fourth, behind near-twins, and it's sold out, so the shop hides it."
+          "text": "Look-alike polo: the right shirt ranks second, but it's sold out, so the shop hides it."
         },
         {
           "id": "s13_e",
-          "text": "And the sibling SKU: similar lounge sets, but not the exact one."
+          "text": "And the sibling SKU: its twin set comes back first, not the exact one."
+        }
+      ]
+    },
+    {
+      "id": "s15",
+      "name": "Part 8 · RFID kiosk · how a tag is read",
+      "lines": [
+        {
+          "id": "s15_a",
+          "text": "Part eight: the RFID self-scan kiosk."
+        },
+        {
+          "id": "s15_b",
+          "text": "Each piece wears a small tag. The reader in the tray sends out radio, and the tag answers with its code."
+        },
+        {
+          "id": "s15_c",
+          "text": "The kiosk looks that code up: the exact product, colour and size."
+        },
+        {
+          "id": "s15_d",
+          "text": "And it only counts a piece that rests on the tray, so a swipe past or stock nearby changes nothing."
         }
       ]
     },
@@ -265,7 +253,7 @@
       "lines": [
         {
           "id": "s14_a",
-          "text": "MODA. One assistant that reads, looks, and remembers. Next up: the in-store RFID self-scan kiosk."
+          "text": "MODA. One assistant that reads, looks, and remembers, online and in the store."
         }
       ]
     }

@@ -43,10 +43,8 @@
   <div id="root" data-composition-id="s14" data-width="1920" data-height="1080">
 <div class="abs" id="s14-logo" style="left:0;right:0;top:250px;text-align:center;font:900 200px/1 Inter,sans-serif;letter-spacing:.06em"><span class="w" id="s14-l0" style="opacity:0">M</span><span class="w" id="s14-l1" style="opacity:0">O</span><span class="w" id="s14-l2" style="opacity:0">D</span><span class="w" id="s14-l3" style="opacity:0">A</span></div>
 <div class="abs" style="left:0;right:0;top:500px;text-align:center;font:700 64px/1 Inter,sans-serif;letter-spacing:-.02em"><span class="w" id="s14-t0" style="opacity:0;margin:0 18px;">reads.</span><span class="w" id="s14-t1" style="opacity:0;margin:0 18px;color:#E11D48">looks.</span><span class="w" id="s14-t2" style="opacity:0;margin:0 18px;">remembers.</span></div>
-<div class="abs" id="s14-next" style="left:560px;top:650px;width:800px;height:120px;border-radius:22px;border:2px solid rgba(255,255,255,.25);display:flex;align-items:center;gap:26px;padding:0 30px;opacity:0">
-    <svg width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="#E11D48" stroke-width="1.6" stroke-linecap="round"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/><path d="M2 9a6 6 0 0 0 0 6M22 9a6 6 0 0 1 0 6"/></svg>
-    <div><div style="font:700 18px/1 'JetBrains Mono',monospace;letter-spacing:.16em;color:#E11D48">NEXT UP</div><div style="font:700 38px/1.2 Inter,sans-serif;margin-top:8px">RFID self-scan kiosk</div></div></div>
-<div class="abs" id="s14-cred" style="left:0;right:0;top:880px;text-align:center;font:500 19px/1.6 'JetBrains Mono',monospace;color:#8f8a82;opacity:0">YODY catalogue · Next.js · FastAPI · Qdrant · FashionSigLIP · Grounding DINO · Qwen3 1.7B (Ollama)<br>Voice: VoxCPM2 · Video: HyperFrames · Music: Sascha Ende, ende.app (CC BY 4.0) · SFX: Kenney (CC0)</div>
+<div class="abs" id="s14-store" style="left:0;right:0;top:640px;text-align:center;font:600 40px/1 Inter,sans-serif;color:#cfc9bf;opacity:0">online · in the store</div>
+<div class="abs" id="s14-cred" style="left:0;right:0;top:880px;text-align:center;font:500 19px/1.6 'JetBrains Mono',monospace;color:#8f8a82;opacity:0">YODY catalogue · Next.js · FastAPI · Qdrant · FashionSigLIP · Grounding DINO · Qwen3 1.7B (Ollama) · RFID: Nextwaves UHF readers<br>Voice: VoxCPM2 · Video: HyperFrames · Music: Sascha Ende, ende.app (CC BY 4.0) · SFX: Kenney (CC0)</div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
@@ -54,12 +52,12 @@
     tl.fromTo("#s14-l1",{opacity:0,filter:"blur(10px)"},{opacity:1,filter:"blur(0px)",duration:.28,ease:"power3.out"},0.58);
     tl.fromTo("#s14-l2",{opacity:0,filter:"blur(10px)"},{opacity:1,filter:"blur(0px)",duration:.28,ease:"power3.out"},0.66);
     tl.fromTo("#s14-l3",{opacity:0,filter:"blur(10px)"},{opacity:1,filter:"blur(0px)",duration:.28,ease:"power3.out"},0.74);
-    tl.fromTo("#s14-t0",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.18,ease:"power2.out"},2.021);
-    tl.fromTo("#s14-t1",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.18,ease:"power2.out"},2.461);
-    tl.fromTo("#s14-t2",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.18,ease:"power2.out"},3.152);
-    tl.fromTo("#s14-next",{opacity:0,y:30},{opacity:1,y:0,duration:0.6,ease:"expo.out"},3.793);
+    tl.fromTo("#s14-t0",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.18,ease:"power2.out"},1.845);
+    tl.fromTo("#s14-t1",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.18,ease:"power2.out"},2.236);
+    tl.fromTo("#s14-t2",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.18,ease:"power2.out"},2.849);
+    tl.fromTo("#s14-store",{opacity:0,y:24},{opacity:1,y:0,duration:0.6,ease:"expo.out"},3.413);
     tl.fromTo("#s14-cred",Object.assign({opacity:0},{}),{opacity:1,x:0,y:0,scale:1,duration:0.6,ease:"power3.out"},0.7);
-    tl.set({}, {}, 9.584);
+    tl.set({}, {}, 7.287);
     window.__timelines["s14"] = tl;
   </script>
 </template>

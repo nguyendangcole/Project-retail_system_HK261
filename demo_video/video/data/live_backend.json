@@ -1,10 +1,10 @@
 {
   "search": {
     "p7_m1": {
-      "query": "Find the red t-shirt the model is wearing.",
-      "mode": "rrf",
-      "alpha": null,
-      "alpha_source": null,
+      "query": "Find the red top the model is wearing.",
+      "mode": "blend",
+      "alpha": 0.7,
+      "alpha_source": "llm",
       "detection": {
         "label": "dress tracksuit",
         "confidence": 0.496,
@@ -16,20 +16,20 @@
         ]
       },
       "top12": [
-        "MCTS26S026",
-        "ATN7016",
-        "WCTS26S029",
-        "UYTS26S002",
-        "KCTS26S003",
-        "WCLT26F008",
-        "WCTL25F022",
-        "UYTS26S003",
-        "MCTS26S038",
         "ATN7024",
-        "MATS26S019",
-        "CVN7172"
+        "WCTL25F010",
+        "WCLT26F002",
+        "WCTL25F022",
+        "ATN7020",
+        "WCLT26F008",
+        "ATN7025",
+        "ATN7016",
+        "CVN7172",
+        "ATN7026",
+        "WCTL25F020",
+        "ATN7011"
       ],
-      "first_matched_view": "026_01"
+      "first_matched_view": "TRA_06"
     },
     "p7_m2": {
       "query": "Find a similar women's sun protection jacket but in blue color.",
@@ -119,8 +119,8 @@
         "AKM4027",
         "WCWC25F045",
         "MCJA25F091",
-        "MCWC26S001",
-        "MCWC26A001"
+        "MCWC26A001",
+        "MCWC26S001"
       ],
       "first_matched_view": "XTH_01"
     },
@@ -188,9 +188,9 @@
     },
     "p7_limit": {
       "query": "Find a similar black hooded puffer jacket for kids.",
-      "mode": "rrf",
-      "alpha": null,
-      "alpha_source": null,
+      "mode": "blend",
+      "alpha": 0.7,
+      "alpha_source": "llm",
       "detection": {
         "label": "jacket tracksuit",
         "confidence": 0.4216,
@@ -202,26 +202,26 @@
         ]
       },
       "top12": [
-        "MCPJ26F011",
+        "PHK5001",
+        "PHK4002",
+        "PHM4001",
         "WCPJ26F017",
-        "WCPJ26F011",
-        "PHN4000",
-        "MCPJ26F008",
         "MCPJ25F009",
         "WCPJ25F011",
-        "PHM4001",
-        "PHK4002",
-        "PHN5036",
-        "KCPJ25F038",
-        "PHK5001"
+        "MCPJ26F011",
+        "WCPJ25F037",
+        "MCPJ26F008",
+        "PHN4000",
+        "WCPJ26F011",
+        "WCPJ26F010"
       ],
-      "first_matched_view": "SK002_01"
+      "first_matched_view": "DEN_08"
     },
     "p7_m1003": {
       "query": "Find the black polo shirt the model is wearing.",
-      "mode": "rrf",
-      "alpha": null,
-      "alpha_source": null,
+      "mode": "blend",
+      "alpha": 0.7,
+      "alpha_source": "llm",
       "detection": {
         "label": "tracksuit",
         "confidence": 0.3968,
@@ -234,25 +234,25 @@
       },
       "top12": [
         "MAPO25S174",
-        "MCPO25A532",
-        "MAPO26A036",
         "APM7440",
         "MCPO25S045",
-        "MCKN26F009",
         "MCPO25S109",
-        "MCPO26A065",
-        "MAPO25S033",
         "MAPO25S108",
-        "APM7453",
-        "MAPO25S021"
+        "MCKN26F009",
+        "MAPO25S039",
+        "MCPO26A065",
+        "MCPO25A166",
+        "MAPO25S033",
+        "MAPO25S051",
+        "APM7355"
       ],
       "first_matched_view": "SK002_01"
     },
     "p7_m1010": {
       "query": "Find the dark blue lounge set the model is wearing.",
-      "mode": "rrf",
-      "alpha": null,
-      "alpha_source": null,
+      "mode": "blend",
+      "alpha": 0.7,
+      "alpha_source": "llm",
       "detection": {
         "label": "dress tracksuit",
         "confidence": 0.5394,
@@ -264,20 +264,20 @@
         ]
       },
       "top12": [
-        "MASL25F041",
-        "KCST25S003",
-        "MCST25S055",
-        "GKST25S008",
         "BTN7005",
         "SDN7009",
-        "SDM7006",
-        "WASL25F005",
-        "ACN6010",
         "MCSL25F030",
-        "KCSL26F003",
-        "WCSP26F001"
+        "MASL25F041",
+        "SDM7006",
+        "WCSP26F001",
+        "SGM7013",
+        "MCSL25F036",
+        "WASL25F005",
+        "MATP25F020",
+        "MCST25S055",
+        "MCJT25S031"
       ],
-      "first_matched_view": "SV009_03"
+      "first_matched_view": "NAV_11"
     },
     "p6_m1007": {
       "query": null,

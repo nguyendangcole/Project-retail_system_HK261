@@ -1,0 +1,17 @@
+{
+  "_source": "the real /kiosk page on 2026-12-06, driven by its built-in simulator with two real registered tags (no reader connected); kiosk.js thresholds RSSI_MIN -55 dBm, DWELL_MS 500",
+  "epc": "E28069150000502A18A4CD8D",
+  "product": "Women's tweed jacket",
+  "sku": "AKN7029",
+  "colour": "Light Blue",
+  "size": "XL",
+  "rule": {
+    "rest_s": 0.5,
+    "rssi_min_dbm": -55
+  },
+  "log": {
+    "placed_s": 0.6,
+    "swipe_s": 0.3,
+    "weak_dbm": -69
+  }
+}

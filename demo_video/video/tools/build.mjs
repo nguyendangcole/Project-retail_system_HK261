@@ -20,6 +20,7 @@ const rd = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
 const exists = (p) => fs.existsSync(path.join(ROOT, p));
 const nar = rd('narration.json');
 const cap = rd('data/captures.json');
+const RF = rd('data/rfid.json'); // part 8: the real tag and the kiosk's read rules (../video-rfid capture, 2026-12-06)
 const voice = exists('assets/voice/final.json') ? rd('assets/voice/final.json') : {};
 const f3 = (n) => Math.round(n * 1000) / 1000;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -33,20 +34,20 @@ const PAPER = '#F4F1EB';
 /* Timing: the voice is the clock                                      */
 /* ------------------------------------------------------------------ */
 const TIMING = {
-  s01: { lead: 0.6, tail: 0.8 },
-  s02: { lead: 0.25, gap: 0.4, post: { s02_a: 0.4 }, tail: 0.9 },
-  s03: { lead: 0.3, gap: 0.3, tail: 0.7 },
-  s04: { lead: 0.9, post: { s04_a: 1.0 }, tail: 1.0 },
-  s05: { lead: 0.4, gap: 0.4, tail: 2.0 },
-  s06: { lead: 0.4, gap: 0.35, post: { s06_a: 1.2, s06_b: 0.6 }, tail: 5.8 },
-  s07: { lead: 0.4, gap: 0.35, post: { s07_a: 0.8, s07_b: 1.9, s07_c: 1.0, s07_d: 0.8 }, tail: 1.6 },
-  s08: { lead: 0.4, post: { s08_a: 3.6 }, tail: 2.2 },
-  s09: { lead: 0.4, gap: 0.4, post: { s09_a: 0.8 }, tail: 2.5 },
-  s10: { lead: 0.4, gap: 0.35, post: { s10_a: 0.5, s10_b: 0.9 }, tail: 1.3 },
-  s11: { lead: 0.4, gap: 0.35, post: { s11_c: 0.3, s11_d: 0.8 }, tail: 0.8 },
-  s12: { lead: 0.6, gap: 0.6, tail: 1.3 },
-  s13: { lead: 0.4, gap: 0.4, post: { s13_a: 0.3, s13_c: 0.9, s13_d: 0.9 }, tail: 2.6 },
-  s14: { lead: 0.5, tail: 2.8 },
+  s01: { lead: 0.4, tail: 0.6 },
+  s02: { lead: 0.25, gap: 0.4, post: { s02_a: 0.4 }, tail: 1.3 },
+  s04: { lead: 0.5, post: { s04_a: 0.8 }, tail: 0.8 },
+  s05: { lead: 0.4, gap: 0.4, tail: 1.1 },
+  s06: { lead: 0.4, gap: 0.35, post: { s06_a: 1.2, s06_b: 0.6 }, tail: 5.1 },
+  s07: { lead: 0.4, gap: 0.35, post: { s07_a: 0.8, s07_b: 1.5, s07_c: 0.8, s07_d: 0.8 }, tail: 1.0 },
+  s08: { lead: 0.4, post: { s08_a: 3.1 }, tail: 1.8 },
+  s09: { lead: 0.4, gap: 0.4, post: { s09_a: 0.8 }, tail: 2.3 },
+  s10: { lead: 0.4, gap: 0.35, post: { s10_a: 0.4, s10_b: 0.7 }, tail: 0.8 },
+  s11: { lead: 0.4, gap: 0.35, tail: 1.3 },
+  s12: { lead: 0.6, gap: 0.45, tail: 0.8 },
+  s13: { lead: 0.4, gap: 0.4, post: { s13_a: 0.3, s13_c: 0.85, s13_d: 1.0 }, tail: 1.3 },
+  s15: { lead: 0.4, gap: 0.4, post: { s15_a: 0.5, s15_b: 0.6, s15_c: 0.6 }, tail: 1.2 },
+  s14: { lead: 0.5, tail: 2.3 },
 };
 
 const durOf = (id, text) => (voice[id] ? voice[id].duration : words(text) / 2.85 + 0.3);
@@ -341,12 +342,12 @@ B.s02 = (c) => {
   }
   // 1,185 product styles
   c.add(`<div class="abs" id="s02-n" style="left:110px;top:250px;opacity:0"><div id="s02-nv" style="font:800 104px/1 Inter,sans-serif;letter-spacing:-.03em">0</div><div style="font:600 30px/1.3 Inter,sans-serif;color:#57534d;margin-top:8px">product styles (SKUs)</div></div>`);
-  const tN = c.at('s02_b', 'Eleven hundred') - 0.1;
+  const tN = Math.max(c.at('s02_b', 'Eleven hundred') - 0.1, c.T.s02_b.start + 0.5); // after the logo has moved off
   c.rise('#s02-n', tN, 0.6, 30);
   c.tw(`(function(){var o={v:0},el=document.getElementById("s02-nv");tl.fromTo(o,{v:0},{v:1185,duration:1.3,ease:"power2.out",onUpdate:function(){el.textContent=Math.round(o.v).toLocaleString("en-US")}},${f3(tN + 0.05)});})();`);
   c.sfx('drop_001.ogg', tN + 0.05, 0.35);
   // the split by department (enriched catalogue, 1,182 SKUs)
-  const split = [['Women', 483, 'for women'], ['Men', 474, 'for men'], ['Kids', 214, 'for kids'], ['Unisex', 11, 'unisex']];
+  const split = [['Women', 483, 'for women'], ['Men', 474, ', men'], ['Kids', 214, 'kids'], ['Unisex', 11, null]];
   const maxW = 300;
   split.forEach(([lab, n, ph], i) => {
     const id = `s02-b${i}`;
@@ -355,66 +356,16 @@ B.s02 = (c) => {
       <div class="lab" style="position:absolute;left:0;top:22px;width:120px">${lab}</div>
       <div id="${id}-bar" style="position:absolute;left:130px;top:12px;width:${bw}px;height:40px;border-radius:8px;background:${i === 3 ? '#8a847a' : RED};transform-origin:0 50%"></div>
       <div style="position:absolute;left:${130 + bw + 16}px;top:12px;font:800 40px/1 Inter,sans-serif;letter-spacing:-.02em">${n}</div></div>`);
-    const t = c.at('s02_c', ph) - 0.25;
+    const t = ph ? c.at('s02_b', ph) - 0.25 : c.at('s02_b', 'kids') + 0.35;
     c.show(`#${id}`, t, 0.25, '{x:-20}');
     c.tw(`tl.fromTo("#${id}-bar",{scaleX:0},{scaleX:1,duration:.5,ease:"power3.out"},${f3(t)});`);
     c.sfx(i % 2 ? 'drop_001.ogg' : 'drop_002.ogg', t + 0.04, 0.28);
   });
   c.add(`<div class="abs" id="s02-src" style="left:110px;top:820px;font:500 19px/1.3 'JetBrains Mono',monospace;color:#8a847a;opacity:0">split from the 1,182-SKU enriched catalogue</div>`);
-  c.blurIn('#s02-src', c.at('s02_c', 'unisex') + 0.3, 0.25);
+  c.blurIn('#s02-src', c.T.s02_b.end + 0.2, 0.25);
   closeWins(c);
 };
 
-/* s03 — How it works: one diagram that grows */
-B.s03 = (c) => {
-  c.add(`<div class="eyebrow" style="left:110px;top:92px">How it works</div>`);
-  const node = (id, x, y, w, h, title, sub, red = false) =>
-    c.add(`<div class="card" id="${id}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;padding:24px 26px;opacity:0;${red ? `border:3px solid ${RED};` : ''}"><div style="font:800 34px/1.1 Inter,sans-serif;letter-spacing:-.02em">${title}</div><div style="font:500 22px/1.35 'JetBrains Mono',monospace;color:#6b665e;margin-top:10px">${sub}</div></div>`);
-  node('s03-shop', 90, 360, 300, 170, 'Shopper', 'message<br>or photo');
-  node('s03-router', 470, 345, 320, 200, 'Semantic<br>router', 'intent → route', true);
-  const routes = [
-    ['chitchat', 'small-talk reply', 'small talk'],
-    ['policy', 'BM25 + semantic + reranker', 'store policy'],
-    ['product', 'LLM filters + FashionSigLIP', 'product search'],
-    ['mixed', 'both pipelines', 'both at once'],
-  ];
-  routes.forEach(([r, p], i) => {
-    c.add(`<div class="chip" id="s03-r${i}" style="left:880px;top:${222 + i * 118}px;width:200px;justify-content:center;opacity:0">${r}</div>`);
-    c.add(`<div class="abs" id="s03-p${i}" style="left:1112px;top:${236 + i * 118}px;font:600 23px/1.2 'JetBrains Mono',monospace;color:#3a3732;opacity:0">${p}</div>`);
-  });
-  node('s03-qwen', 1500, 345, 330, 200, 'Qwen3 1.7B', 'local · Ollama<br>writes the reply', false);
-  c.add(`<div class="abs" id="s03-out" style="left:1500px;top:572px;width:330px;font:600 24px/1.3 Inter,sans-serif;color:#3a3732;opacity:0">→ answer + real<br>product cards</div>`);
-  c.add(`<div class="card" id="s03-photo" style="left:880px;top:740px;width:700px;height:96px;padding:18px 24px;opacity:0;display:flex;align-items:center;gap:18px"><span class="tag" style="position:static">photo</span><span style="font:600 24px/1.2 'JetBrains Mono',monospace">Grounding DINO → FashionSigLIP MaxSim</span></div>`);
-  const P = (d, id) => `<path id="${id}" d="${d}" pathLength="100" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="100 120" stroke-dashoffset="110"/>`;
-  let paths = P('M390 445 L470 445', 's03-c0');
-  routes.forEach((_, i) => (paths += P(`M790 445 C835 445 835 ${255 + i * 118} 880 ${255 + i * 118}`, `s03-c${i + 1}`)));
-  paths += P('M1440 445 L1500 445', 's03-c5');
-  paths += P('M240 530 C240 788 600 788 880 788', 's03-c6');
-  paths += P('M1580 788 C1665 788 1665 650 1665 545', 's03-c7');
-  c.add(`<svg class="abs" style="left:0;top:0" width="1920" height="1080" viewBox="0 0 1920 1080">${paths}</svg>`);
-  const draw = (id, t, d = 0.5) => c.tw(`tl.to("#${id}",{strokeDashoffset:0,duration:${d},ease:"power2.inOut"},${f3(t)});`);
-  const tA = c.T.s03_a.start;
-  c.rise('#s03-shop', tA, 0.6);
-  draw('s03-c0', c.at('s03_a', 'every message'), 0.45);
-  c.pop('#s03-router', c.at('s03_a', 'semantic router'));
-  c.sfx('drop_002.ogg', c.at('s03_a', 'semantic router') + 0.05, 0.4);
-  routes.forEach(([, , phrase], i) => {
-    const t = c.at('s03_b', phrase) - 0.05;
-    draw(`s03-c${i + 1}`, t - 0.2, 0.35);
-    c.pop(`#s03-r${i}`, t);
-    c.sfx(i % 2 ? 'drop_001.ogg' : 'drop_002.ogg', t + 0.04, 0.3);
-  });
-  const tC = c.at('s03_c', 'matching pipeline');
-  routes.forEach((_, i) => c.blurIn(`#s03-p${i}`, tC + i * 0.08, 0.2));
-  draw('s03-c6', tC + 0.1, 0.6);
-  c.rise('#s03-photo', tC + 0.35, 0.6, 24);
-  draw('s03-c5', c.at('s03_c', 'local Qwen3') - 0.25, 0.3);
-  c.pop('#s03-qwen', c.at('s03_c', 'local Qwen3'));
-  draw('s03-c7', c.at('s03_c', 'local Qwen3') + 0.2, 0.45);
-  c.blurIn('#s03-out', c.at('s03_c', 'writes the reply'), 0.25);
-  c.sfx('impactSoft_medium_003.ogg', c.at('s03_c', 'local Qwen3') + 0.03, 0.35);
-  c.outBlur('#root > *', c.dur - 0.25, 0.22);
-};
 
 /* Chapter heading used by every case scene */
 function chapter(c, part, title, t, { x = 130, y = 120 } = {}) {
@@ -573,15 +524,15 @@ B.s06 = (c) => {
   cam(c, w, union([sh.user.box, sh.bubble, link], 30), tR - 0.1, 0.8);
   hl(c, w, sh.bubble, '30 days for full-price items', tR + 0.4, tR + 1.8);
   hl(c, w, link, 'link to the policy page', Math.max(tR + 0.7, c.at('s06_c', 'a link')), tR + 1.8, { below: true, pad: 4 });
-  const t2 = tR + 1.9;
+  const t2 = tR + 1.8;
   const b2 = cap.p2_q02.shots.bottom, b3 = cap.p2_q03.shots.bottom;
   cam(c, w, null, t2 - 0.3, 0.3);
   swap(c, w, 2, 3, t2, 0.3);
   cam(c, w, union([b2.user.box, b2.bubble], 30), t2 + 0.15, 0.6);
-  note(c, w, 'Q2 · 30% off → <em>exchange only, 14 days</em>', 40, 30, t2 + 0.4, t2 + 2.65);
-  swap(c, w, 3, 4, t2 + 2.7, 0.3);
-  cam(c, w, union([b3.user.box, b3.bubble], 30), t2 + 2.7, 0.4);
-  note(c, w, 'Q3 · tag cut → <em>no change-of-mind return</em>', 40, 30, t2 + 2.9, null);
+  note(c, w, 'Q2 · 30% off → <em>exchange only, 14 days</em>', 40, 30, t2 + 0.35, t2 + 2.5);
+  swap(c, w, 3, 4, t2 + 2.55, 0.3);
+  cam(c, w, union([b3.user.box, b3.bubble], 30), t2 + 2.55, 0.4);
+  note(c, w, 'Q3 · tag cut → <em>no change-of-mind return</em>', 40, 30, t2 + 2.7, null);
   closeWins(c);
 };
 
@@ -792,7 +743,7 @@ B.s10 = (c) => {
   closeWins(c);
 };
 
-/* s11 — Part 7: multimodal search · how the auto router decides */
+/* s11 — Part 7: multimodal search · photo and words blended into one search (storefront mode=blend since #30) */
 B.s11 = (c) => {
   const T = c.T;
   c.add(`<div class="eyebrow" id="s11-eb" style="left:130px;top:110px;opacity:0">Part 7 · Multimodal search (CIR)</div>`);
@@ -800,63 +751,35 @@ B.s11 = (c) => {
   c.blurIn('#s11-eb', T.s11_a.start - 0.1, 0.2);
   c.tw(`tl.fromTo("#s11-h1",{opacity:0,filter:"blur(10px)"},{opacity:1,filter:"blur(0px)",duration:.22,ease:"power2.out"},${f3(T.s11_a.start)});`);
   c.sfx('card-slide-5.ogg', T.s11_a.start, 0.32);
-  // two example rows: an edit (blend) and a plain description (rrf)
-  const kw = (s, words) => words.reduce((acc, w0) => acc.replace(w0, `<b class="kw">${w0}</b>`), esc(s));
-  c.css.push(`.kw{font-weight:600;border-radius:6px;padding:0 4px;transition:none}.ex .tx{white-space:normal}`);
-  const rows = [
-    ['M2_002_query_ACN6010_GXM_01.jpg', "Find a similar women's sun protection jacket but in blue color.", ['but', 'in blue'], 300],
-    ['M1_ATN7020_DDO_01.jpg', 'Find the red t-shirt the model is wearing.', [], 610],
-  ];
-  rows.forEach(([img, text, words, y], i) => {
-    c.add(`<div class="abs" id="s11-row${i}" style="left:0;top:${y}px;width:1920px;height:260px;opacity:0">
-      <div class="polaroid" style="left:110px;top:0;width:${150 + 28}px;padding-bottom:14px"><img src="assets/samples/${img}" style="width:150px;height:200px"></div>
-      <div class="pill ex" style="left:330px;top:40px;width:560px;font-size:28px;padding:20px 26px"><span class="tx" id="s11-tx${i}">${kw(text, words)}</span></div>
+  const kw = (s0, words) => words.reduce((acc, w0) => acc.replace(w0, `<b class="kw">${w0}</b>`), esc(s0));
+  c.css.push(`.kw{font-weight:600;border-radius:6px;padding:0 4px}.ex .tx{white-space:normal}`);
+  c.add(`<div class="abs" id="s11-row0" style="left:0;top:360px;width:1000px;height:280px;opacity:0">
+      <div class="polaroid" style="left:110px;top:0;width:${180 + 28}px;padding-bottom:14px"><img src="assets/samples/M2_002_query_ACN6010_GXM_01.jpg" style="width:180px;height:240px"></div>
+      <div class="pill ex" style="left:360px;top:60px;width:560px;font-size:28px;padding:20px 26px"><span class="tx" id="s11-tx0">${kw("Find a similar women's sun protection jacket but in blue color.", ['but', 'in blue'])}</span></div>
     </div>`);
-  });
   c.rise('#s11-row0', c.at('s11_a', 'A photo'), 0.6, 40);
   c.sfx('card-place-1.ogg', c.at('s11_a', 'A photo'), 0.35);
-  // router
-  c.add(`<div class="card" id="s11-router" style="left:980px;top:445px;width:260px;height:130px;padding:22px 24px;border:3px solid ${RED};opacity:0"><div style="font:800 32px/1.1 Inter,sans-serif">Auto router</div><div class="lab" style="margin-top:12px">reads the words</div></div>`);
-  const P = (d, id) => `<path id="${id}" d="${d}" pathLength="100" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="100 120" stroke-dashoffset="110"/>`;
-  c.add(`<svg class="abs" style="left:0;top:0" width="1920" height="1080">${P('M900 380 C940 380 940 490 980 490', 's11-a0')}${P('M900 690 C940 690 940 530 980 530', 's11-a1')}${P('M1240 490 C1290 490 1290 380 1330 380', 's11-a2')}${P('M1240 530 C1290 530 1290 690 1330 690', 's11-a3')}</svg>`);
-  const draw = (id, t, d = 0.4) => c.tw(`tl.to("#${id}",{strokeDashoffset:0,duration:${d},ease:"power2.inOut"},${f3(t)});`);
-  const tR = c.at('s11_b', 'auto router');
-  draw('s11-a0', tR - 0.3, 0.35);
-  c.pop('#s11-router', tR);
-  c.sfx('drop_002.ogg', tR + 0.04, 0.35);
-  // blend: edit words light up, one blended search, α from Qwen3
-  c.add(`<div class="card" id="s11-blend" style="left:1330px;top:300px;width:500px;height:170px;padding:22px 26px;opacity:0">
+  c.add(`<svg class="abs" style="left:0;top:0" width="1920" height="1080"><path id="s11-a0" d="M940 500 L1120 500" pathLength="100" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="100 120" stroke-dashoffset="110"/></svg>`);
+  c.add(`<div class="card" id="s11-blend" style="left:1130px;top:390px;width:620px;height:210px;padding:26px 30px;border:3px solid ${RED};opacity:0">
     <div style="display:flex;align-items:center;gap:14px"><span class="chip red" style="position:static">blend</span><span class="lab">one search</span></div>
-    <div style="font:600 25px/1.3 'JetBrains Mono',monospace;margin-top:16px">α · photo + (1 − α) · words</div>
-    <div style="position:relative;margin-top:18px;height:8px;border-radius:5px;background:#ddd7cd"><div id="s11-knob" class="abs" style="left:0;top:-11px;width:30px;height:30px;border-radius:50%;background:${RED}"></div></div>
+    <div style="font:600 28px/1.3 'JetBrains Mono',monospace;margin-top:20px">α · photo + (1 − α) · words</div>
+    <div style="position:relative;margin-top:24px;height:8px;border-radius:5px;background:#ddd7cd"><div id="s11-knob" class="abs" style="left:0;top:-11px;width:30px;height:30px;border-radius:50%;background:${RED}"></div></div>
   </div>`);
-  c.add(`<div class="tag ink abs" id="s11-alpha" style="left:1330px;top:486px;opacity:0">α = ${LIVE.alpha} · set by Qwen3 (live)</div>`);
-  const tC = c.at('s11_c', 'but');
-  c.tw(`tl.to("#s11-tx0 .kw",{backgroundColor:"${RED}",color:"#fff",duration:.2,stagger:.25},${f3(tC)});`);
-  draw('s11-a2', c.at('s11_c', 'mean blend') - 0.2, 0.35);
-  c.pop('#s11-blend', c.at('s11_c', 'mean blend'));
-  c.sfx('switch_002.ogg', c.at('s11_c', 'mean blend'), 0.25);
-  const tA = c.at('s11_d', 'Qwen3');
-  c.tw(`tl.fromTo("#s11-knob",{x:0},{x:${f3(LIVE.alpha * 440)},duration:1.0,ease:"power2.inOut"},${f3(tA)});`);
-  c.show('#s11-alpha', tA + 0.6, 0.3, '{y:-8}');
-  // rrf: a plain description, two searches, ranks merged
-  c.rise('#s11-row1', T.s11_e.start - 0.2, 0.6, 40);
-  draw('s11-a1', c.at('s11_e', 'rank fusion') - 0.35, 0.35);
-  c.add(`<div class="card" id="s11-rrf" style="left:1330px;top:610px;width:500px;height:170px;padding:22px 26px;opacity:0">
-    <div style="display:flex;align-items:center;gap:14px"><span class="chip red" style="position:static">rrf</span><span class="lab">rank fusion</span></div>
-    <div style="font:600 24px/1.45 'JetBrains Mono',monospace;margin-top:14px">photo search → ranks<br>word search → ranks · merged</div>
-  </div>`);
-  draw('s11-a3', c.at('s11_e', 'rank fusion') - 0.1, 0.35);
-  c.pop('#s11-rrf', c.at('s11_e', 'rank fusion') + 0.15);
-  c.sfx('switch_002.ogg', c.at('s11_e', 'rank fusion') + 0.15, 0.25);
-  c.add(`<div class="lab abs" id="s11-nokw" style="left:330px;top:${610 + 190}px;opacity:0">no edit words → rank fusion</div>`);
-  c.blurIn('#s11-nokw', c.at('s11_e', 'rank fusion') + 0.3, 0.2);
+  c.add(`<div class="tag ink abs" id="s11-alpha" style="left:1130px;top:620px;opacity:0">α = ${LIVE.alpha} · set by Qwen3 (live, every case)</div>`);
+  const tB = c.at('s11_b', 'blends');
+  c.tw(`tl.to("#s11-a0",{strokeDashoffset:0,duration:.4,ease:"power2.inOut"},${f3(tB - 0.3)});`);
+  c.pop('#s11-blend', tB);
+  c.sfx('switch_002.ogg', tB, 0.25);
+  const tQ = c.at('s11_b', 'Qwen3');
+  c.tw(`tl.to("#s11-tx0 .kw",{backgroundColor:"${RED}",color:"#fff",duration:.2,stagger:.25},${f3(tQ)});`);
+  c.tw(`tl.fromTo("#s11-knob",{x:0},{x:${f3(LIVE.alpha * 560)},duration:1.0,ease:"power2.inOut"},${f3(c.at('s11_b', 'how much'))});`);
+  c.show('#s11-alpha', c.at('s11_b', 'how much') + 0.7, 0.3, '{y:-8}');
   c.outBlur('#root > *', c.dur - 0.25, 0.22);
 };
 
 /* s12 — Part 7: the cases, each run live in the UI */
 const CASES = [
-  { line: 's12_a', k: 'p7_m1', id: 'M1_ATN7020', name: 'Target grounding', img: 'M1_ATN7020_DDO_01.jpg', exp: 'M1_target_ATN7020_DEN_10.jpg', target: 'ATN7020', at: 'red tops' },
+  { line: 's12_a', k: 'p7_m1', id: 'M1_ATN7020', name: 'Target grounding', img: 'M1_ATN7020_DDO_01.jpg', exp: 'M1_target_ATN7020_DEN_10.jpg', target: 'ATN7020', at: 'comes back fourth' },
   { line: 's12_b', k: 'p7_m2', id: 'M2_002', name: 'Colour modification', img: 'M2_002_query_ACN6010_GXM_01.jpg', exp: 'M2_002_target_ACN6002_TIT_03.jpg', target: 'ACN6002', at: 'The blue target' },
   { line: 's12_c', k: 'p7_m3', id: 'M3_010', name: 'Attribute preservation', img: 'M3_010_query_AKM7018_DEN_10.jpg', exp: 'M3_010_target_AKM7019_DE1_01.jpg', target: 'AKM7019', at: 'The target' },
   { line: 's12_d', k: 'p7_m4a', id: 'M4_014', name: 'Multi-constraint', img: 'M4_014_query_AKM5037_XTH_01.jpg', exp: 'M4_014_target_AKM7018_DEN_10.jpg', target: 'AKM7018', at: 'Here the expected' },
@@ -882,7 +805,7 @@ B.s12 = (c) => {
       <div class="polaroid" style="left:340px;top:302px;width:${150 + 24}px;padding:12px 12px 0;opacity:.95"><img src="assets/samples/${cs.exp}" style="width:150px;height:200px"><div class="cap">expected</div></div>
       <div class="tag ${hit ? '' : 'ink'}" style="left:340px;top:${302 + 270}px;font-size:17px">${cs.target} ${hit ? `✓ card ${idx + 1}` : '✗ not in top 4'}</div>
       <div class="pill" style="left:70px;top:640px;width:540px;font-size:23px;padding:16px 20px"><span class="tx" style="white-space:normal">${esc(cap[cs.k].text)}</span></div>
-      <div class="chip ${live.mode === 'blend' ? 'red' : ''}" style="left:70px;top:${640 + 130}px;font-size:22px">router → ${live.mode}${live.alpha != null ? ` · α ${live.alpha}` : ''}</div>
+      <div class="chip ${live.mode === 'blend' ? 'red' : ''}" style="left:70px;top:${640 + 130}px;font-size:22px">${live.mode}${live.alpha != null ? ` · α ${live.alpha} (Qwen3)` : ''}</div>
     </div>`);
     c.show(`#${pid}`, t0, 0.3, '{x:-20}');
     if (i < CASES.length - 1) c.out(`#${pid}`, t1 - 0.05, 0.2);
@@ -898,7 +821,7 @@ B.s12 = (c) => {
     const tEnd = i < CASES.length - 1 ? t1 + 0.05 : null;
     if (cs.k === 'p7_diff') hl(c, w, inLog(sh.cards[0]), 'AKM7018 · new colourway', c.at(cs.line, 'the card switches'), tHit - 0.05);
     if (hit) hl(c, w, inLog(sh.cards[idx]), `${cs.target} ✓`, tHit, tEnd);
-    else hl(c, w, row, cs.k === 'p7_m1' ? 'red tops · exact item not in top 4' : 'windbreakers · expected bomber not in top 4', tHit, tEnd);
+    else hl(c, w, row, cs.k === 'p7_m4a' ? 'windbreakers · expected bomber not in top 4' : `${cs.target} not in top 4`, tHit, tEnd);
   });
   closeWins(c);
 };
@@ -924,12 +847,12 @@ B.s13 = (c) => {
     <div class="lab abs" style="left:660px;top:260px">“Find a similar black hooded puffer jacket for kids.” · live top 4</div>
     ${c1.html}
     <div class="abs" style="left:660px;top:${f3(318 + c1.h)}px;font:600 22px/1.3 'JetBrains Mono',monospace;color:#57534d">${skus1}</div>
-    <div class="abs" id="s13-a3" style="left:660px;top:${f3(370 + c1.h)}px;width:1120px;font:600 28px/1.35 Inter,sans-serif;color:#3a3732;opacity:0">Near-identical black puffers outrank KCPJ25F038 · backend rank <b style="color:${RED}">#${LIVE.limitRank}</b> of 12</div>
+    <div class="abs" id="s13-a3" style="left:660px;top:${f3(370 + c1.h)}px;width:1120px;font:600 28px/1.35 Inter,sans-serif;color:#3a3732;opacity:0">A very close puffer, <b>${cap.p7_limit.shots.top.cards[0].sku}</b>, comes first · KCPJ25F038 ${LIVE.limitRank ? `backend rank <b style="color:${RED}">#${LIVE.limitRank}</b> of 12` : `<b style="color:${RED}">not in the backend's top 12</b>`}</div>
   </div>`);
   c.show('#s13-a', T.s13_b.start - 0.15, 0.4, '{y:30}');
   [['s13-l0', 'clutter'], ['s13-l1', 'hand'], ['s13-l2', 'uneven light']].forEach(([id, ph]) => c.show(`#${id}`, c.at('s13_b', ph) - 0.1, 0.25, '{y:-6}'));
-  c.blurIn('#s13-a3', c.at('s13_c', 'outrank'), 0.25);
-  // 2 · look-alike polo (the target is ranked 4th by the backend; out of stock, so the shop shows the next one)
+  c.blurIn('#s13-a3', c.at('s13_c', 'comes first') - 0.2, 0.25);
+  // 2 · look-alike polo (the backend ranks the target high, but it is out of stock, so the shop shows the next one)
   const tD = T.s13_d.start;
   c.tw(`tl.to("#s13-a",{opacity:0,y:-20,duration:.3,ease:"power2.in"},${f3(tD - 0.3)});`);
   const r2 = row('p7_m1003');
@@ -939,10 +862,10 @@ B.s13 = (c) => {
     <div class="lab abs" style="left:660px;top:260px">“Find the black polo shirt the model is wearing.” · live top 4</div>
     ${c2.html}
     <div class="abs" style="left:660px;top:${f3(318 + c2.h)}px;font:600 22px/1.3 'JetBrains Mono',monospace;color:#57534d">${cap.p7_m1003.shots.top.cards.map((x) => x.sku).join(' · ')}</div>
-    <div class="abs" id="s13-b3" style="left:660px;top:${f3(370 + c2.h)}px;width:1120px;font:600 28px/1.35 Inter,sans-serif;color:#3a3732;opacity:0">Backend ranks the target APM7440 <b style="color:${RED}">#${LIVE.m1003Rank}</b>, behind three look-alike polos.<br><span style="color:#8a847a;font-size:24px">It is out of stock, so the shop shows the next match instead.</span></div>
+    <div class="abs" id="s13-b3" style="left:660px;top:${f3(370 + c2.h)}px;width:1120px;font:600 28px/1.35 Inter,sans-serif;color:#3a3732;opacity:0">Backend ranks the target APM7440 <b style="color:${RED}">#${LIVE.m1003Rank}</b>, behind ${LIVE.m1003Rank - 1 === 1 ? 'one look-alike polo' : `${LIVE.m1003Rank - 1} look-alike polos`}.<br><span style="color:#8a847a;font-size:24px">It is out of stock, so the shop shows the next match instead.</span></div>
   </div>`);
   c.show('#s13-b', tD - 0.1, 0.4, '{y:30}');
-  c.blurIn('#s13-b3', tD + 0.6, 0.25);
+  c.blurIn('#s13-b3', tD + 0.25, 0.25);
   // 3 · sibling SKU
   const tE = T.s13_e.start;
   c.tw(`tl.to("#s13-b",{opacity:0,y:-20,duration:.3,ease:"power2.in"},${f3(tE - 0.3)});`);
@@ -953,10 +876,112 @@ B.s13 = (c) => {
     <div class="lab abs" style="left:660px;top:260px">“Find the dark blue lounge set the model is wearing.” · live top 4</div>
     ${c3.html}
     <div class="abs" style="left:660px;top:${f3(318 + c3.h)}px;font:600 22px/1.3 'JetBrains Mono',monospace;color:#57534d">${cap.p7_m1010.shots.top.cards.map((x) => x.sku).join(' · ')}</div>
-    <div class="abs" id="s13-c3" style="left:660px;top:${f3(370 + c3.h)}px;width:1120px;font:600 28px/1.35 Inter,sans-serif;color:#3a3732;opacity:0">Expected BTN7006: not in the top 4.<br><span style="color:#8a847a;font-size:24px">backend · sibling BTN7005 #${LIVE.m1010SiblingRank} · BTN7006 not in top 12</span></div>
+    <div class="abs" id="s13-c3" style="left:660px;top:${f3(370 + c3.h)}px;width:1120px;font:600 28px/1.35 Inter,sans-serif;color:#3a3732;opacity:0">Its twin, BTN7005, comes ${LIVE.m1010SiblingRank === 1 ? 'first' : `#${LIVE.m1010SiblingRank}`}; expected BTN7006 is not in the top 4.<br><span style="color:#8a847a;font-size:24px">backend · sibling BTN7005 #${LIVE.m1010SiblingRank} · BTN7006 ${LIVE.m1010TargetRank ? `#${LIVE.m1010TargetRank}` : 'not in top 12'}</span></div>
   </div>`);
   c.show('#s13-c', tE - 0.1, 0.4, '{y:30}');
   c.blurIn('#s13-c3', tE + 0.2, 0.25);
+};
+
+/* s15 — Part 8: the RFID kiosk, the principle only (the live kiosk is shown on the real device in the talk) */
+function hangtag(id, { w = 150, h = 236 } = {}) {
+  const ant = 'M14 30 h10 v-12 h10 v12 h10 v-12 h10 v12 h10 v-12 h10 v12 h10 M84 30 h10 v12 h10 v-12 h10 v12 h10 v-12 h10 v12 h10';
+  return `<div class="abs" id="${id}" style="width:${w}px;height:${h}px;background:#fff;border-radius:14px;box-shadow:0 16px 36px rgba(17,17,17,.22);padding:18px 14px">
+    <div style="position:absolute;left:50%;top:12px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:${PAPER};box-shadow:inset 0 0 0 2px #d8d2c8"></div>
+    <div style="margin-top:22px;text-align:center;font:800 22px/1 'JetBrains Mono',monospace;letter-spacing:.22em">MODA</div>
+    <div style="margin:10px auto 0;width:96px;height:30px;background:repeating-linear-gradient(90deg,${INK} 0 2px,transparent 2px 4px,${INK} 4px 5px,transparent 5px 8px)"></div>
+    <div style="position:relative;margin:16px auto 0;width:${w - 28}px;height:${h - 136}px;border-radius:10px;background:rgba(225,29,72,.06);border:1.5px dashed rgba(225,29,72,.45)">
+      <svg viewBox="0 0 182 60" width="100%" height="100%" style="position:absolute;inset:0"><path d="${ant}" transform="translate(-6,0) scale(.9,1)" fill="none" stroke="#B4883E" stroke-width="3" stroke-linejoin="round"/></svg>
+      <div id="${id}-chip" style="position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;background:${INK};border-radius:3px"></div>
+    </div>
+  </div>`;
+}
+B.s15 = (c) => {
+  const T = c.T;
+  const GREEN = '#15803D', AMBER = '#C2410C';
+  c.add(`<div class="eyebrow" id="s15-eb" style="left:130px;top:96px;opacity:0">Part 8 · RFID self-scan kiosk</div>`);
+  c.add(`<div class="h2" id="s15-h" style="left:130px;top:136px;opacity:0">Set it down. It knows what it is.</div>`);
+  c.blurIn('#s15-eb', T.s15_a.start - 0.1, 0.2);
+  c.blurIn('#s15-h', T.s15_a.start + 0.1, 0.25);
+  c.sfx('card-slide-5.ogg', T.s15_a.start, 0.3);
+  // the tray reader, the jacket with its hangtag, radio rings
+  const TRAY = { x: 200, y: 820, w: 600, h: 86 };
+  const rx = TRAY.x + TRAY.w / 2, ry = TRAY.y + 10;
+  for (let i = 0; i < 4; i++) c.add(`<div class="abs" id="s15-ring${i}" style="left:${rx - 300}px;top:${ry - 300}px;width:600px;height:600px;border-radius:50%;border:5px solid ${RED};opacity:0;clip-path:inset(0 0 50% 0)"></div>`);
+  c.add(`<div class="abs" id="s15-tray" style="left:${TRAY.x}px;top:${TRAY.y}px;width:${TRAY.w}px;height:${TRAY.h}px;border-radius:22px;background:linear-gradient(#2a2a2e,#141416);box-shadow:0 24px 50px rgba(17,17,17,.28),inset 0 2px 0 rgba(255,255,255,.12);opacity:0">
+    <div style="position:absolute;left:26px;top:31px;width:12px;height:12px;border-radius:50%;background:${RED};box-shadow:0 0 12px ${RED}"></div>
+    <div style="position:absolute;left:52px;top:28px;font:500 20px/1 'JetBrains Mono',monospace;letter-spacing:.18em;color:#e8e3da">RFID READER · TRAY</div></div>`);
+  c.add(`<div class="abs" id="s15-piece" style="left:${rx - 190}px;top:350px;width:330px;height:460px;opacity:0">
+    <div class="card" style="left:0;top:0;width:300px;height:440px;padding:12px;overflow:hidden"><img src="assets/img/tweed_jacket.jpg" style="width:276px;height:416px;object-fit:cover;border-radius:12px;display:block"></div>
+    <svg class="abs" style="left:252px;top:20px" width="90" height="80"><path d="M10 10 C 40 0, 70 30, 72 66" fill="none" stroke="#8f8a82" stroke-width="2.5"/></svg>
+    ${hangtag('s15-tag')}
+  </div>`);
+  c.set('#s15-tag', '{left:262,top:96,rotation:-6}', 0);
+  c.add(`<div class="abs" id="s15-ok" style="left:${rx - 30}px;top:300px;opacity:0"><span class="verdict" style="display:inline-flex;align-items:center;border-radius:12px;padding:10px 16px;font:700 24px/1 Inter,sans-serif;color:#fff;background:${GREEN}">✓ on the tray</span></div>`);
+  c.add(`<div class="abs" id="s15-swipe" style="left:-160px;top:600px;width:120px;height:120px;border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,.25);opacity:0"><img src="assets/img/sun_jacket.jpg" style="width:100%;height:100%;object-fit:cover;object-position:50% 30%"></div>`);
+  // right column: inside the tag → the code → the registry
+  const X = 1010;
+  c.add(`<div class="abs" id="s15-lens" style="left:${X}px;top:290px;width:400px;height:250px;border-radius:24px;background:#fff;box-shadow:0 24px 60px rgba(17,17,17,.18);opacity:0;padding:22px 26px">
+    <div class="lab">inside the tag</div>
+    <svg viewBox="0 0 300 120" width="320" height="128" style="margin-top:14px"><path d="M10 60 h22 v-30 h22 v30 h22 v-30 h22 v30 h20 M188 60 h20 v30 h22 v-30 h22 v30 h22 v-30 h22" fill="none" stroke="#B4883E" stroke-width="5" stroke-linejoin="round"/><rect x="130" y="42" width="38" height="38" rx="5" fill="${INK}"/></svg>
+    <div style="display:flex;justify-content:space-between;font:500 20px/1 'JetBrains Mono',monospace;color:#57534d;margin-top:6px"><span>antenna</span><span style="color:${INK};font-weight:700">chip</span><span>antenna</span></div>
+  </div>`);
+  c.add(`<svg class="abs" id="s15-path" style="left:0;top:0;overflow:visible" width="1920" height="1080"><path id="s15-path-a" d="M ${rx + 222} 564 C ${rx + 330} 564, ${X - 110} 624, ${X - 10} 624" fill="none" stroke="${RED}" stroke-width="3" stroke-dasharray="10 10" opacity="0"/></svg>`);
+  const epc = RF.epc.match(/.{4}/g).join(' ');
+  c.add(`<div class="abs" id="s15-code" style="left:${X}px;top:560px;border-radius:20px;background:${INK};color:#fff;opacity:0;padding:20px 26px">
+    <div style="font:600 18px/1 'JetBrains Mono',monospace;letter-spacing:.16em;color:#FF8FA8">TAG ANSWERS · EPC</div>
+    <div id="s15-epc" style="font:700 36px/1 'JetBrains Mono',monospace;letter-spacing:.04em;margin-top:14px;white-space:nowrap">${epc}</div></div>`);
+  c.add(`<div class="abs" id="s15-look" style="left:${X}px;top:712px;opacity:0"><div class="lab">looked up in the tag registry</div>
+    <div style="display:flex;gap:14px;margin-top:16px">${[[RF.product, INK], [RF.colour, '#3B82C4'], [RF.size, RED]].map(([t, bg], i) => `<span id="s15-k${i}" style="opacity:0;display:inline-block;border-radius:12px;padding:12px 18px;font:700 26px/1 Inter,sans-serif;color:#fff;background:${bg}">${esc(t)}</span>`).join('')}</div></div>`);
+  // the read rule (s15_d)
+  const row = (i, ok, what, why) => `<div class="abs" id="s15-r${i}" style="left:0;top:${150 + i * 78}px;width:760px;height:64px;opacity:0;display:flex;align-items:center;gap:18px;background:#fff;border-radius:16px;padding:0 20px;box-shadow:0 10px 24px rgba(17,17,17,.08)">
+      <span style="display:inline-block;min-width:150px;text-align:center;border-radius:10px;padding:9px 12px;font:700 22px/1 Inter,sans-serif;color:#fff;background:${ok ? GREEN : AMBER}">${ok ? '✓ counts' : '✕ ignored'}</span>
+      <span style="font:600 26px/1 Inter,sans-serif">${what}</span><span style="font:500 20px/1 'JetBrains Mono',monospace;color:#57534d;margin-left:auto">${why}</span></div>`;
+  c.add(`<div class="abs" id="s15-rule" style="left:${X}px;top:290px;width:780px;height:420px;opacity:0">
+    <div class="lab">a read counts only if the piece</div>
+    <div style="display:flex;gap:14px;margin-top:16px"><span class="chip" style="position:static;font-size:24px">rests ≥ ${RF.rule.rest_s} s</span><span class="chip" style="position:static;font-size:24px">signal &gt; ${RF.rule.rssi_min_dbm} dBm</span></div>
+    ${row(0, true, 'Set down on the tray', `${RF.log.placed_s} s`)}${row(1, false, 'Swiped past', `${RF.log.swipe_s} s`)}${row(2, false, 'Stock 1 m away', `${RF.log.weak_dbm} dBm`)}
+    <div class="mono abs" style="left:0;top:392px;font-size:18px;color:#6b665e;white-space:nowrap">values from the kiosk's reader log (simulated reads)</div>
+  </div>`);
+
+  const tA = T.s15_a.start, tC = T.s15_c.start, tD = T.s15_d.start;
+  c.rise('#s15-tray', tA + 0.2, 0.6, 40);
+  c.tw(`tl.fromTo("#s15-piece",{opacity:0,y:-520,rotation:-4},{opacity:1,y:0,rotation:0,duration:.9,ease:"bounce.out"},${f3(tA + 0.5)});`);
+  c.sfx('drop_002.ogg', tA + 0.85, 0.55);
+  const tTag = c.at('s15_b', 'small tag');
+  c.tw(`tl.to("#s15-tag",{rotation:4,scale:1.12,duration:.35,ease:"power2.out",yoyo:true,repeat:1},${f3(tTag - 0.1)});`);
+  c.show('#s15-lens', tTag, 0.45, '{x:-30}');
+  const tRadio = c.at('s15_b', 'sends out radio');
+  for (let k = 0; k < 3; k++)
+    for (let i = 0; i < 4; i++)
+      c.tw(`tl.fromTo("#s15-ring${i}",{opacity:.95,scale:.12},{opacity:0,scale:1.15,duration:.95,ease:"power1.out",immediateRender:false},${f3(tRadio + k * 1.0 + i * 0.25)});`);
+  c.sfx('glitch_002.ogg', tRadio + 0.05, 0.18);
+  const tAns = c.at('s15_b', 'answers');
+  c.tw(`tl.to("#s15-tag-chip",{background:"${RED}",boxShadow:"0 0 0 10px rgba(225,29,72,.25)",duration:.25,yoyo:true,repeat:3},${f3(tAns)});`);
+  c.out('#s15-lens', tAns - 0.1, 0.25);
+  c.show('#s15-code', tAns, 0.4, '{x:-30}');
+  c.tw(`tl.fromTo("#s15-path-a",{opacity:0,strokeDashoffset:200},{opacity:1,strokeDashoffset:0,duration:.6,ease:"power2.out"},${f3(tAns - 0.15)});`);
+  c.tw(`tl.fromTo("#s15-epc",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:1.1,ease:"steps(29)"},${f3(tAns + 0.25)});`);
+  c.sfx('click_002.ogg', tAns + 0.25, 0.35);
+  c.show('#s15-look', tC, 0.3);
+  [['product', 0], ['colour', 1], ['size', 2]].forEach(([ph, i]) => {
+    c.pop(`#s15-k${i}`, c.at('s15_c', ph) - 0.05, 0.4);
+    c.sfx('card-place-1.ogg', c.at('s15_c', ph), 0.35);
+  });
+  // the rule: the code column gives way to the three cases
+  c.tw(`tl.to("#s15-code, #s15-look, #s15-path",{opacity:0,y:-16,duration:.3,ease:"power2.in"},${f3(tD - 0.35)});`);
+  c.show('#s15-rule', tD - 0.05, 0.35, '{y:20}');
+  const t0 = c.at('s15_d', 'rests on the tray');
+  c.show('#s15-r0', t0 - 0.1, 0.3, '{x:24}');
+  c.pop('#s15-ok', t0, 0.4);
+  const t1 = c.at('s15_d', 'swipe past');
+  c.tw(`tl.fromTo("#s15-swipe",{opacity:1,x:0},{opacity:1,x:${TRAY.w + 420},duration:.9,ease:"none",immediateRender:false},${f3(t1 - 0.2)});`);
+  c.set('#s15-swipe', '{opacity:0}', t1 + 0.75);
+  c.show('#s15-r1', t1, 0.3, '{x:24}');
+  c.sfx('impactSoft_medium_003.ogg', t1 + 0.1, 0.3);
+  const t2 = c.at('s15_d', 'stock nearby');
+  c.show('#s15-r2', t2, 0.3, '{x:24}');
+  c.sfx('impactSoft_medium_003.ogg', t2 + 0.1, 0.3);
+  c.outBlur('#root > *', c.dur - 0.25, 0.22);
 };
 
 /* s14 — Outro */
@@ -969,11 +994,9 @@ B.s14 = (c) => {
   const three = [['reads.', 'reads'], ['looks.', 'looks'], ['remembers.', 'remembers']];
   c.add(`<div class="abs" style="left:0;right:0;top:500px;text-align:center;font:700 64px/1 Inter,sans-serif;letter-spacing:-.02em">${three.map(([w], i) => `<span class="w" id="s14-t${i}" style="opacity:0;margin:0 18px;${i === 1 ? `color:${RED}` : ''}">${w}</span>`).join('')}</div>`);
   three.forEach(([, ph], i) => c.blurIn(`#s14-t${i}`, c.at('s14_a', ph) - 0.05, 0.18));
-  c.add(`<div class="abs" id="s14-next" style="left:560px;top:650px;width:800px;height:120px;border-radius:22px;border:2px solid rgba(255,255,255,.25);display:flex;align-items:center;gap:26px;padding:0 30px;opacity:0">
-    <svg width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="${RED}" stroke-width="1.6" stroke-linecap="round"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/><path d="M2 9a6 6 0 0 0 0 6M22 9a6 6 0 0 1 0 6"/></svg>
-    <div><div style="font:700 18px/1 'JetBrains Mono',monospace;letter-spacing:.16em;color:${RED}">NEXT UP</div><div style="font:700 38px/1.2 Inter,sans-serif;margin-top:8px">RFID self-scan kiosk</div></div></div>`);
-  c.rise('#s14-next', c.at('s14_a', 'Next up') - 0.1, 0.6, 30);
-  c.add(`<div class="abs" id="s14-cred" style="left:0;right:0;top:880px;text-align:center;font:500 19px/1.6 'JetBrains Mono',monospace;color:#8f8a82;opacity:0">YODY catalogue · Next.js · FastAPI · Qdrant · FashionSigLIP · Grounding DINO · Qwen3 1.7B (Ollama)<br>Voice: VoxCPM2 · Video: HyperFrames · Music: Sascha Ende, ende.app (CC BY 4.0) · SFX: Kenney (CC0)</div>`);
+  c.add(`<div class="abs" id="s14-store" style="left:0;right:0;top:640px;text-align:center;font:600 40px/1 Inter,sans-serif;color:#cfc9bf;opacity:0">online · in the store</div>`);
+  c.rise('#s14-store', c.at('s14_a', 'online') - 0.1, 0.6, 24);
+  c.add(`<div class="abs" id="s14-cred" style="left:0;right:0;top:880px;text-align:center;font:500 19px/1.6 'JetBrains Mono',monospace;color:#8f8a82;opacity:0">YODY catalogue · Next.js · FastAPI · Qdrant · FashionSigLIP · Grounding DINO · Qwen3 1.7B (Ollama) · RFID: Nextwaves UHF readers<br>Voice: VoxCPM2 · Video: HyperFrames · Music: Sascha Ende, ende.app (CC BY 4.0) · SFX: Kenney (CC0)</div>`);
   c.show('#s14-cred', c.T.s14_a.start + 0.2, 0.6);
 };
 
