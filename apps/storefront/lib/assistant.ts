@@ -1067,7 +1067,7 @@ async function imageAnswer(
       const isMultimodal = rawMessage.length > 0;
       if (isMultimodal) {
         form.append('query', rawMessage);
-        form.append('mode', 'auto');
+        form.append('mode', 'blend');
       }
 
       const endpoint = isMultimodal ? `${backend}/api/v1/search/multimodal` : `${backend}/api/v1/search/image`;
