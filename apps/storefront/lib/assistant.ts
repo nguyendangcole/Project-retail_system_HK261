@@ -1065,9 +1065,10 @@ async function imageAnswer(
       form.append('use_detection', 'true');
 
       const isMultimodal = rawMessage.length > 0;
+      const requestedMode = 'blend';
       if (isMultimodal) {
         form.append('query', rawMessage);
-        form.append('mode', 'blend');
+        form.append('mode', requestedMode);
       }
 
       const endpoint = isMultimodal ? `${backend}/api/v1/search/multimodal` : `${backend}/api/v1/search/image`;
@@ -1076,8 +1077,9 @@ async function imageAnswer(
       if (!res.ok) throw new Error(`AI backend responded ${res.status}`);
       const data = (await res.json()) as {
         results?: { product_id?: string; matched_view?: string; alternate_views?: string[] }[];
-        mode_used?: string;
-        alpha_used?: number | null;
+        // MultimodalSearchResponse (backend/app/schemas/search.py): the fusion actually used and, for blend, the image weight
+        mode?: string;
+        alpha?: number | null;
       };
       const matched = storeProductsFor(data.results ?? [], products);
       // For pure image search, re-rank if asked has constraints; for multimodal, trust the fused backend ranking.
@@ -1094,7 +1096,7 @@ async function imageAnswer(
         ? `Visual search already matched these ${shown.length} products from the shopper's uploaded image. Reply in the same language as the shopper's request and recommend the best matches from these products (do not ask for the image again). Shopper's request: "${rawMessage.slice(0, 240)}"`
         : 'Visual search matched these products from the shopper’s photo. Introduce and compare these visually similar products concisely for the shopper.';
       const aiAnswer = shown.length ? await backendGenerateForProducts(backend, genQuery, shown, fmt) : null;
-      const reply = photoReply(list, asked, ctx, list.length ? null : 'none', null, isMultimodal ? data.mode_used ?? 'auto' : null, aiAnswer, cardFor);
+      const reply = photoReply(list, asked, ctx, list.length ? null : 'none', null, isMultimodal ? data.mode ?? requestedMode : null, aiAnswer, cardFor);
       reply.session_id = sessionId;
       return reply;
     } catch (err) {
