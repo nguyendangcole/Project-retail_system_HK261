@@ -1,90 +1,90 @@
 {
-  "total": 239.644,
-  "lastVoiceEnd": 237.344,
+  "total": 253.133,
+  "lastVoiceEnd": 250.533,
   "scenes": [
     {
       "id": "s01",
       "name": "Hook",
       "start": 0,
-      "dur": 5.255
+      "dur": 5.504
     },
     {
       "id": "s02",
       "name": "Meet MODA",
-      "start": 5.255,
-      "dur": 10.009
+      "start": 5.504,
+      "dur": 10.159
     },
     {
       "id": "s04",
       "name": "Part 0 · Saved chats",
-      "start": 15.264,
-      "dur": 12.178
+      "start": 15.663,
+      "dur": 13.329
     },
     {
       "id": "s05",
       "name": "Part 1 · Chitchat",
-      "start": 27.442,
-      "dur": 9.892
+      "start": 28.992,
+      "dur": 11.299
     },
     {
       "id": "s06",
       "name": "Part 2 · Policy Q&A",
-      "start": 37.334,
-      "dur": 20.275
+      "start": 40.291,
+      "dur": 21.92
     },
     {
       "id": "s07",
       "name": "Part 3 · Text search + filters",
-      "start": 57.609,
-      "dur": 31.406
+      "start": 62.211,
+      "dur": 34.235
     },
     {
       "id": "s08",
       "name": "Part 4 · Clarification",
-      "start": 89.015,
-      "dur": 14.551
+      "start": 96.446,
+      "dur": 14.949
     },
     {
       "id": "s09",
       "name": "Part 5 · Mixed intent",
-      "start": 103.566,
-      "dur": 14.2
+      "start": 111.395,
+      "dur": 15.504
     },
     {
       "id": "s10",
       "name": "Part 6 · Image search",
-      "start": 117.766,
-      "dur": 21.33
+      "start": 126.899,
+      "dur": 21.437
     },
     {
       "id": "s11",
       "name": "Part 7 · Multimodal · one blended search",
-      "start": 139.096,
-      "dur": 12.224
+      "start": 148.336,
+      "dur": 12.556
     },
     {
       "id": "s12",
       "name": "Part 7 · Multimodal · cases",
-      "start": 151.32,
-      "dur": 32.995
+      "start": 160.892,
+      "dur": 34.998
     },
     {
       "id": "s13",
       "name": "Part 7 · Limitations",
-      "start": 184.315,
-      "dur": 26.353
+      "start": 195.89,
+      "dur": 27.188
     },
     {
       "id": "s15",
       "name": "Part 8 · RFID kiosk · how a tag is read",
-      "start": 210.668,
-      "dur": 21.689
+      "start": 223.078,
+      "dur": 22.463
     },
     {
       "id": "s14",
       "name": "Outro",
-      "start": 232.357,
-      "dur": 7.287
+      "start": 245.541,
+      "dur": 7.592
     }
   ]
 }

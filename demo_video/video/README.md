@@ -8,9 +8,16 @@ was captured again on 2026-12-07 after #30 (the storefront now always sends `mod
 how the in-store RFID kiosk reads a tag, as an animation; the kiosk itself is shown on the real device
 in the talk. The voice is VoxCPM2, run locally.
 
-Rendered film: [`../output/moda_demo.mp4`](../output/moda_demo.mp4) (3:59, 1920×1080, 30 fps, English voice + subtitles).
+Rendered film: [`../output/moda_demo.mp4`](../output/moda_demo.mp4) (4:13, 1920×1080, 30 fps, English voice + subtitles).
 The narrator is the voice the user picked by ear on 2026-12-06 (sample 2 of 12, "warm, expressive female
 narrator"; the default of the `project-demo-video` skill). Every line is cloned from that sample.
+
+**Pacing (review of the 3:59 cut, 2026-12-07).** The camera and the red boxes move as one: the camera
+reaches its framing and settles, then the box appears, and the box fades out before the camera moves
+on or the screen changes (`placeHighlights` in `tools/build.mjs`). Every box stays at least
+0.5 s + 0.22 s a word of its label (min 1.3 s). UI beats may trail the words a little rather than be
+cut short, and `node tools/build.mjs` reports any box shown too briefly, any beat running behind its
+line and any spare time, so `TIMING` can be tuned from numbers.
 
 ## What is where
 
@@ -45,7 +52,7 @@ uv venv --python 3.11 .venv && uv pip install --python .venv/bin/python voxcpm s
 .venv/bin/python tools/gen_voice.py narration.json assets/voice --device cpu \
   --ref-wav assets/voice/ref/picked_v1_female_warm_story.wav \
   --ref-text "Part eight: the RFID self-scan kiosk. Place a jacket on the tray, and the screen already knows which one it is."
-PAUSE_MAX=0.32 PAUSE_KEEP=0.25 PAUSE_PY=.venv/bin/python MAX_TEMPO=1.12 bash tools/make_audio.sh voice
+PAUSE_MAX=0.4 PAUSE_KEEP=0.3 PAUSE_PY=.venv/bin/python MAX_TEMPO=1.12 bash tools/make_audio.sh voice
 
 # 2. composition + music bed (the bed follows the film's length)
 node tools/build.mjs

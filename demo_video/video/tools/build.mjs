@@ -34,20 +34,20 @@ const PAPER = '#F4F1EB';
 /* Timing: the voice is the clock                                      */
 /* ------------------------------------------------------------------ */
 const TIMING = {
-  s01: { lead: 0.4, tail: 0.6 },
-  s02: { lead: 0.25, gap: 0.4, post: { s02_a: 0.4 }, tail: 1.3 },
-  s04: { lead: 0.5, post: { s04_a: 0.8 }, tail: 0.8 },
-  s05: { lead: 0.4, gap: 0.4, tail: 1.1 },
-  s06: { lead: 0.4, gap: 0.35, post: { s06_a: 1.2, s06_b: 0.6 }, tail: 5.1 },
-  s07: { lead: 0.4, gap: 0.35, post: { s07_a: 0.8, s07_b: 1.5, s07_c: 0.8, s07_d: 0.8 }, tail: 1.0 },
-  s08: { lead: 0.4, post: { s08_a: 3.1 }, tail: 1.8 },
-  s09: { lead: 0.4, gap: 0.4, post: { s09_a: 0.8 }, tail: 2.3 },
-  s10: { lead: 0.4, gap: 0.35, post: { s10_a: 0.4, s10_b: 0.7 }, tail: 0.8 },
-  s11: { lead: 0.4, gap: 0.35, tail: 1.3 },
-  s12: { lead: 0.6, gap: 0.45, tail: 0.8 },
-  s13: { lead: 0.4, gap: 0.4, post: { s13_a: 0.3, s13_c: 0.85, s13_d: 1.0 }, tail: 1.3 },
-  s15: { lead: 0.4, gap: 0.4, post: { s15_a: 0.5, s15_b: 0.6, s15_c: 0.6 }, tail: 1.2 },
-  s14: { lead: 0.5, tail: 2.3 },
+  s01: { lead: 0.5, tail: 0.7 },
+  s02: { lead: 0.25, gap: 0.4, post: { s02_a: 0.45 }, tail: 1.4 },
+  s04: { lead: 0.6, post: { s04_a: 1.6 }, tail: 0.8 },
+  s05: { lead: 0.4, gap: 0.4, tail: 2.45 },
+  s06: { lead: 0.4, gap: 0.4, post: { s06_a: 1.1, s06_b: 0.6 }, tail: 6.8 },
+  s07: { lead: 0.4, gap: 0.4, post: { s07_a: 0.8, s07_b: 2.9, s07_c: 1.8, s07_d: 0.8 }, tail: 1.2 },
+  s08: { lead: 0.4, post: { s08_a: 4.6 }, tail: 0.7 },
+  s09: { lead: 0.4, gap: 0.4, post: { s09_a: 0.8 }, tail: 3.6 },
+  s10: { lead: 0.4, gap: 0.4, post: { s10_a: 0.45, s10_b: 0.8 }, tail: 0.6 },
+  s11: { lead: 0.4, gap: 0.4, tail: 1.4 },
+  s12: { lead: 0.6, gap: 0.5, post: { s12_a: 1.2 }, tail: 1.4 },
+  s13: { lead: 0.4, gap: 0.4, post: { s13_a: 0.3, s13_c: 0.9, s13_d: 1.0 }, tail: 1.8 },
+  s15: { lead: 0.4, gap: 0.4, post: { s15_a: 0.5, s15_b: 0.75, s15_c: 0.65 }, tail: 1.5 },
+  s14: { lead: 0.5, tail: 2.6 },
 };
 
 const durOf = (id, text) => (voice[id] ? voice[id].duration : words(text) / 2.85 + 0.3);
@@ -143,6 +143,12 @@ function ctxFor(sc) {
     sfx: (file, t, vol = 0.45) => SFX.push({ file, t: f3(sc.start + t), vol }),
     add: (h) => c.html.push(h),
     tw: (s) => c.js.push(s),
+    // pacing reports: the scene must last until t; a beat runs `late` s after the line it goes with
+    need: (t, what = '') => { if (t > (c.needT ?? 0)) { c.needT = f3(t); c.needWhat = what; } },
+    lag: (line, planned, actual) => {
+      if (actual - planned > 0.25) PACE.push(`  ~ ${sc.id}: "${line}" beat runs ${f3(actual - planned)}s after its line → add post before ${line}`);
+      else if (planned - actual > 0.3) SLACK.push(`  · ${sc.id}: ${f3(planned - actual)}s spare before ${line}`);
+    },
   };
   // animation verbs
   c.show = (sel, t, d = 0.35, from = '{}') => c.tw(`tl.fromTo(${q(sel)},Object.assign({opacity:0},${from}),{opacity:1,x:0,y:0,scale:1,duration:${d},ease:"power3.out"},${f3(t)});`);
@@ -176,7 +182,7 @@ function typePill(c, id, text, t, cps = 30) {
 function win(c, { key, x, y, vw, url, shots, z = 5 }) {
   const vh = Math.round((vw * 810) / 1440);
   const b = vw / 1440;
-  const w = { key, x, y, vw, vh, b, st: { s: b, x: 0, y: 0 }, shots, id: `${c.id}-${key}`, ov: [] };
+  const w = { key, x, y, vw, vh, b, st: { s: b, x: 0, y: 0 }, shots, id: `${c.id}-${key}`, ov: [], moves: [], swaps: [], hls: [] };
   w.img = (i) => `#${w.id}-i${i}`;
   c.add(`<div class="win" id="${w.id}" style="left:${x}px;top:${y}px;width:${vw}px;height:${vh + 36}px;z-index:${z};opacity:0">
   <div class="win-bar"><i></i><i></i><i></i><div class="win-url" id="${w.id}-url">${esc(url)}</div></div>
@@ -200,28 +206,66 @@ function camFor(w, r, maxS = 2.1) {
   y = Math.min(0, Math.max(w.vh - 810 * s, y));
   return { s: f3(s), x: f3(x), y: f3(y) };
 }
+/* Camera and highlight boxes move as one (review of the 3:59 cut): the camera reaches its framing
+   and settles, then the box appears; the box fades out before the camera moves on or the screen
+   changes. Camera moves run a little slower than in the first cuts. */
+const CAM_PACE = 1.15;
+const HL_IN = 0.4, HL_OUT = 0.3, HL_SETTLE = 0.08;
+const HL_REPORT = [];
+const PACE = [];
+const SLACK = [];
 function cam(c, w, r, t, d = 0.9, maxS) {
   const st = camFor(w, r, maxS);
+  d = f3(d * CAM_PACE);
   w.st = st;
+  w.moves.push({ t: f3(t), d, st });
   c.tw(`tl.to("#${w.id}-cam",{scale:${st.s},x:${st.x},y:${st.y},duration:${d},ease:"power2.inOut"},${f3(t)});`);
 }
 function swap(c, w, from, to, t, d = 0.28) {
+  w.swaps.push({ t: f3(t), d });
   c.tw(`tl.to(${q(w.img(to))},{opacity:1,duration:${d},ease:"power1.inOut"},${f3(t)});`);
   if (from != null) c.tw(`tl.set(${q(w.img(from))},{opacity:0},${f3(t + d + 0.01)});`);
 }
-/** A highlight box over a css rect, placed for the camera state it will appear under. */
-function hl(c, w, r, label, t, t2, { st = null, pad = 6, below = false, clipBottom = 676, right = false } = {}) {
-  if (t2 && t2 < t + 0.9) { console.warn(`  ! ${c.id}: highlight "${label}" would show ${f3(t2 - t)}s; holding 0.9s`); t2 = t + 0.9; }
-  const S = st || w.st;
-  const rr = { x: r.x - pad, y: r.y - pad, w: r.w + pad * 2, h: Math.min(r.h, clipBottom - r.y) + pad * 2 };
-  const id = c.uid('hl');
-  const L = f3(rr.x * S.s + S.x), Tp = f3(rr.y * S.s + S.y), W = f3(rr.w * S.s), H = f3(rr.h * S.s);
-  const isBelow = below || Tp < 56;
-  w.ov.push(`<div class="hl${isBelow ? ' below' : ''}${right ? ' r' : ''}" id="${id}" style="left:${L}px;top:${Tp}px;width:${W}px;height:${H}px;opacity:0">${label ? `<b>${label}</b>` : ''}</div>`);
-  c.tw(`tl.fromTo("#${id}",{opacity:0,scale:1.05},{opacity:1,scale:1,duration:.32,ease:"power3.out"},${f3(t)});`);
-  if (t2) c.tw(`tl.to("#${id}",{opacity:0,duration:.2},${f3(t2)});`);
-  c.sfx('select_008.ogg', t + 0.02, 0.32);
-  return id;
+/** A highlight box over a css rect, placed for the camera state it will appear under.
+ *  Recorded here; closeWins() times it against the window's camera moves and screen swaps. */
+function hl(c, w, r, label, t, t2, { st = null, pad = 6, below = false, clipBottom = 676, right = false, keepOnSwap = false } = {}) {
+  w.hls.push({ r, label, t: f3(t), t2: t2 == null ? null : f3(t2), st: st || w.st, pad, below, clipBottom, right, keepOnSwap });
+}
+const sameSt = (a, b) => Math.abs(a.s - b.s) < 0.002 && Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) < 0.5;
+/** How long a box must stay to be seen and its label read. */
+const holdFor = (label) => (label ? Math.max(1.3, 0.5 + 0.22 * words(label)) : 1.0);
+function placeHighlights(c, w) {
+  const moves = [...w.moves].sort((a, b) => a.t - b.t);
+  const init = { s: f3(w.b), x: 0, y: 0 };
+  const sceneStart = SCENES.find((x) => x.id === c.id).start;
+  for (const h of w.hls) {
+    let t = h.t;
+    const before = moves.filter((m) => m.t <= t + 0.001);
+    const cur = before.length ? before[before.length - 1] : null;
+    if (!sameSt(cur ? cur.st : init, h.st)) {
+      const own = moves.find((m) => m.t > t && sameSt(m.st, h.st));
+      if (own && own.t - t < 2) t = f3(own.t + own.d + HL_SETTLE);
+      else console.warn(`  ✗ ${c.id}: box "${h.label}" at ${t}s is placed for another camera framing`);
+    } else if (cur && cur.t + cur.d + HL_SETTLE > t) t = f3(cur.t + cur.d + HL_SETTLE);
+    const nextMove = moves.find((m) => m.t > t + 0.001 && !sameSt(m.st, h.st));
+    const nextSwap = h.keepOnSwap ? null : w.swaps.find((x) => x.t > t + 0.001);
+    const limit = Math.min(nextMove ? nextMove.t : Infinity, nextSwap ? nextSwap.t : Infinity, c.dur);
+    const end = f3(Math.min(h.t2 == null ? Infinity : h.t2, limit - HL_OUT));
+    const shown = f3(end - t);
+    const need = f3(holdFor(h.label));
+    if (shown < need - 0.01)
+      HL_REPORT.push({ scene: c.id, label: h.label || '(box)', at: f3(sceneStart + t), local: t, shown, need, by: nextMove && nextMove.t === limit ? 'camera move' : nextSwap && nextSwap.t === limit ? 'screen change' : limit === c.dur ? 'scene end' : 'its end time' });
+    if (shown <= 0.2) continue;
+    const S = h.st;
+    const rr = { x: h.r.x - h.pad, y: h.r.y - h.pad, w: h.r.w + h.pad * 2, h: Math.min(h.r.h, h.clipBottom - h.r.y) + h.pad * 2 };
+    const id = c.uid('hl');
+    const L = f3(rr.x * S.s + S.x), Tp = f3(rr.y * S.s + S.y), W = f3(rr.w * S.s), H = f3(rr.h * S.s);
+    const isBelow = h.below || Tp < 56;
+    w.ov.push(`<div class="hl${isBelow ? ' below' : ''}${h.right ? ' r' : ''}" id="${id}" style="left:${L}px;top:${Tp}px;width:${W}px;height:${H}px;opacity:0">${h.label ? `<b>${h.label}</b>` : ''}</div>`);
+    c.tw(`tl.fromTo("#${id}",{opacity:0,scale:1.04},{opacity:1,scale:1,duration:${HL_IN},ease:"power2.out"},${t});`);
+    if (end < c.dur - HL_OUT) c.tw(`tl.to("#${id}",{opacity:0,duration:${HL_OUT},ease:"power1.in"},${end});`);
+    c.sfx('select_008.ogg', t + 0.02, 0.32);
+  }
 }
 /** A dark callout inside the window, in view coordinates. */
 function note(c, w, html, x, y, t, t2) {
@@ -247,6 +291,7 @@ function typeInto(c, w, text, t, cps = 42, showAt = 0) {
 }
 function closeWins(c) {
   for (const w of Object.values(c.wins || {})) {
+    placeHighlights(c, w);
     const i = c.html.findIndex((h) => h.includes(`@@OV:${w.id}@@`));
     c.html[i] = c.html[i].replace(`@@OV:${w.id}@@`, w.ov.join('\n'));
   }
@@ -397,13 +442,13 @@ function staged(c, fn) {
   stage(c, inner);
 }
 /** Typed → sent → reply, on a window whose shots are [typed, sent, top, (bottom)]. */
-function chatTurn(c, w, k, t, { typed = 0, sent = 1, top = 2, text = null, showAt = 0, cps = 42 } = {}) {
+function chatTurn(c, w, k, t, { typed = 0, sent = 1, top = 2, text = null, showAt = 0, cps = 52 } = {}) {
   const qq = text ?? cap[k].text;
   const tEnd = typeInto(c, w, qq, t, cps, showAt);
   c.sfx('click_002.ogg', tEnd + 0.12, 0.4);
   swap(c, w, typed, sent, tEnd + 0.12, 0.08);
-  swap(c, w, sent, top, tEnd + 0.8, 0.3);
-  return f3(tEnd + 1.1);
+  swap(c, w, sent, top, tEnd + 0.65, 0.3);
+  return f3(tEnd + 0.95);
 }
 /** A css-rect crop of a still, shown at display width dispW. Returns its markup and scale. */
 function cropOf(shot, r, dispW, x, y, extra = '') {
@@ -426,31 +471,34 @@ B.s04 = (c) => {
   const p0 = cap.p0;
   const S0 = { s: w.b, x: 0, y: 0 };
   const acc = p0.header.account, spk = p0.header.toggle;
-  hl(c, w, { x: acc.x - 6, y: acc.y - 6, w: acc.w + 12, h: acc.h + 12 }, 'signed in · demo.shopper@moda.test', c.at('s04_a', 'Sign in'), c.at('s04_a', 'chat bubble') - 0.05, { st: S0, below: true, pad: 2, right: true });
-  hl(c, w, { x: spk.x - 6, y: spk.y - 6, w: spk.w + 12, h: spk.h + 12 }, 'open the assistant', c.at('s04_a', 'chat bubble'), c.T.s04_a.end + 0.35, { st: S0, pad: 2, clipBottom: 900 });
-  const tOpen = c.T.s04_a.end + 0.3;
+  hl(c, w, { x: acc.x - 6, y: acc.y - 6, w: acc.w + 12, h: acc.h + 12 }, 'signed in', c.at('s04_a', 'Sign in'), c.at('s04_a', 'chat bubble') - 0.05, { st: S0, below: true, pad: 2, right: true });
+  const tBub = c.at('s04_a', 'chat bubble');
+  const tOpen = Math.max(tBub + 1.7, c.T.s04_a.end + 0.3);
+  hl(c, w, { x: spk.x - 6, y: spk.y - 6, w: spk.w + 12, h: spk.h + 12 }, 'open the assistant', tBub, tOpen - 0.3, { st: S0, pad: 2, clipBottom: 900 });
   swap(c, w, 0, 1, tOpen, 0.25);
   c.sfx('click_002.ogg', tOpen, 0.35);
   const L = c.T.s04_b;
-  const tPast = Math.max(tOpen + 0.6, L.start - 0.1);
+  const tPast = Math.max(tOpen + 0.8, L.start - 0.1);
+  c.lag('s04_b', L.start - 0.1, tPast);
   swap(c, w, 1, 2, tPast, 0.25);
   c.sfx('click_002.ogg', tPast, 0.35);
   const list = { x: p0.panel.x + 4, y: p0.panel.y + 30, w: p0.panel.w - 8, h: 560 };
-  hl(c, w, list, 'Your chats · saved to the account', tPast + 0.3, c.at('s04_b', 'Reopen') - 0.05, { clipBottom: 900 });
-  note(c, w, 'Signed in → <em>saved to your account</em><small>guests: this browser tab only</small>', 60, 560, tPast + 0.4, c.at('s04_b', 'start a new'));
-  const tRe = c.at('s04_b', 'Reopen');
+  const HOLD = 1.4;
+  const tRe = Math.max(c.at('s04_b', 'Reopen'), tPast + 0.35 + 1.8 + 0.35);
+  hl(c, w, list, 'Your chats', tPast + 0.35, tRe - 0.35, { clipBottom: 900 });
+  const d = p0.items[0].del;
+  hl(c, w, { x: d.x - 4, y: d.y - 4, w: d.w + 8, h: d.h + 8 }, 'delete', tPast + 0.75, tRe - 0.35, { clipBottom: 900, pad: 4, right: true });
+  const noteId = note(c, w, 'Signed in → <em>saved to your account</em><small>guests: this browser tab only</small>', 60, 560, tPast + 0.4, null);
   swap(c, w, 2, 3, tRe, 0.25);
   c.sfx('click_002.ogg', tRe, 0.35);
-  hl(c, w, { x: p0.panel.x + 4, y: 110, w: p0.panel.w - 8, h: 520 }, `Reopened: “${esc(p0.reopened.name)}”`, tRe + 0.2, c.at('s04_b', 'delete') - 0.05, { clipBottom: 900, right: true });
-  const tDel = c.at('s04_b', 'delete');
-  swap(c, w, 3, 2, tDel, 0.2);
-  const d = p0.items[0].del;
-  hl(c, w, { x: d.x - 4, y: d.y - 4, w: d.w + 8, h: d.h + 8 }, 'delete', tDel + 0.15, c.at('s04_b', 'start a new') - 0.05, { clipBottom: 900, pad: 4, right: true });
-  const tNew = c.at('s04_b', 'start a new');
-  swap(c, w, 2, 4, tNew, 0.22);
+  const tNew = Math.max(c.at('s04_b', 'start a new'), tRe + 0.2 + HOLD + 0.35);
+  hl(c, w, { x: p0.panel.x + 4, y: 110, w: p0.panel.w - 8, h: 520 }, 'Reopened', tRe + 0.2, tNew - 0.35, { clipBottom: 900, right: true });
+  c.out(`#${noteId}`, tNew - 0.3);
+  swap(c, w, 3, 4, tNew, 0.22);
   c.sfx('click_002.ogg', tNew, 0.35);
   const r = p0.resetBox;
   hl(c, w, { x: r.x, y: r.y + 2, w: r.width, h: r.height - 4 }, 'New chat', tNew + 0.15, null, { clipBottom: 900, pad: 4, below: true });
+  c.need(tNew + 0.15 + HOLD + 0.3, 'New chat');
   closeWins(c);
 };
 
@@ -472,12 +520,13 @@ B.s05 = (c) => {
     c.sfx('drop_001.ogg', tTag + 0.03, 0.4);
   });
   const w = win(c, { key: 'w', ...WIN, url: URL_A, shots: ['p1_chitchat-typed', 'p1_chitchat-sent', 'p1_chitchat-top'] });
-  const tUI = c.at('s05_b', 'chitchat') + 1.85;
+  const tUI = c.at('s05_b', 'chitchat') + 1.4;
   toUI(c, w, tUI);
   const tR = chatTurn(c, w, 'p1_chitchat', tUI + 0.25, { cps: 60 });
   const sh = cap.p1_chitchat.shots.top;
   cam(c, w, union([sh.user.box, sh.bubble], 40), tR - 0.15, 0.8);
   hl(c, w, sh.bubble, 'a friendly reply · no cards', tR + 0.6, null);
+  c.need(tR - 0.15 + 0.8 * CAM_PACE + 0.1 + holdFor('a friendly reply · no cards') + 0.2, 'friendly reply');
   closeWins(c);
 };
 
@@ -522,17 +571,21 @@ B.s06 = (c) => {
   const sh = cap.p2_q01.shots.top;
   const link = { x: sh.bubble.x, y: sh.bubble.y + sh.bubble.h + 9.5, w: 160, h: 34 };
   cam(c, w, union([sh.user.box, sh.bubble, link], 30), tR - 0.1, 0.8);
-  hl(c, w, sh.bubble, '30 days for full-price items', tR + 0.4, tR + 1.8);
-  hl(c, w, link, 'link to the policy page', Math.max(tR + 0.7, c.at('s06_c', 'a link')), tR + 1.8, { below: true, pad: 4 });
-  const t2 = tR + 1.8;
+  const tB1 = tR - 0.1 + 0.8 * CAM_PACE + 0.1;
+  const tLink = Math.max(tB1 + 0.3, c.at('s06_c', 'a link'));
+  const tEnd1 = Math.max(tB1 + 2.0, tLink + 1.8);
+  hl(c, w, sh.bubble, '30 days for full-price items', tB1, tEnd1);
+  hl(c, w, link, 'link to the policy page', tLink, tEnd1, { below: true, pad: 4 });
+  const t2 = tEnd1 + 0.65;
   const b2 = cap.p2_q02.shots.bottom, b3 = cap.p2_q03.shots.bottom;
   cam(c, w, null, t2 - 0.3, 0.3);
   swap(c, w, 2, 3, t2, 0.3);
   cam(c, w, union([b2.user.box, b2.bubble], 30), t2 + 0.15, 0.6);
-  note(c, w, 'Q2 · 30% off → <em>exchange only, 14 days</em>', 40, 30, t2 + 0.35, t2 + 2.5);
-  swap(c, w, 3, 4, t2 + 2.55, 0.3);
-  cam(c, w, union([b3.user.box, b3.bubble], 30), t2 + 2.55, 0.4);
-  note(c, w, 'Q3 · tag cut → <em>no change-of-mind return</em>', 40, 30, t2 + 2.7, null);
+  note(c, w, 'Q2 · 30% off → <em>exchange only, 14 days</em>', 40, 30, t2 + 0.5, t2 + 2.55);
+  swap(c, w, 3, 4, t2 + 2.6, 0.3);
+  cam(c, w, union([b3.user.box, b3.bubble], 30), t2 + 2.6, 0.5);
+  note(c, w, 'Q3 · tag cut → <em>no change-of-mind return</em>', 40, 30, t2 + 2.85, null);
+  c.need(t2 + 2.85 + 2.3, 'Q3 note');
   closeWins(c);
 };
 
@@ -558,19 +611,24 @@ B.s07 = (c) => {
     c.show('#s07-hard', tHard + 0.1, 0.25, '{y:-8}');
   });
   const w = win(c, { key: 'w', ...WIN, url: URL_A, shots: ['p3_c9-typed', 'p3_c9-sent', 'p3_c9-top', 'p3_c5-top'] });
-  const tUI = c.at('s07_b', 'hard price filter') + 0.9;
+  const tUI = c.at('s07_b', 'hard price filter') + 0.4;
   toUI(c, w, tUI);
   const tR = chatTurn(c, w, 'p3_c9', tUI + 0.45);
   note(c, w, '<em>FashionSigLIP</em> · ranks by meaning', 960, 700, c.at('s07_b', 'FashionSigLIP'), tR + 0.2);
   cam(c, w, { x: 60, y: 230, w: 1360, h: 460 }, tR - 0.1, 0.8);
   const prices = cap.p3_c9.shots.top.cards.map((x) => x.price).join(' · ');
-  hl(c, w, inLog(cardsRow('p3_c9')), `every price ≤ 350,000₫ · ${prices}`, tR + 0.45, c.T.s07_c.start - 0.1);
-  const tC = c.T.s07_c.start;
+  const tP9 = tR - 0.1 + 0.8 * CAM_PACE + 0.1;
+  hl(c, w, inLog(cardsRow('p3_c9')), 'every price ≤ 350,000₫', tP9, tP9 + 1.9);
+  note(c, w, `<em>hard filter</em> · ${prices}`, 760, 700, tP9 + 0.3, tP9 + 1.9);
+  const tC = Math.max(c.T.s07_c.start, tP9 + 1.9 + 0.3 + 0.35);
+  c.lag('s07_c', c.T.s07_c.start, tC);
   cam(c, w, null, tC - 0.35, 0.4);
   swap(c, w, 2, 3, tC, 0.3);
-  note(c, w, 'Men’s polo shirt <em>without stripes</em>', 560, 30, tC + 0.2, c.T.s07_d.start - 0.15);
+  const tNs = Math.max(c.at('s07_c', 'no stripes'), tC + 0.4 + 0.8 * CAM_PACE + 0.1);
+  note(c, w, 'Men’s polo shirt <em>without stripes</em>', 560, 30, tC + 0.2, tNs + 1.8);
   cam(c, w, { x: 60, y: 230, w: 1360, h: 460 }, tC + 0.4, 0.8);
-  hl(c, w, inLog(cardsRow('p3_c5')), 'no stripes on any card', c.at('s07_c', 'no stripes'), c.T.s07_d.start - 0.15);
+  hl(c, w, inLog(cardsRow('p3_c5')), 'no stripes on any card', tNs, tNs + 1.8);
+  c.lag('s07_d', c.T.s07_d.start - 0.15, tNs + 1.8 + 0.3);
   // multi-query translation: the live plan for the picnic request
   const tD = c.T.s07_d.start;
   c.tw(`tl.to("#${w.id}",{opacity:0,scale:.96,duration:.3,ease:"power2.in"},${f3(tD - 0.3)});`);
@@ -629,13 +687,15 @@ B.s08 = (c) => {
     c.sfx('glitch_002.ogg', c.at('s08_a', 'too vague') + 0.23, 0.25);
   });
   const w = win(c, { key: 'w', ...WIN, url: URL_A, shots: ['p4_t1-typed', 'p4_t1-sent', 'p4_t1-top', 'p4_t2-typed', 'p4_t2-sent', 'p4_t2-top'] });
-  const tUI = c.at('s08_a', 'asks instead') + 0.7;
+  const tUI = c.at('s08_a', 'asks instead') + 0.45;
   toUI(c, w, tUI);
   const tR = chatTurn(c, w, 'p4_t1', tUI + 0.4);
   const sh = cap.p4_t1.shots.top;
   cam(c, w, union([sh.user.box, sh.bubble], 40), tR - 0.1, 0.8);
-  hl(c, w, sh.bubble, 'Clarification needed → a question', tR + 0.45, Bl.start - 0.25);
-  const tB = Bl.start;
+  const tQ1 = tR - 0.1 + 0.8 * CAM_PACE + 0.1;
+  hl(c, w, sh.bubble, 'Clarification needed → a question', tQ1, tQ1 + 1.7);
+  const tB = Math.max(Bl.start, tQ1 + 1.7 + 0.3 + 0.45);
+  c.lag('s08_b', Bl.start, tB);
   cam(c, w, null, tB - 0.45, 0.4);
   const tR2 = chatTurn(c, w, 'p4_t2', tB, { typed: 3, sent: 4, top: 5, showAt: tB - 0.05 });
   c.tw(`tl.set(${q(w.img(3))},{opacity:1},${f3(tB - 0.02)});tl.set(${q(w.img(2))},{opacity:0},${f3(tB)});`);
@@ -643,6 +703,7 @@ B.s08 = (c) => {
   cam(c, w, { x: 60, y: 230, w: 1360, h: 460 }, tR2 - 0.1, 0.8);
   const c0 = card('p4_t2', 0);
   hl(c, w, inLog(c0), `${esc(c0.title)} · ${c0.price}`, tR2 + 0.75, null);
+  c.need(Math.max(tR2 + 0.75, tR2 - 0.1 + 0.8 * CAM_PACE + 0.1) + holdFor(`${c0.title} · ${c0.price}`) + 0.2, 'turn-2 card');
   closeWins(c);
 };
 
@@ -672,6 +733,7 @@ B.s09 = (c) => {
   const link = { x: sh.bubble.x, y: sh.bubble.y + sh.bubble.h + 9.5, w: 160, h: 34 };
   cam(c, w, union([sh.user.box, sh.bubble, link], 30), tR - 0.1, 0.8);
   hl(c, w, sh.bubble, 'both answered · polos: yes · returns: 30 days', tR + 0.7, null);
+  c.need(Math.max(tR + 0.7, tR - 0.1 + 0.8 * CAM_PACE + 0.1) + holdFor('both answered · polos: yes · returns: 30 days') + 0.2, 'mixed answer');
   hl(c, w, link, '', tR + 1.2, null, { pad: 4 });
   note(c, w, 'live route: <em>policy</em> · no product cards', 330, 26, tR + 0.05, null);
   closeWins(c);
@@ -730,16 +792,21 @@ B.s10 = (c) => {
   toUI(c, w, tUI);
   swap(c, w, 0, 1, tUI + 0.7, 0.3);
   cam(c, w, { x: 60, y: 200, w: 1380, h: 470 }, tUI + 0.9, 0.8);
-  hl(c, w, inLog(card('p6_m1007', 0)), 'BCSP25F020 · the exact item', Math.max(tUI + 1.75, c.at('s10_c', 'The exact') + 0.4), c.T.s10_d.start - 0.1);
-  note(c, w, `card shows the <em>${esc(LIVE.p6CardColour)}</em> colourway<small>dataset limit: the matched studio photo is the khaki one</small>`, 700, 70, c.at('s10_c', 'shown in khaki'), c.T.s10_d.start - 0.1);
-  const tP = c.T.s10_d.start;
+  const tEx = Math.max(tUI + 0.9 + 0.8 * CAM_PACE + 0.1, c.at('s10_c', 'The exact') + 0.4);
+  const tKh = c.at('s10_c', 'shown in khaki');
+  const tP = Math.max(c.T.s10_d.start, tEx + 1.9 + 0.6, tKh + 3.6 + 0.3);
+  c.lag('s10_d', c.T.s10_d.start, tP);
+  hl(c, w, inLog(card('p6_m1007', 0)), 'BCSP25F020 · the exact item', tEx, tP - 0.6);
+  note(c, w, `card shows the <em>${esc(LIVE.p6CardColour)}</em> colourway<small>dataset limit: the matched studio photo is the khaki one</small>`, 700, 70, tKh, tP - 0.3);
   c.tw(`tl.set("#${w.id}-url",{textContent:"localhost:3000${cap.p6_pdp.href}"},${f3(tP)});`);
   cam(c, w, null, tP - 0.3, 0.35);
   swap(c, w, 1, 2, tP, 0.3);
   c.sfx('click_002.ogg', tP, 0.35);
   const pd = cap.p6_pdp;
   const S0 = { s: w.b, x: 0, y: 0 };
-  hl(c, w, { x: pd.colorLine.x - 4, y: pd.colorLine.y - 2, w: 300, h: pd.colorLine.h + 6 }, 'Dark Blue = the photo’s colour', c.at('s10_d', 'colour') - 0.2, null, { st: S0, clipBottom: 900, below: true });
+  const tDB = Math.max(c.at('s10_d', 'colour') - 0.2, tP - 0.3 + 0.35 * CAM_PACE + 0.1);
+  hl(c, w, { x: pd.colorLine.x - 4, y: pd.colorLine.y - 2, w: 300, h: pd.colorLine.h + 6 }, 'Dark Blue = the photo’s colour', tDB, null, { st: S0, clipBottom: 900, below: true });
+  c.need(tDB + holdFor('Dark Blue = the photo’s colour') + 0.2, 'Dark Blue');
   closeWins(c);
 };
 
@@ -817,11 +884,21 @@ B.s12 = (c) => {
     const sh = cap[cs.k].shots.top;
     const row = inLog(cardsRow(cs.k));
     const tHit = Math.min(c.at(cs.line, cs.at), t1 - 1.3);
-    cam(c, w, union([sh.user.photo, row], 14), Math.max(t0 + 0.35, tHit - 1.4), 0.7);
+    const camIn = Math.max(t0 + 0.35, tHit - 1.4);
+    cam(c, w, union([sh.user.photo, row], 14), camIn, 0.7);
     const tEnd = i < CASES.length - 1 ? t1 + 0.05 : null;
-    if (cs.k === 'p7_diff') hl(c, w, inLog(sh.cards[0]), 'AKM7018 · new colourway', c.at(cs.line, 'the card switches'), tHit - 0.05);
-    if (hit) hl(c, w, inLog(sh.cards[idx]), `${cs.target} ✓`, tHit, tEnd);
-    else hl(c, w, row, cs.k === 'p7_m4a' ? 'windbreakers · expected bomber not in top 4' : `${cs.target} not in top 4`, tHit, tEnd);
+    const missLabel = cs.k === 'p7_m4a' ? 'windbreakers · expected bomber not in top 4' : `${cs.target} not in top 4`;
+    let boxAt = Math.max(tHit, camIn + 0.7 * CAM_PACE + 0.08);
+    if (cs.k === 'p7_diff') {
+      const tSw = Math.max(c.at(cs.line, 'the card switches'), camIn + 0.7 * CAM_PACE + 0.08);
+      hl(c, w, inLog(sh.cards[0]), 'AKM7018 · new colourway', tSw, null);
+      boxAt = Math.max(boxAt, tSw + 1.0);
+    }
+    if (hit) hl(c, w, inLog(sh.cards[idx]), `${cs.target} ✓`, boxAt, tEnd);
+    else hl(c, w, row, missLabel, boxAt, tEnd);
+    const needI = holdFor(hit ? `${cs.target} ✓` : missLabel);
+    if (i < CASES.length - 1) c.lag(CASES[i + 1].line, c.T[CASES[i + 1].line].start - 0.35, boxAt + needI + 0.7);
+    else c.need(boxAt + needI + 0.3, `${cs.target} box`);
   });
   closeWins(c);
 };
@@ -1007,6 +1084,8 @@ fs.mkdirSync(path.join(ROOT, 'compositions'), { recursive: true });
 for (const sc of SCENES) {
   const c = ctxFor(sc);
   B[sc.id](c);
+  if (c.needT && c.needT > sc.dur + 0.05) PACE.push(`  ~ ${sc.id}: needs +${f3(c.needT - sc.dur)}s of tail (${c.needWhat})`);
+  else if (c.needT && c.needT < sc.dur - 0.3) SLACK.push(`  · ${sc.id}: ${f3(sc.dur - c.needT)}s spare tail`);
   const file = `<template>
   <style>${BASE_CSS}${c.css.join('\n')}</style>
   <div id="root" data-composition-id="${sc.id}" data-width="1920" data-height="1080">
@@ -1117,5 +1196,12 @@ ${sfxTags.join('\n')}
 `;
 fs.writeFileSync(path.join(ROOT, 'index.html'), index);
 fs.writeFileSync(path.join(ROOT, 'data', 'timeline.json'), JSON.stringify({ total: TOTAL, lastVoiceEnd, scenes: SCENES.map((s) => ({ id: s.id, name: s.name, start: s.start, dur: s.dur })) }, null, 2));
+const NEEDS = [];
+if (SLACK.length) { console.log('spare time:'); SLACK.forEach((x) => console.log(x)); }
+if (PACE.length) { console.log('beats running behind their lines:'); PACE.forEach((x) => console.log(x)); }
+if (HL_REPORT.length) {
+  console.log(`highlight boxes shown shorter than they need (${HL_REPORT.length}):`);
+  for (const r of HL_REPORT) console.log(`  ~ ${r.scene} @${r.at.toFixed(1)}s (local ${r.local}) "${r.label}" ${r.shown}s < ${r.need}s, cut by ${r.by}`);
+}
 console.log(`built ${SCENES.length} scenes · ${groups.length} caption groups · ${SFX.length} sfx · total ${TOTAL}s (${Math.floor(Math.round(TOTAL) / 60)}:${String(Math.round(TOTAL) % 60).padStart(2, '0')}) · voice clips ${voiceTags.length}`);
 SCENES.forEach((s) => console.log(`  ${s.id} ${s.name.padEnd(32)} ${s.start.toFixed(1).padStart(6)} +${s.dur.toFixed(1)}`));
