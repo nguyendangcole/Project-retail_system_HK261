@@ -6,7 +6,12 @@ whole film keeps one voice. Each clip is checked for a plausible speaking rate
 and regenerated with another seed when it is off.
 
 Usage: python gen_voice.py <narration.json> <out_dir> [--device cpu] [--only id,id]
+       [--ref-wav sample.wav --ref-text "what the sample says"]
 Writes <out_dir>/<line id>.wav (48 kHz mono) and <out_dir>/voice.json (durations).
+
+--ref-wav: clone every line, the reference line too, from a sample the user picked by ear
+(e.g. one of several designed voices). A fresh design run gives a different take from the
+one they heard, so clone from the exact sample instead.
 """
 import argparse
 import json
@@ -25,6 +30,8 @@ ap.add_argument("out")
 ap.add_argument("--device", default="cpu")
 ap.add_argument("--only", default="")
 ap.add_argument("--ref-seeds", default="7,42,1234")
+ap.add_argument("--ref-wav", default="")
+ap.add_argument("--ref-text", default="")
 args = ap.parse_args()
 
 os.makedirs(args.out, exist_ok=True)
@@ -73,7 +80,15 @@ def gen(text, seed, **kw):
 
 ref_line = next(l for l in lines if l["id"] == ref_id)
 ref_path = os.path.join(args.out, f"{ref_id}.wav")
-if not os.path.exists(ref_path) or (only and ref_id in only):
+prompt_text = ref_line["text"]
+if args.ref_wav:
+    # the picked sample is the voice: trim it and clone every line from it
+    ref_path = os.path.join(args.out, "_ref_picked.wav")
+    w, sr = sf.read(args.ref_wav, dtype="float32")
+    sf.write(ref_path, trim(w if w.ndim == 1 else w.mean(axis=1)), sr)
+    prompt_text = args.ref_text
+    ref_id = None
+elif not os.path.exists(ref_path) or (only and ref_id in only):
     best = None
     for seed in [int(s) for s in args.ref_seeds.split(",")]:
         t = time.time()
@@ -101,7 +116,7 @@ for line in lines:
     t = time.time()
     chosen = None
     for attempt, seed in enumerate([11, 23, 37]):
-        wav = gen(text, seed, prompt_wav_path=ref_path, prompt_text=ref_line["text"])
+        wav = gen(text, seed, prompt_wav_path=ref_path, prompt_text=prompt_text)
         ok, dur, rate = plausible(text, wav)
         print(f"{lid} seed={seed} dur={dur:.2f}s rate={rate:.2f} ok={ok}", flush=True)
         if chosen is None or (ok and not chosen[0]) or (ok == chosen[0] and abs(rate - 2.5) < abs(chosen[3] - 2.5)):

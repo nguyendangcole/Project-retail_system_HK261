@@ -1,0 +1,497 @@
+{
+  "search": {
+    "p7_m1": {
+      "query": "find me the top wearing",
+      "mode": "blend",
+      "alpha": 0.7,
+      "alpha_source": "llm",
+      "detection": {
+        "label": "dress tracksuit",
+        "confidence": 0.496,
+        "box": [
+          209,
+          476,
+          986,
+          1600
+        ]
+      },
+      "top12": [
+        "ATN7024",
+        "WCLT26F002",
+        "ATN7020",
+        "CVN7172",
+        "ATN7025",
+        "WCTL25F010",
+        "ATN7022",
+        "WCLT26F008",
+        "WCTL25F022",
+        "ALN7024",
+        "ATN7011",
+        "WCSK26S111"
+      ],
+      "first_matched_view": "TRA_06"
+    },
+    "p7_m2": {
+      "query": "Find a similar women's sun protection jacket but in blue color.",
+      "mode": "blend",
+      "alpha": 0.7,
+      "alpha_source": "llm",
+      "detection": {
+        "label": "dress tracksuit",
+        "confidence": 0.4871,
+        "box": [
+          267,
+          19,
+          855,
+          1488
+        ]
+      },
+      "top12": [
+        "ACN6010",
+        "ACN6002",
+        "WESJ25S002",
+        "MEJA25S007",
+        "AKM7015",
+        "WCWC25F045",
+        "AKN7034",
+        "MCWC26F012",
+        "AKM7021",
+        "MCWC25F024",
+        "AKM5037",
+        "MCWC25F044"
+      ],
+      "first_matched_view": "GXM_01"
+    },
+    "p7_m3": {
+      "query": "Same black style and polyester fabric, but as a jacket.",
+      "mode": "blend",
+      "alpha": 0.7,
+      "alpha_source": "llm",
+      "detection": {
+        "label": "jacket",
+        "confidence": 0.3732,
+        "box": [
+          32,
+          235,
+          1167,
+          1332
+        ]
+      },
+      "top12": [
+        "AKM7018",
+        "AKM7021",
+        "AKM7019",
+        "SWM7004",
+        "AKM7011",
+        "WCJA25F071",
+        "WCWC26F003",
+        "MCPJ25F018",
+        "WCWC26S003",
+        "AKN7034",
+        "MEJA25S007",
+        "WCJA25F068"
+      ],
+      "first_matched_view": "DEN_10"
+    },
+    "p7_m4a": {
+      "query": "Find a similar item but in black color, designed as a bomber jacket.",
+      "mode": "blend",
+      "alpha": 0.7,
+      "alpha_source": "llm",
+      "detection": {
+        "label": "polo jacket",
+        "confidence": 0.3633,
+        "box": [
+          118,
+          65,
+          810,
+          1128
+        ]
+      },
+      "top12": [
+        "AKM5037",
+        "AKM7015",
+        "WCJA25F092",
+        "WCWC26A001",
+        "WCWC26S001",
+        "WCWC26S003",
+        "MATJ25F015",
+        "AKM4027",
+        "WCWC25F045",
+        "MCJA25F091",
+        "MCWC26A001",
+        "MCWC26S001"
+      ],
+      "first_matched_view": "XTH_01"
+    },
+    "p7_m4b": {
+      "query": "Find a similar item but in black color, designed as a jacket, tailored for kids.",
+      "mode": "blend",
+      "alpha": 0.7,
+      "alpha_source": "llm",
+      "detection": {
+        "label": "polo shirt jacket tracks",
+        "confidence": 0.3371,
+        "box": [
+          53,
+          74,
+          1161,
+          1468
+        ]
+      },
+      "top12": [
+        "AKM7015",
+        "AKK7002",
+        "WCWC25F045",
+        "MEJA25S007",
+        "KESJ25S001",
+        "MCWC25F044",
+        "WCWC26S003",
+        "MCWC25F024",
+        "AKM5037",
+        "MCSJ26A002",
+        "MEJA25A037",
+        "MCWC26F012"
+      ],
+      "first_matched_view": "TIT_12"
+    },
+    "p7_diff": {
+      "query": "Find me a similar product but in a different color",
+      "mode": "blend",
+      "alpha": 0.7,
+      "alpha_source": "llm",
+      "detection": {
+        "label": "jacket",
+        "confidence": 0.3732,
+        "box": [
+          32,
+          235,
+          1167,
+          1332
+        ]
+      },
+      "top12": [
+        "AKM7018",
+        "AKM7021",
+        "AKM7011",
+        "AKM7019",
+        "SWM7004",
+        "WCJA25F071",
+        "WCJA26F102",
+        "MCJA25F063",
+        "MCPJ25F018",
+        "MEJA25S007",
+        "WCWC26F003",
+        "WCWC26S003"
+      ],
+      "first_matched_view": "DEN_10"
+    },
+    "p7_limit": {
+      "query": "Find a similar black hooded puffer jacket for kids.",
+      "mode": "blend",
+      "alpha": 0.7,
+      "alpha_source": "llm",
+      "detection": {
+        "label": "jacket tracksuit",
+        "confidence": 0.4216,
+        "box": [
+          143,
+          0,
+          848,
+          997
+        ]
+      },
+      "top12": [
+        "PHK5001",
+        "PHK4002",
+        "PHM4001",
+        "WCPJ26F017",
+        "MCPJ25F009",
+        "WCPJ25F011",
+        "MCPJ26F011",
+        "WCPJ25F037",
+        "MCPJ26F008",
+        "PHN4000",
+        "WCPJ26F011",
+        "WCPJ26F010"
+      ],
+      "first_matched_view": "DEN_08"
+    },
+    "p7_m1003": {
+      "query": "Find the black polo shirt the model is wearing.",
+      "mode": "blend",
+      "alpha": 0.7,
+      "alpha_source": "llm",
+      "detection": {
+        "label": "tracksuit",
+        "confidence": 0.3968,
+        "box": [
+          175,
+          12,
+          935,
+          1600
+        ]
+      },
+      "top12": [
+        "MAPO25S174",
+        "APM7440",
+        "MCPO25S045",
+        "MCPO25S109",
+        "MAPO25S108",
+        "MCKN26F009",
+        "MAPO25S039",
+        "MCPO26A065",
+        "MCPO25A166",
+        "MAPO25S033",
+        "MAPO25S051",
+        "APM7355"
+      ],
+      "first_matched_view": "SK002_01"
+    },
+    "p7_m1010": {
+      "query": "Find the dark blue lounge set the model is wearing.",
+      "mode": "blend",
+      "alpha": 0.7,
+      "alpha_source": "llm",
+      "detection": {
+        "label": "dress tracksuit",
+        "confidence": 0.5394,
+        "box": [
+          403,
+          13,
+          1417,
+          2625
+        ]
+      },
+      "top12": [
+        "BTN7005",
+        "SDN7009",
+        "MCSL25F030",
+        "MASL25F041",
+        "SDM7006",
+        "WCSP26F001",
+        "SGM7013",
+        "MCSL25F036",
+        "WASL25F005",
+        "MATP25F020",
+        "MCST25S055",
+        "MCJT25S031"
+      ],
+      "first_matched_view": "NAV_11"
+    },
+    "p6_m1007": {
+      "query": null,
+      "mode": null,
+      "alpha": null,
+      "alpha_source": null,
+      "detection": {
+        "label": "dress tracksuit",
+        "confidence": 0.5616,
+        "box": [
+          183,
+          0,
+          1002,
+          1572
+        ]
+      },
+      "top12": [
+        "BCSP25F020",
+        "QJK7033",
+        "BCSP25F002",
+        "KCSL26F003",
+        "BTST25S034",
+        "QNK6022",
+        "BCST26S004",
+        "WCSP25F006",
+        "QMK6004",
+        "SGM7013",
+        "MASL25F001",
+        "KCCS26S003"
+      ],
+      "first_matched_view": "SK002_01"
+    }
+  },
+  "chat": {
+    "B1a": {
+      "query": "What should I wear to a job interview?",
+      "answer": "For a job interview, it's best to choose professional and appropriate attire. Here are the most relevant options based on your requirements:\n\n1. **Men's long-sleeve wrinkle-resistant checked shirt (SKU: MOSH26A005)**  \n   - Type: Shirt  \n   - Color: Grey|Blue|Beige  \n   - Target Group: Men  \n   - Description: Regular-fit shirt in polyester with long sleeves, a collar, buttons, wrinkle resistance and shape retention.  \n   - Price: 599,000₫  \n   - Availability: In stock  \n   - Available Sizes: M, L, XL, 2XL, 3XL  \n\n2. **Men's slim-fit wrinkle-resistant shirt (SKU: MOSH26A019)**  \n   - Type: Shirt  \n   - Color: White|Grey|Blue  \n   - Target Group: Men  \n   - Description: Slim-fit shirt in polyester with a collar, buttons, wrinkle resistance and a soft hand feel.  \n   - Price: 399,000₫  \n   - Availability: In stock  \n   - Available Sizes: 2XL, 3XL, L, XL, M  \n\n3. **Men's long-sleeve coffee yarn shirt (SKU: SMM6103)**  \n   - Type: Shirt  \n   - Color: Blue|White|Black  \n   - Target Group: Men  \n   - Description: Shirt in polyester coffee yarn with long sleeves, a collar, buttons, UV protection, quick-drying fabric, high absorbency, recycled fibres and eco-friendly materials.  \n   - Price: 49,000₫  \n   - Availability: In stock  \n   - Available Sizes: M, L, 2XL, 3XL, XL  \n\n4. **Men's long-sleeve nano polyester shirt (SKU: SMM4073)**  \n   - Type: Shirt  \n   - Color: Blue|White|Black  \n   - Target Group: Men  \n   - Description: Shirt in nano polyester with long sleeves, a collar, buttons, UPF 50+ sun protection, UV protection, quick-drying fabric, high absorbency, wrinkle resistance, a lightweight build and a soft hand feel.  \n   - Price: 199,000₫  \n   - Availability: In stock  \n   - Available Sizes: 2XL  \n\n**Recommendation:**  \n- The **Men's slim-fit wrinkle-resistant shirt (SKU: MOSH26A019)** is ideal for a professional look with a slim fit and wrinkle resistance.  \n- The **Men's long-sleeve nano polyester shirt (SKU: SMM4073)** offers a lightweight, soft feel with UPF 50+ protection, making it suitable for a formal interview.  \n- The **Men's long-sleeve coffee yarn shirt (SKU: SMM6103)** is eco-friendly and offers UV protection, which is a good choice for a professional setting.",
+      "plan": {
+        "route": "product",
+        "planner": "llm",
+        "product_queries": [
+          "formal button-up shirt and tailored trousers",
+          "smart office shirt for formal occasions",
+          "classic tailored trousers and solid polo shirt"
+        ],
+        "policy_queries": [],
+        "step_back_product_queries": [],
+        "step_back_policy_queries": [],
+        "focus_sku": null
+      },
+      "products": [
+        "MOSH26A005",
+        "MOSH26A019",
+        "SMM6103",
+        "SMM4073",
+        "MOSH25A174"
+      ],
+      "sources": []
+    },
+    "B1b": {
+      "query": "What should I wear for the picnic",
+      "answer": "For a picnic, consider the following options based on your preferences and needs:\n\n1. **Women's loose-fit lounge set (WCST25S033)**: This is a comfortable and stylish option with a loose fit. It is available in S, M, and L sizes and comes in beige, yellow, and green. It is in stock.\n\n2. **Women's lounge set (WCST26S009)**: This is a more formal option with a cotton fabric and available in red and black. It is in stock and available in S, M, and L sizes.\n\n3. **Men's short-sleeve checked nano polyester shirt (SCM7106)**: This is a lightweight and comfortable shirt with features like UV protection and quick-drying fabric. It is available in M, L, XL, 2XL, and 3XL sizes and is in stock.\n\nIf you're looking for a more casual outfit, the **Women's loose-fit lounge set** (WCST25S033) is a good choice due to its comfortable and stylish design. If you prefer a more formal look, the **Women's lounge set** (WCST26S009) is available. The **Men's short-sleeve checked nano polyester shirt** is a versatile and comfortable option for a picnic.",
+      "plan": {
+        "route": "product",
+        "planner": "llm",
+        "product_queries": [
+          "picnic shirt and shorts",
+          "lightweight casual wear for a picnic",
+          "summer casual outfit for a picnic"
+        ],
+        "policy_queries": [],
+        "step_back_product_queries": [],
+        "step_back_policy_queries": [],
+        "focus_sku": null
+      },
+      "products": [
+        "WCST25S033",
+        "MCST25S056",
+        "WCST26S009",
+        "SCM7106",
+        "MCST25S053"
+      ],
+      "sources": []
+    },
+    "C9": {
+      "query": "Find me a Black Men's polo shirt in size L under 350,000 VND",
+      "answer": "Looking for a Black Men's polo shirt in size L under 350,000 VND, here are the options:\n\n1. **Men's cooling colour-block Ponte Roma knit polo shirt (SKU: MAPO25S174)**  \n   - Price: 244,300 VND  \n   - Size: L  \n   - Available\n\n2. **Men's stretch polo shirt (SKU: MCPO25S045)**  \n   - Price: 299,000 VND  \n   - Size: L  \n   - Available\n\nThe **Men's cooling colour-block Ponte Roma knit polo shirt** is within the price range and matches the size requirement. It is available in stock and is black in color.",
+      "plan": {
+        "route": "product",
+        "planner": "llm",
+        "product_queries": [
+          "black men's polo shirt size L under 350,000 VND",
+          "men's black polo shirt size L under 350,000 VND",
+          "black men's polo shirt size L for under 350,000 VND"
+        ],
+        "policy_queries": [],
+        "step_back_product_queries": [],
+        "step_back_policy_queries": [],
+        "focus_sku": null
+      },
+      "products": [
+        "MAPO25S174",
+        "MCPO25S045",
+        "MCPO25A532",
+        "APM7453"
+      ],
+      "sources": []
+    },
+    "CL1": {
+      "query": "I want to look better, recommend me something.",
+      "answer": "What kind of clothes or occasion are you shopping for?",
+      "plan": {
+        "route": "product",
+        "planner": "llm+clarification_gate",
+        "product_queries": [],
+        "policy_queries": [],
+        "step_back_product_queries": [],
+        "step_back_policy_queries": [],
+        "focus_sku": null
+      },
+      "products": [],
+      "sources": []
+    },
+    "Q01": {
+      "query": "How many days do I have to return or exchange full-price items?",
+      "answer": "The policy states that full-price items can be returned or exchanged within 30 days from the date of receipt. If the item is not eligible for return, it will be sent back to the customer along with a shipping fee or kept at the store for 30 days for the customer to pick up.",
+      "plan": {
+        "route": "policy",
+        "planner": "llm+step_back_gate2",
+        "product_queries": [],
+        "policy_queries": [
+          "How many days do I have to return or exchange full-price items?",
+          "Thời gian đổi trả hàng full price",
+          "Chính sách đổi trả hàng bán giá đầy đủ",
+          "Thời gian hoàn trả hàng bán giá"
+        ],
+        "step_back_product_queries": [],
+        "step_back_policy_queries": [
+          "Điều kiện hoàn trả hoặc đổi trả sản phẩm"
+        ],
+        "focus_sku": null
+      },
+      "products": [],
+      "sources": [
+        {
+          "section_id": "2.4",
+          "chunk_id": "moda-policy-v1::2.4#1"
+        },
+        {
+          "section_id": "2.6",
+          "chunk_id": "moda-policy-v1::2.6#1"
+        },
+        {
+          "section_id": "2.6",
+          "chunk_id": "moda-policy-v1::2.6#0"
+        },
+        {
+          "section_id": "2.1",
+          "chunk_id": "moda-policy-v1::2.1#0"
+        }
+      ]
+    },
+    "RC01": {
+      "query": "Hello! Can you help me?",
+      "answer": "Hello! Of course! How can I assist you today?",
+      "plan": {
+        "route": "chitchat",
+        "planner": "llm",
+        "product_queries": [],
+        "policy_queries": [],
+        "step_back_product_queries": [],
+        "step_back_policy_queries": [],
+        "focus_sku": null
+      },
+      "products": [],
+      "sources": []
+    },
+    "RM03": {
+      "query": "Do you have men's polo shirts, and how many days do I have to return full-price items?",
+      "answer": "Yes, we do have men's polo shirts. You have 30 days to return or exchange full-price items. The return window starts on the receipt date in store, or the delivery date online.",
+      "plan": {
+        "route": "policy",
+        "planner": "llm+step_back_gate2",
+        "product_queries": [],
+        "policy_queries": [
+          "Do you have men's polo shirts, and how many days do I have to return full-price items?",
+          "Have you men's polo shirts?",
+          "How many days do I have to return full-price items?"
+        ],
+        "step_back_product_queries": [],
+        "step_back_policy_queries": [
+          "how many days do I have to return full-price items"
+        ],
+        "focus_sku": null
+      },
+      "products": [],
+      "sources": [
+        {
+          "section_id": "5.1",
+          "chunk_id": "customer_faq_en::5.1#0"
+        },
+        {
+          "section_id": "2.1",
+          "chunk_id": "store_policy_handbook_en (1)::2.1#0"
+        },
+        {
+          "section_id": "3.5",
+          "chunk_id": "staff_sop_returns_and_escalations_en::3.5#1"
+        },
+        {
+          "section_id": "45",
+          "chunk_id": "store_policy_handbook_en (1)::45#0"
+        }
+      ]
+    }
+  }
+}

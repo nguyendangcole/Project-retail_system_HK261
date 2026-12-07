@@ -28,6 +28,7 @@
 .hl{position:absolute;border:4px solid #E11D48;border-radius:16px;box-shadow:0 0 0 7px rgba(225,29,72,.16)}
 .hl b{position:absolute;left:-4px;bottom:calc(100% + 10px);white-space:nowrap;background:#E11D48;color:#fff;font:700 22px/1 Inter,sans-serif;padding:10px 14px;border-radius:10px}
 .hl.below b{bottom:auto;top:calc(100% + 10px)}
+.hl.r b{left:auto;right:-4px}
 .note{position:absolute;background:#111111;color:#fff;border-radius:16px;padding:16px 22px;font:600 26px/1.3 Inter,sans-serif;box-shadow:0 14px 34px rgba(0,0,0,.28);white-space:nowrap}
 .note em{font-style:normal;color:#FF8FA8}
 .note small{display:block;font:500 19px/1.3 'JetBrains Mono',monospace;color:#bdb6ab;margin-top:6px}
@@ -40,7 +41,7 @@
 .w{display:inline-block}
 </style>
   <div id="root" data-composition-id="s06" data-width="1920" data-height="1080">
-<div class="abs" id="s06-stage" style="inset:0"><div class="eyebrow" id="s06-eb" style="left:130px;top:120px;opacity:0">Part 2 · RAG policy Q&A</div>
+<div class="abs" id="s06-stage" style="inset:0"><div class="eyebrow" id="s06-eb" style="left:130px;top:120px;opacity:0">Part 2 · RAG policy pipeline</div>
 <div class="h1" id="s06-h1" style="left:130px;top:164px;opacity:0">Grounded in store policy</div>
 <div class="lab abs" id="s06-lab0" style="left:130px;top:380px;opacity:0">Samples · 3 questions</div>
 <div class="pill" id="s06-q0" style="left:130px;top:420px;font-size:28px;opacity:0"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5 14.2 9 21 11.5l-6.8 2.5L12 20.5 9.8 14 3 11.5 9.8 9 12 2.5Z"/></svg></span><span class="tx" id="s06-q0-tx">How many days do I have to return or exchange full-price items?</span></div>
@@ -49,70 +50,67 @@
 <div class="card" id="s06-e0" style="left:130px;top:560px;width:260px;height:130px;padding:22px;opacity:0"><div style="font:800 32px/1 Inter,sans-serif">BM25</div><div style="font:500 20px/1.3 'JetBrains Mono',monospace;color:#6b665e;margin-top:12px">keyword search</div></div>
 <div class="card" id="s06-e1" style="left:420px;top:560px;width:260px;height:130px;padding:22px;opacity:0"><div style="font:800 32px/1 Inter,sans-serif">Semantic</div><div style="font:500 20px/1.3 'JetBrains Mono',monospace;color:#6b665e;margin-top:12px">multilingual-e5</div></div>
 <div class="card" id="s06-e2" style="left:710px;top:560px;width:260px;height:130px;padding:22px;opacity:0"><div style="font:800 32px/1 Inter,sans-serif">Reranker</div><div style="font:500 20px/1.3 'JetBrains Mono',monospace;color:#6b665e;margin-top:12px">cross-encoder</div></div>
-<div class="card" id="s06-k0" style="left:1150px;top:330px;width:560px;height:86px;padding:0 24px;display:flex;align-items:center;gap:18px;opacity:0"><span style="font:800 30px/1 'JetBrains Mono',monospace;color:#E11D48;width:92px">§10</span><span style="font:600 28px/1 Inter,sans-serif">FAQ</span></div>
-<div class="card" id="s06-k1" style="left:1150px;top:434px;width:560px;height:86px;padding:0 24px;display:flex;align-items:center;gap:18px;opacity:0"><span style="font:800 30px/1 'JetBrains Mono',monospace;color:#E11D48;width:92px">§2.1</span><span style="font:600 28px/1 Inter,sans-serif">Return window</span></div>
-<div class="card" id="s06-k2" style="left:1150px;top:538px;width:560px;height:86px;padding:0 24px;display:flex;align-items:center;gap:18px;opacity:0"><span style="font:800 30px/1 'JetBrains Mono',monospace;color:#E11D48;width:92px">§2.2</span><span style="font:600 28px/1 Inter,sans-serif">Return conditions</span></div>
-<div class="card" id="s06-k3" style="left:1150px;top:642px;width:560px;height:86px;padding:0 24px;display:flex;align-items:center;gap:18px;opacity:0"><span style="font:800 30px/1 'JetBrains Mono',monospace;color:#E11D48;width:92px">§2.4</span><span style="font:600 28px/1 Inter,sans-serif">Refunds & exchanges</span></div>
-<div class="lab abs" id="s06-kl" style="left:1150px;top:290px;opacity:0">policy chunks · 510 in Qdrant</div>
-<div class="tag ink abs" id="s06-badge" style="left:1150px;top:770px;opacity:0">eval · hit@5 = 95% on 22 policy questions</div></div>
+<div class="card" id="s06-k0" style="left:1150px;top:330px;width:620px;height:86px;padding:0 24px;display:flex;align-items:center;gap:18px;opacity:0"><span style="font:800 28px/1 'JetBrains Mono',monospace;color:#E11D48;width:96px">§2.4</span><span style="font:600 26px/1.15 Inter,sans-serif">Return &amp; refund methods</span></div>
+<div class="card" id="s06-k1" style="left:1150px;top:434px;width:620px;height:86px;padding:0 24px;display:flex;align-items:center;gap:18px;opacity:0"><span style="font:800 28px/1 'JetBrains Mono',monospace;color:#E11D48;width:96px">§2.6</span><span style="font:600 26px/1.15 Inter,sans-serif">Returns for online orders</span></div>
+<div class="card" id="s06-k2" style="left:1150px;top:538px;width:620px;height:86px;padding:0 24px;display:flex;align-items:center;gap:18px;opacity:0"><span style="font:800 28px/1 'JetBrains Mono',monospace;color:#E11D48;width:96px">§2.1</span><span style="font:600 26px/1.15 Inter,sans-serif">Return window</span></div>
+<div class="lab abs" id="s06-kl" style="left:1150px;top:290px;opacity:0">Q1 · top policy chunks (live)</div></div>
 <div class="win" id="s06-w" style="left:192px;top:24px;width:1536px;height:900px;z-index:5;opacity:0">
   <div class="win-bar"><i></i><i></i><i></i><div class="win-url" id="s06-w-url">localhost:3000/assistant</div></div>
   <div class="view" style="width:1536px;height:864px">
     <div class="cam" id="s06-w-cam"><img id="s06-w-i0" src="assets/ui/p2_q01-typed.jpg" alt="" style="opacity:1"><img id="s06-w-i1" src="assets/ui/p2_q01-sent.jpg" alt="" style="opacity:0"><img id="s06-w-i2" src="assets/ui/p2_q01-top.jpg" alt="" style="opacity:0"><img id="s06-w-i3" src="assets/ui/p2_q02-bottom.jpg" alt="" style="opacity:0"><img id="s06-w-i4" src="assets/ui/p2_q03-bottom.jpg" alt="" style="opacity:0"></div>
     <div class="ov" id="s06-w-ov"><div class="cover" id="s06-cover1" style="left:386.133px;top:734.55px;width:559.253px;height:32px;opacity:1"></div>
-<div class="hl" id="s06-hl2" style="left:87.881px;top:307.051px;width:1303.76px;height:189.5px;opacity:0"><b>30 days · from §2.1 / §10</b></div>
-<div class="hl below" id="s06-hl3" style="left:91.671px;top:492.761px;width:360.05px;height:79.59px;opacity:0"><b>source</b></div>
-<div class="note" id="s06-note4" style="left:360px;top:700px;opacity:0">Q2 · <em>exchange only</em></div>
-<div class="note" id="s06-note5" style="left:360px;top:700px;opacity:0">Q3 · <em>no change-of-mind return</em></div></div>
+<div class="note" id="s06-note2" style="left:40px;top:30px;opacity:0">Q2 · 30% off → <em>exchange only, 14 days</em></div>
+<div class="note" id="s06-note3" style="left:40px;top:30px;opacity:0">Q3 · tag cut → <em>no change-of-mind return</em></div>
+<div class="hl" id="s06-hl4" style="left:107.024px;top:380.335px;width:1277.432px;height:188.638px;opacity:0"><b>30 days for full-price items</b></div>
+<div class="hl below" id="s06-hl5" style="left:110.716px;top:568.05px;width:310.128px;height:77.532px;opacity:0"><b>link to the policy page</b></div></div>
   </div></div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
     tl.fromTo("#s06-eb",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.2,ease:"power2.out"},0.3);
     tl.fromTo("#s06-h1",{opacity:0,filter:"blur(10px)"},{opacity:1,filter:"blur(0px)",duration:.22,ease:"power2.out"},0.4);
-    tl.fromTo("#s06-lab0",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.2,ease:"power2.out"},0.82);
-    tl.fromTo("#s06-q0",Object.assign({opacity:0},{y:24}),{opacity:1,x:0,y:0,scale:1,duration:0.3,ease:"power3.out"},2.583);
-    tl.fromTo("#s06-q0-tx",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:1.05,ease:"steps(63)"},2.733);
-    tl.fromTo("#s06-q1",Object.assign({opacity:0},{y:24}),{opacity:1,x:0,y:0,scale:1,duration:0.3,ease:"power3.out"},3.634);
-    tl.fromTo("#s06-q1-tx",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:0.767,ease:"steps(46)"},3.784);
-    tl.fromTo("#s06-q2",Object.assign({opacity:0},{y:24}),{opacity:1,x:0,y:0,scale:1,duration:0.3,ease:"power3.out"},5.876);
-    tl.fromTo("#s06-q2-tx",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:1.017,ease:"steps(61)"},6.026);
-    tl.to("#s06-q1,#s06-q2",{opacity:0,duration:.25},7.152);
-    tl.to("#s06-q0",{y:-80,scale:.8,transformOrigin:"0% 50%",duration:.5,ease:"power3.inOut"},7.152);
-    tl.fromTo("#s06-e0",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.42,ease:"back.out(1.5)"},8.569);
-    tl.fromTo("#s06-e1",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.42,ease:"back.out(1.5)"},9.448);
-    tl.fromTo("#s06-e2",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.42,ease:"back.out(1.5)"},10.655);
-    tl.fromTo("#s06-k0",{opacity:0,y:20},{opacity:1,y:0,duration:0.5,ease:"expo.out"},11.149);
-    tl.fromTo("#s06-k1",{opacity:0,y:20},{opacity:1,y:0,duration:0.5,ease:"expo.out"},11.229);
-    tl.fromTo("#s06-k2",{opacity:0,y:20},{opacity:1,y:0,duration:0.5,ease:"expo.out"},11.309);
-    tl.fromTo("#s06-k3",{opacity:0,y:20},{opacity:1,y:0,duration:0.5,ease:"expo.out"},11.389);
-    tl.fromTo("#s06-kl",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.2,ease:"power2.out"},11.149);
-    tl.to("#s06-k0,#s06-k1",{boxShadow:"0 0 0 4px #E11D48, 0 22px 54px rgba(17,17,17,.13)",duration:.25},12.315);
-    tl.to("#s06-k2,#s06-k3",{opacity:.45,duration:.25},12.315);
-    tl.fromTo("#s06-badge",Object.assign({opacity:0},{y:10}),{opacity:1,x:0,y:0,scale:1,duration:0.3,ease:"power3.out"},12.415);
+    tl.fromTo("#s06-lab0",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.2,ease:"power2.out"},2.528);
+    tl.fromTo("#s06-q0",Object.assign({opacity:0},{y:24}),{opacity:1,x:0,y:0,scale:1,duration:0.3,ease:"power3.out"},2.528);
+    tl.fromTo("#s06-q0-tx",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:0.9,ease:"steps(63)"},2.678);
+    tl.fromTo("#s06-q1",Object.assign({opacity:0},{y:24}),{opacity:1,x:0,y:0,scale:1,duration:0.3,ease:"power3.out"},3.278);
+    tl.fromTo("#s06-q1-tx",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:0.657,ease:"steps(46)"},3.428);
+    tl.fromTo("#s06-q2",Object.assign({opacity:0},{y:24}),{opacity:1,x:0,y:0,scale:1,duration:0.3,ease:"power3.out"},4.028);
+    tl.fromTo("#s06-q2-tx",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:0.871,ease:"steps(61)"},4.178);
+    tl.to("#s06-q1,#s06-q2",{opacity:0,duration:.25},4.855);
+    tl.to("#s06-q0",{y:-80,scale:.8,transformOrigin:"0% 50%",duration:.5,ease:"power3.inOut"},4.855);
+    tl.fromTo("#s06-e0",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.42,ease:"back.out(1.5)"},6.277);
+    tl.fromTo("#s06-e1",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.42,ease:"back.out(1.5)"},7.159);
+    tl.fromTo("#s06-e2",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.42,ease:"back.out(1.5)"},8.371);
+    tl.fromTo("#s06-k0",{opacity:0,y:20},{opacity:1,y:0,duration:0.5,ease:"expo.out"},8.867);
+    tl.fromTo("#s06-k1",{opacity:0,y:20},{opacity:1,y:0,duration:0.5,ease:"expo.out"},8.947);
+    tl.fromTo("#s06-k2",{opacity:0,y:20},{opacity:1,y:0,duration:0.5,ease:"expo.out"},9.027);
+    tl.fromTo("#s06-kl",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.2,ease:"power2.out"},8.867);
+    tl.to("#s06-k2",{boxShadow:"0 0 0 4px #E11D48, 0 22px 54px rgba(17,17,17,.13)",duration:.25},10.038);
     tl.set("#s06-w-cam",{scale:1.067,x:0,y:0},0);
-    tl.to("#s06-stage",{opacity:0,y:-40,duration:.35,ease:"power3.in"},12.565);
-    tl.fromTo("#s06-w",{opacity:0,y:70,scale:.97},{opacity:1,y:0,scale:1,duration:.65,ease:"expo.out"},12.665);
-    tl.fromTo("#s06-cover1",{scaleX:1},{scaleX:0,duration:1.5,ease:"steps(63)"},13.115);
-    tl.set("#s06-cover1",{opacity:0},14.625);
-    tl.to("#s06-w-i1",{opacity:1,duration:0.08,ease:"power1.inOut"},14.735);
-    tl.set("#s06-w-i0",{opacity:0},14.825);
-    tl.to("#s06-w-i2",{opacity:1,duration:0.3,ease:"power1.inOut"},15.415);
-    tl.set("#s06-w-i1",{opacity:0},15.725);
-    tl.to("#s06-w-cam",{scale:1.895,x:-567.789,y:-435.789,duration:0.8,ease:"power2.inOut"},15.615);
-    tl.fromTo("#s06-hl2",{opacity:0,scale:1.05},{opacity:1,scale:1,duration:.32,ease:"power3.out"},16.165);
-    tl.to("#s06-hl2",{opacity:0,duration:.2},17.565);
-    tl.fromTo("#s06-hl3",{opacity:0,scale:1.05},{opacity:1,scale:1,duration:.32,ease:"power3.out"},16.565);
-    tl.to("#s06-hl3",{opacity:0,duration:.2},17.565);
-    tl.to("#s06-w-cam",{scale:1.0666666666666667,x:0,y:0,duration:0.5,ease:"power2.inOut"},17.415);
-    tl.to("#s06-w-i3",{opacity:1,duration:0.3,ease:"power1.inOut"},17.715);
-    tl.set("#s06-w-i2",{opacity:0},18.025);
-    tl.fromTo("#s06-note4",{opacity:0,y:14},{opacity:1,y:0,duration:.4,ease:"expo.out"},18.015);
-    tl.to("#s06-note4",{opacity:0,duration:0.22,ease:"power2.in"},19.615);
-    tl.to("#s06-w-i4",{opacity:1,duration:0.3,ease:"power1.inOut"},19.665);
-    tl.set("#s06-w-i3",{opacity:0},19.975);
-    tl.fromTo("#s06-note5",{opacity:0,y:14},{opacity:1,y:0,duration:.4,ease:"expo.out"},19.965);
-    tl.set({}, {}, 21.904);
+    tl.to("#s06-stage",{opacity:0,y:-40,duration:.35,ease:"power3.in"},10.638);
+    tl.fromTo("#s06-w",{opacity:0,y:70,scale:.97},{opacity:1,y:0,scale:1,duration:.65,ease:"expo.out"},10.738);
+    tl.fromTo("#s06-cover1",{scaleX:1},{scaleX:0,duration:1.05,ease:"steps(63)"},11.038);
+    tl.set("#s06-cover1",{opacity:0},12.098);
+    tl.to("#s06-w-i1",{opacity:1,duration:0.08,ease:"power1.inOut"},12.208);
+    tl.set("#s06-w-i0",{opacity:0},12.298);
+    tl.to("#s06-w-i2",{opacity:1,duration:0.3,ease:"power1.inOut"},12.738);
+    tl.set("#s06-w-i1",{opacity:0},13.048);
+    tl.to("#s06-w-cam",{scale:1.846,x:-533.538,y:-336.721,duration:0.92,ease:"power2.inOut"},12.938);
+    tl.to("#s06-w-cam",{scale:1.0666666666666667,x:0,y:0,duration:0.345,ease:"power2.inOut"},16.408);
+    tl.to("#s06-w-i3",{opacity:1,duration:0.3,ease:"power1.inOut"},16.708);
+    tl.set("#s06-w-i2",{opacity:0},17.018);
+    tl.to("#s06-w-cam",{scale:1.846,x:-533.538,y:-357.231,duration:0.69,ease:"power2.inOut"},16.858);
+    tl.fromTo("#s06-note2",{opacity:0,y:14},{opacity:1,y:0,duration:.4,ease:"expo.out"},17.208);
+    tl.to("#s06-note2",{opacity:0,duration:0.22,ease:"power2.in"},19.258);
+    tl.to("#s06-w-i4",{opacity:1,duration:0.3,ease:"power1.inOut"},19.308);
+    tl.set("#s06-w-i3",{opacity:0},19.618);
+    tl.to("#s06-w-cam",{scale:1.846,x:-533.538,y:-356.048,duration:0.575,ease:"power2.inOut"},19.308);
+    tl.fromTo("#s06-note3",{opacity:0,y:14},{opacity:1,y:0,duration:.4,ease:"expo.out"},19.558);
+    tl.fromTo("#s06-hl4",{opacity:0,scale:1.04},{opacity:1,scale:1,duration:0.4,ease:"power2.out"},13.958);
+    tl.to("#s06-hl4",{opacity:0,duration:0.3,ease:"power1.in"},16.058);
+    tl.fromTo("#s06-hl5",{opacity:0,scale:1.04},{opacity:1,scale:1,duration:0.4,ease:"power2.out"},14.258);
+    tl.to("#s06-hl5",{opacity:0,duration:0.3,ease:"power1.in"},16.058);
+    tl.set({}, {}, 21.92);
     window.__timelines["s06"] = tl;
   </script>
 </template>

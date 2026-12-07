@@ -28,6 +28,7 @@
 .hl{position:absolute;border:4px solid #E11D48;border-radius:16px;box-shadow:0 0 0 7px rgba(225,29,72,.16)}
 .hl b{position:absolute;left:-4px;bottom:calc(100% + 10px);white-space:nowrap;background:#E11D48;color:#fff;font:700 22px/1 Inter,sans-serif;padding:10px 14px;border-radius:10px}
 .hl.below b{bottom:auto;top:calc(100% + 10px)}
+.hl.r b{left:auto;right:-4px}
 .note{position:absolute;background:#111111;color:#fff;border-radius:16px;padding:16px 22px;font:600 26px/1.3 Inter,sans-serif;box-shadow:0 14px 34px rgba(0,0,0,.28);white-space:nowrap}
 .note em{font-style:normal;color:#FF8FA8}
 .note small{display:block;font:500 19px/1.3 'JetBrains Mono',monospace;color:#bdb6ab;margin-top:6px}
@@ -40,7 +41,7 @@
 .w{display:inline-block}
 </style>
   <div id="root" data-composition-id="s07" data-width="1920" data-height="1080">
-<div class="abs" id="s07-stage" style="inset:0"><div class="eyebrow" id="s07-eb" style="left:130px;top:120px;opacity:0">Part 3 · Text search + filters</div>
+<div class="abs" id="s07-stage" style="inset:0"><div class="eyebrow" id="s07-eb" style="left:130px;top:120px;opacity:0">Part 3 · Text search pipeline</div>
 <div class="h1" id="s07-h1" style="left:130px;top:164px;opacity:0">Four constraints, one sentence</div>
 <div class="lab abs" id="s07-lab0" style="left:130px;top:380px;opacity:0">Sample</div>
 <div class="pill" id="s07-q" style="left:130px;top:420px;font-size:32px;opacity:0"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5 14.2 9 21 11.5l-6.8 2.5L12 20.5 9.8 14 3 11.5 9.8 9 12 2.5Z"/></svg></span><span class="tx" id="s07-q-tx">Find me a Black Men's polo shirt in size L under 350,000 VND</span></div>
@@ -55,14 +56,22 @@
     <div class="cam" id="s07-w-cam"><img id="s07-w-i0" src="assets/ui/p3_c9-typed.jpg" alt="" style="opacity:1"><img id="s07-w-i1" src="assets/ui/p3_c9-sent.jpg" alt="" style="opacity:0"><img id="s07-w-i2" src="assets/ui/p3_c9-top.jpg" alt="" style="opacity:0"><img id="s07-w-i3" src="assets/ui/p3_c5-top.jpg" alt="" style="opacity:0"></div>
     <div class="ov" id="s07-w-ov"><div class="cover" id="s07-cover1" style="left:386.133px;top:734.55px;width:533.333px;height:32px;opacity:1"></div>
 <div class="note" id="s07-note2" style="left:960px;top:700px;opacity:0"><em>FashionSigLIP</em> · ranks by meaning</div>
-<div class="hl" id="s07-hl3" style="left:491.09px;top:274.822px;width:1013.842px;height:444.332px;opacity:0"><b>every price ≤ 350,000₫</b></div>
-<div class="note" id="s07-note4" style="left:560px;top:30px;opacity:0">Men’s polo shirt <em><s>with stripes</s></em> → without stripes</div>
-<div class="hl" id="s07-hl5" style="left:491.09px;top:274.822px;width:1013.842px;height:444.332px;opacity:0"><b>no stripes</b></div></div>
+<div class="note" id="s07-note3" style="left:760px;top:700px;opacity:0"><em>hard filter</em> · 299,000₫ · 149,000₫ · 244,300₫ · 149,000₫</div>
+<div class="note" id="s07-note4" style="left:560px;top:30px;opacity:0">Men’s polo shirt <em>without stripes</em></div>
+<div class="hl" id="s07-hl5" style="left:491.09px;top:274.822px;width:1013.842px;height:444.332px;opacity:0"><b>every price ≤ 350,000₫</b></div>
+<div class="hl" id="s07-hl6" style="left:491.09px;top:274.822px;width:1013.842px;height:444.332px;opacity:0"><b>no stripes on any card</b></div></div>
   </div></div>
-<div class="crop" id="s07-o0" style="left:80px;top:330px;width:860px;height:363.92px;opacity:0"><img src="assets/ui/p3_b1a-top.jpg" style="width:1379.065px;height:775.724px;left:-474.053px;top:-276.232px"></div>
+<div class="abs" id="s07-mq" style="inset:0;opacity:0">
+    <div class="eyebrow" style="left:130px;top:150px">multi-query translation · live plan</div>
+    <div class="pill" style="left:130px;top:250px;font-size:32px"><span class="tx">What should I wear for the picnic</span></div>
+    <div class="chip" id="s07-mq0" style="left:860px;top:230px;opacity:0;font-size:26px">“picnic shirt and shorts”</div><div class="chip" id="s07-mq1" style="left:860px;top:322px;opacity:0;font-size:26px">“lightweight casual wear for a picnic”</div><div class="chip" id="s07-mq2" style="left:860px;top:414px;opacity:0;font-size:26px">“summer casual outfit for a picnic”</div>
+    <svg class="abs" style="left:0;top:0" width="1920" height="1080"><path id="s07-mqp0" d="M770 286 C815 286 815 258 852 258" pathLength="100" stroke="#111111" stroke-width="4" fill="none" stroke-dasharray="100 120" stroke-dashoffset="110"/><path id="s07-mqp1" d="M770 286 C815 286 815 350 852 350" pathLength="100" stroke="#111111" stroke-width="4" fill="none" stroke-dasharray="100 120" stroke-dashoffset="110"/><path id="s07-mqp2" d="M770 286 C815 286 815 442 852 442" pathLength="100" stroke="#111111" stroke-width="4" fill="none" stroke-dasharray="100 120" stroke-dashoffset="110"/></svg>
+    <div class="lab abs" style="left:860px;top:192px">planner → product queries</div>
+  </div>
+<div class="abs" id="s07-o0" style="inset:0;opacity:0"><div class="crop" style="left:80px;top:330px;width:860px;height:363.92px;"><img src="assets/ui/p3_b1a-top.jpg" style="width:1379.065px;height:775.724px;left:-474.053px;top:-276.232px"></div></div>
 <div class="pill" id="s07-o0-p" style="left:80px;top:210px;font-size:28px;opacity:0"><span class="tx">What should I wear to a job interview?</span></div>
-<div class="tag" id="s07-o0-t" style="left:80px;top:713.92px;opacity:0">job interview → shirts</div>
-<div class="crop" id="s07-o1" style="left:980px;top:330px;width:860px;height:363.92px;opacity:0"><img src="assets/ui/p3_b1b-top.jpg" style="width:1379.065px;height:775.724px;left:-474.053px;top:-276.232px"></div>
+<div class="tag" id="s07-o0-t" style="left:80px;top:713.92px;opacity:0">job interview → formal shirts</div>
+<div class="abs" id="s07-o1" style="inset:0;opacity:0"><div class="crop" style="left:980px;top:330px;width:860px;height:363.92px;"><img src="assets/ui/p3_b1b-top.jpg" style="width:1379.065px;height:775.724px;left:-474.053px;top:-276.232px"></div></div>
 <div class="pill" id="s07-o1-p" style="left:980px;top:210px;font-size:28px;opacity:0"><span class="tx">What should I wear for the picnic</span></div>
 <div class="tag" id="s07-o1-t" style="left:980px;top:713.92px;opacity:0">picnic → lounge sets</div>
   </div>
@@ -70,45 +79,55 @@
     const tl = gsap.timeline({ paused: true });
     tl.fromTo("#s07-eb",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.2,ease:"power2.out"},0.3);
     tl.fromTo("#s07-h1",{opacity:0,filter:"blur(10px)"},{opacity:1,filter:"blur(0px)",duration:.22,ease:"power2.out"},0.4);
-    tl.fromTo("#s07-lab0",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.2,ease:"power2.out"},1.675);
-    tl.fromTo("#s07-q",Object.assign({opacity:0},{y:24}),{opacity:1,x:0,y:0,scale:1,duration:0.3,ease:"power3.out"},1.775);
-    tl.fromTo("#s07-q-tx",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:1.429,ease:"steps(60)"},1.925);
-    tl.fromTo("#s07-s0",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.42,ease:"back.out(1.5)"},7.062);
-    tl.fromTo("#s07-s1",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.42,ease:"back.out(1.5)"},7.508);
-    tl.fromTo("#s07-s2",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.42,ease:"back.out(1.5)"},7.953);
-    tl.fromTo("#s07-s3",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.42,ease:"back.out(1.5)"},8.455);
-    tl.to("#s07-s3",{backgroundColor:"#E11D48",borderColor:"#E11D48",color:"#fff",duration:.2},10.071);
-    tl.fromTo("#s07-hard",Object.assign({opacity:0},{y:-8}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},10.171);
+    tl.fromTo("#s07-lab0",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.2,ease:"power2.out"},4.19);
+    tl.fromTo("#s07-q",Object.assign({opacity:0},{y:24}),{opacity:1,x:0,y:0,scale:1,duration:0.3,ease:"power3.out"},4.29);
+    tl.fromTo("#s07-q-tx",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:1.429,ease:"steps(60)"},4.44);
+    tl.fromTo("#s07-s0",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.42,ease:"back.out(1.5)"},8.457);
+    tl.fromTo("#s07-s1",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.42,ease:"back.out(1.5)"},8.883);
+    tl.fromTo("#s07-s2",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.42,ease:"back.out(1.5)"},9.308);
+    tl.fromTo("#s07-s3",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.42,ease:"back.out(1.5)"},9.787);
+    tl.to("#s07-s3",{backgroundColor:"#E11D48",borderColor:"#E11D48",color:"#fff",duration:.2},11.329);
+    tl.fromTo("#s07-hard",Object.assign({opacity:0},{y:-8}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},11.429);
     tl.set("#s07-w-cam",{scale:1.067,x:0,y:0},0);
-    tl.to("#s07-stage",{opacity:0,y:-40,duration:.35,ease:"power3.in"},10.871);
-    tl.fromTo("#s07-w",{opacity:0,y:70,scale:.97},{opacity:1,y:0,scale:1,duration:.65,ease:"expo.out"},10.971);
-    tl.fromTo("#s07-cover1",{scaleX:1},{scaleX:0,duration:1.429,ease:"steps(60)"},11.421);
-    tl.set("#s07-cover1",{opacity:0},12.86);
-    tl.to("#s07-w-i1",{opacity:1,duration:0.08,ease:"power1.inOut"},12.97);
-    tl.set("#s07-w-i0",{opacity:0},13.06);
-    tl.to("#s07-w-i2",{opacity:1,duration:0.3,ease:"power1.inOut"},13.65);
-    tl.set("#s07-w-i1",{opacity:0},13.96);
-    tl.fromTo("#s07-note2",{opacity:0,y:14},{opacity:1,y:0,duration:.4,ease:"expo.out"},11.352);
-    tl.to("#s07-note2",{opacity:0,duration:0.22,ease:"power2.in"},14.15);
-    tl.to("#s07-w-cam",{scale:1.129,x:-67.765,y:-50.824,duration:0.8,ease:"power2.inOut"},13.85);
-    tl.fromTo("#s07-hl3",{opacity:0,scale:1.05},{opacity:1,scale:1,duration:.32,ease:"power3.out"},14.4);
-    tl.to("#s07-hl3",{opacity:0,duration:.2},16.62);
-    tl.to("#s07-w-cam",{scale:1.0666666666666667,x:0,y:0,duration:0.4,ease:"power2.inOut"},16.37);
-    tl.to("#s07-w-i3",{opacity:1,duration:0.3,ease:"power1.inOut"},16.72);
-    tl.set("#s07-w-i2",{opacity:0},17.03);
-    tl.fromTo("#s07-note4",{opacity:0,y:14},{opacity:1,y:0,duration:.4,ease:"expo.out"},16.92);
-    tl.to("#s07-note4",{opacity:0,duration:0.22,ease:"power2.in"},22.013);
-    tl.to("#s07-w-cam",{scale:1.129,x:-67.765,y:-50.824,duration:0.8,ease:"power2.inOut"},17.12);
-    tl.fromTo("#s07-hl5",{opacity:0,scale:1.05},{opacity:1,scale:1,duration:.32,ease:"power3.out"},19.887);
-    tl.to("#s07-hl5",{opacity:0,duration:.2},22.013);
-    tl.to("#s07-w",{opacity:0,scale:.96,duration:.3,ease:"power2.in"},22.822);
-    tl.fromTo("#s07-o0-p",Object.assign({opacity:0},{y:16}),{opacity:1,x:0,y:0,scale:1,duration:0.3,ease:"power3.out"},23.022);
-    tl.fromTo("#s07-o0",{opacity:0,y:50},{opacity:1,y:0,duration:0.6,ease:"expo.out"},23.122);
-    tl.fromTo("#s07-o0-t",Object.assign({opacity:0},{y:-8}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},23.572);
-    tl.fromTo("#s07-o1-p",Object.assign({opacity:0},{y:16}),{opacity:1,x:0,y:0,scale:1,duration:0.3,ease:"power3.out"},24.301);
-    tl.fromTo("#s07-o1",{opacity:0,y:50},{opacity:1,y:0,duration:0.6,ease:"expo.out"},24.401);
-    tl.fromTo("#s07-o1-t",Object.assign({opacity:0},{y:-8}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},24.851);
-    tl.set({}, {}, 29.374);
+    tl.to("#s07-stage",{opacity:0,y:-40,duration:.35,ease:"power3.in"},11.629);
+    tl.fromTo("#s07-w",{opacity:0,y:70,scale:.97},{opacity:1,y:0,scale:1,duration:.65,ease:"expo.out"},11.729);
+    tl.fromTo("#s07-cover1",{scaleX:1},{scaleX:0,duration:1.154,ease:"steps(60)"},12.179);
+    tl.set("#s07-cover1",{opacity:0},13.343);
+    tl.to("#s07-w-i1",{opacity:1,duration:0.08,ease:"power1.inOut"},13.453);
+    tl.set("#s07-w-i0",{opacity:0},13.543);
+    tl.to("#s07-w-i2",{opacity:1,duration:0.3,ease:"power1.inOut"},13.983);
+    tl.set("#s07-w-i1",{opacity:0},14.293);
+    tl.fromTo("#s07-note2",{opacity:0,y:14},{opacity:1,y:0,duration:.4,ease:"expo.out"},12.552);
+    tl.to("#s07-note2",{opacity:0,duration:0.22,ease:"power2.in"},14.483);
+    tl.to("#s07-w-cam",{scale:1.129,x:-67.765,y:-50.824,duration:0.92,ease:"power2.inOut"},14.183);
+    tl.fromTo("#s07-note3",{opacity:0,y:14},{opacity:1,y:0,duration:.4,ease:"expo.out"},15.503);
+    tl.to("#s07-note3",{opacity:0,duration:0.22,ease:"power2.in"},17.103);
+    tl.to("#s07-w-cam",{scale:1.0666666666666667,x:0,y:0,duration:0.46,ease:"power2.inOut"},17.744);
+    tl.to("#s07-w-i3",{opacity:1,duration:0.3,ease:"power1.inOut"},18.094);
+    tl.set("#s07-w-i2",{opacity:0},18.404);
+    tl.fromTo("#s07-note4",{opacity:0,y:14},{opacity:1,y:0,duration:.4,ease:"expo.out"},18.294);
+    tl.to("#s07-note4",{opacity:0,duration:0.22,ease:"power2.in"},22.685);
+    tl.to("#s07-w-cam",{scale:1.129,x:-67.765,y:-50.824,duration:0.92,ease:"power2.inOut"},18.494);
+    tl.to("#s07-w",{opacity:0,scale:.96,duration:.3,ease:"power2.in"},23.069);
+    tl.fromTo("#s07-mq",Object.assign({opacity:0},{y:24}),{opacity:1,x:0,y:0,scale:1,duration:0.35,ease:"power3.out"},23.269);
+    tl.to("#s07-mqp0",{strokeDashoffset:0,duration:.3,ease:"power2.out"},25.323);
+    tl.fromTo("#s07-mq0",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.42,ease:"back.out(1.5)"},25.473);
+    tl.to("#s07-mqp1",{strokeDashoffset:0,duration:.3,ease:"power2.out"},25.573);
+    tl.fromTo("#s07-mq1",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.42,ease:"back.out(1.5)"},25.723);
+    tl.to("#s07-mqp2",{strokeDashoffset:0,duration:.3,ease:"power2.out"},25.823);
+    tl.fromTo("#s07-mq2",{opacity:0,scale:.82},{opacity:1,scale:1,duration:0.42,ease:"back.out(1.5)"},25.973);
+    tl.to("#s07-mq",{opacity:0,y:-30,duration:.3,ease:"power2.in"},28.929);
+    tl.fromTo("#s07-o0-p",Object.assign({opacity:0},{y:16}),{opacity:1,x:0,y:0,scale:1,duration:0.3,ease:"power3.out"},29.284);
+    tl.fromTo("#s07-o0",{opacity:0,y:50},{opacity:1,y:0,duration:0.6,ease:"expo.out"},29.384);
+    tl.fromTo("#s07-o0-t",Object.assign({opacity:0},{y:-8}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},29.834);
+    tl.fromTo("#s07-o1-p",Object.assign({opacity:0},{y:16}),{opacity:1,x:0,y:0,scale:1,duration:0.3,ease:"power3.out"},30.562);
+    tl.fromTo("#s07-o1",{opacity:0,y:50},{opacity:1,y:0,duration:0.6,ease:"expo.out"},30.662);
+    tl.fromTo("#s07-o1-t",Object.assign({opacity:0},{y:-8}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},31.112);
+    tl.fromTo("#s07-hl5",{opacity:0,scale:1.04},{opacity:1,scale:1,duration:0.4,ease:"power2.out"},15.203);
+    tl.to("#s07-hl5",{opacity:0,duration:0.3,ease:"power1.in"},17.103);
+    tl.fromTo("#s07-hl6",{opacity:0,scale:1.04},{opacity:1,scale:1,duration:0.4,ease:"power2.out"},20.885);
+    tl.to("#s07-hl6",{opacity:0,duration:0.3,ease:"power1.in"},22.685);
+    tl.set({}, {}, 34.235);
     window.__timelines["s07"] = tl;
   </script>
 </template>

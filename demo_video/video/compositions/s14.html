@@ -1,0 +1,63 @@
+<template>
+  <style>
+#root{position:absolute;inset:0;overflow:hidden;background:#F4F1EB;font-family:Inter,sans-serif;color:#111111}
+#root *{box-sizing:border-box}
+.abs{position:absolute}
+.eyebrow{position:absolute;font:700 22px/1 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#E11D48}
+.h1{position:absolute;font:800 78px/1.02 Inter,sans-serif;letter-spacing:-.035em;color:#111111}
+.h2{position:absolute;font:700 46px/1.12 Inter,sans-serif;letter-spacing:-.02em}
+.lab{font:700 21px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#6b665e}
+.pill{position:absolute;display:flex;align-items:center;gap:16px;background:#111111;color:#fff;border-radius:22px;padding:22px 30px;font:500 34px/1.25 Inter,sans-serif;box-shadow:0 18px 40px rgba(17,17,17,.18)}
+.pill .tx{white-space:nowrap}
+.pill .ic{width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:#E11D48;display:flex;align-items:center;justify-content:center}
+.chip{position:absolute;display:flex;align-items:center;gap:10px;border-radius:14px;padding:12px 18px;font:600 24px/1 'JetBrains Mono',monospace;background:#fff;color:#111111;border:2px solid #111111;white-space:nowrap}
+.chip.red{background:#E11D48;border-color:#E11D48;color:#fff}
+.chip.dim{border-color:#cfc9bf;color:#a39d93}
+.card{position:absolute;background:#fff;border-radius:22px;box-shadow:0 22px 54px rgba(17,17,17,.13),0 2px 6px rgba(17,17,17,.06)}
+.polaroid{position:absolute;background:#fff;padding:14px 14px 0;border-radius:18px;box-shadow:0 24px 60px rgba(17,17,17,.18)}
+.polaroid img{display:block;width:100%;border-radius:10px;object-fit:cover}
+.polaroid .cap{font:700 20px/1 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#6b665e;padding:14px 4px 16px}
+.win{position:absolute;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 34px 90px rgba(17,17,17,.22),0 0 0 1px rgba(17,17,17,.08)}
+.win-bar{height:36px;background:#EAE6DF;display:flex;align-items:center;gap:8px;padding:0 16px}
+.win-bar i{display:block;width:12px;height:12px;border-radius:50%;background:#d4cfc6}
+.win-url{margin-left:18px;width:520px;height:24px;border-radius:7px;background:#fff;font:500 14px/24px Inter,sans-serif;color:#57534d;padding:0 12px;white-space:nowrap;overflow:hidden}
+.view{position:relative;overflow:hidden;background:#fff}
+.cam{position:absolute;left:0;top:0;width:1440px;height:810px;transform-origin:0 0}
+.cam img{position:absolute;left:0;top:0;width:1440px;height:810px}
+.ov{position:absolute;inset:0;pointer-events:none}
+.hl{position:absolute;border:4px solid #E11D48;border-radius:16px;box-shadow:0 0 0 7px rgba(225,29,72,.16)}
+.hl b{position:absolute;left:-4px;bottom:calc(100% + 10px);white-space:nowrap;background:#E11D48;color:#fff;font:700 22px/1 Inter,sans-serif;padding:10px 14px;border-radius:10px}
+.hl.below b{bottom:auto;top:calc(100% + 10px)}
+.hl.r b{left:auto;right:-4px}
+.note{position:absolute;background:#111111;color:#fff;border-radius:16px;padding:16px 22px;font:600 26px/1.3 Inter,sans-serif;box-shadow:0 14px 34px rgba(0,0,0,.28);white-space:nowrap}
+.note em{font-style:normal;color:#FF8FA8}
+.note small{display:block;font:500 19px/1.3 'JetBrains Mono',monospace;color:#bdb6ab;margin-top:6px}
+.cover{position:absolute;background:#fff;transform-origin:100% 50%}
+.crop{position:absolute;overflow:hidden;border-radius:16px;background:#fff;box-shadow:0 18px 44px rgba(17,17,17,.15)}
+.crop img{position:absolute;max-width:none}
+.tag{position:absolute;font:700 20px/1 'JetBrains Mono',monospace;letter-spacing:.06em;padding:9px 12px;border-radius:9px;background:#E11D48;color:#fff;white-space:nowrap}
+.tag.ink{background:#111111}
+.arrow{position:absolute;height:4px;background:#111111;transform-origin:0 50%}
+.w{display:inline-block}
+#root{background:#0f0f10;color:#fff}</style>
+  <div id="root" data-composition-id="s14" data-width="1920" data-height="1080">
+<div class="abs" id="s14-logo" style="left:0;right:0;top:250px;text-align:center;font:900 200px/1 Inter,sans-serif;letter-spacing:.06em"><span class="w" id="s14-l0" style="opacity:0">M</span><span class="w" id="s14-l1" style="opacity:0">O</span><span class="w" id="s14-l2" style="opacity:0">D</span><span class="w" id="s14-l3" style="opacity:0">A</span></div>
+<div class="abs" style="left:0;right:0;top:500px;text-align:center;font:700 64px/1 Inter,sans-serif;letter-spacing:-.02em"><span class="w" id="s14-t0" style="opacity:0;margin:0 18px;">reads.</span><span class="w" id="s14-t1" style="opacity:0;margin:0 18px;color:#E11D48">looks.</span><span class="w" id="s14-t2" style="opacity:0;margin:0 18px;">remembers.</span></div>
+<div class="abs" id="s14-store" style="left:0;right:0;top:640px;text-align:center;font:600 40px/1 Inter,sans-serif;color:#cfc9bf;opacity:0">online · in the store</div>
+<div class="abs" id="s14-cred" style="left:0;right:0;top:880px;text-align:center;font:500 19px/1.6 'JetBrains Mono',monospace;color:#8f8a82;opacity:0">YODY catalogue · Next.js · FastAPI · Qdrant · FashionSigLIP · Grounding DINO · Qwen3 1.7B (Ollama) · RFID: Nextwaves UHF readers<br>Voice: VoxCPM2 · Video: HyperFrames · Music: Sascha Ende, ende.app (CC BY 4.0) · SFX: Kenney (CC0)</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s14-l0",{opacity:0,filter:"blur(10px)"},{opacity:1,filter:"blur(0px)",duration:.28,ease:"power3.out"},0.5);
+    tl.fromTo("#s14-l1",{opacity:0,filter:"blur(10px)"},{opacity:1,filter:"blur(0px)",duration:.28,ease:"power3.out"},0.58);
+    tl.fromTo("#s14-l2",{opacity:0,filter:"blur(10px)"},{opacity:1,filter:"blur(0px)",duration:.28,ease:"power3.out"},0.66);
+    tl.fromTo("#s14-l3",{opacity:0,filter:"blur(10px)"},{opacity:1,filter:"blur(0px)",duration:.28,ease:"power3.out"},0.74);
+    tl.fromTo("#s14-t0",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.18,ease:"power2.out"},1.847);
+    tl.fromTo("#s14-t1",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.18,ease:"power2.out"},2.238);
+    tl.fromTo("#s14-t2",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.18,ease:"power2.out"},2.852);
+    tl.fromTo("#s14-store",{opacity:0,y:24},{opacity:1,y:0,duration:0.6,ease:"expo.out"},3.417);
+    tl.fromTo("#s14-cred",Object.assign({opacity:0},{}),{opacity:1,x:0,y:0,scale:1,duration:0.6,ease:"power3.out"},0.7);
+    tl.set({}, {}, 7.592);
+    window.__timelines["s14"] = tl;
+  </script>
+</template>

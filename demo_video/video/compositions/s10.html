@@ -28,6 +28,7 @@
 .hl{position:absolute;border:4px solid #E11D48;border-radius:16px;box-shadow:0 0 0 7px rgba(225,29,72,.16)}
 .hl b{position:absolute;left:-4px;bottom:calc(100% + 10px);white-space:nowrap;background:#E11D48;color:#fff;font:700 22px/1 Inter,sans-serif;padding:10px 14px;border-radius:10px}
 .hl.below b{bottom:auto;top:calc(100% + 10px)}
+.hl.r b{left:auto;right:-4px}
 .note{position:absolute;background:#111111;color:#fff;border-radius:16px;padding:16px 22px;font:600 26px/1.3 Inter,sans-serif;box-shadow:0 14px 34px rgba(0,0,0,.28);white-space:nowrap}
 .note em{font-style:normal;color:#FF8FA8}
 .note small{display:block;font:500 19px/1.3 'JetBrains Mono',monospace;color:#bdb6ab;margin-top:6px}
@@ -40,12 +41,13 @@
 .w{display:inline-block}
 </style>
   <div id="root" data-composition-id="s10" data-width="1920" data-height="1080">
-<div class="abs" id="s10-stage" style="inset:0"><div class="eyebrow" id="s10-eb" style="left:130px;top:120px;opacity:0">Part 6 · Image search</div>
+<div class="abs" id="s10-stage" style="inset:0"><div class="eyebrow" id="s10-eb" style="left:130px;top:120px;opacity:0">Part 6 · Image search pipeline</div>
 <div class="h1" id="s10-h1" style="left:130px;top:164px;opacity:0">A photo, no words</div>
 <div class="polaroid" id="s10-q" style="left:130px;top:300px;width:433px;opacity:0"><div style="position:relative;width:405px;height:540px"><img src="assets/samples/M1_007_query_BCSP25F020_SV012_01.jpg" style="width:405px;height:540px">
-      <div id="s10-dim" class="abs" style="inset:0;background:rgba(17,17,17,.55);opacity:0;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 0,119.47500000000001px 113.06250000000001px,119.47500000000001px 442.8px,300.375px 442.8px,300.375px 113.06250000000001px,119.47500000000001px 113.06250000000001px)"></div>
-      <div id="s10-box" class="abs" style="left:119.47500000000001px;top:113.06250000000001px;width:180.9px;height:329.7375px;border:4px solid #E11D48;border-radius:6px;opacity:0"><span class="tag" style="left:-4px;top:-38px">trousers · 0.44</span></div>
-    </div><div class="cap">query photo · no text</div></div>
+      <div id="s10-box" class="abs" style="left:61.763px;top:3px;width:276.413px;height:524.55px;border:4px solid #E11D48;border-radius:6px;opacity:0"><span class="tag" style="left:-4px;top:4px">DINO crop · 0.56</span></div>
+    </div><div class="cap">sample · query photo, no text</div></div>
+<div class="crop" id="s10-comp" style="left:640px;top:390px;width:820px;height:220.769px;opacity:0"><img src="assets/ui/p6_m1007-typed.jpg" style="width:2270.769px;height:1277.308px;left:-473.077px;top:-936.692px"></div>
+<div class="lab abs" id="s10-cl" style="left:650px;top:340px;opacity:0">the real composer · photo attached</div>
 <div class="polaroid" id="s10-t" style="left:1420px;top:300px;width:358px;opacity:0"><img src="assets/samples/M1_007_target_BCSP25F020_SK002_01.jpg" style="width:330px;height:440px"><div class="cap">expected · BCSP25F020</div></div>
 <div class="abs" id="s10-g0" style="left:650px;top:330px;width:140px;height:168px;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.1);opacity:0"><img src="assets/mosaic/s_AJM7001.jpg" style="width:140px;height:168px;object-fit:cover"></div>
 <div class="abs" id="s10-g1" style="left:810px;top:330px;width:140px;height:168px;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.1);opacity:0"><img src="assets/mosaic/s_ALM7034.jpg" style="width:140px;height:168px;object-fit:cover"></div>
@@ -66,8 +68,8 @@
   <div class="win-bar"><i></i><i></i><i></i><div class="win-url" id="s10-w-url">localhost:3000/assistant</div></div>
   <div class="view" style="width:1536px;height:864px">
     <div class="cam" id="s10-w-cam"><img id="s10-w-i0" src="assets/ui/p6_m1007-sent.jpg" alt="" style="opacity:1"><img id="s10-w-i1" src="assets/ui/p6_m1007-top.jpg" alt="" style="opacity:0"><img id="s10-w-i2" src="assets/ui/p6_pdp_blue.jpg" alt="" style="opacity:0"></div>
-    <div class="ov" id="s10-w-ov"><div class="hl" id="s10-hl0" style="left:484.152px;top:407.461px;width:253.208px;height:314.04px;opacity:0"><b>BCSP25F020 · the exact item</b></div>
-<div class="note" id="s10-note1" style="left:760px;top:90px;opacity:0">card shows the <em>Greenish Khaki</em> colourway</div>
+    <div class="ov" id="s10-w-ov"><div class="note" id="s10-note0" style="left:700px;top:70px;opacity:0">card shows the <em>Greenish Khaki</em> colourway<small>dataset limit: the matched studio photo is the khaki one</small></div>
+<div class="hl" id="s10-hl1" style="left:484.152px;top:407.461px;width:253.208px;height:314.04px;opacity:0"><b>BCSP25F020 · the exact item</b></div>
 <div class="hl below" id="s10-hl2" style="left:908.083px;top:385.933px;width:332.8px;height:98.117px;opacity:0"><b>Dark Blue = the photo’s colour</b></div></div>
   </div></div>
   </div>
@@ -75,48 +77,50 @@
     const tl = gsap.timeline({ paused: true });
     tl.fromTo("#s10-eb",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.2,ease:"power2.out"},0.3);
     tl.fromTo("#s10-h1",{opacity:0,filter:"blur(10px)"},{opacity:1,filter:"blur(0px)",duration:.22,ease:"power2.out"},0.4);
-    tl.fromTo("#s10-q",{opacity:0,y:60},{opacity:1,y:0,duration:0.7,ease:"expo.out"},1.366);
-    tl.fromTo("#s10-t",{opacity:0,y:40},{opacity:1,y:0,duration:0.6,ease:"expo.out"},3.713);
-    tl.fromTo("#s10-box",{opacity:0,scale:1.15},{opacity:1,scale:1,duration:.35,ease:"power3.out"},5.233);
-    tl.to("#s10-dim",{opacity:1,duration:.35},5.483);
-    tl.fromTo("#s10-g0",Object.assign({opacity:0},{scale:.9}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},7.013);
-    tl.fromTo("#s10-g1",Object.assign({opacity:0},{scale:.9}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},7.053);
-    tl.fromTo("#s10-g2",Object.assign({opacity:0},{scale:.9}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},7.093);
-    tl.fromTo("#s10-g3",Object.assign({opacity:0},{scale:.9}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},7.133);
-    tl.fromTo("#s10-g4",Object.assign({opacity:0},{scale:.9}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},7.173);
-    tl.fromTo("#s10-g5",Object.assign({opacity:0},{scale:.9}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},7.213);
-    tl.fromTo("#s10-g6",Object.assign({opacity:0},{scale:.9}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},7.253);
-    tl.fromTo("#s10-g7",Object.assign({opacity:0},{scale:.9}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},7.293);
-    tl.fromTo("#s10-g8",Object.assign({opacity:0},{scale:.9}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},7.333);
-    tl.fromTo("#s10-g9",Object.assign({opacity:0},{scale:.9}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},7.373);
-    tl.fromTo("#s10-g10",Object.assign({opacity:0},{scale:.9}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},7.413);
-    tl.fromTo("#s10-g11",Object.assign({opacity:0},{scale:.9}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},7.453);
-    tl.fromTo("#s10-gl",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.2,ease:"power2.out"},7.013);
-    tl.set("#s10-scan",{opacity:1},8.307);
-    tl.set("#s10-scan",{x:0,y:0},8.307);
-    tl.set("#s10-scan",{x:160,y:182},8.467);
-    tl.set("#s10-scan",{x:320,y:0},8.627);
-    tl.set("#s10-scan",{x:160,y:364},8.787);
-    tl.set("#s10-scan",{x:480,y:182},8.947);
-    tl.to("#s10-g7",{scale:1.12,duration:.3,ease:"power3.out"},9.007);
-    tl.to("#s10-scan",{scale:1.12,duration:.3,ease:"power3.out"},9.007);
-    tl.fromTo("#s10-ok",Object.assign({opacity:0},{y:-8}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},9.107);
+    tl.fromTo("#s10-q",{opacity:0,y:60},{opacity:1,y:0,duration:0.7,ease:"expo.out"},2.29);
+    tl.fromTo("#s10-comp",Object.assign({opacity:0},{y:20}),{opacity:1,x:0,y:0,scale:1,duration:0.35,ease:"power3.out"},3.393);
+    tl.fromTo("#s10-cl",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.2,ease:"power2.out"},3.393);
+    tl.to("#s10-comp,#s10-cl",{opacity:0,duration:.25},6.015);
+    tl.fromTo("#s10-t",{opacity:0,y:40},{opacity:1,y:0,duration:0.6,ease:"expo.out"},6.165);
+    tl.fromTo("#s10-box",{opacity:0,scale:1.15},{opacity:1,scale:1,duration:.35,ease:"power3.out"},6.165);
+    tl.fromTo("#s10-g0",Object.assign({opacity:0},{scale:.9}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},8.055);
+    tl.fromTo("#s10-g1",Object.assign({opacity:0},{scale:.9}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},8.095);
+    tl.fromTo("#s10-g2",Object.assign({opacity:0},{scale:.9}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},8.135);
+    tl.fromTo("#s10-g3",Object.assign({opacity:0},{scale:.9}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},8.175);
+    tl.fromTo("#s10-g4",Object.assign({opacity:0},{scale:.9}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},8.215);
+    tl.fromTo("#s10-g5",Object.assign({opacity:0},{scale:.9}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},8.255);
+    tl.fromTo("#s10-g6",Object.assign({opacity:0},{scale:.9}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},8.295);
+    tl.fromTo("#s10-g7",Object.assign({opacity:0},{scale:.9}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},8.335);
+    tl.fromTo("#s10-g8",Object.assign({opacity:0},{scale:.9}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},8.375);
+    tl.fromTo("#s10-g9",Object.assign({opacity:0},{scale:.9}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},8.415);
+    tl.fromTo("#s10-g10",Object.assign({opacity:0},{scale:.9}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},8.455);
+    tl.fromTo("#s10-g11",Object.assign({opacity:0},{scale:.9}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},8.495);
+    tl.fromTo("#s10-gl",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.2,ease:"power2.out"},8.055);
+    tl.set("#s10-scan",{opacity:1},9.409);
+    tl.set("#s10-scan",{x:0,y:0},9.409);
+    tl.set("#s10-scan",{x:160,y:182},9.569);
+    tl.set("#s10-scan",{x:320,y:0},9.729);
+    tl.set("#s10-scan",{x:160,y:364},9.889);
+    tl.set("#s10-scan",{x:480,y:182},10.049);
+    tl.to("#s10-g7",{scale:1.12,duration:.3,ease:"power3.out"},10.109);
+    tl.to("#s10-scan",{scale:1.12,duration:.3,ease:"power3.out"},10.109);
+    tl.fromTo("#s10-ok",Object.assign({opacity:0},{y:-8}),{opacity:1,x:0,y:0,scale:1,duration:0.25,ease:"power3.out"},10.209);
     tl.set("#s10-w-cam",{scale:1.067,x:0,y:0},0);
-    tl.to("#s10-stage",{opacity:0,y:-40,duration:.35,ease:"power3.in"},10.39);
-    tl.fromTo("#s10-w",{opacity:0,y:70,scale:.97},{opacity:1,y:0,scale:1,duration:.65,ease:"expo.out"},10.49);
-    tl.to("#s10-w-i1",{opacity:1,duration:0.3,ease:"power1.inOut"},11.19);
-    tl.set("#s10-w-i0",{opacity:0},11.5);
-    tl.to("#s10-w-cam",{scale:1.113,x:-66.783,y:-37.565,duration:0.8,ease:"power2.inOut"},11.39);
-    tl.fromTo("#s10-hl0",{opacity:0,scale:1.05},{opacity:1,scale:1,duration:.32,ease:"power3.out"},12.24);
-    tl.to("#s10-hl0",{opacity:0,duration:.2},14.617);
-    tl.fromTo("#s10-note1",{opacity:0,y:14},{opacity:1,y:0,duration:.4,ease:"expo.out"},12.772);
-    tl.to("#s10-note1",{opacity:0,duration:0.22,ease:"power2.in"},14.617);
-    tl.set("#s10-w-url",{textContent:"localhost:3000/products/kids-fleece-sweatpants-bcsp25f020"},14.717);
-    tl.to("#s10-w-cam",{scale:1.0666666666666667,x:0,y:0,duration:0.35,ease:"power2.inOut"},14.417);
-    tl.to("#s10-w-i2",{opacity:1,duration:0.3,ease:"power1.inOut"},14.717);
-    tl.set("#s10-w-i1",{opacity:0},15.027);
-    tl.fromTo("#s10-hl2",{opacity:0,scale:1.05},{opacity:1,scale:1,duration:.32,ease:"power3.out"},15.217);
-    tl.set({}, {}, 20.518);
+    tl.to("#s10-stage",{opacity:0,y:-40,duration:.35,ease:"power3.in"},11.707);
+    tl.fromTo("#s10-w",{opacity:0,y:70,scale:.97},{opacity:1,y:0,scale:1,duration:.65,ease:"expo.out"},11.807);
+    tl.to("#s10-w-i1",{opacity:1,duration:0.3,ease:"power1.inOut"},12.507);
+    tl.set("#s10-w-i0",{opacity:0},12.817);
+    tl.to("#s10-w-cam",{scale:1.113,x:-66.783,y:-37.565,duration:0.92,ease:"power2.inOut"},12.707);
+    tl.fromTo("#s10-note0",{opacity:0,y:14},{opacity:1,y:0,duration:.4,ease:"expo.out"},14.192);
+    tl.to("#s10-note0",{opacity:0,duration:0.22,ease:"power2.in"},17.792);
+    tl.set("#s10-w-url",{textContent:"localhost:3000/products/kids-fleece-sweatpants-bcsp25f020"},18.092);
+    tl.to("#s10-w-cam",{scale:1.0666666666666667,x:0,y:0,duration:0.402,ease:"power2.inOut"},17.792);
+    tl.to("#s10-w-i2",{opacity:1,duration:0.3,ease:"power1.inOut"},18.092);
+    tl.set("#s10-w-i1",{opacity:0},18.402);
+    tl.fromTo("#s10-hl1",{opacity:0,scale:1.04},{opacity:1,scale:1,duration:0.4,ease:"power2.out"},13.727);
+    tl.to("#s10-hl1",{opacity:0,duration:0.3,ease:"power1.in"},17.492);
+    tl.fromTo("#s10-hl2",{opacity:0,scale:1.04},{opacity:1,scale:1,duration:0.4,ease:"power2.out"},19.444);
+    tl.set({}, {}, 21.437);
     window.__timelines["s10"] = tl;
   </script>
 </template>
