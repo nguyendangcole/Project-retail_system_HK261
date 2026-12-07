@@ -1116,10 +1116,10 @@
     }
   },
   "p7_m1": {
-    "text": "Find the red top the model is wearing.",
+    "text": "find me the top wearing",
     "image": "M1_ATN7020_DDO_01.jpg",
-    "ms": 50509,
-    "reply": "The customer is looking for a red top that the model is wearing. Based on the available products:\n\nProduct 1 is a white and brown t-shirt, so it is not red.\nProduct 2 is a white, brown, and red thermal top, which matches the color requirement.\nProduct 3 is a dark-blue, black, beige, and brown thermal top, so it is not red.\nProduct 4 is a black, red, and brown t-shirt, which matches the color requirement.\n\nBest match:\n\nWomen's thermal top (WCTL25F010)\n\nColor: white, brown, red\nType: Thermal top\nDescription: Fitted thermal top in viscose with long sleeves, a high neck, breathable fabric, stretch, thermal insulation and a soft hand feel.\nPrice: 199,200₫\n\nAlternative best match:\n\nWomen's t-shirt (ATN7020)\n\nColor: black, red, brown, white\nType: T-shirt\nDescription: T-shirt in viscose with short sleeves, a off-shoulder and built-in padding.\nPrice: 303,200₫\n\nRecommendation: Women's thermal top (WCTL25F010) is the most relevant match based on the color and product type.",
+    "ms": 14219,
+    "reply": "The shopper is looking for the \"top wearing\" based on the visual search. Here are the best matches from the available products:\n\nWomen's bamboo fibre t-shirt (ATN7024)\nType: T-shirt\nColor: white, brown\nFeatures: Breathable, high absorbency, stretch, eco-friendly materials\nWomen's XTRA-HEAT™ fabric thermal top (WCLT26F002)\nType: Thermal top\nColor: dark-blue, black, beige, brown\nFeatures: Thermal insulation, long sleeves\nWomen's t-shirt (ATN7020)\nType: T-shirt\nColor: black, red, brown, white\nFeatures: Built-in padding, off-shoulder\nWomen's skirt (CVN7172)\nType: Skirt\nColor: black, beige\nFeatures: Polyester lining, pockets\n\nThe best match for \"top wearing\" would likely be the Women's bamboo fibre t-shirt (ATN7024), as it is a t-shirt with a soft hand feel and eco-friendly materials, which aligns with the concept of a \"top wearing.\"",
     "shots": {
       "typed": "p7_m1-typed.png",
       "sent": "p7_m1-sent.png",
@@ -1133,43 +1133,41 @@
             "x": 501,
             "y": 454.828125,
             "w": 215.5,
-            "h": 399.8125
-          },
-          {
-            "sku": "WCTL25F010",
-            "title": "Women's thermal top",
-            "price": "199,200₫",
-            "note": "Red · WCTL25F010",
-            "x": 724.5,
-            "y": 454.828125,
-            "w": 215.5,
-            "h": 399.8125
+            "h": 397.828125
           },
           {
             "sku": "WCLT26F002",
             "title": "Women's XTRA-HEAT™ fabric thermal top",
             "price": "279,200₫",
-            "x": 948,
+            "x": 724.5,
             "y": 454.828125,
             "w": 215.5,
-            "h": 399.8125
+            "h": 397.828125
           },
           {
             "sku": "ATN7020",
             "title": "Women's t-shirt",
             "price": "303,200₫",
-            "note": "Red · ATN7020",
+            "x": 948,
+            "y": 454.828125,
+            "w": 215.5,
+            "h": 397.828125
+          },
+          {
+            "sku": "CVN7172",
+            "title": "Women's skirt",
+            "price": "99,000₫",
             "x": 1171.5,
             "y": 454.828125,
             "w": 215.5,
-            "h": 399.8125
+            "h": 397.828125
           }
         ],
         "bubble": {
           "x": 87,
           "y": 454.828125,
           "w": 390,
-          "h": 686.1875
+          "h": 618.1875
         },
         "notice": {
           "text": "Multimodal search (auto) · 4 matches",
@@ -1203,51 +1201,49 @@
             "title": "Women's bamboo fibre t-shirt",
             "price": "199,200₫",
             "x": 501,
-            "y": -67.171875,
+            "y": 0.828125,
             "w": 215.5,
-            "h": 399.8125
-          },
-          {
-            "sku": "WCTL25F010",
-            "title": "Women's thermal top",
-            "price": "199,200₫",
-            "note": "Red · WCTL25F010",
-            "x": 724.5,
-            "y": -67.171875,
-            "w": 215.5,
-            "h": 399.8125
+            "h": 397.828125
           },
           {
             "sku": "WCLT26F002",
             "title": "Women's XTRA-HEAT™ fabric thermal top",
             "price": "279,200₫",
-            "x": 948,
-            "y": -67.171875,
+            "x": 724.5,
+            "y": 0.828125,
             "w": 215.5,
-            "h": 399.8125
+            "h": 397.828125
           },
           {
             "sku": "ATN7020",
             "title": "Women's t-shirt",
             "price": "303,200₫",
-            "note": "Red · ATN7020",
-            "x": 1171.5,
-            "y": -67.171875,
+            "x": 948,
+            "y": 0.828125,
             "w": 215.5,
-            "h": 399.8125
+            "h": 397.828125
+          },
+          {
+            "sku": "CVN7172",
+            "title": "Women's skirt",
+            "price": "99,000₫",
+            "x": 1171.5,
+            "y": 0.828125,
+            "w": 215.5,
+            "h": 397.828125
           }
         ],
         "bubble": {
           "x": 87,
-          "y": -67.171875,
+          "y": 0.828125,
           "w": 390,
-          "h": 686.1875
+          "h": 618.1875
         },
         "notice": {
           "text": "Multimodal search (auto) · 4 matches",
           "box": {
             "x": 53,
-            "y": -98.765625,
+            "y": -30.765625,
             "w": 1334,
             "h": 18
           }
@@ -1255,13 +1251,13 @@
         "user": {
           "box": {
             "x": 53,
-            "y": -317.34375,
+            "y": -249.34375,
             "w": 1334,
             "h": 204.984375
           },
           "photo": {
             "x": 1267,
-            "y": -317.34375,
+            "y": -249.34375,
             "w": 120,
             "h": 120
           }

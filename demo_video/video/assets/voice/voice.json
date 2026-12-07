@@ -201,11 +201,11 @@
   },
   "s12_a": {
     "file": "s12_a.wav",
-    "duration": 4.94,
+    "duration": 5.19,
     "seed": 11,
-    "rate": 2.43,
+    "rate": 2.5,
     "ok": true,
-    "text": "Case M1, target grounding: the model's exact red top comes back fourth."
+    "text": "Case M1, target grounding: the exact top the model wears comes back third."
   },
   "s12_b": {
     "file": "s12_b.wav",

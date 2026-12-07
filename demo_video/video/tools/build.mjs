@@ -44,7 +44,7 @@ const TIMING = {
   s09: { lead: 0.4, gap: 0.4, post: { s09_a: 0.8 }, tail: 3.6 },
   s10: { lead: 0.4, gap: 0.4, post: { s10_a: 0.45, s10_b: 0.8 }, tail: 0.6 },
   s11: { lead: 0.4, gap: 0.4, tail: 1.4 },
-  s12: { lead: 0.6, gap: 0.5, post: { s12_a: 1.2 }, tail: 1.4 },
+  s12: { lead: 0.6, gap: 0.5, post: { s12_a: 1.129 }, tail: 1.4 },
   s13: { lead: 0.4, gap: 0.4, post: { s13_a: 0.3, s13_c: 0.9, s13_d: 1.0 }, tail: 1.8 },
   s15: { lead: 0.4, gap: 0.4, post: { s15_a: 0.5, s15_b: 0.75, s15_c: 0.65 }, tail: 1.5 },
   s14: { lead: 0.5, tail: 2.6 },
@@ -846,7 +846,7 @@ B.s11 = (c) => {
 
 /* s12 — Part 7: the cases, each run live in the UI */
 const CASES = [
-  { line: 's12_a', k: 'p7_m1', id: 'M1_ATN7020', name: 'Target grounding', img: 'M1_ATN7020_DDO_01.jpg', exp: 'M1_target_ATN7020_DEN_10.jpg', target: 'ATN7020', at: 'comes back fourth' },
+  { line: 's12_a', k: 'p7_m1', id: 'M1_ATN7020', name: 'Target grounding', img: 'M1_ATN7020_DDO_01.jpg', exp: 'M1_target_ATN7020_DEN_10.jpg', target: 'ATN7020', at: 'comes back third' },
   { line: 's12_b', k: 'p7_m2', id: 'M2_002', name: 'Colour modification', img: 'M2_002_query_ACN6010_GXM_01.jpg', exp: 'M2_002_target_ACN6002_TIT_03.jpg', target: 'ACN6002', at: 'The blue target' },
   { line: 's12_c', k: 'p7_m3', id: 'M3_010', name: 'Attribute preservation', img: 'M3_010_query_AKM7018_DEN_10.jpg', exp: 'M3_010_target_AKM7019_DE1_01.jpg', target: 'AKM7019', at: 'The target' },
   { line: 's12_d', k: 'p7_m4a', id: 'M4_014', name: 'Multi-constraint', img: 'M4_014_query_AKM5037_XTH_01.jpg', exp: 'M4_014_target_AKM7018_DEN_10.jpg', target: 'AKM7018', at: 'Here the expected' },

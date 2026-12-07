@@ -254,7 +254,7 @@ await step('p6', async () => {
 
 // ---------- Part 7: all nine CIR cases (reveal more cards where the target may sit past card 4) ----------
 const MM = [
-  ['p7_m1', 'multimodal/query/M1_ATN7020_DDO_01.jpg', 'Find the red top the model is wearing.', true],
+  ['p7_m1', 'multimodal/query/M1_ATN7020_DDO_01.jpg', 'find me the top wearing', true],
   ['p7_m2', 'multimodal/query/M2_002_query_ACN6010_GXM_01.jpg', "Find a similar women's sun protection jacket but in blue color.", false],
   ['p7_m3', 'multimodal/query/M3_010_query_AKM7018_DEN_10.jpg', 'Same black style and polyester fabric, but as a jacket.', false],
   ['p7_m4a', 'multimodal/query/M4_014_query_AKM5037_XTH_01.jpg', 'Find a similar item but in black color, designed as a bomber jacket.', true],

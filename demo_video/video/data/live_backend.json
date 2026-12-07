@@ -1,7 +1,7 @@
 {
   "search": {
     "p7_m1": {
-      "query": "Find the red top the model is wearing.",
+      "query": "find me the top wearing",
       "mode": "blend",
       "alpha": 0.7,
       "alpha_source": "llm",
@@ -17,17 +17,17 @@
       },
       "top12": [
         "ATN7024",
-        "WCTL25F010",
         "WCLT26F002",
-        "WCTL25F022",
         "ATN7020",
-        "WCLT26F008",
-        "ATN7025",
-        "ATN7016",
         "CVN7172",
-        "ATN7026",
-        "WCTL25F020",
-        "ATN7011"
+        "ATN7025",
+        "WCTL25F010",
+        "ATN7022",
+        "WCLT26F008",
+        "WCTL25F022",
+        "ALN7024",
+        "ATN7011",
+        "WCSK26S111"
       ],
       "first_matched_view": "TRA_06"
     },

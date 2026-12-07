@@ -9,7 +9,7 @@ mm() { curl -s -m 300 -X POST "$B/api/v1/search/multimodal" -F file=@"assets/$2"
 img() { curl -s -m 300 -X POST "$B/api/v1/search/image" -F file=@"assets/$2" -F top_k=12 -F use_detection=true > "$OUT/$1.json"; echo "✓ $1"; }
 chat() { python3 -c 'import json,sys;print(json.dumps({"query":sys.argv[1]}))' "$2" | curl -s -m 300 -X POST "$B/api/v1/chat" -H 'content-type: application/json' -d @- > "$OUT/chat_$1.json"; echo "✓ chat $1"; }
 img img007 image_search/query/M1_007_query_BCSP25F020_SV012_01.jpg
-mm m1 multimodal/query/M1_ATN7020_DDO_01.jpg "Find the red top the model is wearing."
+mm m1 multimodal/query/M1_ATN7020_DDO_01.jpg "find me the top wearing"
 mm m2 multimodal/query/M2_002_query_ACN6010_GXM_01.jpg "Find a similar women's sun protection jacket but in blue color."
 mm m3 multimodal/query/M3_010_query_AKM7018_DEN_10.jpg "Same black style and polyester fabric, but as a jacket."
 mm m4a multimodal/query/M4_014_query_AKM5037_XTH_01.jpg "Find a similar item but in black color, designed as a bomber jacket."
