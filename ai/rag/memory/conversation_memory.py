@@ -19,7 +19,7 @@ class ConversationMemory:
         store: ConversationStore | None = None,
         *,
         history_turns: int = 6,
-        max_context_chars: int = 3_000,
+        max_context_chars: int = 6_000,
     ) -> None:
         self._store = store or SessionStore()
         self._history_turns = max(0, history_turns)

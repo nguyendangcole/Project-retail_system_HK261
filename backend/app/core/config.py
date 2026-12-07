@@ -86,7 +86,7 @@ class Settings(BaseSettings):
     redis_key_prefix: str = "retail:chat:"
     conversation_memory_ttl_seconds: int = 86_400
     conversation_memory_history_turns: int = 6
-    conversation_memory_max_context_chars: int = 3_000
+    conversation_memory_max_context_chars: int = 6_000
     conversation_memory_max_sessions: int = 1_000
 
     # Knowledge base / RAG over documents (AI-14 ... AI-21)
